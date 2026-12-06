@@ -1,0 +1,120 @@
+# Architecture
+
+Status: MVP stack agreed 2026-12-07. Monorepo scaffolded, no feature code yet.
+Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
+
+## 1. Product scope (MVP)
+
+A mobile-first, offline-capable Pokémon Champions team builder (Regulation M-D,
+doubles) with manual team editing, a deterministic rules/analysis engine, and
+a conversational AI assistant that proposes reviewable, validated team edits.
+Personal use first; public release is a separate later decision gated on
+trademark/data-licensing review (see §6).
+
+## 2. Stack decision
+
+| Layer | Choice | Why |
+|---|---|---|
+| Mobile | React Native + Expo + TypeScript | Best combination of UI/chart quality, mature offline-SQLite tooling, and AI-SDK ecosystem of the options compared; ships Android now with a real iOS path later via EAS cloud builds (no Mac required), without committing to it yet. |
+| iOS timing | Deferred, not urgent | Android-only MVP confirmed with the user. No native-iOS-only code paths to avoid blocking a later iOS build. |
+| Backend | Node + TypeScript | Lets the rules engine be written once and shared, unmodified, between the offline on-device app and the backend's AI tool-calling layer. A C# backend would require a second implementation of the same rules and risk drift between client and server verification. |
+| Offline storage | SQLite via `expo-sqlite` | JSI-backed, fully supported in Expo's managed workflow. `op-sqlite` is a documented drop-in upgrade if profiling later shows a need for it — not chosen now because there is no evidence of that need yet. |
+| AI provider integration | Deferred choice, abstracted behind a provider-agnostic TypeScript interface (e.g. Vercel AI SDK) | Brief requires "keep provider integration replaceable" and "never embed a provider API key in a distributed mobile client" — the backend is the only thing that talks to a model provider. |
+| Hosted database | None for MVP | Brief explicitly treats auth/hosted DB as optional until cloud sync or multi-user is required. All data is on-device SQLite plus versioned bundled/static seed data; the backend holds no persistent state. |
+| Auth | None for MVP | Same reasoning as above. |
+| Hosting (when needed) | Azure Container Apps or Azure Functions for the backend; EAS Build/Submit for the mobile app | Matches the user's existing Azure/.NET-adjacent operational experience; decoupled from the backend's implementation language. |
+| CI | GitHub Actions (not yet configured) | Per brief's architecture candidates. |
+
+### Options considered and rejected for now
+
+- **.NET MAUI + C#** — maximizes skill reuse, but 2026 community reports
+  flagged real Android-target stability regressions this year (workarounds
+  needed, specific .NET version pinning). Revisit if MAUI stabilizes and C#
+  skill-reuse becomes a higher priority than it is today.
+- **Flutter + Dart** — a legitimate peer to React Native on UI quality and
+  offline tooling, but offers no skill-transfer advantage over React Native
+  for this user and the brief explicitly asked not to default to it.
+- **Native Android (Kotlin + Jetpack Compose + Room)** — the strongest
+  single-platform option and the easiest new language for a C# developer;
+  was the "simpler alternative" recommendation. Not chosen because the user
+  wants a cross-platform path (even if iOS isn't urgent) without a rewrite.
+- **Kotlin Multiplatform + Compose Multiplatform** — a credible modern
+  option (Compose Multiplatform for iOS reached stable 1.8 in May 2025, with
+  production users), but smaller ecosystem/community than React Native,
+  which matters more for a solo developer's support surface.
+- **PWA** — rejected: cannot meet the brief's explicit "offline SQLite
+  storage" requirement without hacks (IndexedDB/OPFS workarounds), and has a
+  lower ceiling on native UI feel for a competitive-player-facing app.
+- **ASP.NET Core backend** — rejected in favor of Node/TS specifically
+  because of the rules-engine code-sharing argument above, not because of
+  any deficiency in ASP.NET Core itself.
+
+## 3. Cross-cutting principle: AI recommends, rules engine verifies
+
+The AI assistant never writes directly to a saved team. It calls typed tools
+(`GetTeam`, `GetLegalMoves`, `CalculateDamage`, `ValidateTeam`,
+`ProposeTeamChanges`, ...) that are thin wrappers around
+`@pokemon-champions/rules-engine` and `@pokemon-champions/data`, returns a
+diff with rationale/assumptions/sources, and only applies it after the same
+deterministic validation re-runs and the user approves. This is enforceable
+specifically because the rules engine is a single TypeScript package with no
+UI or network dependency, usable identically offline on-device and inside
+the backend's tool-calling loop.
+
+## 4. Repository structure
+
+```
+/apps
+  /mobile        React Native (Expo) app — UI, on-device SQLite, offline rules engine use
+  /server        Node/TS backend — AI tool-calling handlers, secrets, rate limits (no persistent state in MVP)
+/packages
+  /schemas       Zod schemas = typed models (Species, PokemonForm, Team, Regulation, ...) — single source of truth
+  /rules-engine  Pure TS: legality, stat calculation, type chart, speed/damage calc — no UI, no network
+  /data          Versioned, source-attributed seed data (species/moves/abilities/regulations) + typed loaders
+```
+
+Package manager: pnpm workspaces (`pnpm-workspace.yaml`). Turborepo was
+deliberately skipped for now — revisit only if build times become a real
+problem at this scale, since adding it costs nothing to defer.
+
+`.npmrc` sets `node-linker=hoisted`: a documented, pragmatic fix for
+Metro's module resolution inside a pnpm workspace. The trade-off is losing
+some of pnpm's strict dependency isolation; acceptable for a solo-developer
+monorepo of this size.
+
+## 5. Not yet decided (explicitly deferred, not forgotten)
+
+- HTTP/tool-calling framework for `apps/server` (Fastify/Hono/tRPC/etc.) —
+  the placeholder entrypoint uses plain `node:http` on purpose so this isn't
+  accidentally locked in.
+- AI model provider and SDK.
+- State management library for the mobile app.
+- Whether the backend exposes a typed REST contract (OpenAPI) or something
+  like tRPC — moot while both ends are TypeScript, but affects how strict
+  the request/response contract is.
+
+## 6. Data source / licensing notes (checked before committing to architecture)
+
+- **PokeAPI**: BSD-3 code license; no hard rate limit, but a fair-use
+  caching policy. Pokémon names/trademarks remain Nintendo IP regardless of
+  API terms — a gate to revisit before any public release, not an MVP
+  blocker for personal use.
+- **Pokémon Showdown**: server is MIT; client is AGPLv3. Only the
+  server-side mechanics/data are candidates for reuse — the AGPLv3 client UI
+  code must not be vendored into this project.
+- **smogon/damage-calc**: confirmed MIT — safe to port/adapt the calculation
+  engine logic directly.
+- **Pikalytics**: has public AI-oriented endpoints and asks for attribution
+  ("According to Pikalytics…"); no published rate-limit or commercial-use
+  terms found — contact them directly before relying on it at any real
+  volume.
+- **Official Champions site / Limitless VGC**: no public API; treat as
+  manually curated sources with provenance tracking (source URL, retrieval
+  date, effective version), per the brief's data-model requirements.
+
+## 7. Immediate next step
+
+Per the brief's closing instruction and the user's request: implement
+`packages/schemas` (typed models) and `packages/rules-engine` (regulation
+validation) against a small, hand-verified data fixture — not a full
+speculative Pokémon database.

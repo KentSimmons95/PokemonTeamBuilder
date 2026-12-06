@@ -1,0 +1,21 @@
+{
+  "name": "@pokemon-champions/data",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Versioned, source-attributed seed data (species, moves, abilities, regulations) and typed loaders",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pokemon-champions/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

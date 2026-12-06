@@ -1,0 +1,19 @@
+{
+  "name": "pokemon-champions-team-builder",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Pokemon Champions AI team builder monorepo",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter=./packages/* run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

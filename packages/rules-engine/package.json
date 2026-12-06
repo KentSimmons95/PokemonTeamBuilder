@@ -1,0 +1,21 @@
+{
+  "name": "@pokemon-champions/rules-engine",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Deterministic, UI-free and provider-free rules: legality, stats, type chart, speed/damage calculations",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pokemon-champions/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

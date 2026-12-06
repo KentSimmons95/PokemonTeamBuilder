@@ -1,0 +1,223 @@
+Pokémon Champions AI Team Builder — Project brief for Claude
+
+Initial prompt for Claude
+
+Act as a senior mobile application architect and development partner.
+Review the project requirements below. Before generating application
+code, recommend and compare suitable development frameworks for this
+project. Do not assume Flutter/Dart is the preferred choice.
+
+Compare React Native with Expo and TypeScript, .NET MAUI with C#,
+Flutter, native Android with Kotlin/Jetpack Compose, and any other
+genuinely suitable options (such as Kotlin Multiplatform or a
+mobile-first PWA). Consider Android-first development with potential iOS
+support, Windows-based development, UI quality, interactive charts,
+offline SQLite storage, typed models, AI integration, testing,
+deployment, maintenance, ecosystem maturity, and development effort for
+a solo developer. I have experience with C#, .NET and Azure, but am open
+to other technologies. Compare backend options too, including ASP.NET
+Core, TypeScript/Node, serverless functions and a local-first approach.
+Explain whether a hosted database or authentication is necessary for the
+MVP.
+
+Provide a decision matrix, your recommended stack and a simpler
+alternative, tradeoffs, approximate running costs with explicit
+assumptions, and a proposed repository structure. Verify current
+framework capabilities against official documentation where possible.
+Identify data availability and licensing risks before committing to
+architecture. Ask me any essential questions, then wait for my approval
+of the stack before scaffolding the project. Once approved, build
+incrementally with tests and clear acceptance criteria; do not attempt
+the entire app in one pass.
+
+Product vision
+
+A mobile-first competitive Pokémon Champions team builder combining
+manual team editing, deterministic competitive analysis and a
+conversational AI assistant. Initially target Champions doubles and
+Regulation M-D, with versioned support for future regulations. The app
+should be useful offline for manual building and analysis, with online
+AI and optional meta updates. Personal use first; public release is a
+possible later decision.
+
+Core screens
+
+-   Home: recent teams, quick create, AI assistant and regulation
+    updates.
+-   My Teams: create, duplicate, rename, delete, edit, import and export
+    six-member teams.
+-   Pokémon editor: species/form, held item, ability, nature, six
+    stat-point allocations, four moves, calculated stats, Mega Evolution
+    preview and legality feedback.
+-   AI assistant: chat with active team context; generate teams, suggest
+    replacements, optimise builds, explain matchups and propose changes
+    that can be reviewed and applied.
+-   Analysis: defensive type matrix, offensive coverage, speed tiers,
+    damage ranges, team weaknesses and synergy.
+-   Competitive meta: usage, common builds, tournament teams and
+    threats, with dates and source provenance.
+-   Pokédex: searchable species, forms, moves, items and abilities,
+    filtered by game version and regulation.
+
+Team builder requirements
+
+Support six Pokémon per team, selected regulation, battle format, notes
+and optional tags. Support multiple potential Mega Evolutions on a
+roster while enforcing the applicable in-battle Mega limit separately.
+Distinguish base and Mega forms, abilities, stats and typing. Filter
+legal options but allow imported invalid teams to be displayed with
+actionable errors. Enforce species/item clauses, stat budgets, move
+counts, form and ability restrictions according to the selected ruleset.
+Champions stat points have been discussed as 66 total and 32 per stat;
+verify these and exact stat formulas against current game data rather
+than hardcoding assumptions. Include copy/paste text and structured JSON
+import/export; support Showdown-style formats only where compatible,
+with explicit conversion of EVs versus Champions stat points.
+
+AI assistant
+
+Example requests: Build around Mega Heatran; replace Gengar with Mega
+Garchomp Z; improve my rain/Archaludon matchup; optimise speed
+investment; recommend a second Mega; suggest leads and four Pokémon
+against an opposing roster; fix illegal items or moves. The AI should
+receive the active team, regulation, game version and user preferences.
+Use an existing model API rather than training a model. Keep provider
+integration replaceable. Use structured outputs and tool/function
+calling. Never embed a provider API key in a distributed mobile client.
+Use a secure backend proxy, rate limits, budget caps, minimal logging
+and appropriate privacy controls. ChatGPT subscriptions do not include
+API usage.
+
+Suggested tools: GetTeam, GetPokemon, GetLegalMoves, GetLegalItems,
+GetMetaUsage, CalculateDamage, CalculateSpeed, AnalyseCoverage,
+ValidateTeam, ProposeTeamChanges. Return proposed edits as typed
+operations with stable IDs, rationale, assumptions, sources and
+validation status. Show before/after diffs, allow selective acceptance,
+validate again on application, and support undo. Do not silently modify
+saved teams. If data is missing, say so; never fabricate legality or
+damage calculations.
+
+Example workflow: user asks about Archaludon; retrieve active team and
+current common opponent builds; calculate relevant damage and speed
+benchmarks; propose changes; validate against selected regulation;
+display explanation and diff; user approves; save a new revision.
+
+Key principle: AI recommends; deterministic rules engine verifies.
+
+Architecture candidates (not decisions)
+
+Mobile UI -> local repository/cache and rules engine -> optional secure
+backend API -> AI provider and meta/data services. A local SQLite
+database or versioned bundled data may suffice initially. Consider
+PostgreSQL and cloud synchronisation only when justified. Candidate
+backend: ASP.NET Core Web API, EF Core, Azure Container Apps;
+alternative Node/TypeScript or serverless. Candidate CI: GitHub Actions.
+Authentication optional for local-only MVP; add if cloud sync or
+multi-user features require it. Use OpenAPI or shared typed contracts.
+Keep domain logic independent of UI and AI provider.
+
+Data model
+
+Use stable IDs, versioned records and source provenance. Suggested
+entities: Species, PokemonForm, BaseStats, Type, Move, Ability, Item,
+Nature, Learnset, GameVersion, Regulation, RegulationEligibility, Team,
+TeamMember, TeamMemberMove, StatAllocation, TeamRevision, MetaSnapshot
+and AIConversation. Store base and Mega forms separately and model
+evolution requirements. Version move effects, stats, abilities and
+eligibility by game/patch; distinguish unknown from illegal. Track
+source URL, retrieval date, effective version and import status. Use
+migrations and validated atomic data updates.
+
+Illustrative team member JSON (example only, not verified legal):
+
+    {"pokemonId":"garchomp","megaFormId":"garchomp-mega-z","itemId":"garchompite-z","abilityId":"rough-skin","nature":"modest","statPoints":{"hp":2,"attack":0,"defence":0,"specialAttack":32,"specialDefence":0,"speed":32},"moves":["dragon-pulse","earth-power","power-gem","protect"]}
+
+Data acquisition
+
+Candidate sources to investigate: official Pokémon Champions
+(https://champions.pokemon.com/), PokéAPI (https://pokeapi.co/), Pokémon
+Showdown (https://github.com/smogon/pokemon-showdown), Smogon damage
+calculator (https://github.com/smogon/damage-calc), Serebii
+(https://www.serebii.net/), Pikalytics (https://www.pikalytics.com/),
+Limitless VGC (https://limitlessvgc.com/). These are candidates, not
+verified Champions integrations. Confirm coverage, APIs, licenses, terms
+and automated access permissions. Do not assume Scarlet/Violet data
+applies to Champions. Prefer official regulation rules, maintain curated
+versioned overrides where necessary, and report incomplete coverage.
+Investigate artwork, sprites and trademark permissions before public
+distribution.
+
+Deterministic analysis
+
+Implement type effectiveness, immunities, ability and item modifiers,
+offensive coverage, exact stat calculations, speed comparisons (nature,
+Tailwind, weather, priority, Trick Room and boosts), and legality checks
+first. Later implement damage ranges with spread modifiers, weather,
+terrain, STAB, abilities, items, critical hits and game-specific
+rounding. Verify mechanics against known fixtures and reference
+implementations. Distinguish raw type charts from actual
+ability-dependent matchups. Meta data should show sample size, date,
+format and source. Do not present subjective team ratings as measured
+win probabilities.
+
+Later features
+
+Opponent team screenshot recognition, lead and bring-four planning,
+matchup notes, battle simulations, cloud synchronisation, usage trends,
+tournament imports and advanced spread optimisation. Respect tournament
+restrictions on external assistance during live play. Screenshot
+recognition should allow manual correction.
+
+Development roadmap
+
+1.  Data foundation: source audit, versioned schema, seed data,
+    regulation validation and tests (roughly 1–2 weeks).
+2.  Mobile team builder: local persistence, CRUD, Pokémon editor, stat
+    editor, import/export (2–3 weeks).
+3.  Analysis: type matrix, stats, speed tiers and weaknesses (1–2
+    weeks).
+4.  AI assistant: secure API integration, typed tool calls, structured
+    diffs, validation and undo (1–2 weeks).
+5.  Meta: permitted data ingestion, usage and tournament builds (2–3
+    weeks).
+6.  Advanced: damage engine, screenshot recognition and optional sync
+    (3–5 weeks or more). These are rough illustrative estimates, not
+    commitments; data availability may dominate effort.
+
+MVP acceptance criteria
+
+-   Create, edit, duplicate and save a six-member Champions doubles team
+    offline.
+-   Select a versioned regulation and identify illegal species, items,
+    abilities, moves and allocations.
+-   Calculate stats and type coverage using tested deterministic logic.
+-   Import/export teams without losing data.
+-   Ask AI to generate or modify a team using verified data; display a
+    validated diff and apply only after approval.
+-   Preserve existing teams and support undo; handle missing data and
+    network/API errors gracefully.
+-   No API secrets in mobile binaries; include tests for rules,
+    serialization and AI proposal validation.
+
+Costs and scope
+
+Local development tools and SQLite can be free. Hosting, hosted
+database, authentication and AI costs depend on stack and usage. Earlier
+illustrative NZD estimates were database $0–30/month, backend
+$0–40/month, optional domain $2–5/month equivalent, excluding AI. These
+are not current quotes. Estimate AI cost from actual model pricing,
+tokens and tool usage; add rate limits and spending controls. Start
+local-first to minimise cost and complexity.
+
+Possible names
+
+StratDex, BattleForge, TeamLab, MetaForge, Synergy, BattleMind,
+StratCore, Victory Lab. Availability and trademarks not checked.
+
+First deliverable requested from Claude
+
+A framework and architecture recommendation, decision matrix,
+data-source feasibility assessment, MVP scope, test strategy and staged
+implementation plan. Wait for stack approval before coding. Then start
+with a small validated data fixture and rules engine, not a full
+speculative Pokémon database.
