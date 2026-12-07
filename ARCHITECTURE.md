@@ -10,8 +10,10 @@ regenerated the same day via a build-time scraper covering 19 species'
 full movepools (314 moves, 38 abilities) in place of the original
 hand-curated 6-species subset. A minimal ability-effects data model
 (type-immunity only, covering Levitate/Flash Fire) then made the Analysis
-screen's defensive matrix partially ability-aware (56 tests passing:
-11 schemas, 16 data, 29 rules-engine).
+screen's defensive matrix partially ability-aware. The scraper was then
+run against the full ~254-species Reg M-D dex (up from 19), fixing three
+real parser bugs surfaced by that run along the way (520 moves, 208
+abilities; 56 tests still passing: 11 schemas, 16 data, 29 rules-engine).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -281,7 +283,7 @@ re-fetching the page directly, not just trusting a research-agent report.
 `move-not-in-learnset` error-severity issue here, which §11 reuses
 unchanged.
 
-## 11. Full-movepool learnsets via a scraper (implemented)
+## 11. Full-movepool learnsets via a scraper, 20-species batch (superseded by §13)
 
 §10's hand-curated subset undersold what was actually available: once
 Champions-specific data was confirmed real and fetchable, there was no
@@ -395,12 +397,97 @@ confirmed no `UnableToResolveError` and presence of the new symbols
 check of `expo-sqlite`'s separately-bundled web worker per this repo's
 known gotcha.
 
-## 13. Immediate next step
+## 13. Full ~254-species Reg M-D scrape (implemented)
 
-Not yet agreed — candidates: the full ~254-species Reg M-D scrape (§11's
-tracked backlog item — straightforward to run with the existing script,
-just a larger `SPECIES_SLUGS` list and more review time), Mega forms (once
-verified stats exist), extending the §12 ability-effects model to more
-abilities/mechanics as they become relevant, or starting the AI assistant
-(requires picking an HTTP framework for `apps/server` and an AI
-provider/SDK first, both still deliberately undecided per §5).
+§11's tracked backlog item: the 20-species batch replaced with the full
+Reg M-D legal dex, giving every seeded species its real Champions base
+stats, types, abilities, and movepool rather than a small subset. Fixture
+scale went from 19/20 species, 314 moves, 38 abilities to **254 species,
+520 unique moves, 208 unique abilities** (254/254 scraped successfully;
+`amoonguss` remains deliberately absent - confirmed to 404 on this dex
+both in the original batch and by its absence from the dex's own species
+index).
+
+**Getting the species list**: no file in this repo recorded the actual
+~254 slugs despite §11 citing that count, so this pass re-derived it
+directly rather than trusting memory - regex-extracted every
+`pokedex-champions/<slug>/` link from Serebii's dex index page
+(`https://www.serebii.net/pokedex-champions/`), the same way the scraper
+itself parses individual species pages. That produced exactly 254 after
+excluding 18 type-filter pages, a stray `stat/` sorting path, and fixing
+two slugs that need their literal apostrophe URL-encoded
+(`farfetch'd`/`sirfetch'd` - confirmed by a direct 404 without it, 200
+with it) despite `slugify()` stripping apostrophes from scraped *names*.
+Several low-evolution species (Bulbasaur, Sprigatito, Flabébé, ...) are
+genuinely absent from the index itself - not a scraping gap, just species
+this mode doesn't make usable. The exact list now lives in
+`scrapeChampionsDex.ts`'s `SPECIES_SLUGS`, so this doesn't need
+re-deriving next time.
+
+**Three real parser bugs found and fixed, not just more species run
+through the old code** - each confirmed by direct re-fetch before and
+after the fix, not assumed from the species count alone:
+
+- **Floette** has no `<a name="stats">`/`<a name="standardlevel">`
+  anchors at all - its one real stats/moves block sits directly between
+  "general" and "mega" instead (its page uses the Mega-comparison
+  template because it has a Mega Evolution in Champions, confirmed via
+  a `<a name="mega">` section reading "Mega Floette"). Fixed with a
+  fallback slice when those anchors are absent.
+- **Multi-form species' Type cell** (confirmed on Persian, Tauros,
+  Arcanine, Decidueye, Slowbro, and more - regional variants, Paldean
+  breeds, Hisuian forms) nests a row-per-form table instead of a flat
+  image list, and relying on the image's `class="typeimg"` attribute to
+  find the right one turned out unreliable - Serebii applies that class
+  inconsistently even within one page (Arcanine's own Fire-type image
+  lacks it while its Hisuian Rock-type image has it), which silently
+  produced wrong single types for at least 10 species before this was
+  caught (e.g. Arcanine as pure Rock instead of Fire, Typhlosion as pure
+  Ghost instead of Fire, Tauros as Fire/Water instead of Normal). Fixed
+  by scoping to the first complete `<td class="cen">...</td></tr>` after
+  the Type header - a non-greedy match that naturally stops at the first
+  form's own row closing tag for nested tables, and at the whole cell for
+  flat ones, verified directly against every case named above.
+- **Multi-form species' Abilities line** concatenates every form's
+  abilities into one string (confirmed on 15+ species - Persian:
+  "Limber - Technician - Unnerve (Persian) - Fur Coat - Technician -
+  Rattled (Alola Form)"; Lycanroc has 3 groups). The parenthetical label
+  marking each group's end is inconsistent (sometimes the species' own
+  name, sometimes a form name even for the first group), but every group
+  reliably ends with a literal `<i></i>` tag except when there's only one
+  group - fixed by truncating at the first occurrence of that tag. This
+  also fixed a **real bug already present in the previously-committed
+  19-species fixture**: Indeedee's abilities wrongly included "Own Tempo"
+  (the Female-only ability) alongside the Male form's three - caught by
+  re-deriving from scratch rather than assuming the old subset was clean.
+
+All three fixes are general (keyed off page structure, not a per-species
+list), so they apply automatically to any future re-scrape, not just this
+one. Verified before merging: every species has non-empty
+stats/types/moves/abilities, no duplicate `speciesId`s, no ability-id
+pointing to two different names, no move-id with inconsistent
+type/power/accuracy/PP/category across species, and spot-checked six
+well-known species' stats (Garchomp, Charizard, Dragonite, Metagross,
+Gengar, Snorlax) against known values - all exact matches. 56 tests still
+pass (11 schemas, 16 data, 29 rules-engine - unchanged, since these are
+fixture-scale generic checks, not per-species assertions), and the actual
+Metro bundle was re-verified per the standing `apps/mobile` process (fresh
+`expo start --web` fetch, no `UnableToResolveError`, new species names
+present in the bundle).
+
+`scripts/mergeScrapedBatch.ts` also gained a `KNOWN_ABILITY_EFFECTS`
+lookup so this full regeneration didn't silently wipe out §12's
+Levitate/Flash Fire `effects` data (every other scraped ability still
+regenerates with `effects: []`, as before) - confirmed present in the
+regenerated `abilities.ts` after merging.
+
+## 14. Immediate next step
+
+Not yet agreed — candidates: Mega forms (once verified stats exist),
+team import/export (brief-required JSON + copy/paste text with explicit
+EV-to-Stat-Point conversion, the one unfinished Phase 2 item), scraping
+Serebii's separate "Egg Moves" sub-pages (learnsets are still movepool-
+only, per §11), extending the §12 ability-effects model to more
+abilities/mechanics, or starting the AI assistant (requires picking an
+HTTP framework for `apps/server` and an AI provider/SDK first, both still
+deliberately undecided per §5).

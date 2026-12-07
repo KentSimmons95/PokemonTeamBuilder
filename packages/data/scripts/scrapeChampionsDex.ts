@@ -34,31 +34,276 @@ const OUTPUT_DIR = join(__dirname, "output");
 const REQUEST_DELAY_MS = 750;
 const USER_AGENT = "PokemonTeamBuilder-DataTool/0.1 (personal, non-commercial team-builder app)";
 
-// Small first batch per the staged rollout: the 6 already-seeded species
-// (to cross-validate the scraper against hand-verified data) plus 14 more
-// common, clearly-non-restricted species. The full ~254-species Reg M-D
-// legal dex is a tracked backlog item, not attempted here.
+// Full Reg M-D legal dex (§11's tracked backlog item, now done): every
+// species slug extracted directly from Serebii's Champions dex index page
+// (https://www.serebii.net/pokedex-champions/, regex-matched the same way
+// scrapeSpecies() parses individual pages - not hand-typed) - 254 entries,
+// matching ARCHITECTURE.md's independently-confirmed "~254" figure exactly.
+// "amoonguss" is deliberately absent - it 404s on this dex (confirmed both
+// in the original 20-species batch and by its absence from the index).
+// Two species needed their literal apostrophe preserved in the URL path
+// (confirmed by a direct 404 without it, 200 with it) even though
+// slugify() below strips apostrophes from scraped *names* - these two
+// array entries are the actual fetch-path slugs, not display names:
+// "farfetch'd" and "sirfetch'd". Several otherwise-expected low-evolution
+// species (e.g. Bulbasaur, Sprigatito) are genuinely absent from the index
+// itself, not a scraping gap - Serebii's Champions dex only lists species
+// actually usable in the mode, which excludes some lower evolution stages.
 const SPECIES_SLUGS = [
-  "heatran",
+  "abomasnow",
+  "absol",
+  "aegislash",
+  "aerodactyl",
+  "aggron",
+  "alakazam",
+  "alcremie",
+  "altaria",
+  "ampharos",
+  "annihilape",
+  "appletun",
+  "araquanid",
+  "arbok",
+  "arboliva",
+  "arcanine",
+  "archaludon",
+  "ariados",
+  "armarouge",
+  "aromatisse",
+  "audino",
+  "aurorus",
+  "avalugg",
+  "azumarill",
+  "banette",
+  "barbaracle",
+  "basculegion",
+  "bastiodon",
+  "baxcalibur",
+  "beartic",
+  "beedrill",
+  "bellibolt",
+  "blastoise",
+  "blaziken",
+  "camerupt",
+  "castform",
+  "ceruledge",
+  "chandelure",
+  "charizard",
+  "chesnaught",
+  "chimecho",
+  "cinderace",
+  "clawitzer",
+  "clefable",
+  "cobalion",
+  "cofagrigus",
+  "conkeldurr",
+  "corviknight",
+  "crabominable",
+  "cryogonal",
+  "decidueye",
+  "dedenne",
+  "delphox",
+  "diggersby",
+  "ditto",
+  "dondozo",
+  "dragalge",
+  "dragapult",
+  "dragonite",
+  "drampa",
+  "eelektross",
+  "emboar",
+  "emolga",
+  "empoleon",
+  "espathra",
+  "espeon",
+  "excadrill",
+  "falinks",
+  "farfetch'd",
+  "farigiraf",
+  "feraligatr",
+  "flamigo",
+  "flapple",
+  "flareon",
+  "floette",
+  "florges",
+  "flygon",
+  "forretress",
+  "froslass",
+  "furfrou",
+  "gallade",
+  "garbodor",
   "garchomp",
+  "gardevoir",
+  "garganacl",
+  "gengar",
+  "gholdengo",
+  "glaceon",
+  "glalie",
+  "glimmora",
+  "gliscor",
+  "gogoat",
+  "golisopod",
+  "golurk",
+  "goodra",
+  "gourgeist",
+  "grafaiai",
+  "grapploct",
+  "greninja",
+  "grimmsnarl",
+  "grumpig",
+  "gyarados",
+  "hatterene",
+  "hawlucha",
+  "heatran",
+  "heliolisk",
+  "heracross",
+  "hippowdon",
+  "houndoom",
+  "houndstone",
+  "hydrapple",
+  "hydreigon",
+  "incineroar",
+  "indeedee",
+  "infernape",
+  "inteleon",
+  "jolteon",
+  "kangaskhan",
+  "kecleon",
+  "kingambit",
+  "kleavor",
+  "klefki",
+  "kommo-o",
+  "krookodile",
   "latias",
   "latios",
-  "dondozo",
-  "tatsugiri",
-  "incineroar",
-  "rillaboom",
-  "amoonguss",
-  "grimmsnarl",
-  "indeedee",
-  "gholdengo",
-  "dragapult",
-  "torkoal",
-  "whimsicott",
-  "volcarona",
+  "leafeon",
+  "liepard",
+  "lopunny",
+  "lucario",
+  "luxray",
+  "lycanroc",
+  "mabosstiff",
+  "machamp",
+  "malamar",
+  "mamoswine",
+  "manectric",
+  "maushold",
+  "mawile",
+  "medicham",
+  "meganium",
+  "meowscarada",
+  "meowstic",
+  "metagross",
+  "milotic",
+  "mimikyu",
+  "morpeko",
+  "mr.mime",
+  "mr.rime",
+  "mudsdale",
+  "musharna",
+  "ninetales",
+  "noivern",
+  "oranguru",
+  "orthworm",
+  "overqwil",
   "palafin",
-  "kingambit",
-  "annihilape",
+  "pangoro",
+  "passimian",
+  "pawmot",
   "pelipper",
+  "perrserker",
+  "persian",
+  "pidgeot",
+  "pikachu",
+  "pincurchin",
+  "pinsir",
+  "politoed",
+  "polteageist",
+  "porygon-z",
+  "primarina",
+  "pyroar",
+  "quaquaval",
+  "qwilfish",
+  "raichu",
+  "rampardos",
+  "regice",
+  "regidrago",
+  "regieleki",
+  "regigigas",
+  "regirock",
+  "registeel",
+  "reuniclus",
+  "rhyperior",
+  "rillaboom",
+  "roserade",
+  "rotom",
+  "runerigus",
+  "sableye",
+  "salamence",
+  "salazzle",
+  "samurott",
+  "sandaconda",
+  "sceptile",
+  "scizor",
+  "scolipede",
+  "scovillain",
+  "scrafty",
+  "serperior",
+  "seviper",
+  "sharpedo",
+  "simipour",
+  "simisage",
+  "simisear",
+  "sinistcha",
+  "sirfetch'd",
+  "skarmory",
+  "skeledirge",
+  "slowbro",
+  "slowking",
+  "slurpuff",
+  "sneasler",
+  "snorlax",
+  "spiritomb",
+  "squawkabilly",
+  "staraptor",
+  "starmie",
+  "steelix",
+  "stunfisk",
+  "swalot",
+  "swampert",
+  "sylveon",
+  "talonflame",
+  "tatsugiri",
+  "tauros",
+  "terrakion",
+  "thievul",
+  "tinkaton",
+  "torkoal",
+  "torterra",
+  "toucannon",
+  "toxapex",
+  "toxicroak",
+  "toxtricity",
+  "trevenant",
+  "tsareena",
+  "typhlosion",
+  "tyranitar",
+  "tyrantrum",
+  "umbreon",
+  "vanilluxe",
+  "vaporeon",
+  "venusaur",
+  "victreebel",
+  "vileplume",
+  "virizion",
+  "vivillon",
+  "volcarona",
+  "watchog",
+  "weavile",
+  "whimsicott",
+  "wigglytuff",
+  "wyrdeer",
+  "zangoose",
+  "zoroark",
 ];
 
 interface ScrapedMove {
@@ -148,19 +393,65 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
   const dexMatch = /<b>National<\/b>:\s*<\/td>\s*<td>#(\d+)<\/td>/.exec(generalSection);
   const dexNumber = dexMatch?.[1] ? Number.parseInt(dexMatch[1], 10) : 0;
 
-  const types = [...generalSection.matchAll(/alt="([A-Za-z]+)-type"\s+class="typeimg"/g)].map((m) =>
+  // The Type table cell (the one right after Name/Other Names/No./Gender
+  // Ratio) has two possible layouts: a single-form species puts its type
+  // image(s) directly in the cell (e.g. Heatran: Fire + Steel), while a
+  // multi-form species (regional variant, breed, etc. - confirmed for
+  // Persian, Tauros, Arcanine, Decidueye, Slowbro and more) nests a
+  // row-per-form table inside it instead, with the base/default form
+  // always listed first. Relying on `class="typeimg"` to tell these
+  // apart turned out unreliable - Serebii applies it inconsistently
+  // within multi-form tables (e.g. Arcanine's Fire-type image lacks it
+  // while its Hisuian Rock-type image has it, which would silently pick
+  // the wrong single type). Scoping to the first complete `<td
+  // class="cen">...</td></tr>` instead sidesteps that: for the simple
+  // case this is the whole cell; for the nested-table case the
+  // non-greedy match stops at the first row's own `</td></tr>` before
+  // reaching any later form's row, isolating exactly the base form either
+  // way - verified directly against all cases named above.
+  const typeCellMatch = /<td class="cen">([\s\S]*?)<\/td>\s*<\/tr>/.exec(generalSection);
+  const types = [...(typeCellMatch?.[1] ?? "").matchAll(/alt="([A-Za-z]+)-type"/gi)].map((m) =>
     m[1]!.toLowerCase(),
   );
 
   const abilitiesMatch = /class="fooleft"[^>]*><b>Abilities<\/b>:(.*?)<\/td>/s.exec(html);
-  const abilities = abilitiesMatch?.[1]
-    ? [...abilitiesMatch[1].matchAll(/<a href="\/abilitydex\/[^"]*"><b>([^<]+)<\/b><\/a>/g)].map((m) => {
-        const abilityName = m[1]!.trim();
-        return { id: slugify(abilityName), name: abilityName };
-      })
-    : [];
+  // Same regional/alt-form contamination as the types fallback above, and
+  // widespread (15+ species in a full-dex scrape, not just Persian):
+  // multi-form species' single Abilities line concatenates every form's
+  // abilities, e.g. Persian: "Limber - Technician - Unnerve <i></i>
+  // (Persian) - Fur Coat - Technician - Rattled (Alola Form)", or
+  // Lycanroc (3 forms): "Keen Eye - Sand Rush - Steadfast <i></i> (Midday
+  // Form) - Keen Eye - Vital Spirit - No Guard <i></i> (Midnight Form) -
+  // Tough Claws (Dusk Form)". The parenthetical label is inconsistent
+  // (sometimes the species' own name, sometimes a form name even for the
+  // first/base group), but every group - including the last - reliably
+  // ends with a literal "<i></i>" tag except when there's only one group.
+  // Truncate at the first "<i></i>" so only the first (base) form's
+  // abilities are kept; species with just one form never contain this tag
+  // at all (confirmed directly), so they're returned unchanged.
+  const firstFormBoundary = abilitiesMatch?.[1]?.indexOf("<i></i>") ?? -1;
+  const baseFormAbilitiesText = abilitiesMatch?.[1]
+    ? firstFormBoundary === -1
+      ? abilitiesMatch[1]
+      : abilitiesMatch[1].slice(0, firstFormBoundary)
+    : "";
+  const abilities = [...baseFormAbilitiesText.matchAll(/<a href="\/abilitydex\/[^"]*"><b>([^<]+)<\/b><\/a>/g)].map(
+    (m) => {
+      const abilityName = m[1]!.trim();
+      return { id: slugify(abilityName), name: abilityName };
+    },
+  );
 
-  const statsSection = sliceSection(html, '<a name="stats">', null);
+  // Floette's page (and possibly others with a cosmetic-variant sprite,
+  // e.g. an "Eternal"-style flower form) has no `<a name="stats">` anchor
+  // at all - its one real base-stats table sits directly between
+  // "general" and "mega" instead, confirmed by direct fetch. Fall back to
+  // that range so a species' own stats aren't confused with its Mega's
+  // (which appears later in the same page, after the "mega" anchor).
+  const hasStatsAnchor = html.includes('<a name="stats">');
+  const statsSection = hasStatsAnchor
+    ? sliceSection(html, '<a name="stats">', null)
+    : sliceSection(html, '<a name="general">', '<a name="mega">');
   const statsMatch =
     /Base Stats - Total: \d+<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>/.exec(
       statsSection,
@@ -178,7 +469,14 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
     speed: Number.parseInt(speedS ?? "0", 10),
   };
 
-  const movesSection = sliceSection(html, '<a name="standardlevel">', '<a name="stats"');
+  // Same fallback as the stats section above - these pages have no
+  // "standardlevel" anchor either, with the move table instead directly
+  // under "attacks" (titled for the cosmetic variant, but mechanically
+  // the species' normal movepool - confirmed by direct fetch).
+  const hasStandardLevelAnchor = html.includes('<a name="standardlevel">');
+  const movesSection = hasStandardLevelAnchor
+    ? sliceSection(html, '<a name="standardlevel">', '<a name="stats"')
+    : sliceSection(html, '<a name="attacks">', '<a name="mega">');
   const moveRegex =
     /<td rowspan="2" class="fooinfo"><a href="[^"]*">([^<]+)<\/a><\/td>\s*<td class="cen"><img[^>]*alt="[^"]*-\s*([A-Za-z]+)-type"[^>]*><\/td>\s*<td class="cen"><img[^>]*alt="[^"]*:\s*(\w+)\s*Move"[^>]*><\/td>\s*<td class="cen">([^<]*)<\/td>\s*<td class="cen">([^<]*)<\/td>\s*<td class="cen">([^<]*)<\/td>/g;
   const moves: ScrapedMove[] = [...movesSection.matchAll(moveRegex)].map((m) => {

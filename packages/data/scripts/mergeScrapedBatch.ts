@@ -153,17 +153,30 @@ export function unverifiedBaseStatsSource(`,
   await writeFile(join(FIXTURES_DIR, "pokemonForms.ts"), formsContent, "utf-8");
 
   // --- abilities.ts ---
+  // This regenerates the whole file from the scrape, which would otherwise
+  // silently wipe out the AbilityEffect data modeled by hand (see
+  // ARCHITECTURE.md's ability-effects milestone) - every scraped ability
+  // only has a name, not a mechanic. Re-apply the known effects here so a
+  // full-dex re-scrape doesn't regress them.
+  const KNOWN_ABILITY_EFFECTS: Record<string, string> = {
+    levitate: `[{ kind: "type-immunity", type: "ground" }]`,
+    "flash-fire": `[{ kind: "type-immunity", type: "fire" }]`,
+  };
   const abilityLines = [...abilitiesById.entries()]
-    .map(
-      ([id, name]) =>
-        `  { id: ${tsString(id)}, name: ${tsString(name)}, provenance: SCRAPE_SOURCE },`,
-    )
+    .map(([id, name]) => {
+      const effects = KNOWN_ABILITY_EFFECTS[id];
+      const provenance = effects ? "ABILITY_EFFECT_SOURCE" : "SCRAPE_SOURCE";
+      return `  { id: ${tsString(id)}, name: ${tsString(name)}, effects: ${effects ?? "[]"}, provenance: ${provenance} },`;
+    })
     .join("\n");
   const abilitiesContent =
     `import type { Ability } from "@pokemon-champions/schemas";\n` +
-    `import { scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
+    `import { ABILITY_EFFECT_SOURCE, scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
     `// Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from\n` +
-    `// Serebii's Champions dex alongside the species that carry them.\n` +
+    `// Serebii's Champions dex alongside the species that carry them. effects is\n` +
+    `// [] (not modeled) for everything except levitate/flash-fire - see\n` +
+    `// ARCHITECTURE.md's ability-effects milestone; KNOWN_ABILITY_EFFECTS in\n` +
+    `// scripts/mergeScrapedBatch.ts re-applies those two across re-scrapes.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const ABILITY_FIXTURE: Ability[] = [\n${abilityLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "abilities.ts"), abilitiesContent, "utf-8");
