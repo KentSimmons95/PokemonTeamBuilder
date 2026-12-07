@@ -68,8 +68,11 @@ don't regress them:
 
 Surface these when relevant — don't silently resolve them:
 
-- Mega forms are not seeded in `packages/data` (no verifiable stat deltas
-  found). The mobile form picker already notes this to the user.
+- Mega forms are seeded for 80 of 254 species (85 Mega forms total, 5
+  species have two variants) - see ARCHITECTURE.md §18. 75 of those 80
+  have a real Mega Stone item; the 5 two-variant species (Raichu,
+  Charizard, Garchomp, Absol, Lucario) don't yet, since no source checked
+  so far states which stone name maps to which variant.
 - All 254 Regulation M-D-legal species are seeded (scraped from Serebii's
   Champions dex via `packages/data/scripts/scrapeChampionsDex.ts` +
   `mergeScrapedBatch.ts`; ARCHITECTURE.md §13). Each species' `Learnset` is

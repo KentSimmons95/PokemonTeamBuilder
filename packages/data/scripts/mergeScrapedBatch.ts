@@ -28,6 +28,23 @@ interface ScrapedMove {
   pp: number;
 }
 
+interface ScrapedBaseStats {
+  hp: number;
+  attack: number;
+  defense: number;
+  specialAttack: number;
+  specialDefense: number;
+  speed: number;
+}
+
+interface ScrapedMega {
+  name: string;
+  formIdSuffix: string;
+  types: string[];
+  abilities: Array<{ id: string; name: string }>;
+  baseStats: ScrapedBaseStats;
+}
+
 interface ScrapedSpecies {
   slug: string;
   sourceUrl: string;
@@ -36,15 +53,9 @@ interface ScrapedSpecies {
   dexNumber: number;
   types: string[];
   abilities: Array<{ id: string; name: string }>;
-  baseStats: {
-    hp: number;
-    attack: number;
-    defense: number;
-    specialAttack: number;
-    specialDefense: number;
-    speed: number;
-  };
+  baseStats: ScrapedBaseStats;
   moves: ScrapedMove[];
+  megas: ScrapedMega[];
 }
 
 function tsString(value: string): string {
@@ -67,6 +78,11 @@ async function main() {
     }
     for (const ability of s.abilities) {
       if (!abilitiesById.has(ability.id)) abilitiesById.set(ability.id, ability.name);
+    }
+    for (const mega of s.megas) {
+      for (const ability of mega.abilities) {
+        if (!abilitiesById.has(ability.id)) abilitiesById.set(ability.id, ability.name);
+      }
     }
   }
 
@@ -127,11 +143,12 @@ export function unverifiedBaseStatsSource(`,
 
   // --- pokemonForms.ts ---
   const formLines = species
-    .map((s) => {
+    .flatMap((s) => {
+      const baseFormId = `${s.speciesId}-base`;
       const abilityIds = [...new Set(s.abilities.map((a) => a.id))];
-      return (
+      const baseLine =
         `  {\n` +
-        `    id: ${tsString(`${s.speciesId}-base`)},\n` +
+        `    id: ${tsString(baseFormId)},\n` +
         `    speciesId: ${tsString(s.speciesId)},\n` +
         `    name: ${tsString(s.name)},\n` +
         `    isMega: false,\n` +
@@ -140,15 +157,34 @@ export function unverifiedBaseStatsSource(`,
         `    baseStats: ${JSON.stringify(s.baseStats)},\n` +
         `    abilityIds: ${tsStringArray(abilityIds)},\n` +
         `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
-        `  },`
-      );
+        `  },`;
+      const megaLines = s.megas.map((mega) => {
+        const megaAbilityIds = [...new Set(mega.abilities.map((a) => a.id))];
+        return (
+          `  {\n` +
+          `    id: ${tsString(`${s.speciesId}${mega.formIdSuffix}`)},\n` +
+          `    speciesId: ${tsString(s.speciesId)},\n` +
+          `    name: ${tsString(mega.name)},\n` +
+          `    isMega: true,\n` +
+          `    baseFormId: ${tsString(baseFormId)},\n` +
+          `    types: ${tsStringArray(mega.types)} as PokemonForm["types"],\n` +
+          `    baseStats: ${JSON.stringify(mega.baseStats)},\n` +
+          `    abilityIds: ${tsStringArray(megaAbilityIds)},\n` +
+          `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
+          `  },`
+        );
+      });
+      return [baseLine, ...megaLines];
     })
     .join("\n");
   const formsContent =
     `import type { PokemonForm } from "@pokemon-champions/schemas";\n` +
     `import { scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
-    `// Base forms only - Mega forms are deliberately not seeded yet (see\n` +
-    `// ARCHITECTURE.md). Scraped from Serebii's Champions dex.\n` +
+    `// Scraped from Serebii's Champions dex. Base forms plus, for species that\n` +
+    `// have one, their Mega form(s) - a species can have more than one (Raichu\n` +
+    `// X/Y, Charizard X/Y, Garchomp/Garchomp Z, Absol/Absol Z, ...), each its own\n` +
+    `// entry with the same speciesId and baseFormId pointing at that species'\n` +
+    `// "-base" form. See ARCHITECTURE.md for what was checked when this was added.\n` +
     `export const POKEMON_FORM_FIXTURE: PokemonForm[] = [\n${formLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "pokemonForms.ts"), formsContent, "utf-8");
 
@@ -206,24 +242,37 @@ export function unverifiedBaseStatsSource(`,
   await writeFile(join(FIXTURES_DIR, "moves.ts"), movesContent, "utf-8");
 
   // --- learnsets.ts ---
+  // Mega forms get the same moveIds as their base form (keyed under the
+  // Mega form's own id) - Mega Evolution happens mid-battle from whatever
+  // moves the Pokemon already knows, it doesn't grant or remove any, so
+  // there is no separate "Mega movepool" to scrape.
   const learnsetLines = species
-    .map(
-      (s) =>
+    .flatMap((s) => {
+      const baseLine =
         `  {\n` +
         `    formId: ${tsString(`${s.speciesId}-base`)},\n` +
         `    moveIds: ${tsStringArray(s.moves.map((m) => m.id))},\n` +
         `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
-        `  },`,
-    )
+        `  },`;
+      const megaLines = s.megas.map(
+        (mega) =>
+          `  {\n` +
+          `    formId: ${tsString(`${s.speciesId}${mega.formIdSuffix}`)},\n` +
+          `    moveIds: ${tsStringArray(s.moves.map((m) => m.id))},\n` +
+          `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
+          `  },`,
+      );
+      return [baseLine, ...megaLines];
+    })
     .join("\n");
   const learnsetsContent =
     `import type { Learnset } from "@pokemon-champions/schemas";\n` +
     `import { scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
-    `// One record per seeded base form, scraped directly from Serebii's Champions\n` +
-    `// dex "Standard Moves" table - the species' full listed learnset at retrieval\n` +
-    `// time, not a hand-picked subset. Still possibly non-exhaustive: Serebii's\n` +
-    `// separate "Egg Moves" sub-pages were not scraped this pass (see\n` +
-    `// ARCHITECTURE.md backlog item for the full ~254-species run).\n` +
+    `// One record per seeded form (base and Mega), scraped directly from\n` +
+    `// Serebii's Champions dex "Standard Moves" table - the species' full listed\n` +
+    `// learnset at retrieval time, not a hand-picked subset. Mega forms reuse\n` +
+    `// their base form's moveIds (see mergeScrapedBatch.ts). Still possibly\n` +
+    `// non-exhaustive: Serebii's separate "Egg Moves" sub-pages were not scraped.\n` +
     `export const LEARNSET_FIXTURE: Learnset[] = [\n${learnsetLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "learnsets.ts"), learnsetsContent, "utf-8");
 

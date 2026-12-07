@@ -28,8 +28,23 @@ function indexBy<T>(records: T[], key: (record: T) => string): Record<string, T>
 const indexById = <T extends { id: string }>(records: T[]) => indexBy(records, (r) => r.id);
 
 export const FORMS = POKEMON_FORM_FIXTURE;
+export const SPECIES: Species[] = [...SPECIES_FIXTURE].sort((a, b) => a.name.localeCompare(b.name));
 export const SPECIES_BY_ID: Record<string, Species> = indexById(SPECIES_FIXTURE);
 export const FORMS_BY_ID: Record<string, PokemonForm> = indexById(POKEMON_FORM_FIXTURE);
+
+// Forms for one species, base form(s) first then Mega(s) — lets the editor
+// offer a form picker scoped to the species the user already chose, instead
+// of the flat 254-entry list used to pick the species itself.
+export const FORMS_BY_SPECIES_ID: Record<string, PokemonForm[]> = (() => {
+  const grouped: Record<string, PokemonForm[]> = {};
+  for (const form of POKEMON_FORM_FIXTURE) {
+    (grouped[form.speciesId] ??= []).push(form);
+  }
+  for (const forms of Object.values(grouped)) {
+    forms.sort((a, b) => Number(a.isMega) - Number(b.isMega));
+  }
+  return grouped;
+})();
 export const ABILITIES_BY_ID: Record<string, Ability> = indexById(ABILITY_FIXTURE);
 export const ITEMS_BY_ID: Record<string, Item> = indexById(ITEM_FIXTURE);
 export const MOVES_BY_ID: Record<string, Move> = indexById(MOVE_FIXTURE);

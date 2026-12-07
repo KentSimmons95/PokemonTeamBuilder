@@ -136,6 +136,37 @@ export const ABILITY_EFFECT_SOURCE: SourceProvenance = {
 };
 
 /**
+ * Stat Alignment (Champions' renamed Natures) proper names, previously left
+ * as descriptive placeholders ("+Attack / -Sp. Atk") because this hadn't
+ * been checked. Checked this session: searched and directly fetched four
+ * Champions-specific pages. Two (thegamer.com's "Complete Guide To Stat
+ * Alignment" and pikammo.fr's "Pokemon Champions Natures - All 25 natures")
+ * independently and explicitly state Champions kept the mainline 25 nature
+ * names/effects unchanged, just renamed. One (champsdex.com's natures guide)
+ * claims Champions trimmed to 21 by removing Hardy/Docile/Bashful/Quirky and
+ * repurposing Serious as an Attack/Attack self-cancelling neutral - but this
+ * conflicts with pikammo.fr's own page *title* ("All 25 natures"), making it
+ * the outlier against two independent sources, not corroborated. Went with
+ * the standard 25-nature mainline table (names + stat pairs unchanged) on
+ * that basis. No official champions.pokemon.com page was found either way,
+ * so - like TYPE_CHART_SOURCE/ABILITY_EFFECT_SOURCE - this is corroborated-
+ * but-not-primary-sourced, with one explicitly-noted conflicting source.
+ */
+export const STAT_ALIGNMENT_SOURCE: SourceProvenance = {
+  sourceUrl: "https://www.thegamer.com/pokemon-champions-complete-guide-to-stat-alignment/",
+  retrievedAt: RETRIEVED_AT,
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "All 25 mainline nature names and +10%/-10% stat pairs carry over " +
+    "unchanged as Champions' 'Stat Alignment' naming, per thegamer.com and " +
+    "pikammo.fr (titled 'All 25 natures'). champsdex.com's natures guide " +
+    "claims a trimmed 21-alignment system instead (removing Hardy/Docile/" +
+    "Bashful/Quirky, repurposing Serious as neutral) - noted as a " +
+    "conflicting, uncorroborated outlier rather than silently ignored.",
+};
+
+/**
  * Base stats below were NOT independently re-verified against an official
  * Champions source this session - they reflect this project's general
  * knowledge of these species' long-established base stats. Per the brief's

@@ -17,7 +17,7 @@ function member(overrides: Partial<TeamMember>): TeamMember {
     formId: "heatran-base",
     itemId: null,
     abilityId: "flash-fire",
-    statAlignmentId: "neutral",
+    statAlignmentId: "hardy",
     statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
     moveIds: ["protect"],
     ...overrides,

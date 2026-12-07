@@ -32,7 +32,7 @@ function buildDefaultMembers(): TeamMember[] {
       formId,
       itemId: overrides?.itemId ?? null,
       abilityId: form.abilityIds[0],
-      statAlignmentId: "neutral",
+      statAlignmentId: "hardy",
       statAllocation: {
         hp: 0,
         attack: 0,

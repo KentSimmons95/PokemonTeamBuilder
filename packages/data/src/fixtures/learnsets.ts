@@ -1,12 +1,11 @@
 import type { Learnset } from "@pokemon-champions/schemas";
 import { scrapedChampionsDexSource } from "./provenanceSources.js";
 
-// One record per seeded base form (all 254 Reg M-D legal species, per
-// ARCHITECTURE.md), scraped directly from Serebii's Champions dex "Standard
-// Moves" table - each species' full listed learnset at retrieval time, not a
-// hand-picked subset. Still possibly non-exhaustive: Serebii's separate "Egg
-// Moves" sub-pages were not scraped - a still-open gap, independent of
-// species count.
+// One record per seeded form (base and Mega), scraped directly from
+// Serebii's Champions dex "Standard Moves" table - the species' full listed
+// learnset at retrieval time, not a hand-picked subset. Mega forms reuse
+// their base form's moveIds (see mergeScrapedBatch.ts). Still possibly
+// non-exhaustive: Serebii's separate "Egg Moves" sub-pages were not scraped.
 export const LEARNSET_FIXTURE: Learnset[] = [
   {
     formId: "abomasnow-base",
@@ -14,7 +13,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/abomasnow/"),
   },
   {
+    formId: "abomasnow-mega",
+    moveIds: ["aurora-veil", "avalanche", "blizzard", "body-press", "body-slam", "brick-break", "bulldoze", "bullet-seed", "chilling-water", "curse", "double-edge", "earth-power", "earthquake", "endure", "energy-ball", "facade", "fling", "focus-blast", "focus-punch", "frost-breath", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "growth", "hard-press", "helping-hand", "hyper-beam", "ice-beam", "ice-hammer", "ice-punch", "ice-shard", "ice-spinner", "icicle-spear", "icy-wind", "ingrain", "iron-tail", "leaf-storm", "leech-seed", "low-kick", "mega-kick", "mud-slap", "outrage", "protect", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "scary-face", "seed-bomb", "shadow-ball", "sheer-cold", "sleep-talk", "snore", "snowscape", "solar-beam", "stomping-tantrum", "substitute", "swagger", "swords-dance", "trailblaze", "water-pulse", "weather-ball", "wood-hammer"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/abomasnow/"),
+  },
+  {
     formId: "absol-base",
+    moveIds: ["aerial-ace", "air-slash", "assurance", "attract", "baton-pass", "bite", "blizzard", "body-slam", "bounce", "brutal-swing", "calm-mind", "close-combat", "confuse-ray", "curse", "dark-pulse", "detect", "double-team", "double-edge", "endure", "facade", "feint", "fire-blast", "flamethrower", "focus-energy", "foul-play", "future-sight", "giga-impact", "hex", "hyper-beam", "ice-beam", "icy-wind", "iron-tail", "knock-off", "mean-look", "megahorn", "night-slash", "payback", "perish-song", "phantom-force", "play-rough", "protect", "psych-up", "psycho-cut", "quick-attack", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "shadow-ball", "shadow-claw", "shadow-sneak", "slash", "sleep-talk", "snarl", "snore", "stone-edge", "substitute", "sucker-punch", "sunny-day", "superpower", "swords-dance", "taunt", "thief", "throat-chop", "thunder", "thunder-wave", "thunderbolt", "trailblaze", "will-o-wisp", "x-scissor", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/absol/"),
+  },
+  {
+    formId: "absol-mega",
+    moveIds: ["aerial-ace", "air-slash", "assurance", "attract", "baton-pass", "bite", "blizzard", "body-slam", "bounce", "brutal-swing", "calm-mind", "close-combat", "confuse-ray", "curse", "dark-pulse", "detect", "double-team", "double-edge", "endure", "facade", "feint", "fire-blast", "flamethrower", "focus-energy", "foul-play", "future-sight", "giga-impact", "hex", "hyper-beam", "ice-beam", "icy-wind", "iron-tail", "knock-off", "mean-look", "megahorn", "night-slash", "payback", "perish-song", "phantom-force", "play-rough", "protect", "psych-up", "psycho-cut", "quick-attack", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "shadow-ball", "shadow-claw", "shadow-sneak", "slash", "sleep-talk", "snarl", "snore", "stone-edge", "substitute", "sucker-punch", "sunny-day", "superpower", "swords-dance", "taunt", "thief", "throat-chop", "thunder", "thunder-wave", "thunderbolt", "trailblaze", "will-o-wisp", "x-scissor", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/absol/"),
+  },
+  {
+    formId: "absol-mega-z",
     moveIds: ["aerial-ace", "air-slash", "assurance", "attract", "baton-pass", "bite", "blizzard", "body-slam", "bounce", "brutal-swing", "calm-mind", "close-combat", "confuse-ray", "curse", "dark-pulse", "detect", "double-team", "double-edge", "endure", "facade", "feint", "fire-blast", "flamethrower", "focus-energy", "foul-play", "future-sight", "giga-impact", "hex", "hyper-beam", "ice-beam", "icy-wind", "iron-tail", "knock-off", "mean-look", "megahorn", "night-slash", "payback", "perish-song", "phantom-force", "play-rough", "protect", "psych-up", "psycho-cut", "quick-attack", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "shadow-ball", "shadow-claw", "shadow-sneak", "slash", "sleep-talk", "snarl", "snore", "stone-edge", "substitute", "sucker-punch", "sunny-day", "superpower", "swords-dance", "taunt", "thief", "throat-chop", "thunder", "thunder-wave", "thunderbolt", "trailblaze", "will-o-wisp", "x-scissor", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/absol/"),
   },
@@ -29,12 +43,27 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/aerodactyl/"),
   },
   {
+    formId: "aerodactyl-mega",
+    moveIds: ["aerial-ace", "agility", "ancient-power", "assurance", "attract", "bite", "brutal-swing", "bulldoze", "crunch", "curse", "dragon-claw", "dragon-dance", "dragon-pulse", "dual-wingbeat", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "flamethrower", "fly", "giga-impact", "heat-wave", "hurricane", "hyper-beam", "ice-fang", "iron-head", "iron-tail", "meteor-beam", "payback", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "rock-blast", "rock-slide", "rock-tomb", "roost", "round", "sandstorm", "scary-face", "sky-attack", "sleep-talk", "snore", "stealth-rock", "steel-wing", "stone-edge", "substitute", "sunny-day", "swagger", "tailwind", "taunt", "thief", "thunder-fang", "whirlwind", "wide-guard"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/aerodactyl/"),
+  },
+  {
     formId: "aggron-base",
     moveIds: ["ancient-power", "attract", "avalanche", "blizzard", "body-press", "body-slam", "brick-break", "brutal-swing", "bulldoze", "crunch", "curse", "dark-pulse", "dig", "double-edge", "dragon-claw", "dragon-pulse", "dragon-rush", "earth-power", "earthquake", "endeavor", "endure", "facade", "fire-blast", "fire-punch", "flamethrower", "flash-cannon", "fling", "focus-blast", "giga-impact", "head-smash", "heavy-slam", "high-horsepower", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "iron-defense", "iron-head", "iron-tail", "low-kick", "mega-kick", "metal-burst", "metal-sound", "meteor-beam", "mud-slap", "outrage", "payback", "protect", "rain-dance", "rest", "reversal", "roar", "rock-blast", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "screech", "shadow-claw", "sleep-talk", "smart-strike", "snore", "solar-beam", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "surf", "swagger", "taunt", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "uproar", "whirlpool"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/aggron/"),
   },
   {
+    formId: "aggron-mega",
+    moveIds: ["ancient-power", "attract", "avalanche", "blizzard", "body-press", "body-slam", "brick-break", "brutal-swing", "bulldoze", "crunch", "curse", "dark-pulse", "dig", "double-edge", "dragon-claw", "dragon-pulse", "dragon-rush", "earth-power", "earthquake", "endeavor", "endure", "facade", "fire-blast", "fire-punch", "flamethrower", "flash-cannon", "fling", "focus-blast", "giga-impact", "head-smash", "heavy-slam", "high-horsepower", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "iron-defense", "iron-head", "iron-tail", "low-kick", "mega-kick", "metal-burst", "metal-sound", "meteor-beam", "mud-slap", "outrage", "payback", "protect", "rain-dance", "rest", "reversal", "roar", "rock-blast", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "screech", "shadow-claw", "sleep-talk", "smart-strike", "snore", "solar-beam", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "surf", "swagger", "taunt", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "uproar", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/aggron/"),
+  },
+  {
     formId: "alakazam-base",
+    moveIds: ["ally-switch", "attract", "body-slam", "calm-mind", "dazzling-gleam", "disable", "double-team", "drain-punch", "encore", "endure", "energy-ball", "expanding-force", "facade", "fire-punch", "fling", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "guard-split", "guard-swap", "hyper-beam", "ice-punch", "imprison", "iron-tail", "light-screen", "magic-room", "mega-kick", "nasty-plot", "power-swap", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "rain-dance", "recover", "reflect", "rest", "role-play", "round", "safeguard", "shadow-ball", "skill-swap", "sleep-talk", "snore", "speed-swap", "stored-power", "substitute", "sunny-day", "taunt", "thief", "thunder-punch", "thunder-wave", "tri-attack", "trick", "trick-room", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/alakazam/"),
+  },
+  {
+    formId: "alakazam-mega",
     moveIds: ["ally-switch", "attract", "body-slam", "calm-mind", "dazzling-gleam", "disable", "double-team", "drain-punch", "encore", "endure", "energy-ball", "expanding-force", "facade", "fire-punch", "fling", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "guard-split", "guard-swap", "hyper-beam", "ice-punch", "imprison", "iron-tail", "light-screen", "magic-room", "mega-kick", "nasty-plot", "power-swap", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "rain-dance", "recover", "reflect", "rest", "role-play", "round", "safeguard", "shadow-ball", "skill-swap", "sleep-talk", "snore", "speed-swap", "stored-power", "substitute", "sunny-day", "taunt", "thief", "thunder-punch", "thunder-wave", "tri-attack", "trick", "trick-room", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/alakazam/"),
   },
@@ -49,7 +78,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/altaria/"),
   },
   {
+    formId: "altaria-mega",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "alluring-voice", "body-slam", "brave-bird", "breaking-swipe", "bulldoze", "cotton-guard", "dazzling-gleam", "defog", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dual-wingbeat", "earthquake", "endeavor", "endure", "facade", "feather-dance", "fire-blast", "fire-spin", "flamethrower", "fly", "giga-impact", "haze", "heat-wave", "helping-hand", "hurricane", "hyper-beam", "hyper-voice", "ice-beam", "moonblast", "outrage", "perish-song", "play-rough", "pluck", "power-swap", "protect", "psych-up", "rain-dance", "rest", "roar", "roost", "round", "safeguard", "sing", "sky-attack", "sleep-talk", "snore", "snowscape", "solar-beam", "steel-wing", "substitute", "sunny-day", "tailwind", "thief", "trailblaze", "uproar", "weather-ball", "will-o-wisp", "wonder-room"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/altaria/"),
+  },
+  {
     formId: "ampharos-base",
+    moveIds: ["after-you", "agility", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "charge", "charge-beam", "confuse-ray", "cotton-guard", "cotton-spore", "dazzling-gleam", "dig", "discharge", "double-edge", "dragon-cheer", "dragon-pulse", "dragon-tail", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "endeavor", "endure", "facade", "fire-punch", "flatter", "fling", "focus-blast", "focus-punch", "giga-impact", "helping-hand", "hyper-beam", "ice-punch", "iron-tail", "light-screen", "low-kick", "magnetic-flux", "mega-kick", "meteor-beam", "outrage", "parabolic-charge", "power-gem", "protect", "rain-dance", "reflect", "rest", "rising-voltage", "roar", "round", "safeguard", "screech", "sleep-talk", "snore", "stomping-tantrum", "substitute", "sunny-day", "supercell-slam", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "trailblaze", "volt-switch", "wild-charge", "zap-cannon"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/ampharos/"),
+  },
+  {
+    formId: "ampharos-mega",
     moveIds: ["after-you", "agility", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "charge", "charge-beam", "confuse-ray", "cotton-guard", "cotton-spore", "dazzling-gleam", "dig", "discharge", "double-edge", "dragon-cheer", "dragon-pulse", "dragon-tail", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "endeavor", "endure", "facade", "fire-punch", "flatter", "fling", "focus-blast", "focus-punch", "giga-impact", "helping-hand", "hyper-beam", "ice-punch", "iron-tail", "light-screen", "low-kick", "magnetic-flux", "mega-kick", "meteor-beam", "outrage", "parabolic-charge", "power-gem", "protect", "rain-dance", "reflect", "rest", "rising-voltage", "roar", "round", "safeguard", "screech", "sleep-talk", "snore", "stomping-tantrum", "substitute", "sunny-day", "supercell-slam", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "trailblaze", "volt-switch", "wild-charge", "zap-cannon"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/ampharos/"),
   },
@@ -109,6 +148,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/audino/"),
   },
   {
+    formId: "audino-mega",
+    moveIds: ["after-you", "ally-switch", "amnesia", "attract", "baby-doll-eyes", "blizzard", "body-slam", "calm-mind", "chilling-water", "dazzling-gleam", "dig", "double-edge", "drain-punch", "draining-kiss", "encore", "endure", "entrainment", "facade", "fire-blast", "fire-punch", "flamethrower", "fling", "giga-impact", "grass-knot", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "iron-tail", "last-resort", "life-dew", "light-screen", "low-kick", "mega-kick", "misty-terrain", "protect", "psych-up", "psychic", "psyshock", "rain-dance", "reflect", "rest", "round", "safeguard", "shadow-ball", "simple-beam", "skill-swap", "sleep-talk", "snore", "solar-beam", "stomping-tantrum", "substitute", "sunny-day", "surf", "sweet-kiss", "throat-chop", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "trick-room", "uproar", "wild-charge", "wish", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/audino/"),
+  },
+  {
     formId: "aurorus-base",
     moveIds: ["ancient-power", "attract", "aurora-veil", "avalanche", "blizzard", "body-slam", "bulldoze", "calm-mind", "chilling-water", "dark-pulse", "discharge", "earth-power", "earthquake", "encore", "endure", "facade", "flash-cannon", "freeze-dry", "giga-impact", "haze", "hyper-beam", "hyper-voice", "ice-beam", "ice-spinner", "icicle-spear", "icy-wind", "iron-defense", "iron-head", "iron-tail", "light-screen", "meteor-beam", "mirror-coat", "mud-shot", "outrage", "protect", "psychic", "rain-dance", "reflect", "rest", "rock-blast", "rock-slide", "rock-tomb", "round", "safeguard", "sandstorm", "sleep-talk", "snore", "snowscape", "stealth-rock", "stone-edge", "substitute", "thunder", "thunder-wave", "thunderbolt", "weather-ball", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/aurorus/"),
@@ -129,7 +173,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/banette/"),
   },
   {
+    formId: "banette-mega",
+    moveIds: ["burning-jealousy", "calm-mind", "charge-beam", "confuse-ray", "curse", "dark-pulse", "dazzling-gleam", "destiny-bond", "disable", "encore", "endure", "facade", "fling", "foul-play", "giga-impact", "gunk-shot", "helping-hand", "hex", "hyper-beam", "icy-wind", "imprison", "knock-off", "lash-out", "magic-room", "nasty-plot", "night-shade", "pain-split", "payback", "phantom-force", "poltergeist", "pounce", "protect", "psych-up", "psychic", "rain-dance", "rest", "role-play", "round", "scary-face", "screech", "shadow-ball", "shadow-claw", "shadow-punch", "shadow-sneak", "skill-swap", "skitter-smack", "slash", "sleep-talk", "snore", "spite", "substitute", "sucker-punch", "sunny-day", "swagger", "swords-dance", "taunt", "thief", "throat-chop", "thunder", "thunder-wave", "thunderbolt", "torment", "trailblaze", "trick", "trick-room", "will-o-wisp", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/banette/"),
+  },
+  {
     formId: "barbaracle-base",
+    moveIds: ["ancient-power", "aqua-cutter", "assurance", "attract", "beat-up", "blizzard", "brick-break", "brutal-swing", "bulk-up", "bulldoze", "chilling-water", "close-combat", "cross-chop", "dig", "dive", "double-hit", "dragon-claw", "earth-power", "earthquake", "endure", "facade", "fling", "focus-blast", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "ice-beam", "icy-wind", "iron-defense", "liquidation", "low-kick", "meteor-beam", "mud-shot", "mud-slap", "muddy-water", "night-slash", "payback", "poison-jab", "protect", "rain-dance", "razor-shell", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "round", "safeguard", "sandstorm", "scald", "screech", "shadow-claw", "shell-smash", "slash", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "stealth-rock", "stone-edge", "substitute", "superpower", "surf", "switcheroo", "swords-dance", "taunt", "thief", "uproar", "waterfall", "whirlpool", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/barbaracle/"),
+  },
+  {
+    formId: "barbaracle-mega",
     moveIds: ["ancient-power", "aqua-cutter", "assurance", "attract", "beat-up", "blizzard", "brick-break", "brutal-swing", "bulk-up", "bulldoze", "chilling-water", "close-combat", "cross-chop", "dig", "dive", "double-hit", "dragon-claw", "earth-power", "earthquake", "endure", "facade", "fling", "focus-blast", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "ice-beam", "icy-wind", "iron-defense", "liquidation", "low-kick", "meteor-beam", "mud-shot", "mud-slap", "muddy-water", "night-slash", "payback", "poison-jab", "protect", "rain-dance", "razor-shell", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "round", "safeguard", "sandstorm", "scald", "screech", "shadow-claw", "shell-smash", "slash", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "stealth-rock", "stone-edge", "substitute", "superpower", "surf", "switcheroo", "swords-dance", "taunt", "thief", "uproar", "waterfall", "whirlpool", "x-scissor"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/barbaracle/"),
   },
@@ -149,12 +203,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/baxcalibur/"),
   },
   {
+    formId: "baxcalibur-mega",
+    moveIds: ["aerial-ace", "aqua-tail", "avalanche", "bite", "blizzard", "body-press", "body-slam", "breaking-swipe", "brick-break", "bulldoze", "crunch", "dig", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endure", "facade", "focus-energy", "freeze-dry", "frost-breath", "giga-impact", "glaive-rush", "helping-hand", "high-horsepower", "hyper-beam", "ice-beam", "ice-fang", "ice-shard", "icicle-crash", "icicle-spear", "icy-wind", "iron-head", "outrage", "protect", "rain-dance", "rest", "scale-shot", "scary-face", "sleep-talk", "snowscape", "stomping-tantrum", "substitute", "swords-dance", "thunder-fang", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/baxcalibur/"),
+  },
+  {
     formId: "beartic-base",
     moveIds: ["aerial-ace", "aqua-jet", "assurance", "avalanche", "blizzard", "body-press", "body-slam", "brick-break", "bulk-up", "bulldoze", "charm", "chilling-water", "close-combat", "crunch", "curse", "dig", "dive", "double-edge", "earthquake", "encore", "endeavor", "endure", "facade", "flail", "fling", "focus-blast", "focus-punch", "frost-breath", "giga-impact", "grass-knot", "hard-press", "heavy-slam", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icicle-crash", "icicle-spear", "icy-wind", "liquidation", "low-kick", "mega-kick", "mud-shot", "mud-slap", "night-slash", "play-rough", "protect", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "shadow-claw", "sheer-cold", "slash", "sleep-talk", "snarl", "snore", "snowscape", "stone-edge", "substitute", "superpower", "surf", "swagger", "swords-dance", "taunt", "thief", "thrash", "throat-chop", "trailblaze", "water-pulse", "x-scissor", "yawn"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/beartic/"),
   },
   {
     formId: "beedrill-base",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "assurance", "attract", "baton-pass", "brick-break", "brutal-swing", "bug-bite", "bug-buzz", "cross-poison", "double-hit", "double-edge", "drill-run", "dual-wingbeat", "electroweb", "endeavor", "endure", "facade", "fell-stinger", "focus-energy", "giga-drain", "giga-impact", "hyper-beam", "iron-defense", "knock-off", "lunge", "payback", "pin-missile", "poison-jab", "pollen-puff", "pounce", "protect", "rest", "roost", "round", "screech", "skitter-smack", "sleep-talk", "sludge-bomb", "snore", "solar-beam", "string-shot", "substitute", "sunny-day", "swords-dance", "thief", "throat-chop", "toxic", "toxic-spikes", "u-turn", "venoshock", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/beedrill/"),
+  },
+  {
+    formId: "beedrill-mega",
     moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "assurance", "attract", "baton-pass", "brick-break", "brutal-swing", "bug-bite", "bug-buzz", "cross-poison", "double-hit", "double-edge", "drill-run", "dual-wingbeat", "electroweb", "endeavor", "endure", "facade", "fell-stinger", "focus-energy", "giga-drain", "giga-impact", "hyper-beam", "iron-defense", "knock-off", "lunge", "payback", "pin-missile", "poison-jab", "pollen-puff", "pounce", "protect", "rest", "roost", "round", "screech", "skitter-smack", "sleep-talk", "sludge-bomb", "snore", "solar-beam", "string-shot", "substitute", "sunny-day", "swords-dance", "thief", "throat-chop", "toxic", "toxic-spikes", "u-turn", "venoshock", "x-scissor"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/beedrill/"),
   },
@@ -169,12 +233,27 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/blastoise/"),
   },
   {
+    formId: "blastoise-mega",
+    moveIds: ["aqua-jet", "aqua-ring", "aqua-tail", "aura-sphere", "avalanche", "bite", "blizzard", "body-press", "body-slam", "brick-break", "bulldoze", "chilling-water", "crunch", "dark-pulse", "dig", "dive", "double-edge", "dragon-pulse", "earthquake", "endure", "facade", "fake-out", "flail", "flash-cannon", "fling", "flip-turn", "focus-blast", "focus-punch", "giga-impact", "gyro-ball", "haze", "helping-hand", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "ice-spinner", "icy-wind", "iron-defense", "iron-head", "iron-tail", "life-dew", "liquidation", "mega-kick", "mirror-coat", "mud-shot", "muddy-water", "outrage", "protect", "rain-dance", "rapid-spin", "rest", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "shell-smash", "sleep-talk", "smack-down", "snore", "substitute", "surf", "terrain-pulse", "water-pulse", "water-spout", "waterfall", "wave-crash", "weather-ball", "whirlpool", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/blastoise/"),
+  },
+  {
     formId: "blaziken-base",
     moveIds: ["acrobatics", "aerial-ace", "agility", "assurance", "aura-sphere", "baton-pass", "blast-burn", "blaze-kick", "body-slam", "bounce", "brave-bird", "brick-break", "bulk-up", "bulldoze", "close-combat", "coaching", "counter", "crush-claw", "curse", "detect", "dig", "double-edge", "earthquake", "endure", "facade", "feather-dance", "feint", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "high-jump-kick", "hyper-beam", "knock-off", "last-resort", "low-kick", "low-sweep", "mega-kick", "mud-slap", "night-slash", "overheat", "poison-jab", "protect", "quick-attack", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "solar-beam", "stone-edge", "substitute", "sunny-day", "superpower", "swords-dance", "temper-flare", "thief", "thunder-punch", "u-turn", "upper-hand", "uproar", "vacuum-wave", "will-o-wisp"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/blaziken/"),
   },
   {
+    formId: "blaziken-mega",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "assurance", "aura-sphere", "baton-pass", "blast-burn", "blaze-kick", "body-slam", "bounce", "brave-bird", "brick-break", "bulk-up", "bulldoze", "close-combat", "coaching", "counter", "crush-claw", "curse", "detect", "dig", "double-edge", "earthquake", "endure", "facade", "feather-dance", "feint", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "high-jump-kick", "hyper-beam", "knock-off", "last-resort", "low-kick", "low-sweep", "mega-kick", "mud-slap", "night-slash", "overheat", "poison-jab", "protect", "quick-attack", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "solar-beam", "stone-edge", "substitute", "sunny-day", "superpower", "swords-dance", "temper-flare", "thief", "thunder-punch", "u-turn", "upper-hand", "uproar", "vacuum-wave", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/blaziken/"),
+  },
+  {
     formId: "camerupt-base",
+    moveIds: ["amnesia", "ancient-power", "body-press", "body-slam", "bulldoze", "burning-jealousy", "charm", "curse", "dig", "double-edge", "earth-power", "earthquake", "endeavor", "endure", "eruption", "facade", "fire-blast", "fire-spin", "fissure", "flame-charge", "flamethrower", "flare-blitz", "flash-cannon", "focus-energy", "giga-impact", "growth", "heat-crash", "heat-wave", "heavy-slam", "helping-hand", "high-horsepower", "howl", "hyper-beam", "iron-head", "lash-out", "lava-plume", "mud-shot", "mud-slap", "overheat", "protect", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "scorching-sands", "self-destruct", "sleep-talk", "smack-down", "snore", "solar-beam", "spit-up", "stealth-rock", "stockpile", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "swallow", "temper-flare", "trailblaze", "will-o-wisp", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/camerupt/"),
+  },
+  {
+    formId: "camerupt-mega",
     moveIds: ["amnesia", "ancient-power", "body-press", "body-slam", "bulldoze", "burning-jealousy", "charm", "curse", "dig", "double-edge", "earth-power", "earthquake", "endeavor", "endure", "eruption", "facade", "fire-blast", "fire-spin", "fissure", "flame-charge", "flamethrower", "flare-blitz", "flash-cannon", "focus-energy", "giga-impact", "growth", "heat-crash", "heat-wave", "heavy-slam", "helping-hand", "high-horsepower", "howl", "hyper-beam", "iron-head", "lash-out", "lava-plume", "mud-shot", "mud-slap", "overheat", "protect", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "scorching-sands", "self-destruct", "sleep-talk", "smack-down", "snore", "solar-beam", "spit-up", "stealth-rock", "stockpile", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "swallow", "temper-flare", "trailblaze", "will-o-wisp", "yawn", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/camerupt/"),
   },
@@ -194,7 +273,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chandelure/"),
   },
   {
+    formId: "chandelure-mega",
+    moveIds: ["acid-armor", "burning-jealousy", "calm-mind", "clear-smog", "confuse-ray", "curse", "dark-pulse", "double-team", "endure", "energy-ball", "facade", "fire-blast", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "giga-impact", "haze", "heat-wave", "hex", "hyper-beam", "imprison", "inferno", "lash-out", "memento", "minimize", "mystical-fire", "night-shade", "overheat", "pain-split", "payback", "poltergeist", "power-split", "protect", "psych-up", "psychic", "rest", "round", "safeguard", "shadow-ball", "skitter-smack", "sleep-talk", "snore", "solar-beam", "spite", "substitute", "sunny-day", "taunt", "temper-flare", "thief", "trailblaze", "trick", "trick-room", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chandelure/"),
+  },
+  {
     formId: "charizard-base",
+    moveIds: ["acrobatics", "aerial-ace", "air-cutter", "air-slash", "ancient-power", "beat-up", "belly-drum", "bite", "blast-burn", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "counter", "crunch", "dig", "double-edge", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "hurricane", "hyper-beam", "inferno", "iron-tail", "mega-kick", "outrage", "overheat", "protect", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "sandstorm", "scale-shot", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "solar-beam", "steel-wing", "substitute", "sunny-day", "swords-dance", "temper-flare", "thunder-punch", "weather-ball", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/charizard/"),
+  },
+  {
+    formId: "charizard-mega-x",
+    moveIds: ["acrobatics", "aerial-ace", "air-cutter", "air-slash", "ancient-power", "beat-up", "belly-drum", "bite", "blast-burn", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "counter", "crunch", "dig", "double-edge", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "hurricane", "hyper-beam", "inferno", "iron-tail", "mega-kick", "outrage", "overheat", "protect", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "sandstorm", "scale-shot", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "solar-beam", "steel-wing", "substitute", "sunny-day", "swords-dance", "temper-flare", "thunder-punch", "weather-ball", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/charizard/"),
+  },
+  {
+    formId: "charizard-mega-y",
     moveIds: ["acrobatics", "aerial-ace", "air-cutter", "air-slash", "ancient-power", "beat-up", "belly-drum", "bite", "blast-burn", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "counter", "crunch", "dig", "double-edge", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "hurricane", "hyper-beam", "inferno", "iron-tail", "mega-kick", "outrage", "overheat", "protect", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "sandstorm", "scale-shot", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "solar-beam", "steel-wing", "substitute", "sunny-day", "swords-dance", "temper-flare", "thunder-punch", "weather-ball", "will-o-wisp"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/charizard/"),
   },
@@ -204,7 +298,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chesnaught/"),
   },
   {
+    formId: "chesnaught-mega",
+    moveIds: ["aerial-ace", "belly-drum", "bite", "body-press", "body-slam", "brick-break", "bulk-up", "bulldoze", "bullet-seed", "close-combat", "coaching", "crunch", "curse", "dig", "double-edge", "dragon-claw", "drain-punch", "earthquake", "endeavor", "endure", "energy-ball", "facade", "feint", "fling", "focus-blast", "focus-punch", "frenzy-plant", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "gyro-ball", "hammer-arm", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "iron-head", "iron-tail", "knock-off", "leaf-storm", "leech-seed", "low-kick", "low-sweep", "mud-shot", "mud-slap", "pain-split", "payback", "pin-missile", "poison-jab", "protect", "quick-guard", "rain-dance", "reflect", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "seed-bomb", "shadow-claw", "sleep-talk", "sludge-bomb", "smack-down", "snore", "solar-beam", "spikes", "spiky-shield", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "super-fang", "superpower", "swords-dance", "synthesis", "taunt", "thunder-punch", "trailblaze", "wide-guard", "wood-hammer", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chesnaught/"),
+  },
+  {
     formId: "chimecho-base",
+    moveIds: ["ally-switch", "baton-pass", "boomburst", "calm-mind", "charge-beam", "charm", "cosmic-power", "curse", "dazzling-gleam", "disable", "double-edge", "draining-kiss", "encore", "endure", "energy-ball", "expanding-force", "extrasensory", "facade", "fake-tears", "flash-cannon", "future-sight", "grass-knot", "gravity", "heal-bell", "heal-pulse", "healing-wish", "helping-hand", "hyper-voice", "hypnosis", "icy-wind", "imprison", "knock-off", "light-screen", "metal-sound", "protect", "psych-up", "psychic", "psychic-noise", "psyshock", "rain-dance", "recover", "recycle", "reflect", "rest", "round", "safeguard", "screech", "self-destruct", "shadow-ball", "skill-swap", "sleep-talk", "snarl", "snore", "stored-power", "substitute", "sunny-day", "taunt", "thunder-wave", "trick", "trick-room", "uproar", "wish", "wrap", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chimecho/"),
+  },
+  {
+    formId: "chimecho-mega",
     moveIds: ["ally-switch", "baton-pass", "boomburst", "calm-mind", "charge-beam", "charm", "cosmic-power", "curse", "dazzling-gleam", "disable", "double-edge", "draining-kiss", "encore", "endure", "energy-ball", "expanding-force", "extrasensory", "facade", "fake-tears", "flash-cannon", "future-sight", "grass-knot", "gravity", "heal-bell", "heal-pulse", "healing-wish", "helping-hand", "hyper-voice", "hypnosis", "icy-wind", "imprison", "knock-off", "light-screen", "metal-sound", "protect", "psych-up", "psychic", "psychic-noise", "psyshock", "rain-dance", "recover", "recycle", "reflect", "rest", "round", "safeguard", "screech", "self-destruct", "shadow-ball", "skill-swap", "sleep-talk", "snarl", "snore", "stored-power", "substitute", "sunny-day", "taunt", "thunder-wave", "trick", "trick-room", "uproar", "wish", "wrap", "yawn", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/chimecho/"),
   },
@@ -220,6 +324,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "clefable-base",
+    moveIds: ["after-you", "air-slash", "alluring-voice", "amnesia", "baton-pass", "blizzard", "body-slam", "bounce", "brick-break", "calm-mind", "charge-beam", "charm", "chilling-water", "copycat", "cosmic-power", "dazzling-gleam", "dig", "double-edge", "drain-punch", "draining-kiss", "dual-wingbeat", "encore", "endeavor", "endure", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "fling", "focus-blast", "focus-punch", "follow-me", "future-sight", "giga-impact", "grass-knot", "gravity", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "imprison", "knock-off", "life-dew", "light-screen", "meteor-beam", "meteor-mash", "misty-explosion", "misty-terrain", "moonblast", "moonlight", "mystical-fire", "night-shade", "play-rough", "protect", "psych-up", "psychic", "psyshock", "rain-dance", "reflect", "rest", "round", "safeguard", "shadow-ball", "sing", "skill-swap", "sleep-talk", "snore", "solar-beam", "stealth-rock", "stored-power", "substitute", "sunny-day", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "tri-attack", "trick", "uproar", "water-pulse", "wish", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/clefable/"),
+  },
+  {
+    formId: "clefable-mega",
     moveIds: ["after-you", "air-slash", "alluring-voice", "amnesia", "baton-pass", "blizzard", "body-slam", "bounce", "brick-break", "calm-mind", "charge-beam", "charm", "chilling-water", "copycat", "cosmic-power", "dazzling-gleam", "dig", "double-edge", "drain-punch", "draining-kiss", "dual-wingbeat", "encore", "endeavor", "endure", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "fling", "focus-blast", "focus-punch", "follow-me", "future-sight", "giga-impact", "grass-knot", "gravity", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "imprison", "knock-off", "life-dew", "light-screen", "meteor-beam", "meteor-mash", "misty-explosion", "misty-terrain", "moonblast", "moonlight", "mystical-fire", "night-shade", "play-rough", "protect", "psych-up", "psychic", "psyshock", "rain-dance", "reflect", "rest", "round", "safeguard", "shadow-ball", "sing", "skill-swap", "sleep-talk", "snore", "solar-beam", "stealth-rock", "stored-power", "substitute", "sunny-day", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "tri-attack", "trick", "uproar", "water-pulse", "wish", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/clefable/"),
   },
@@ -249,6 +358,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/crabominable/"),
   },
   {
+    formId: "crabominable-mega",
+    moveIds: ["amnesia", "avalanche", "blizzard", "body-press", "body-slam", "brick-break", "brutal-swing", "bulk-up", "bulldoze", "chilling-water", "close-combat", "coaching", "crabhammer", "dig", "drain-punch", "dynamic-punch", "earthquake", "endeavor", "endure", "facade", "fling", "focus-blast", "focus-punch", "giga-impact", "gunk-shot", "hard-press", "helping-hand", "hyper-beam", "ice-beam", "ice-hammer", "ice-punch", "ice-spinner", "icicle-spear", "icy-wind", "iron-defense", "iron-head", "knock-off", "liquidation", "mach-punch", "mud-shot", "mud-slap", "payback", "protect", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "scary-face", "sleep-talk", "snore", "snowscape", "stomping-tantrum", "substitute", "sunny-day", "superpower", "swagger", "thief", "thunder-punch", "upper-hand", "wide-guard", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/crabominable/"),
+  },
+  {
     formId: "cryogonal-base",
     moveIds: ["acid-armor", "acrobatics", "ancient-power", "aurora-veil", "avalanche", "bind", "blizzard", "body-slam", "chilling-water", "confuse-ray", "endure", "explosion", "facade", "flash-cannon", "freeze-dry", "frost-breath", "giga-impact", "haze", "hyper-beam", "ice-beam", "ice-shard", "ice-spinner", "icicle-spear", "icy-wind", "iron-defense", "light-screen", "night-slash", "poison-jab", "protect", "rain-dance", "rapid-spin", "recover", "reflect", "rest", "round", "scary-face", "self-destruct", "sheer-cold", "slash", "sleep-talk", "snore", "snowscape", "solar-beam", "substitute", "triple-axel", "water-pulse"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/cryogonal/"),
@@ -265,6 +379,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "delphox-base",
+    moveIds: ["agility", "blast-burn", "burning-jealousy", "calm-mind", "charm", "confuse-ray", "copycat", "dazzling-gleam", "double-team", "encore", "endure", "expanding-force", "facade", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "heat-wave", "helping-hand", "hex", "howl", "hyper-beam", "hyper-voice", "hypnosis", "imprison", "iron-tail", "light-screen", "low-kick", "magic-room", "mud-shot", "mud-slap", "mystical-fire", "nasty-plot", "night-shade", "overheat", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "reflect", "rest", "role-play", "round", "safeguard", "scorching-sands", "shadow-ball", "skill-swap", "sleep-talk", "snore", "solar-beam", "stored-power", "substitute", "sunny-day", "switcheroo", "thief", "thunder-punch", "trick", "trick-room", "will-o-wisp", "wish", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/delphox/"),
+  },
+  {
+    formId: "delphox-mega",
     moveIds: ["agility", "blast-burn", "burning-jealousy", "calm-mind", "charm", "confuse-ray", "copycat", "dazzling-gleam", "double-team", "encore", "endure", "expanding-force", "facade", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "heat-wave", "helping-hand", "hex", "howl", "hyper-beam", "hyper-voice", "hypnosis", "imprison", "iron-tail", "light-screen", "low-kick", "magic-room", "mud-shot", "mud-slap", "mystical-fire", "nasty-plot", "night-shade", "overheat", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "reflect", "rest", "role-play", "round", "safeguard", "scorching-sands", "shadow-ball", "skill-swap", "sleep-talk", "snore", "solar-beam", "stored-power", "substitute", "sunny-day", "switcheroo", "thief", "thunder-punch", "trick", "trick-room", "will-o-wisp", "wish", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/delphox/"),
   },
@@ -289,6 +408,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/dragalge/"),
   },
   {
+    formId: "dragalge-mega",
+    moveIds: ["acid-armor", "acid-spray", "aqua-tail", "chilling-water", "dive", "double-team", "draco-meteor", "dragon-pulse", "dragon-tail", "endure", "facade", "flip-turn", "focus-blast", "giga-impact", "gunk-shot", "haze", "hydro-pump", "hyper-beam", "icy-wind", "iron-tail", "liquidation", "mud-shot", "mud-slap", "muddy-water", "outrage", "play-rough", "poison-jab", "protect", "rain-dance", "rest", "round", "scald", "scale-shot", "scary-face", "shadow-ball", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "snowscape", "spite", "substitute", "surf", "thief", "thunder", "thunderbolt", "toxic", "toxic-spikes", "venoshock", "water-pulse", "waterfall", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/dragalge/"),
+  },
+  {
     formId: "dragapult-base",
     moveIds: ["acrobatics", "agility", "assurance", "baton-pass", "beat-up", "bite", "body-slam", "breaking-swipe", "confuse-ray", "curse", "disable", "dive", "double-hit", "double-team", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-darts", "dragon-pulse", "dragon-rush", "dragon-tail", "endure", "facade", "fire-blast", "flamethrower", "fly", "giga-impact", "helping-hand", "hex", "hydro-pump", "hyper-beam", "infestation", "last-resort", "light-screen", "lock-on", "night-shade", "outrage", "phantom-force", "pounce", "protect", "psychic-fangs", "quick-attack", "reflect", "rest", "round", "shadow-ball", "sleep-talk", "snore", "solar-beam", "steel-wing", "substitute", "sucker-punch", "sunny-day", "surf", "thief", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "u-turn", "will-o-wisp"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/dragapult/"),
@@ -299,7 +423,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/dragonite/"),
   },
   {
+    formId: "dragonite-mega",
+    moveIds: ["aerial-ace", "agility", "air-cutter", "air-slash", "aqua-jet", "aqua-tail", "blizzard", "body-press", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "chilling-water", "dive", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endure", "extreme-speed", "facade", "fire-blast", "fire-punch", "fire-spin", "flamethrower", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "haze", "heat-wave", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "ice-spinner", "icy-wind", "iron-head", "iron-tail", "light-screen", "low-kick", "mega-kick", "outrage", "protect", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "safeguard", "sandstorm", "scale-shot", "scary-face", "sleep-talk", "snore", "snowscape", "steel-wing", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "surf", "tailwind", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "water-pulse", "waterfall", "weather-ball", "whirlwind", "wrap"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/dragonite/"),
+  },
+  {
     formId: "drampa-base",
+    moveIds: ["amnesia", "attract", "blizzard", "body-slam", "breaking-swipe", "bulldoze", "calm-mind", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "earth-power", "earthquake", "endure", "energy-ball", "extrasensory", "facade", "fire-blast", "flamethrower", "fling", "fly", "focus-blast", "giga-impact", "glare", "grass-knot", "heat-wave", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "hyper-voice", "ice-beam", "icy-wind", "lash-out", "light-screen", "outrage", "play-rough", "protect", "psych-up", "rain-dance", "rest", "rock-slide", "roost", "round", "safeguard", "scale-shot", "shadow-ball", "shadow-claw", "sleep-talk", "snarl", "snore", "solar-beam", "steel-wing", "stomping-tantrum", "substitute", "sunny-day", "superpower", "surf", "thunder", "thunder-wave", "thunderbolt", "tickle", "tri-attack", "uproar", "whirlwind"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/drampa/"),
+  },
+  {
+    formId: "drampa-mega",
     moveIds: ["amnesia", "attract", "blizzard", "body-slam", "breaking-swipe", "bulldoze", "calm-mind", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "earth-power", "earthquake", "endure", "energy-ball", "extrasensory", "facade", "fire-blast", "flamethrower", "fling", "fly", "focus-blast", "giga-impact", "glare", "grass-knot", "heat-wave", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "hyper-voice", "ice-beam", "icy-wind", "lash-out", "light-screen", "outrage", "play-rough", "protect", "psych-up", "rain-dance", "rest", "rock-slide", "roost", "round", "safeguard", "scale-shot", "shadow-ball", "shadow-claw", "sleep-talk", "snarl", "snore", "solar-beam", "steel-wing", "stomping-tantrum", "substitute", "sunny-day", "superpower", "surf", "thunder", "thunder-wave", "thunderbolt", "tickle", "tri-attack", "uproar", "whirlwind"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/drampa/"),
   },
@@ -309,7 +443,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/eelektross/"),
   },
   {
+    formId: "eelektross-mega",
+    moveIds: ["acid-spray", "acrobatics", "body-press", "body-slam", "bounce", "brick-break", "bulk-up", "bulldoze", "charge", "charge-beam", "close-combat", "coil", "confuse-ray", "crunch", "crush-claw", "discharge", "dragon-claw", "dragon-pulse", "dragon-tail", "drain-punch", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "endure", "facade", "fire-punch", "flamethrower", "flash-cannon", "focus-punch", "gastro-acid", "giga-drain", "giga-impact", "grass-knot", "heavy-slam", "hex", "hyper-beam", "iron-tail", "knock-off", "light-screen", "liquidation", "lunge", "muddy-water", "outrage", "poison-fang", "protect", "psychic-fangs", "rain-dance", "rest", "rising-voltage", "rock-slide", "rock-tomb", "round", "scary-face", "sleep-talk", "snore", "stomping-tantrum", "substitute", "sunny-day", "super-fang", "supercell-slam", "superpower", "thrash", "throat-chop", "thunder", "thunder-fang", "thunder-punch", "thunder-wave", "thunderbolt", "u-turn", "volt-switch", "waterfall", "wild-charge", "zap-cannon", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/eelektross/"),
+  },
+  {
     formId: "emboar-base",
+    moveIds: ["assurance", "blast-burn", "body-press", "body-slam", "brick-break", "bulk-up", "bulldoze", "burn-up", "close-combat", "coaching", "curse", "dig", "double-edge", "drain-punch", "earthquake", "endeavor", "endure", "facade", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "grass-knot", "gyro-ball", "hammer-arm", "hard-press", "head-smash", "heat-crash", "heat-wave", "heavy-slam", "helping-hand", "high-horsepower", "hyper-beam", "iron-head", "iron-tail", "knock-off", "low-kick", "low-sweep", "mud-slap", "overheat", "poison-jab", "protect", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scald", "scary-face", "scorching-sands", "slack-off", "sleep-talk", "smack-down", "snore", "solar-beam", "solar-blade", "stomping-tantrum", "stone-edge", "storm-throw", "substitute", "sucker-punch", "sunny-day", "superpower", "taunt", "temper-flare", "thrash", "thunder-punch", "trailblaze", "wild-charge", "will-o-wisp", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/emboar/"),
+  },
+  {
+    formId: "emboar-mega",
     moveIds: ["assurance", "blast-burn", "body-press", "body-slam", "brick-break", "bulk-up", "bulldoze", "burn-up", "close-combat", "coaching", "curse", "dig", "double-edge", "drain-punch", "earthquake", "endeavor", "endure", "facade", "fire-blast", "fire-punch", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "grass-knot", "gyro-ball", "hammer-arm", "hard-press", "head-smash", "heat-crash", "heat-wave", "heavy-slam", "helping-hand", "high-horsepower", "hyper-beam", "iron-head", "iron-tail", "knock-off", "low-kick", "low-sweep", "mud-slap", "overheat", "poison-jab", "protect", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scald", "scary-face", "scorching-sands", "slack-off", "sleep-talk", "smack-down", "snore", "solar-beam", "solar-blade", "stomping-tantrum", "stone-edge", "storm-throw", "substitute", "sucker-punch", "sunny-day", "superpower", "taunt", "temper-flare", "thrash", "thunder-punch", "trailblaze", "wild-charge", "will-o-wisp", "yawn", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/emboar/"),
   },
@@ -339,7 +483,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/excadrill/"),
   },
   {
+    formId: "excadrill-mega",
+    moveIds: ["aerial-ace", "body-slam", "brick-break", "brutal-swing", "bulldoze", "crush-claw", "curse", "dig", "double-edge", "drill-run", "earth-power", "earthquake", "endure", "facade", "fissure", "fling", "focus-blast", "giga-impact", "helping-hand", "high-horsepower", "horn-drill", "hyper-beam", "iron-defense", "iron-head", "megahorn", "metal-sound", "mud-shot", "mud-slap", "poison-jab", "protect", "rapid-spin", "rest", "rock-blast", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "sludge-bomb", "smart-strike", "snore", "stealth-rock", "steel-beam", "stomping-tantrum", "substitute", "sunny-day", "swords-dance", "throat-chop", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/excadrill/"),
+  },
+  {
     formId: "falinks-base",
+    moveIds: ["agility", "assurance", "beat-up", "body-press", "body-slam", "brick-break", "bulk-up", "close-combat", "coaching", "counter", "double-hit", "endeavor", "endure", "facade", "first-impression", "focus-blast", "focus-energy", "giga-impact", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "iron-head", "knock-off", "lunge", "megahorn", "no-retreat", "payback", "poison-jab", "protect", "psych-up", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "screech", "seed-bomb", "sleep-talk", "smart-strike", "snore", "substitute", "sunny-day", "superpower", "swords-dance", "throat-chop", "trailblaze", "upper-hand", "uproar", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/falinks/"),
+  },
+  {
+    formId: "falinks-mega",
     moveIds: ["agility", "assurance", "beat-up", "body-press", "body-slam", "brick-break", "bulk-up", "close-combat", "coaching", "counter", "double-hit", "endeavor", "endure", "facade", "first-impression", "focus-blast", "focus-energy", "giga-impact", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "iron-head", "knock-off", "lunge", "megahorn", "no-retreat", "payback", "poison-jab", "protect", "psych-up", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "screech", "seed-bomb", "sleep-talk", "smart-strike", "snore", "substitute", "sunny-day", "superpower", "swords-dance", "throat-chop", "trailblaze", "upper-hand", "uproar", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/falinks/"),
   },
@@ -355,6 +509,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "feraligatr-base",
+    moveIds: ["aerial-ace", "agility", "ancient-power", "aqua-jet", "aqua-tail", "avalanche", "bite", "blizzard", "block", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "chilling-water", "counter", "crunch", "curse", "dig", "dive", "double-edge", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "earthquake", "endeavor", "endure", "facade", "fake-tears", "flail", "flatter", "fling", "flip-turn", "focus-blast", "focus-punch", "giga-impact", "helping-hand", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "iron-tail", "lash-out", "liquidation", "low-kick", "mega-kick", "mud-shot", "mud-slap", "muddy-water", "outrage", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "round", "scale-shot", "scary-face", "screech", "shadow-claw", "slash", "sleep-talk", "snarl", "snore", "spite", "stomping-tantrum", "substitute", "superpower", "surf", "swords-dance", "thief", "thrash", "trailblaze", "uproar", "water-pulse", "waterfall", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/feraligatr/"),
+  },
+  {
+    formId: "feraligatr-mega",
     moveIds: ["aerial-ace", "agility", "ancient-power", "aqua-jet", "aqua-tail", "avalanche", "bite", "blizzard", "block", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "chilling-water", "counter", "crunch", "curse", "dig", "dive", "double-edge", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "earthquake", "endeavor", "endure", "facade", "fake-tears", "flail", "flatter", "fling", "flip-turn", "focus-blast", "focus-punch", "giga-impact", "helping-hand", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "iron-tail", "lash-out", "liquidation", "low-kick", "mega-kick", "mud-shot", "mud-slap", "muddy-water", "outrage", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "round", "scale-shot", "scary-face", "screech", "shadow-claw", "slash", "sleep-talk", "snarl", "snore", "spite", "stomping-tantrum", "substitute", "superpower", "surf", "swords-dance", "thief", "thrash", "trailblaze", "uproar", "water-pulse", "waterfall", "whirlpool"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/feraligatr/"),
   },
@@ -379,6 +538,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/floette/"),
   },
   {
+    formId: "floette-mega",
+    moveIds: ["alluring-voice", "baton-pass", "calm-mind", "charm", "chilling-water", "copycat", "dazzling-gleam", "draining-kiss", "endeavor", "endure", "energy-ball", "facade", "giga-drain", "grass-knot", "grassy-terrain", "helping-hand", "hyper-beam", "light-screen", "light-of-ruin", "misty-terrain", "moonblast", "petal-blizzard", "petal-dance", "pollen-puff", "protect", "psychic", "rain-dance", "rest", "safeguard", "seed-bomb", "skill-swap", "sleep-talk", "solar-beam", "stored-power", "substitute", "sunny-day", "synthesis", "tearful-look", "trailblaze", "trick", "wish"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/floette/"),
+  },
+  {
     formId: "florges-base",
     moveIds: ["alluring-voice", "baton-pass", "calm-mind", "charm", "chilling-water", "copycat", "dazzling-gleam", "draining-kiss", "endeavor", "endure", "energy-ball", "facade", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "helping-hand", "hyper-beam", "light-screen", "misty-explosion", "misty-terrain", "moonblast", "petal-blizzard", "petal-dance", "pollen-puff", "protect", "psychic", "psychic-noise", "rain-dance", "rest", "round", "safeguard", "seed-bomb", "skill-swap", "sleep-talk", "snore", "solar-beam", "stored-power", "substitute", "sunny-day", "synthesis", "tearful-look", "trailblaze", "trick", "wish"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/florges/"),
@@ -399,12 +563,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/froslass/"),
   },
   {
+    formId: "froslass-mega",
+    moveIds: ["aurora-veil", "avalanche", "bite", "blizzard", "block", "body-slam", "charm", "chilling-water", "confuse-ray", "crunch", "curse", "destiny-bond", "disable", "double-team", "draining-kiss", "endure", "facade", "fake-tears", "fling", "frost-breath", "giga-impact", "haze", "helping-hand", "hex", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "ice-shard", "ice-spinner", "icicle-crash", "icicle-spear", "icy-wind", "imprison", "light-screen", "nasty-plot", "night-shade", "pain-split", "payback", "phantom-force", "poltergeist", "protect", "psych-up", "psychic", "rain-dance", "reflect", "rest", "round", "safeguard", "scary-face", "shadow-ball", "sleep-talk", "snore", "snowscape", "spikes", "spite", "substitute", "switcheroo", "taunt", "thunder", "thunder-wave", "thunderbolt", "trailblaze", "trick", "triple-axel", "water-pulse", "weather-ball", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/froslass/"),
+  },
+  {
     formId: "furfrou-base",
     moveIds: ["attract", "baby-doll-eyes", "bite", "charm", "cotton-guard", "crunch", "dark-pulse", "dig", "double-edge", "endeavor", "endure", "facade", "fire-fang", "giga-impact", "grass-knot", "helping-hand", "hyper-voice", "ice-fang", "iron-tail", "last-resort", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "round", "sleep-talk", "snarl", "snore", "substitute", "sucker-punch", "sunny-day", "surf", "thunder-fang", "thunder-wave", "trailblaze", "u-turn", "uproar", "wild-charge", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/furfrou/"),
   },
   {
     formId: "gallade-base",
+    moveIds: ["aerial-ace", "agility", "air-slash", "alluring-voice", "aqua-cutter", "aura-sphere", "body-slam", "brick-break", "bulk-up", "bulldoze", "calm-mind", "charge-beam", "charm", "close-combat", "coaching", "confuse-ray", "dazzling-gleam", "destiny-bond", "disable", "double-team", "drain-punch", "draining-kiss", "earthquake", "encore", "endure", "energy-ball", "expanding-force", "facade", "feint", "fire-punch", "fling", "focus-blast", "focus-punch", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hex", "hyper-beam", "hyper-voice", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "leaf-blade", "life-dew", "light-screen", "low-kick", "low-sweep", "magic-room", "mean-look", "mega-kick", "memento", "misty-terrain", "mystical-fire", "night-shade", "night-slash", "pain-split", "poison-jab", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "quick-guard", "rain-dance", "reflect", "rest", "reversal", "rock-slide", "rock-tomb", "round", "sacred-sword", "safeguard", "shadow-ball", "shadow-claw", "shadow-sneak", "skill-swap", "slash", "sleep-talk", "snore", "solar-blade", "stone-edge", "stored-power", "substitute", "sunny-day", "swords-dance", "taunt", "thief", "throat-chop", "thunder-punch", "thunder-wave", "thunderbolt", "trick", "trick-room", "triple-axel", "upper-hand", "vacuum-wave", "wide-guard", "will-o-wisp", "wonder-room", "x-scissor", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gallade/"),
+  },
+  {
+    formId: "gallade-mega",
     moveIds: ["aerial-ace", "agility", "air-slash", "alluring-voice", "aqua-cutter", "aura-sphere", "body-slam", "brick-break", "bulk-up", "bulldoze", "calm-mind", "charge-beam", "charm", "close-combat", "coaching", "confuse-ray", "dazzling-gleam", "destiny-bond", "disable", "double-team", "drain-punch", "draining-kiss", "earthquake", "encore", "endure", "energy-ball", "expanding-force", "facade", "feint", "fire-punch", "fling", "focus-blast", "focus-punch", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hex", "hyper-beam", "hyper-voice", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "leaf-blade", "life-dew", "light-screen", "low-kick", "low-sweep", "magic-room", "mean-look", "mega-kick", "memento", "misty-terrain", "mystical-fire", "night-shade", "night-slash", "pain-split", "poison-jab", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "quick-guard", "rain-dance", "reflect", "rest", "reversal", "rock-slide", "rock-tomb", "round", "sacred-sword", "safeguard", "shadow-ball", "shadow-claw", "shadow-sneak", "skill-swap", "slash", "sleep-talk", "snore", "solar-blade", "stone-edge", "stored-power", "substitute", "sunny-day", "swords-dance", "taunt", "thief", "throat-chop", "thunder-punch", "thunder-wave", "thunderbolt", "trick", "trick-room", "triple-axel", "upper-hand", "vacuum-wave", "wide-guard", "will-o-wisp", "wonder-room", "x-scissor", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gallade/"),
   },
@@ -419,7 +593,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/garchomp/"),
   },
   {
+    formId: "garchomp-mega",
+    moveIds: ["aerial-ace", "bite", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "crunch", "dig", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-pulse", "dragon-rush", "dragon-tail", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "flamethrower", "fling", "giga-impact", "helping-hand", "hyper-beam", "iron-head", "iron-tail", "liquidation", "mud-shot", "outrage", "poison-jab", "power-gem", "protect", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scale-shot", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "spikes", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "surf", "swords-dance", "thrash", "thunder-fang"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/garchomp/"),
+  },
+  {
+    formId: "garchomp-mega-z",
+    moveIds: ["aerial-ace", "bite", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "crunch", "dig", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-pulse", "dragon-rush", "dragon-tail", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "flamethrower", "fling", "giga-impact", "helping-hand", "hyper-beam", "iron-head", "iron-tail", "liquidation", "mud-shot", "outrage", "poison-jab", "power-gem", "protect", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scale-shot", "scary-face", "scorching-sands", "shadow-claw", "slash", "sleep-talk", "snore", "spikes", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "surf", "swords-dance", "thrash", "thunder-fang"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/garchomp/"),
+  },
+  {
     formId: "gardevoir-base",
+    moveIds: ["alluring-voice", "aura-sphere", "body-slam", "calm-mind", "charge-beam", "charm", "confuse-ray", "dazzling-gleam", "destiny-bond", "disable", "double-team", "draining-kiss", "encore", "endure", "energy-ball", "expanding-force", "facade", "fire-punch", "fling", "focus-blast", "future-sight", "giga-impact", "grass-knot", "gravity", "guard-swap", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "hyper-voice", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "life-dew", "light-screen", "magic-room", "mean-look", "memento", "misty-explosion", "misty-terrain", "moonblast", "mystical-fire", "night-shade", "pain-split", "power-swap", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "reflect", "rest", "round", "safeguard", "shadow-ball", "shadow-sneak", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sunny-day", "swagger", "taunt", "thief", "thunder-punch", "thunder-wave", "thunderbolt", "trick", "trick-room", "triple-axel", "vacuum-wave", "will-o-wisp", "wish", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gardevoir/"),
+  },
+  {
+    formId: "gardevoir-mega",
     moveIds: ["alluring-voice", "aura-sphere", "body-slam", "calm-mind", "charge-beam", "charm", "confuse-ray", "dazzling-gleam", "destiny-bond", "disable", "double-team", "draining-kiss", "encore", "endure", "energy-ball", "expanding-force", "facade", "fire-punch", "fling", "focus-blast", "future-sight", "giga-impact", "grass-knot", "gravity", "guard-swap", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "hyper-voice", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "life-dew", "light-screen", "magic-room", "mean-look", "memento", "misty-explosion", "misty-terrain", "moonblast", "mystical-fire", "night-shade", "pain-split", "power-swap", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "reflect", "rest", "round", "safeguard", "shadow-ball", "shadow-sneak", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sunny-day", "swagger", "taunt", "thief", "thunder-punch", "thunder-wave", "thunderbolt", "trick", "trick-room", "triple-axel", "vacuum-wave", "will-o-wisp", "wish", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gardevoir/"),
   },
@@ -430,6 +619,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "gengar-base",
+    moveIds: ["acid-spray", "body-slam", "brick-break", "clear-smog", "confuse-ray", "corrosive-gas", "curse", "dark-pulse", "dazzling-gleam", "destiny-bond", "disable", "drain-punch", "endure", "energy-ball", "facade", "fire-punch", "fling", "focus-blast", "focus-punch", "foul-play", "giga-drain", "giga-impact", "gunk-shot", "haze", "hex", "hyper-beam", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "mean-look", "nasty-plot", "night-shade", "pain-split", "payback", "perish-song", "phantom-force", "poison-jab", "poltergeist", "protect", "psych-up", "psychic", "psychic-noise", "rain-dance", "reflect-type", "rest", "round", "scary-face", "self-destruct", "shadow-ball", "shadow-claw", "shadow-punch", "skill-swap", "skitter-smack", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "spite", "substitute", "sucker-punch", "sunny-day", "taunt", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "toxic", "toxic-spikes", "trick", "trick-room", "venoshock", "will-o-wisp", "wonder-room"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gengar/"),
+  },
+  {
+    formId: "gengar-mega",
     moveIds: ["acid-spray", "body-slam", "brick-break", "clear-smog", "confuse-ray", "corrosive-gas", "curse", "dark-pulse", "dazzling-gleam", "destiny-bond", "disable", "drain-punch", "endure", "energy-ball", "facade", "fire-punch", "fling", "focus-blast", "focus-punch", "foul-play", "giga-drain", "giga-impact", "gunk-shot", "haze", "hex", "hyper-beam", "hypnosis", "ice-punch", "icy-wind", "imprison", "knock-off", "mean-look", "nasty-plot", "night-shade", "pain-split", "payback", "perish-song", "phantom-force", "poison-jab", "poltergeist", "protect", "psych-up", "psychic", "psychic-noise", "rain-dance", "reflect-type", "rest", "round", "scary-face", "self-destruct", "shadow-ball", "shadow-claw", "shadow-punch", "skill-swap", "skitter-smack", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "spite", "substitute", "sucker-punch", "sunny-day", "taunt", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "toxic", "toxic-spikes", "trick", "trick-room", "venoshock", "will-o-wisp", "wonder-room"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gengar/"),
   },
@@ -449,7 +643,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/glalie/"),
   },
   {
+    formId: "glalie-mega",
+    moveIds: ["avalanche", "bite", "blizzard", "block", "body-slam", "bulldoze", "chilling-water", "crunch", "dark-pulse", "disable", "double-team", "earthquake", "endure", "explosion", "facade", "fake-tears", "foul-play", "freeze-dry", "frost-breath", "giga-impact", "gyro-ball", "helping-hand", "hex", "hyper-beam", "ice-beam", "ice-fang", "ice-shard", "ice-spinner", "icicle-crash", "icicle-spear", "icy-wind", "iron-head", "light-screen", "payback", "protect", "rain-dance", "rest", "round", "scary-face", "self-destruct", "shadow-ball", "sheer-cold", "sleep-talk", "snore", "snowscape", "spikes", "spite", "steel-roller", "substitute", "switcheroo", "taunt", "trailblaze", "water-pulse", "weather-ball"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/glalie/"),
+  },
+  {
     formId: "glimmora-base",
+    moveIds: ["acid-armor", "acid-spray", "ancient-power", "confuse-ray", "dazzling-gleam", "earth-power", "endure", "energy-ball", "explosion", "facade", "flash-cannon", "giga-impact", "gunk-shot", "hyper-beam", "iron-defense", "light-screen", "memento", "meteor-beam", "mortal-spin", "mud-shot", "power-gem", "protect", "rain-dance", "reflect", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "sand-tomb", "sandstorm", "self-destruct", "sleep-talk", "sludge-bomb", "sludge-wave", "smack-down", "solar-beam", "spikes", "spiky-shield", "stealth-rock", "stone-edge", "substitute", "sunny-day", "toxic", "toxic-spikes", "venoshock"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/glimmora/"),
+  },
+  {
+    formId: "glimmora-mega",
     moveIds: ["acid-armor", "acid-spray", "ancient-power", "confuse-ray", "dazzling-gleam", "earth-power", "endure", "energy-ball", "explosion", "facade", "flash-cannon", "giga-impact", "gunk-shot", "hyper-beam", "iron-defense", "light-screen", "memento", "meteor-beam", "mortal-spin", "mud-shot", "power-gem", "protect", "rain-dance", "reflect", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "sand-tomb", "sandstorm", "self-destruct", "sleep-talk", "sludge-bomb", "sludge-wave", "smack-down", "solar-beam", "spikes", "spiky-shield", "stealth-rock", "stone-edge", "substitute", "sunny-day", "toxic", "toxic-spikes", "venoshock"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/glimmora/"),
   },
@@ -469,7 +673,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/golisopod/"),
   },
   {
+    formId: "golisopod-mega",
+    moveIds: ["agility", "aqua-jet", "assurance", "attract", "blizzard", "brick-break", "bug-bite", "bug-buzz", "bulk-up", "chilling-water", "close-combat", "dark-pulse", "dive", "double-hit", "drill-run", "endure", "facade", "first-impression", "fling", "focus-blast", "giga-impact", "gunk-shot", "hyper-beam", "ice-beam", "icy-wind", "iron-defense", "iron-head", "leech-life", "liquidation", "mud-shot", "muddy-water", "night-slash", "payback", "pin-missile", "poison-jab", "pounce", "protect", "rain-dance", "razor-shell", "rest", "rock-slide", "rock-tomb", "round", "scald", "screech", "shadow-claw", "skitter-smack", "slash", "sleep-talk", "sludge-bomb", "sludge-wave", "snarl", "snore", "spikes", "spite", "struggle-bug", "substitute", "sucker-punch", "surf", "swords-dance", "taunt", "throat-chop", "u-turn", "venoshock", "waterfall", "wide-guard", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/golisopod/"),
+  },
+  {
     formId: "golurk-base",
+    moveIds: ["body-press", "body-slam", "brick-break", "bulldoze", "charge-beam", "close-combat", "confuse-ray", "curse", "dig", "double-edge", "drain-punch", "dynamic-punch", "earth-power", "earthquake", "endure", "facade", "fire-punch", "flash-cannon", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hammer-arm", "hard-press", "headlong-rush", "heat-crash", "heavy-slam", "helping-hand", "hex", "high-horsepower", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-head", "knock-off", "low-kick", "low-sweep", "mega-kick", "mud-slap", "night-shade", "phantom-force", "poltergeist", "protect", "psych-up", "psychic", "rain-dance", "reflect", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "scorching-sands", "self-destruct", "shadow-ball", "shadow-punch", "sleep-talk", "smack-down", "snore", "solar-beam", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "thief", "thunder-punch", "thunderbolt", "trick", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/golurk/"),
+  },
+  {
+    formId: "golurk-mega",
     moveIds: ["body-press", "body-slam", "brick-break", "bulldoze", "charge-beam", "close-combat", "confuse-ray", "curse", "dig", "double-edge", "drain-punch", "dynamic-punch", "earth-power", "earthquake", "endure", "facade", "fire-punch", "flash-cannon", "fling", "fly", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hammer-arm", "hard-press", "headlong-rush", "heat-crash", "heavy-slam", "helping-hand", "hex", "high-horsepower", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-head", "knock-off", "low-kick", "low-sweep", "mega-kick", "mud-slap", "night-shade", "phantom-force", "poltergeist", "protect", "psych-up", "psychic", "rain-dance", "reflect", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "scorching-sands", "self-destruct", "shadow-ball", "shadow-punch", "sleep-talk", "smack-down", "snore", "solar-beam", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "thief", "thunder-punch", "thunderbolt", "trick", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/golurk/"),
   },
@@ -499,6 +713,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/greninja/"),
   },
   {
+    formId: "greninja-mega",
+    moveIds: ["acrobatics", "aerial-ace", "blizzard", "bounce", "brick-break", "brutal-swing", "chilling-water", "counter", "dark-pulse", "dig", "dive", "double-team", "endure", "extrasensory", "facade", "fling", "flip-turn", "giga-impact", "grass-knot", "gunk-shot", "haze", "helping-hand", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "liquidation", "low-kick", "low-sweep", "mud-shot", "mud-slap", "night-slash", "protect", "quick-attack", "rain-dance", "rest", "rock-slide", "rock-tomb", "role-play", "round", "shadow-sneak", "skitter-smack", "sleep-talk", "sludge-wave", "smack-down", "snore", "snowscape", "spikes", "substitute", "surf", "switcheroo", "swords-dance", "taunt", "thief", "toxic-spikes", "trailblaze", "u-turn", "upper-hand", "water-pulse", "water-shuriken", "waterfall", "weather-ball"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/greninja/"),
+  },
+  {
     formId: "grimmsnarl-base",
     moveIds: ["assurance", "bite", "body-press", "body-slam", "brick-break", "bulk-up", "burning-jealousy", "chilling-water", "crunch", "dark-pulse", "dazzling-gleam", "drain-punch", "draining-kiss", "endure", "facade", "fake-out", "fake-tears", "fire-punch", "flatter", "fling", "focus-blast", "focus-energy", "focus-punch", "foul-play", "giga-impact", "hammer-arm", "hyper-beam", "ice-punch", "imprison", "lash-out", "leech-life", "light-screen", "low-kick", "low-sweep", "mega-kick", "misty-terrain", "nasty-plot", "parting-shot", "play-rough", "power-swap", "power-whip", "protect", "reflect", "rest", "round", "scary-face", "shadow-claw", "sleep-talk", "snore", "spirit-break", "stomping-tantrum", "substitute", "sucker-punch", "superpower", "swagger", "taunt", "thief", "throat-chop", "thunder-punch", "torment", "trailblaze", "trick", "uproar", "wonder-room"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/grimmsnarl/"),
@@ -514,6 +733,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gyarados/"),
   },
   {
+    formId: "gyarados-mega",
+    moveIds: ["aqua-tail", "avalanche", "bite", "blizzard", "body-slam", "bounce", "brutal-swing", "bulldoze", "chilling-water", "crunch", "dark-pulse", "dive", "double-edge", "dragon-cheer", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "earthquake", "endeavor", "endure", "facade", "fire-blast", "flail", "flamethrower", "giga-impact", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "icy-wind", "iron-head", "iron-tail", "lash-out", "muddy-water", "outrage", "payback", "power-whip", "protect", "rain-dance", "rest", "roar", "round", "sandstorm", "scald", "scale-shot", "scary-face", "sleep-talk", "snore", "spite", "stone-edge", "substitute", "sunny-day", "surf", "swagger", "taunt", "temper-flare", "thrash", "thunder", "thunder-wave", "thunderbolt", "uproar", "water-pulse", "waterfall", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/gyarados/"),
+  },
+  {
     formId: "hatterene-base",
     moveIds: ["after-you", "agility", "aromatic-mist", "baton-pass", "brutal-swing", "calm-mind", "charm", "dark-pulse", "dazzling-gleam", "draining-kiss", "endure", "expanding-force", "facade", "future-sight", "giga-drain", "giga-impact", "gravity", "guard-swap", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "imprison", "life-dew", "light-screen", "magic-powder", "magic-room", "misty-explosion", "misty-terrain", "mystical-fire", "nuzzle", "pain-split", "play-rough", "power-swap", "power-whip", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psycho-cut", "psyshock", "quash", "reflect", "rest", "round", "safeguard", "shadow-ball", "shadow-claw", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "swords-dance", "thunder-wave", "trick", "trick-room", "wonder-room"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/hatterene/"),
@@ -524,7 +748,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/hawlucha/"),
   },
   {
+    formId: "hawlucha-mega",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "air-slash", "assurance", "baton-pass", "body-press", "body-slam", "bounce", "brave-bird", "brick-break", "bulk-up", "close-combat", "coaching", "cross-chop", "defog", "detect", "dig", "drain-punch", "dual-wingbeat", "encore", "endeavor", "endure", "entrainment", "facade", "feather-dance", "feint", "fire-punch", "fling", "fly", "flying-press", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "high-jump-kick", "hyper-beam", "iron-head", "low-kick", "low-sweep", "lunge", "mean-look", "mega-kick", "payback", "poison-jab", "protect", "quick-guard", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "roost", "round", "sky-attack", "sleep-talk", "snore", "steel-wing", "stone-edge", "substitute", "sunny-day", "superpower", "swords-dance", "taunt", "thief", "throat-chop", "thunder-punch", "trailblaze", "u-turn", "upper-hand", "uproar", "x-scissor", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/hawlucha/"),
+  },
+  {
     formId: "heatran-base",
+    moveIds: ["ancient-power", "body-press", "body-slam", "bulldoze", "burning-jealousy", "crunch", "dark-pulse", "dig", "dragon-pulse", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "flash-cannon", "giga-impact", "hard-press", "heat-crash", "heat-wave", "heavy-slam", "hyper-beam", "iron-defense", "iron-head", "lava-plume", "lunge", "magma-storm", "metal-sound", "overheat", "payback", "pounce", "power-gem", "protect", "rest", "rock-blast", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "scorching-sands", "self-destruct", "sleep-talk", "snore", "solar-beam", "stealth-rock", "steel-beam", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "taunt", "uproar", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/heatran/"),
+  },
+  {
+    formId: "heatran-mega",
     moveIds: ["ancient-power", "body-press", "body-slam", "bulldoze", "burning-jealousy", "crunch", "dark-pulse", "dig", "dragon-pulse", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "flash-cannon", "giga-impact", "hard-press", "heat-crash", "heat-wave", "heavy-slam", "hyper-beam", "iron-defense", "iron-head", "lava-plume", "lunge", "magma-storm", "metal-sound", "overheat", "payback", "pounce", "power-gem", "protect", "rest", "rock-blast", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "scorching-sands", "self-destruct", "sleep-talk", "snore", "solar-beam", "stealth-rock", "steel-beam", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "taunt", "uproar", "will-o-wisp"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/heatran/"),
   },
@@ -539,12 +773,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/heracross/"),
   },
   {
+    formId: "heracross-mega",
+    moveIds: ["aerial-ace", "assurance", "body-slam", "brick-break", "brutal-swing", "bug-bite", "bug-buzz", "bulk-up", "bulldoze", "bullet-seed", "circle-throw", "close-combat", "coaching", "counter", "curse", "detect", "dig", "double-edge", "earthquake", "endeavor", "endure", "facade", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "knock-off", "low-kick", "lunge", "megahorn", "night-slash", "pin-missile", "pounce", "protect", "rain-dance", "rest", "reversal", "rock-blast", "rock-slide", "rock-tomb", "round", "seismic-toss", "shadow-claw", "skitter-smack", "sleep-talk", "smack-down", "smart-strike", "snore", "spikes", "stone-edge", "struggle-bug", "substitute", "sunny-day", "swords-dance", "thief", "thrash", "throat-chop", "trailblaze", "upper-hand", "vacuum-wave"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/heracross/"),
+  },
+  {
     formId: "hippowdon-base",
     moveIds: ["amnesia", "bite", "body-press", "body-slam", "bulldoze", "crunch", "curse", "dig", "double-edge", "earth-power", "earthquake", "endure", "facade", "fire-fang", "fissure", "giga-impact", "hard-press", "heavy-slam", "helping-hand", "high-horsepower", "hyper-beam", "hyper-voice", "ice-fang", "iron-head", "mud-shot", "mud-slap", "muddy-water", "protect", "rest", "roar", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scorching-sands", "slack-off", "sleep-talk", "snore", "spit-up", "stealth-rock", "stockpile", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "swallow", "thunder-fang", "whirlwind", "yawn"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/hippowdon/"),
   },
   {
     formId: "houndoom-base",
+    moveIds: ["beat-up", "bite", "body-slam", "burning-jealousy", "comeuppance", "counter", "crunch", "dark-pulse", "destiny-bond", "double-edge", "endeavor", "endure", "facade", "feint", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "foul-play", "giga-impact", "heat-wave", "helping-hand", "howl", "hyper-beam", "hyper-voice", "inferno", "iron-tail", "lash-out", "mud-shot", "mud-slap", "nasty-plot", "overheat", "pain-split", "payback", "protect", "psychic-fangs", "rain-dance", "rest", "reversal", "roar", "round", "scary-face", "scorching-sands", "shadow-ball", "sleep-talk", "sludge-bomb", "snarl", "snore", "solar-beam", "spite", "substitute", "sucker-punch", "sunny-day", "super-fang", "swagger", "taunt", "temper-flare", "thief", "throat-chop", "thunder-fang", "torment", "toxic", "trailblaze", "uproar", "will-o-wisp"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/houndoom/"),
+  },
+  {
+    formId: "houndoom-mega",
     moveIds: ["beat-up", "bite", "body-slam", "burning-jealousy", "comeuppance", "counter", "crunch", "dark-pulse", "destiny-bond", "double-edge", "endeavor", "endure", "facade", "feint", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "foul-play", "giga-impact", "heat-wave", "helping-hand", "howl", "hyper-beam", "hyper-voice", "inferno", "iron-tail", "lash-out", "mud-shot", "mud-slap", "nasty-plot", "overheat", "pain-split", "payback", "protect", "psychic-fangs", "rain-dance", "rest", "reversal", "roar", "round", "scary-face", "scorching-sands", "shadow-ball", "sleep-talk", "sludge-bomb", "snarl", "snore", "solar-beam", "spite", "substitute", "sucker-punch", "sunny-day", "super-fang", "swagger", "taunt", "temper-flare", "thief", "throat-chop", "thunder-fang", "torment", "toxic", "trailblaze", "uproar", "will-o-wisp"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/houndoom/"),
   },
@@ -594,6 +838,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/kangaskhan/"),
   },
   {
+    formId: "kangaskhan-mega",
+    moveIds: ["assurance", "attract", "avalanche", "beat-up", "bite", "blizzard", "body-slam", "brick-break", "bulldoze", "circle-throw", "counter", "crunch", "dig", "disable", "double-hit", "double-edge", "drain-punch", "dynamic-punch", "earthquake", "endeavor", "endure", "facade", "fake-out", "fire-blast", "fire-punch", "flamethrower", "fling", "focus-blast", "focus-energy", "giga-impact", "hammer-arm", "helping-hand", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "iron-tail", "last-resort", "low-kick", "mega-kick", "outrage", "protect", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "safeguard", "sandstorm", "shadow-ball", "shadow-claw", "sleep-talk", "snore", "solar-beam", "substitute", "sucker-punch", "sunny-day", "surf", "terrain-pulse", "thief", "thunder", "thunder-punch", "thunderbolt", "uproar", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/kangaskhan/"),
+  },
+  {
     formId: "kecleon-base",
     moveIds: ["aerial-ace", "ancient-power", "attract", "bind", "blizzard", "body-slam", "brick-break", "charge-beam", "dig", "drain-punch", "endure", "facade", "fake-out", "feint", "fire-blast", "fire-punch", "first-impression", "flamethrower", "fling", "foul-play", "grass-knot", "ice-beam", "ice-punch", "icy-wind", "iron-tail", "knock-off", "low-kick", "mega-kick", "nasty-plot", "power-whip", "protect", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "scale-shot", "screech", "shadow-ball", "shadow-claw", "shadow-sneak", "skill-swap", "slash", "sleep-talk", "snore", "solar-beam", "stealth-rock", "substitute", "sucker-punch", "sunny-day", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "trick", "trick-room", "wonder-room"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/kecleon/"),
@@ -629,7 +878,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/latias/"),
   },
   {
+    formId: "latias-mega",
+    moveIds: ["aerial-ace", "agility", "air-cutter", "air-slash", "alluring-voice", "aura-sphere", "baton-pass", "body-slam", "breaking-swipe", "bulldoze", "calm-mind", "charge-beam", "charm", "chilling-water", "dive", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "draining-kiss", "dual-wingbeat", "earthquake", "endure", "energy-ball", "facade", "fly", "future-sight", "giga-impact", "grass-knot", "guard-split", "heal-pulse", "healing-wish", "helping-hand", "hyper-beam", "ice-beam", "icy-wind", "light-screen", "liquidation", "magic-room", "mist-ball", "mystical-fire", "outrage", "protect", "psych-up", "psychic", "psycho-cut", "psyshock", "rain-dance", "recover", "reflect", "reflect-type", "rest", "roar", "round", "safeguard", "sandstorm", "scale-shot", "shadow-ball", "shadow-claw", "sleep-talk", "snore", "solar-beam", "steel-wing", "stored-power", "substitute", "sunny-day", "surf", "tailwind", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "trick", "water-pulse", "waterfall", "weather-ball", "whirlpool", "wish", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/latias/"),
+  },
+  {
     formId: "latios-base",
+    moveIds: ["aerial-ace", "agility", "air-cutter", "air-slash", "ally-switch", "aura-sphere", "baton-pass", "body-slam", "breaking-swipe", "bulldoze", "calm-mind", "charge-beam", "chilling-water", "dive", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dual-wingbeat", "earthquake", "endure", "energy-ball", "facade", "flip-turn", "fly", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hyper-beam", "ice-beam", "icy-wind", "light-screen", "liquidation", "luster-purge", "memento", "mystical-fire", "outrage", "power-split", "protect", "psych-up", "psychic", "psychic-noise", "psycho-cut", "psyshock", "rain-dance", "recover", "reflect", "rest", "roar", "round", "safeguard", "sandstorm", "scale-shot", "shadow-ball", "shadow-claw", "simple-beam", "sleep-talk", "snore", "solar-beam", "steel-wing", "stored-power", "substitute", "sunny-day", "surf", "tailwind", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "trick", "water-pulse", "waterfall", "weather-ball", "wish", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/latios/"),
+  },
+  {
+    formId: "latios-mega",
     moveIds: ["aerial-ace", "agility", "air-cutter", "air-slash", "ally-switch", "aura-sphere", "baton-pass", "body-slam", "breaking-swipe", "bulldoze", "calm-mind", "charge-beam", "chilling-water", "dive", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dual-wingbeat", "earthquake", "endure", "energy-ball", "facade", "flip-turn", "fly", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hyper-beam", "ice-beam", "icy-wind", "light-screen", "liquidation", "luster-purge", "memento", "mystical-fire", "outrage", "power-split", "protect", "psych-up", "psychic", "psychic-noise", "psycho-cut", "psyshock", "rain-dance", "recover", "reflect", "rest", "roar", "round", "safeguard", "sandstorm", "scale-shot", "shadow-ball", "shadow-claw", "simple-beam", "sleep-talk", "snore", "solar-beam", "steel-wing", "stored-power", "substitute", "sunny-day", "surf", "tailwind", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "trick", "water-pulse", "waterfall", "weather-ball", "wish", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/latios/"),
   },
@@ -649,7 +908,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lopunny/"),
   },
   {
+    formId: "lopunny-mega",
+    moveIds: ["acrobatics", "after-you", "agility", "assurance", "attract", "aura-sphere", "baby-doll-eyes", "baton-pass", "blizzard", "bounce", "brutal-swing", "charm", "circle-throw", "close-combat", "copycat", "cosmic-power", "cotton-guard", "dig", "double-hit", "drain-punch", "draining-kiss", "dynamic-punch", "encore", "endure", "entrainment", "facade", "fake-out", "fake-tears", "fire-punch", "flail", "flatter", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "healing-wish", "helping-hand", "high-jump-kick", "hyper-beam", "hyper-voice", "ice-beam", "ice-punch", "iron-tail", "low-kick", "low-sweep", "mach-punch", "mega-kick", "mirror-coat", "payback", "play-rough", "pounce", "protect", "quick-attack", "rain-dance", "rest", "reversal", "round", "shadow-ball", "sleep-talk", "snore", "solar-beam", "substitute", "sunny-day", "sweet-kiss", "switcheroo", "swords-dance", "teeter-dance", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "trailblaze", "triple-axel", "u-turn", "uproar"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lopunny/"),
+  },
+  {
     formId: "lucario-base",
+    moveIds: ["aerial-ace", "agility", "aura-sphere", "bite", "blaze-kick", "body-slam", "bone-rush", "brick-break", "bulk-up", "bulldoze", "bullet-punch", "calm-mind", "circle-throw", "close-combat", "coaching", "copycat", "counter", "cross-chop", "crunch", "dark-pulse", "detect", "dig", "dragon-pulse", "drain-punch", "earthquake", "endure", "extreme-speed", "facade", "feint", "final-gambit", "flash-cannon", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "heal-pulse", "helping-hand", "high-jump-kick", "howl", "hyper-beam", "ice-punch", "iron-defense", "iron-tail", "life-dew", "low-kick", "low-sweep", "mega-kick", "metal-sound", "meteor-mash", "nasty-plot", "payback", "poison-jab", "protect", "psych-up", "psychic", "quick-attack", "quick-guard", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "screech", "shadow-ball", "shadow-claw", "sleep-talk", "snore", "steel-beam", "stone-edge", "substitute", "sunny-day", "swords-dance", "terrain-pulse", "thunder-punch", "trailblaze", "upper-hand", "vacuum-wave", "water-pulse", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lucario/"),
+  },
+  {
+    formId: "lucario-mega",
+    moveIds: ["aerial-ace", "agility", "aura-sphere", "bite", "blaze-kick", "body-slam", "bone-rush", "brick-break", "bulk-up", "bulldoze", "bullet-punch", "calm-mind", "circle-throw", "close-combat", "coaching", "copycat", "counter", "cross-chop", "crunch", "dark-pulse", "detect", "dig", "dragon-pulse", "drain-punch", "earthquake", "endure", "extreme-speed", "facade", "feint", "final-gambit", "flash-cannon", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "heal-pulse", "helping-hand", "high-jump-kick", "howl", "hyper-beam", "ice-punch", "iron-defense", "iron-tail", "life-dew", "low-kick", "low-sweep", "mega-kick", "metal-sound", "meteor-mash", "nasty-plot", "payback", "poison-jab", "protect", "psych-up", "psychic", "quick-attack", "quick-guard", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "screech", "shadow-ball", "shadow-claw", "sleep-talk", "snore", "steel-beam", "stone-edge", "substitute", "sunny-day", "swords-dance", "terrain-pulse", "thunder-punch", "trailblaze", "upper-hand", "vacuum-wave", "water-pulse", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lucario/"),
+  },
+  {
+    formId: "lucario-mega-z",
     moveIds: ["aerial-ace", "agility", "aura-sphere", "bite", "blaze-kick", "body-slam", "bone-rush", "brick-break", "bulk-up", "bulldoze", "bullet-punch", "calm-mind", "circle-throw", "close-combat", "coaching", "copycat", "counter", "cross-chop", "crunch", "dark-pulse", "detect", "dig", "dragon-pulse", "drain-punch", "earthquake", "endure", "extreme-speed", "facade", "feint", "final-gambit", "flash-cannon", "fling", "focus-blast", "focus-energy", "focus-punch", "giga-impact", "heal-pulse", "helping-hand", "high-jump-kick", "howl", "hyper-beam", "ice-punch", "iron-defense", "iron-tail", "life-dew", "low-kick", "low-sweep", "mega-kick", "metal-sound", "meteor-mash", "nasty-plot", "payback", "poison-jab", "protect", "psych-up", "psychic", "quick-attack", "quick-guard", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "screech", "shadow-ball", "shadow-claw", "sleep-talk", "snore", "steel-beam", "stone-edge", "substitute", "sunny-day", "swords-dance", "terrain-pulse", "thunder-punch", "trailblaze", "upper-hand", "vacuum-wave", "water-pulse", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lucario/"),
   },
@@ -679,12 +953,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/malamar/"),
   },
   {
+    formId: "malamar-mega",
+    moveIds: ["acupressure", "aerial-ace", "baton-pass", "brutal-swing", "calm-mind", "dark-pulse", "destiny-bond", "disable", "double-hit", "double-team", "endure", "expanding-force", "facade", "fake-tears", "flamethrower", "fling", "foul-play", "future-sight", "giga-impact", "gravity", "guard-swap", "helping-hand", "hyper-beam", "hypnosis", "knock-off", "lash-out", "light-screen", "liquidation", "lunge", "nasty-plot", "night-slash", "payback", "pluck", "poison-jab", "protect", "psych-up", "psychic", "psychic-noise", "psycho-cut", "psyshock", "rain-dance", "reflect", "rest", "reversal", "rock-slide", "round", "scary-face", "skill-swap", "slash", "sleep-talk", "snore", "spite", "stored-power", "substitute", "sunny-day", "superpower", "swagger", "switcheroo", "taunt", "thief", "throat-chop", "thunderbolt", "topsy-turvy", "torment", "trailblaze", "trick", "trick-room", "wrap", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/malamar/"),
+  },
+  {
     formId: "mamoswine-base",
     moveIds: ["amnesia", "ancient-power", "attract", "avalanche", "bite", "blizzard", "body-press", "body-slam", "bulldoze", "charm", "curse", "dig", "double-hit", "double-edge", "earth-power", "earthquake", "endeavor", "endure", "facade", "fissure", "flail", "freeze-dry", "giga-impact", "hard-press", "haze", "heavy-slam", "high-horsepower", "hyper-beam", "ice-beam", "ice-fang", "ice-shard", "icicle-crash", "icicle-spear", "icy-wind", "iron-head", "knock-off", "mud-shot", "mud-slap", "protect", "rain-dance", "reflect", "rest", "reversal", "roar", "rock-blast", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "sleep-talk", "smack-down", "snore", "snowscape", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "superpower", "thrash", "throat-chop", "trailblaze"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/mamoswine/"),
   },
   {
     formId: "manectric-base",
+    moveIds: ["agility", "attract", "bite", "body-slam", "charge", "charge-beam", "crunch", "curse", "discharge", "eerie-impulse", "electric-terrain", "electro-ball", "endure", "facade", "fire-fang", "flamethrower", "giga-impact", "howl", "hyper-beam", "hyper-voice", "ice-fang", "iron-tail", "light-screen", "overheat", "pounce", "protect", "psychic-fangs", "quick-attack", "rain-dance", "rest", "rising-voltage", "roar", "round", "scary-face", "sleep-talk", "snarl", "snore", "substitute", "supercell-slam", "switcheroo", "thief", "thunder", "thunder-fang", "thunder-wave", "thunderbolt", "trailblaze", "uproar", "volt-switch", "wild-charge"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/manectric/"),
+  },
+  {
+    formId: "manectric-mega",
     moveIds: ["agility", "attract", "bite", "body-slam", "charge", "charge-beam", "crunch", "curse", "discharge", "eerie-impulse", "electric-terrain", "electro-ball", "endure", "facade", "fire-fang", "flamethrower", "giga-impact", "howl", "hyper-beam", "hyper-voice", "ice-fang", "iron-tail", "light-screen", "overheat", "pounce", "protect", "psychic-fangs", "quick-attack", "rain-dance", "rest", "rising-voltage", "roar", "round", "scary-face", "sleep-talk", "snarl", "snore", "substitute", "supercell-slam", "switcheroo", "thief", "thunder", "thunder-fang", "thunder-wave", "thunderbolt", "trailblaze", "uproar", "volt-switch", "wild-charge"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/manectric/"),
   },
@@ -699,12 +983,27 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/mawile/"),
   },
   {
+    formId: "mawile-mega",
+    moveIds: ["ancient-power", "assurance", "attract", "baton-pass", "bite", "body-slam", "brick-break", "brutal-swing", "charm", "crunch", "dark-pulse", "double-edge", "draining-kiss", "dynamic-punch", "endure", "facade", "fake-tears", "fire-blast", "fire-fang", "flamethrower", "flash-cannon", "fling", "focus-blast", "foul-play", "giga-impact", "grass-knot", "guard-swap", "helping-hand", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "iron-defense", "iron-head", "knock-off", "mega-kick", "misty-terrain", "payback", "play-rough", "poison-fang", "protect", "psych-up", "psychic-fangs", "rain-dance", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "seismic-toss", "shadow-ball", "sleep-talk", "sludge-bomb", "snore", "solar-beam", "spit-up", "stealth-rock", "steel-beam", "stockpile", "stone-edge", "substitute", "sucker-punch", "sunny-day", "swagger", "swallow", "sweet-scent", "swords-dance", "taunt", "thunder-fang", "thunder-punch", "tickle"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/mawile/"),
+  },
+  {
     formId: "medicham-base",
     moveIds: ["acupressure", "aerial-ace", "agility", "aura-sphere", "axe-kick", "baton-pass", "blaze-kick", "body-slam", "brick-break", "bulk-up", "bullet-punch", "calm-mind", "close-combat", "coaching", "counter", "detect", "drain-punch", "dynamic-punch", "endure", "energy-ball", "expanding-force", "facade", "fake-out", "feint", "fire-punch", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "gravity", "guard-swap", "helping-hand", "high-jump-kick", "hyper-beam", "ice-punch", "imprison", "light-screen", "low-kick", "low-sweep", "mega-kick", "night-shade", "pain-split", "poison-jab", "power-swap", "power-trick", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "quick-guard", "rain-dance", "recover", "reflect", "rest", "reversal", "rock-slide", "rock-tomb", "round", "shadow-ball", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sunny-day", "taunt", "thief", "thunder-punch", "trailblaze", "trick", "trick-room", "upper-hand", "vacuum-wave", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/medicham/"),
   },
   {
+    formId: "medicham-mega",
+    moveIds: ["acupressure", "aerial-ace", "agility", "aura-sphere", "axe-kick", "baton-pass", "blaze-kick", "body-slam", "brick-break", "bulk-up", "bullet-punch", "calm-mind", "close-combat", "coaching", "counter", "detect", "drain-punch", "dynamic-punch", "endure", "energy-ball", "expanding-force", "facade", "fake-out", "feint", "fire-punch", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "gravity", "guard-swap", "helping-hand", "high-jump-kick", "hyper-beam", "ice-punch", "imprison", "light-screen", "low-kick", "low-sweep", "mega-kick", "night-shade", "pain-split", "poison-jab", "power-swap", "power-trick", "protect", "psych-up", "psychic", "psychic-terrain", "psycho-cut", "psyshock", "quick-guard", "rain-dance", "recover", "reflect", "rest", "reversal", "rock-slide", "rock-tomb", "round", "shadow-ball", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sunny-day", "taunt", "thief", "thunder-punch", "trailblaze", "trick", "trick-room", "upper-hand", "vacuum-wave", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/medicham/"),
+  },
+  {
     formId: "meganium-base",
+    moveIds: ["ancient-power", "body-press", "body-slam", "bulldoze", "bullet-seed", "charm", "counter", "curse", "dazzling-gleam", "double-edge", "dragon-tail", "earth-power", "earthquake", "encore", "endeavor", "endure", "energy-ball", "facade", "fake-tears", "flail", "frenzy-plant", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "heal-pulse", "helping-hand", "hyper-beam", "ingrain", "iron-tail", "knock-off", "leaf-blade", "leaf-storm", "leech-seed", "light-screen", "mud-slap", "outrage", "petal-blizzard", "petal-dance", "poison-powder", "pollen-puff", "protect", "reflect", "rest", "round", "safeguard", "seed-bomb", "sleep-talk", "snore", "solar-beam", "solar-blade", "stomping-tantrum", "substitute", "sunny-day", "sweet-scent", "swords-dance", "synthesis", "trailblaze", "weather-ball", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/meganium/"),
+  },
+  {
+    formId: "meganium-mega",
     moveIds: ["ancient-power", "body-press", "body-slam", "bulldoze", "bullet-seed", "charm", "counter", "curse", "dazzling-gleam", "double-edge", "dragon-tail", "earth-power", "earthquake", "encore", "endeavor", "endure", "energy-ball", "facade", "fake-tears", "flail", "frenzy-plant", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "heal-pulse", "helping-hand", "hyper-beam", "ingrain", "iron-tail", "knock-off", "leaf-blade", "leaf-storm", "leech-seed", "light-screen", "mud-slap", "outrage", "petal-blizzard", "petal-dance", "poison-powder", "pollen-puff", "protect", "reflect", "rest", "round", "safeguard", "seed-bomb", "sleep-talk", "snore", "solar-beam", "solar-blade", "stomping-tantrum", "substitute", "sunny-day", "sweet-scent", "swords-dance", "synthesis", "trailblaze", "weather-ball", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/meganium/"),
   },
@@ -719,7 +1018,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/meowstic/"),
   },
   {
+    formId: "meowstic-mega",
+    moveIds: ["alluring-voice", "baton-pass", "calm-mind", "charge-beam", "charm", "covet", "dark-pulse", "dig", "endure", "energy-ball", "expanding-force", "facade", "fake-out", "fake-tears", "giga-impact", "gravity", "helping-hand", "hyper-beam", "imprison", "iron-tail", "light-screen", "magic-room", "mean-look", "misty-terrain", "nasty-plot", "payback", "play-rough", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "quick-guard", "rain-dance", "reflect", "rest", "role-play", "round", "safeguard", "shadow-ball", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sucker-punch", "sunny-day", "tail-slap", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "trick", "trick-room", "wish", "wonder-room", "yawn", "zen-headbutt", "alluring-voice", "baton-pass", "calm-mind", "charge-beam", "charm", "covet", "dark-pulse", "dig", "endure", "energy-ball", "expanding-force", "extrasensory", "facade", "fake-out", "fake-tears", "future-sight", "giga-impact", "gravity", "helping-hand", "hyper-beam", "iron-tail", "light-screen", "magic-room", "nasty-plot", "payback", "play-rough", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "reflect", "rest", "role-play", "round", "safeguard", "shadow-ball", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sucker-punch", "sunny-day", "tail-slap", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "trick", "trick-room", "wonder-room", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/meowstic/"),
+  },
+  {
     formId: "metagross-base",
+    moveIds: ["aerial-ace", "agility", "body-press", "body-slam", "brick-break", "brutal-swing", "bulldoze", "bullet-punch", "cosmic-power", "double-edge", "earthquake", "endure", "expanding-force", "explosion", "facade", "flash-cannon", "focus-punch", "future-sight", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hammer-arm", "hard-press", "hyper-beam", "ice-punch", "icy-wind", "iron-defense", "iron-head", "light-screen", "magnet-rise", "meteor-beam", "meteor-mash", "mud-slap", "protect", "psych-up", "psychic", "psychic-fangs", "psychic-noise", "psycho-cut", "psyshock", "rain-dance", "reflect", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "self-destruct", "shadow-ball", "shadow-claw", "shadow-punch", "sleep-talk", "sludge-bomb", "snore", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "swagger", "thunder-punch", "trailblaze", "trick", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/metagross/"),
+  },
+  {
+    formId: "metagross-mega",
     moveIds: ["aerial-ace", "agility", "body-press", "body-slam", "brick-break", "brutal-swing", "bulldoze", "bullet-punch", "cosmic-power", "double-edge", "earthquake", "endure", "expanding-force", "explosion", "facade", "flash-cannon", "focus-punch", "future-sight", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hammer-arm", "hard-press", "hyper-beam", "ice-punch", "icy-wind", "iron-defense", "iron-head", "light-screen", "magnet-rise", "meteor-beam", "meteor-mash", "mud-slap", "protect", "psych-up", "psychic", "psychic-fangs", "psychic-noise", "psycho-cut", "psyshock", "rain-dance", "reflect", "rest", "rock-slide", "rock-tomb", "round", "sandstorm", "scary-face", "self-destruct", "shadow-ball", "shadow-claw", "shadow-punch", "sleep-talk", "sludge-bomb", "snore", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "swagger", "thunder-punch", "trailblaze", "trick", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/metagross/"),
   },
@@ -824,6 +1133,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pidgeot/"),
   },
   {
+    formId: "pidgeot-mega",
+    moveIds: ["aerial-ace", "agility", "air-slash", "attract", "brave-bird", "dual-wingbeat", "endure", "facade", "feather-dance", "fly", "giga-impact", "heat-wave", "hurricane", "hyper-beam", "protect", "quick-attack", "rain-dance", "rest", "roost", "round", "sky-attack", "sleep-talk", "snore", "steel-wing", "substitute", "sunny-day", "tailwind", "thief", "u-turn", "uproar", "whirlwind"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pidgeot/"),
+  },
+  {
     formId: "pikachu-base",
     moveIds: ["agility", "alluring-voice", "body-slam", "brick-break", "charge", "charge-beam", "charm", "dig", "discharge", "double-team", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-punch", "grass-knot", "helping-hand", "iron-tail", "knock-off", "light-screen", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "sleep-talk", "snore", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pikachu/"),
@@ -835,6 +1149,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "pinsir-base",
+    moveIds: ["aerial-ace", "attract", "bind", "body-slam", "brick-break", "brutal-swing", "bug-bite", "bulk-up", "bulldoze", "circle-throw", "close-combat", "detect", "dig", "double-hit", "earthquake", "endure", "facade", "feint", "flail", "fling", "focus-blast", "focus-energy", "giga-impact", "guillotine", "hard-press", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "lunge", "pounce", "protect", "quick-attack", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "seismic-toss", "slash", "sleep-talk", "snore", "stealth-rock", "stone-edge", "storm-throw", "substitute", "sunny-day", "superpower", "swords-dance", "thief", "thrash", "throat-chop", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pinsir/"),
+  },
+  {
+    formId: "pinsir-mega",
     moveIds: ["aerial-ace", "attract", "bind", "body-slam", "brick-break", "brutal-swing", "bug-bite", "bulk-up", "bulldoze", "circle-throw", "close-combat", "detect", "dig", "double-hit", "earthquake", "endure", "facade", "feint", "flail", "fling", "focus-blast", "focus-energy", "giga-impact", "guillotine", "hard-press", "helping-hand", "high-horsepower", "hyper-beam", "iron-defense", "lunge", "pounce", "protect", "quick-attack", "rain-dance", "rest", "reversal", "rock-slide", "rock-tomb", "round", "seismic-toss", "slash", "sleep-talk", "snore", "stealth-rock", "stone-edge", "storm-throw", "substitute", "sunny-day", "superpower", "swords-dance", "thief", "thrash", "throat-chop", "x-scissor"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pinsir/"),
   },
@@ -864,6 +1183,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pyroar/"),
   },
   {
+    formId: "pyroar-mega",
+    moveIds: ["acrobatics", "body-slam", "bulldoze", "burning-jealousy", "crunch", "dark-pulse", "dig", "double-edge", "endeavor", "endure", "entrainment", "facade", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "giga-impact", "heat-wave", "helping-hand", "hyper-beam", "hyper-voice", "iron-tail", "mud-slap", "noble-roar", "overheat", "payback", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "round", "scorching-sands", "sleep-talk", "snarl", "snore", "solar-beam", "substitute", "sunny-day", "taunt", "temper-flare", "thief", "thunder-fang", "trailblaze", "wild-charge", "will-o-wisp", "yawn"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/pyroar/"),
+  },
+  {
     formId: "quaquaval-base",
     moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "air-slash", "aqua-cutter", "aqua-jet", "aqua-step", "baton-pass", "brave-bird", "brick-break", "bulk-up", "chilling-water", "close-combat", "coaching", "counter", "detect", "double-hit", "encore", "endeavor", "endure", "facade", "feather-dance", "fling", "flip-turn", "focus-energy", "giga-impact", "helping-hand", "hurricane", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-spinner", "icy-wind", "knock-off", "last-resort", "liquidation", "low-kick", "low-sweep", "mega-kick", "misty-terrain", "protect", "psych-up", "rain-dance", "rapid-spin", "rest", "reversal", "roost", "sleep-talk", "substitute", "surf", "swords-dance", "taunt", "triple-axel", "u-turn", "upper-hand", "water-pulse", "wave-crash", "whirlpool"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/quaquaval/"),
@@ -875,6 +1199,16 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "raichu-base",
+    moveIds: ["agility", "alluring-voice", "body-slam", "brick-break", "brutal-swing", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "drain-punch", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "sleep-talk", "snore", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon", "agility", "alluring-voice", "body-slam", "brick-break", "calm-mind", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "expanding-force", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "magic-room", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "skill-swap", "sleep-talk", "snore", "speed-swap", "stored-power", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/raichu/"),
+  },
+  {
+    formId: "raichu-mega-x",
+    moveIds: ["agility", "alluring-voice", "body-slam", "brick-break", "brutal-swing", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "drain-punch", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "sleep-talk", "snore", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon", "agility", "alluring-voice", "body-slam", "brick-break", "calm-mind", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "expanding-force", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "magic-room", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "skill-swap", "sleep-talk", "snore", "speed-swap", "stored-power", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/raichu/"),
+  },
+  {
+    formId: "raichu-mega-y",
     moveIds: ["agility", "alluring-voice", "body-slam", "brick-break", "brutal-swing", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "drain-punch", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "sleep-talk", "snore", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon", "agility", "alluring-voice", "body-slam", "brick-break", "calm-mind", "charge", "charge-beam", "charm", "dazzling-gleam", "dig", "discharge", "double-team", "draining-kiss", "eerie-impulse", "electric-terrain", "electro-ball", "electroweb", "encore", "endeavor", "endure", "expanding-force", "facade", "fake-out", "fake-tears", "feint", "flail", "fling", "focus-blast", "focus-punch", "giga-impact", "grass-knot", "helping-hand", "hyper-beam", "iron-tail", "knock-off", "light-screen", "magic-room", "mega-kick", "nasty-plot", "nuzzle", "play-rough", "protect", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "quick-attack", "rain-dance", "reflect", "rest", "reversal", "rising-voltage", "round", "skill-swap", "sleep-talk", "snore", "speed-swap", "stored-power", "substitute", "surf", "sweet-kiss", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "tickle", "trailblaze", "upper-hand", "volt-switch", "volt-tackle", "wild-charge", "wish", "zap-cannon"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/raichu/"),
   },
@@ -949,7 +1283,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sableye/"),
   },
   {
+    formId: "sableye-mega",
+    moveIds: ["aerial-ace", "body-slam", "brick-break", "bulk-up", "calm-mind", "confuse-ray", "dark-pulse", "dazzling-gleam", "detect", "dig", "disable", "drain-punch", "encore", "endure", "energy-ball", "facade", "fake-out", "feint", "fire-punch", "flatter", "fling", "focus-punch", "foul-play", "giga-drain", "giga-impact", "gravity", "gyro-ball", "helping-hand", "hex", "hyper-beam", "ice-punch", "icy-wind", "imprison", "knock-off", "lash-out", "light-screen", "low-kick", "low-sweep", "mean-look", "mega-kick", "metal-burst", "mud-shot", "mud-slap", "nasty-plot", "night-shade", "night-slash", "pain-split", "payback", "phantom-force", "poison-jab", "poltergeist", "power-gem", "protect", "psych-up", "psychic", "quash", "rain-dance", "recover", "reflect", "rest", "rock-tomb", "round", "safeguard", "shadow-ball", "shadow-claw", "shadow-punch", "shadow-sneak", "skill-swap", "skitter-smack", "sleep-talk", "snarl", "snore", "spite", "substitute", "sucker-punch", "sunny-day", "swagger", "taunt", "thief", "throat-chop", "thunder-punch", "thunder-wave", "torment", "trick", "will-o-wisp", "wonder-room", "x-scissor", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sableye/"),
+  },
+  {
     formId: "salamence-base",
+    moveIds: ["aerial-ace", "air-slash", "bite", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "crunch", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "dual-wingbeat", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-spin", "flamethrower", "fly", "focus-energy", "giga-impact", "heat-wave", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "hyper-voice", "iron-defense", "iron-head", "iron-tail", "mud-slap", "outrage", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "scary-face", "shadow-claw", "slash", "sleep-talk", "snore", "steel-wing", "stone-edge", "substitute", "sunny-day", "tailwind", "temper-flare", "thrash", "thunder-fang", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/salamence/"),
+  },
+  {
+    formId: "salamence-mega",
     moveIds: ["aerial-ace", "air-slash", "bite", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "crunch", "double-edge", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "dual-wingbeat", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-spin", "flamethrower", "fly", "focus-energy", "giga-impact", "heat-wave", "helping-hand", "hurricane", "hydro-pump", "hyper-beam", "hyper-voice", "iron-defense", "iron-head", "iron-tail", "mud-slap", "outrage", "protect", "psychic-fangs", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "roost", "round", "scary-face", "shadow-claw", "slash", "sleep-talk", "snore", "steel-wing", "stone-edge", "substitute", "sunny-day", "tailwind", "temper-flare", "thrash", "thunder-fang", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/salamence/"),
   },
@@ -974,7 +1318,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sceptile/"),
   },
   {
+    formId: "sceptile-mega",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "assurance", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "bullet-seed", "cross-poison", "crunch", "detect", "dig", "double-team", "double-edge", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-rush", "dragon-tail", "drain-punch", "earth-power", "earthquake", "endeavor", "endure", "energy-ball", "facade", "fling", "focus-blast", "focus-punch", "frenzy-plant", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "helping-hand", "hyper-beam", "iron-tail", "leaf-blade", "leaf-storm", "leech-seed", "low-kick", "low-sweep", "mega-kick", "night-slash", "outrage", "protect", "quick-attack", "quick-guard", "rest", "roar", "rock-slide", "rock-tomb", "round", "scale-shot", "screech", "seed-bomb", "shed-tail", "slash", "sleep-talk", "snore", "solar-beam", "solar-blade", "substitute", "sunny-day", "swords-dance", "synthesis", "thief", "throat-chop", "thunder-punch", "trailblaze", "upper-hand", "vacuum-wave", "worry-seed", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sceptile/"),
+  },
+  {
     formId: "scizor-base",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "air-slash", "assurance", "baton-pass", "brick-break", "brutal-swing", "bug-bite", "bug-buzz", "bullet-punch", "close-combat", "counter", "curse", "defog", "double-hit", "double-team", "double-edge", "dual-wingbeat", "endure", "facade", "feint", "flash-cannon", "fling", "focus-energy", "giga-impact", "hard-press", "helping-hand", "hyper-beam", "iron-defense", "iron-head", "knock-off", "light-screen", "lunge", "night-slash", "pounce", "protect", "psycho-cut", "quick-attack", "quick-guard", "rain-dance", "rest", "reversal", "roost", "round", "sandstorm", "scary-face", "skitter-smack", "slash", "sleep-talk", "snore", "steel-beam", "steel-wing", "struggle-bug", "substitute", "sunny-day", "superpower", "swords-dance", "tailwind", "thief", "trailblaze", "u-turn", "vacuum-wave", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scizor/"),
+  },
+  {
+    formId: "scizor-mega",
     moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "air-slash", "assurance", "baton-pass", "brick-break", "brutal-swing", "bug-bite", "bug-buzz", "bullet-punch", "close-combat", "counter", "curse", "defog", "double-hit", "double-team", "double-edge", "dual-wingbeat", "endure", "facade", "feint", "flash-cannon", "fling", "focus-energy", "giga-impact", "hard-press", "helping-hand", "hyper-beam", "iron-defense", "iron-head", "knock-off", "light-screen", "lunge", "night-slash", "pounce", "protect", "psycho-cut", "quick-attack", "quick-guard", "rain-dance", "rest", "reversal", "roost", "round", "sandstorm", "scary-face", "skitter-smack", "slash", "sleep-talk", "snore", "steel-beam", "steel-wing", "struggle-bug", "substitute", "sunny-day", "superpower", "swords-dance", "tailwind", "thief", "trailblaze", "u-turn", "vacuum-wave", "x-scissor"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scizor/"),
   },
@@ -984,12 +1338,27 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scolipede/"),
   },
   {
+    formId: "scolipede-mega",
+    moveIds: ["acid-spray", "agility", "assurance", "attract", "baton-pass", "bite", "bug-bite", "bulldoze", "cross-poison", "dig", "double-hit", "double-edge", "earthquake", "endure", "facade", "giga-impact", "gunk-shot", "gyro-ball", "hex", "hyper-beam", "iron-defense", "iron-tail", "leech-life", "megahorn", "payback", "pin-missile", "poison-jab", "pounce", "protect", "rest", "rock-slide", "rock-tomb", "round", "screech", "skitter-smack", "sleep-talk", "sludge-bomb", "smart-strike", "snore", "solar-beam", "spikes", "steel-roller", "stomping-tantrum", "substitute", "sunny-day", "superpower", "swords-dance", "throat-chop", "toxic", "toxic-spikes", "trailblaze", "venoshock", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scolipede/"),
+  },
+  {
     formId: "scovillain-base",
     moveIds: ["bite", "bullet-seed", "burning-jealousy", "crunch", "double-hit", "endeavor", "endure", "energy-ball", "facade", "fire-blast", "fire-fang", "fire-spin", "flamethrower", "flare-blitz", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "helping-hand", "hyper-beam", "ingrain", "lash-out", "leaf-storm", "leech-seed", "overheat", "protect", "rage-powder", "rest", "sandstorm", "scary-face", "seed-bomb", "sleep-talk", "solar-beam", "spicy-extract", "stomping-tantrum", "substitute", "sunny-day", "super-fang", "swagger", "temper-flare", "thief", "thunder-fang", "trailblaze", "will-o-wisp", "worry-seed", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scovillain/"),
   },
   {
+    formId: "scovillain-mega",
+    moveIds: ["bite", "bullet-seed", "burning-jealousy", "crunch", "double-hit", "endeavor", "endure", "energy-ball", "facade", "fire-blast", "fire-fang", "fire-spin", "flamethrower", "flare-blitz", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "helping-hand", "hyper-beam", "ingrain", "lash-out", "leaf-storm", "leech-seed", "overheat", "protect", "rage-powder", "rest", "sandstorm", "scary-face", "seed-bomb", "sleep-talk", "solar-beam", "spicy-extract", "stomping-tantrum", "substitute", "sunny-day", "super-fang", "swagger", "temper-flare", "thief", "thunder-fang", "trailblaze", "will-o-wisp", "worry-seed", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scovillain/"),
+  },
+  {
     formId: "scrafty-base",
+    moveIds: ["acid-spray", "amnesia", "assurance", "beat-up", "body-slam", "brick-break", "bulk-up", "close-combat", "coaching", "counter", "crunch", "curse", "dark-pulse", "detect", "dig", "double-edge", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "drain-punch", "dynamic-punch", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "fire-punch", "fling", "focus-blast", "focus-punch", "foul-play", "giga-impact", "grass-knot", "head-smash", "helping-hand", "high-jump-kick", "hyper-beam", "ice-punch", "iron-defense", "iron-head", "iron-tail", "knock-off", "lash-out", "low-kick", "low-sweep", "mega-kick", "outrage", "payback", "poison-jab", "protect", "quick-guard", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "sleep-talk", "sludge-bomb", "smack-down", "snarl", "snore", "spite", "stone-edge", "substitute", "sunny-day", "super-fang", "swagger", "swords-dance", "taunt", "thief", "throat-chop", "thunder-punch", "torment", "trailblaze", "upper-hand", "uproar", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scrafty/"),
+  },
+  {
+    formId: "scrafty-mega",
     moveIds: ["acid-spray", "amnesia", "assurance", "beat-up", "body-slam", "brick-break", "bulk-up", "close-combat", "coaching", "counter", "crunch", "curse", "dark-pulse", "detect", "dig", "double-edge", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "drain-punch", "dynamic-punch", "encore", "endeavor", "endure", "facade", "fake-out", "fake-tears", "fire-punch", "fling", "focus-blast", "focus-punch", "foul-play", "giga-impact", "grass-knot", "head-smash", "helping-hand", "high-jump-kick", "hyper-beam", "ice-punch", "iron-defense", "iron-head", "iron-tail", "knock-off", "lash-out", "low-kick", "low-sweep", "mega-kick", "outrage", "payback", "poison-jab", "protect", "quick-guard", "rain-dance", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "round", "scary-face", "sleep-talk", "sludge-bomb", "smack-down", "snarl", "snore", "spite", "stone-edge", "substitute", "sunny-day", "super-fang", "swagger", "swords-dance", "taunt", "thief", "throat-chop", "thunder-punch", "torment", "trailblaze", "upper-hand", "uproar", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/scrafty/"),
   },
@@ -1005,6 +1374,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "sharpedo-base",
+    moveIds: ["agility", "ancient-power", "aqua-jet", "assurance", "attract", "avalanche", "bite", "blizzard", "bounce", "bulldoze", "chilling-water", "close-combat", "crunch", "dark-pulse", "destiny-bond", "dive", "double-edge", "earthquake", "endure", "facade", "flip-turn", "focus-energy", "giga-impact", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "icy-wind", "liquidation", "night-slash", "payback", "poison-fang", "poison-jab", "protect", "psychic-fangs", "rain-dance", "rest", "rock-tomb", "round", "scald", "scale-shot", "scary-face", "screech", "slash", "sleep-talk", "snarl", "snore", "substitute", "surf", "swagger", "taunt", "thief", "thrash", "uproar", "water-pulse", "waterfall", "whirlpool", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sharpedo/"),
+  },
+  {
+    formId: "sharpedo-mega",
     moveIds: ["agility", "ancient-power", "aqua-jet", "assurance", "attract", "avalanche", "bite", "blizzard", "bounce", "bulldoze", "chilling-water", "close-combat", "crunch", "dark-pulse", "destiny-bond", "dive", "double-edge", "earthquake", "endure", "facade", "flip-turn", "focus-energy", "giga-impact", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "icy-wind", "liquidation", "night-slash", "payback", "poison-fang", "poison-jab", "protect", "psychic-fangs", "rain-dance", "rest", "rock-tomb", "round", "scald", "scale-shot", "scary-face", "screech", "slash", "sleep-talk", "snarl", "snore", "substitute", "surf", "swagger", "taunt", "thief", "thrash", "uproar", "water-pulse", "waterfall", "whirlpool", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sharpedo/"),
   },
@@ -1039,12 +1413,22 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/skarmory/"),
   },
   {
+    formId: "skarmory-mega",
+    moveIds: ["aerial-ace", "agility", "air-cutter", "air-slash", "assurance", "body-press", "brave-bird", "curse", "dark-pulse", "drill-peck", "drill-run", "dual-wingbeat", "endure", "facade", "feint", "flash-cannon", "fly", "giga-impact", "hurricane", "hyper-beam", "icy-wind", "iron-defense", "iron-head", "metal-sound", "night-slash", "payback", "protect", "rest", "reversal", "roar", "rock-slide", "rock-tomb", "roost", "round", "sand-tomb", "sandstorm", "sky-attack", "slash", "sleep-talk", "snore", "spikes", "stealth-rock", "steel-beam", "steel-wing", "substitute", "sunny-day", "swords-dance", "tailwind", "taunt", "thief", "whirlwind", "x-scissor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/skarmory/"),
+  },
+  {
     formId: "skeledirge-base",
     moveIds: ["alluring-voice", "belch", "bite", "blast-burn", "body-slam", "burn-up", "crunch", "curse", "dig", "earth-power", "earthquake", "encore", "endure", "facade", "fire-blast", "fire-fang", "fire-spin", "flame-charge", "flamethrower", "flare-blitz", "giga-impact", "heat-crash", "heat-wave", "helping-hand", "hex", "hyper-beam", "hyper-voice", "imprison", "mud-slap", "night-shade", "outrage", "overheat", "poltergeist", "protect", "rest", "roar", "round", "scary-face", "scorching-sands", "seed-bomb", "shadow-ball", "shadow-claw", "sing", "slack-off", "sleep-talk", "snarl", "solar-beam", "stomping-tantrum", "substitute", "sunny-day", "temper-flare", "thunder-fang", "torch-song", "will-o-wisp", "yawn", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/skeledirge/"),
   },
   {
     formId: "slowbro-base",
+    moveIds: ["amnesia", "avalanche", "belch", "belly-drum", "blizzard", "block", "body-press", "body-slam", "brick-break", "bulldoze", "calm-mind", "chilling-water", "curse", "dig", "disable", "dive", "drain-punch", "earthquake", "endure", "expanding-force", "facade", "fire-blast", "flamethrower", "fling", "focus-blast", "focus-punch", "foul-play", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-tail", "light-screen", "liquidation", "mud-shot", "muddy-water", "nasty-plot", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "razor-shell", "rest", "round", "safeguard", "scald", "shadow-ball", "skill-swap", "slack-off", "sleep-talk", "snore", "snowscape", "stored-power", "substitute", "sunny-day", "surf", "thunder-wave", "tri-attack", "trick", "trick-room", "water-pulse", "waterfall", "weather-ball", "whirlpool", "wonder-room", "yawn", "zen-headbutt", "acid-spray", "amnesia", "avalanche", "belch", "belly-drum", "blizzard", "block", "body-press", "body-slam", "brick-break", "bulldoze", "calm-mind", "chilling-water", "curse", "dig", "disable", "dive", "double-edge", "drain-punch", "earthquake", "endure", "expanding-force", "facade", "fire-blast", "flamethrower", "fling", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "gunk-shot", "haze", "heal-pulse", "helping-hand", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-tail", "light-screen", "liquidation", "mud-shot", "muddy-water", "nasty-plot", "poison-jab", "power-gem", "protect", "psych-up", "psychic", "psychic-terrain", "psyshock", "rain-dance", "razor-shell", "rest", "rock-blast", "round", "safeguard", "sandstorm", "scary-face", "shadow-ball", "shell-side-arm", "skill-swap", "slack-off", "sleep-talk", "sludge-bomb", "sludge-wave", "smack-down", "snore", "snowscape", "stored-power", "substitute", "sunny-day", "surf", "thunder-wave", "toxic", "toxic-spikes", "tri-attack", "trick", "trick-room", "venoshock", "water-pulse", "waterfall", "weather-ball", "whirlpool", "wonder-room", "yawn", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowbro/"),
+  },
+  {
+    formId: "slowbro-mega",
     moveIds: ["amnesia", "avalanche", "belch", "belly-drum", "blizzard", "block", "body-press", "body-slam", "brick-break", "bulldoze", "calm-mind", "chilling-water", "curse", "dig", "disable", "dive", "drain-punch", "earthquake", "endure", "expanding-force", "facade", "fire-blast", "flamethrower", "fling", "focus-blast", "focus-punch", "foul-play", "future-sight", "giga-impact", "grass-knot", "heal-pulse", "helping-hand", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-tail", "light-screen", "liquidation", "mud-shot", "muddy-water", "nasty-plot", "protect", "psych-up", "psychic", "psychic-noise", "psychic-terrain", "psyshock", "rain-dance", "razor-shell", "rest", "round", "safeguard", "scald", "shadow-ball", "skill-swap", "slack-off", "sleep-talk", "snore", "snowscape", "stored-power", "substitute", "sunny-day", "surf", "thunder-wave", "tri-attack", "trick", "trick-room", "water-pulse", "waterfall", "weather-ball", "whirlpool", "wonder-room", "yawn", "zen-headbutt", "acid-spray", "amnesia", "avalanche", "belch", "belly-drum", "blizzard", "block", "body-press", "body-slam", "brick-break", "bulldoze", "calm-mind", "chilling-water", "curse", "dig", "disable", "dive", "double-edge", "drain-punch", "earthquake", "endure", "expanding-force", "facade", "fire-blast", "flamethrower", "fling", "focus-blast", "foul-play", "future-sight", "giga-impact", "grass-knot", "gunk-shot", "haze", "heal-pulse", "helping-hand", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "imprison", "iron-defense", "iron-tail", "light-screen", "liquidation", "mud-shot", "muddy-water", "nasty-plot", "poison-jab", "power-gem", "protect", "psych-up", "psychic", "psychic-terrain", "psyshock", "rain-dance", "razor-shell", "rest", "rock-blast", "round", "safeguard", "sandstorm", "scary-face", "shadow-ball", "shell-side-arm", "skill-swap", "slack-off", "sleep-talk", "sludge-bomb", "sludge-wave", "smack-down", "snore", "snowscape", "stored-power", "substitute", "sunny-day", "surf", "thunder-wave", "toxic", "toxic-spikes", "tri-attack", "trick", "trick-room", "venoshock", "water-pulse", "waterfall", "weather-ball", "whirlpool", "wonder-room", "yawn", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowbro/"),
   },
@@ -1084,12 +1468,27 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/staraptor/"),
   },
   {
+    formId: "staraptor-mega",
+    moveIds: ["acrobatics", "aerial-ace", "agility", "air-cutter", "air-slash", "blaze-kick", "brave-bird", "brick-break", "bulk-up", "close-combat", "double-team", "double-edge", "dual-wingbeat", "endeavor", "endure", "facade", "feather-dance", "final-gambit", "fly", "focus-blast", "giga-impact", "heat-wave", "helping-hand", "hurricane", "hyper-beam", "protect", "quick-attack", "rain-dance", "rest", "roost", "round", "sky-attack", "sleep-talk", "snore", "steel-wing", "substitute", "sunny-day", "swagger", "tailwind", "thief", "u-turn", "uproar", "whirlwind"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/staraptor/"),
+  },
+  {
     formId: "starmie-base",
     moveIds: ["agility", "ally-switch", "ancient-power", "aqua-jet", "avalanche", "blizzard", "bulk-up", "charge-beam", "chilling-water", "confuse-ray", "cosmic-power", "dazzling-gleam", "dive", "double-edge", "endure", "expanding-force", "facade", "flash-cannon", "flip-turn", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hydro-pump", "hyper-beam", "ice-beam", "ice-spinner", "icy-wind", "light-screen", "liquidation", "meteor-beam", "minimize", "power-gem", "protect", "psych-up", "psychic", "psycho-cut", "psyshock", "rain-dance", "rapid-spin", "recover", "reflect", "rest", "round", "safeguard", "scald", "self-destruct", "skill-swap", "sleep-talk", "snore", "substitute", "surf", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "trick", "trick-room", "water-pulse", "waterfall", "whirlpool", "wonder-room", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/starmie/"),
   },
   {
+    formId: "starmie-mega",
+    moveIds: ["agility", "ally-switch", "ancient-power", "aqua-jet", "avalanche", "blizzard", "bulk-up", "charge-beam", "chilling-water", "confuse-ray", "cosmic-power", "dazzling-gleam", "dive", "double-edge", "endure", "expanding-force", "facade", "flash-cannon", "flip-turn", "giga-impact", "grass-knot", "gravity", "gyro-ball", "hydro-pump", "hyper-beam", "ice-beam", "ice-spinner", "icy-wind", "light-screen", "liquidation", "meteor-beam", "minimize", "power-gem", "protect", "psych-up", "psychic", "psycho-cut", "psyshock", "rain-dance", "rapid-spin", "recover", "reflect", "rest", "round", "safeguard", "scald", "self-destruct", "skill-swap", "sleep-talk", "snore", "substitute", "surf", "thunder", "thunder-wave", "thunderbolt", "tri-attack", "trick", "trick-room", "water-pulse", "waterfall", "whirlpool", "wonder-room", "zen-headbutt"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/starmie/"),
+  },
+  {
     formId: "steelix-base",
+    moveIds: ["ancient-power", "attract", "bind", "block", "body-press", "body-slam", "breaking-swipe", "brutal-swing", "bulldoze", "crunch", "curse", "dark-pulse", "dig", "double-edge", "dragon-dance", "dragon-pulse", "dragon-tail", "drill-run", "earth-power", "earthquake", "endure", "facade", "fire-fang", "fissure", "flail", "flash-cannon", "giga-impact", "gyro-ball", "head-smash", "heavy-slam", "high-horsepower", "hyper-beam", "ice-fang", "iron-defense", "iron-head", "iron-tail", "magnet-rise", "meteor-beam", "payback", "protect", "psychic-fangs", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "scorching-sands", "screech", "self-destruct", "sleep-talk", "smack-down", "snore", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "taunt", "thunder-fang", "wide-guard"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/steelix/"),
+  },
+  {
+    formId: "steelix-mega",
     moveIds: ["ancient-power", "attract", "bind", "block", "body-press", "body-slam", "breaking-swipe", "brutal-swing", "bulldoze", "crunch", "curse", "dark-pulse", "dig", "double-edge", "dragon-dance", "dragon-pulse", "dragon-tail", "drill-run", "earth-power", "earthquake", "endure", "facade", "fire-fang", "fissure", "flail", "flash-cannon", "giga-impact", "gyro-ball", "head-smash", "heavy-slam", "high-horsepower", "hyper-beam", "ice-fang", "iron-defense", "iron-head", "iron-tail", "magnet-rise", "meteor-beam", "payback", "protect", "psychic-fangs", "rest", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "scorching-sands", "screech", "self-destruct", "sleep-talk", "smack-down", "snore", "stealth-rock", "steel-beam", "steel-roller", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "taunt", "thunder-fang", "wide-guard"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/steelix/"),
   },
@@ -1109,6 +1508,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/swampert/"),
   },
   {
+    formId: "swampert-mega",
+    moveIds: ["amnesia", "ancient-power", "aqua-ring", "avalanche", "bite", "blizzard", "body-press", "body-slam", "brick-break", "bulk-up", "bulldoze", "chilling-water", "counter", "curse", "dig", "dive", "double-edge", "earth-power", "earthquake", "endeavor", "endure", "facade", "fling", "flip-turn", "focus-blast", "focus-punch", "giga-impact", "hammer-arm", "hard-press", "helping-hand", "high-horsepower", "hydro-cannon", "hydro-pump", "hyper-beam", "ice-beam", "ice-punch", "icy-wind", "iron-tail", "knock-off", "liquidation", "low-kick", "mega-kick", "mirror-coat", "mud-shot", "mud-slap", "muddy-water", "outrage", "poison-jab", "protect", "rain-dance", "rest", "roar", "rock-slide", "rock-tomb", "round", "sand-tomb", "scary-face", "screech", "sleep-talk", "sludge-bomb", "sludge-wave", "smack-down", "snore", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "superpower", "surf", "uproar", "water-pulse", "waterfall", "wave-crash", "weather-ball", "whirlpool", "wide-guard", "yawn"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/swampert/"),
+  },
+  {
     formId: "sylveon-base",
     moveIds: ["alluring-voice", "baby-doll-eyes", "baton-pass", "bite", "body-slam", "calm-mind", "charm", "copycat", "covet", "curse", "dazzling-gleam", "detect", "dig", "double-edge", "draining-kiss", "endure", "facade", "fake-tears", "flail", "focus-energy", "giga-impact", "helping-hand", "hyper-beam", "hyper-voice", "last-resort", "light-screen", "misty-explosion", "misty-terrain", "moonblast", "mud-slap", "mystical-fire", "play-rough", "protect", "psych-up", "psychic", "psyshock", "quick-attack", "rain-dance", "reflect", "rest", "roar", "round", "safeguard", "shadow-ball", "skill-swap", "sleep-talk", "snore", "stored-power", "substitute", "sunny-day", "tickle", "trailblaze", "weather-ball", "wish", "yawn"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/sylveon/"),
@@ -1120,6 +1524,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
   },
   {
     formId: "tatsugiri-base",
+    moveIds: ["baton-pass", "chilling-water", "counter", "draco-meteor", "dragon-cheer", "dragon-dance", "dragon-pulse", "endure", "facade", "giga-impact", "helping-hand", "hydro-pump", "hyper-beam", "icy-wind", "lunge", "memento", "mirror-coat", "muddy-water", "nasty-plot", "outrage", "protect", "rain-dance", "rapid-spin", "rest", "sleep-talk", "soak", "substitute", "surf", "taunt", "triple-axel", "water-pulse", "whirlpool"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tatsugiri/"),
+  },
+  {
+    formId: "tatsugiri-mega",
     moveIds: ["baton-pass", "chilling-water", "counter", "draco-meteor", "dragon-cheer", "dragon-dance", "dragon-pulse", "endure", "facade", "giga-impact", "helping-hand", "hydro-pump", "hyper-beam", "icy-wind", "lunge", "memento", "mirror-coat", "muddy-water", "nasty-plot", "outrage", "protect", "rain-dance", "rapid-spin", "rest", "sleep-talk", "soak", "substitute", "surf", "taunt", "triple-axel", "water-pulse", "whirlpool"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tatsugiri/"),
   },
@@ -1194,6 +1603,11 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tyranitar/"),
   },
   {
+    formId: "tyranitar-mega",
+    moveIds: ["aerial-ace", "ancient-power", "assurance", "avalanche", "bite", "blizzard", "body-press", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "crunch", "curse", "dark-pulse", "dig", "double-edge", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "earth-power", "earthquake", "endure", "facade", "fire-blast", "fire-fang", "fire-punch", "flamethrower", "fling", "focus-blast", "focus-energy", "focus-punch", "foul-play", "giga-impact", "hard-press", "heavy-slam", "helping-hand", "high-horsepower", "hydro-pump", "hyper-beam", "ice-beam", "ice-fang", "ice-punch", "icy-wind", "iron-defense", "iron-head", "iron-tail", "knock-off", "lash-out", "low-kick", "mega-kick", "mud-shot", "mud-slap", "muddy-water", "outrage", "payback", "power-gem", "protect", "rain-dance", "rest", "roar", "rock-blast", "rock-slide", "rock-tomb", "round", "sand-tomb", "sandstorm", "scary-face", "screech", "shadow-claw", "sleep-talk", "smack-down", "snarl", "snore", "spite", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "surf", "swagger", "taunt", "thrash", "thunder", "thunder-fang", "thunder-punch", "thunder-wave", "thunderbolt", "uproar"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tyranitar/"),
+  },
+  {
     formId: "tyrantrum-base",
     moveIds: ["ancient-power", "assurance", "attract", "bite", "body-slam", "breaking-swipe", "brick-break", "brutal-swing", "bulldoze", "charm", "close-combat", "crunch", "curse", "dark-pulse", "dig", "draco-meteor", "dragon-cheer", "dragon-claw", "dragon-dance", "dragon-pulse", "dragon-tail", "earth-power", "earthquake", "endure", "facade", "fire-fang", "giga-impact", "head-smash", "high-horsepower", "horn-drill", "hyper-beam", "hyper-voice", "ice-fang", "iron-defense", "iron-head", "iron-tail", "lash-out", "meteor-beam", "outrage", "play-rough", "poison-fang", "protect", "psychic-fangs", "rest", "roar", "rock-blast", "rock-polish", "rock-slide", "rock-tomb", "round", "sandstorm", "scale-shot", "scary-face", "sleep-talk", "snore", "stealth-rock", "stomping-tantrum", "stone-edge", "substitute", "sunny-day", "superpower", "thrash", "thunder-fang", "zen-headbutt"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tyrantrum/"),
@@ -1219,7 +1633,17 @@ export const LEARNSET_FIXTURE: Learnset[] = [
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/venusaur/"),
   },
   {
+    formId: "venusaur-mega",
+    moveIds: ["acid-spray", "amnesia", "body-slam", "bulldoze", "bullet-seed", "charm", "curse", "double-edge", "earth-power", "earthquake", "endure", "energy-ball", "facade", "frenzy-plant", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "helping-hand", "hyper-beam", "ingrain", "knock-off", "leaf-storm", "leech-seed", "light-screen", "outrage", "petal-blizzard", "petal-dance", "poison-jab", "poison-powder", "power-whip", "protect", "rest", "roar", "round", "scary-face", "seed-bomb", "sleep-powder", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "solar-beam", "stomping-tantrum", "substitute", "sunny-day", "sweet-scent", "swords-dance", "synthesis", "terrain-pulse", "toxic", "trailblaze", "venoshock", "weather-ball", "worry-seed"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/venusaur/"),
+  },
+  {
     formId: "victreebel-base",
+    moveIds: ["acid-spray", "body-slam", "bug-bite", "bullet-seed", "clear-smog", "encore", "endure", "energy-ball", "facade", "gastro-acid", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "hyper-beam", "ingrain", "knock-off", "leaf-blade", "leaf-storm", "leech-life", "lunge", "poison-jab", "poison-powder", "pounce", "power-whip", "protect", "reflect", "rest", "round", "scary-face", "seed-bomb", "sleep-powder", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "solar-beam", "spit-up", "stockpile", "strength-sap", "stun-spore", "substitute", "sucker-punch", "sunny-day", "swallow", "sweet-scent", "swords-dance", "synthesis", "thief", "tickle", "toxic", "toxic-spikes", "trailblaze", "venoshock", "weather-ball", "worry-seed", "wrap"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/victreebel/"),
+  },
+  {
+    formId: "victreebel-mega",
     moveIds: ["acid-spray", "body-slam", "bug-bite", "bullet-seed", "clear-smog", "encore", "endure", "energy-ball", "facade", "gastro-acid", "giga-drain", "giga-impact", "grass-knot", "grassy-glide", "grassy-terrain", "growth", "hyper-beam", "ingrain", "knock-off", "leaf-blade", "leaf-storm", "leech-life", "lunge", "poison-jab", "poison-powder", "pounce", "power-whip", "protect", "reflect", "rest", "round", "scary-face", "seed-bomb", "sleep-powder", "sleep-talk", "sludge-bomb", "sludge-wave", "snore", "solar-beam", "spit-up", "stockpile", "strength-sap", "stun-spore", "substitute", "sucker-punch", "sunny-day", "swallow", "sweet-scent", "swords-dance", "synthesis", "thief", "tickle", "toxic", "toxic-spikes", "trailblaze", "venoshock", "weather-ball", "worry-seed", "wrap"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/victreebel/"),
   },

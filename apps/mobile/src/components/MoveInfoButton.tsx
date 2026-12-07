@@ -1,0 +1,89 @@
+import type { Move } from "@pokemon-champions/schemas";
+import { useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { TYPE_COLORS } from "../constants/typeColors";
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+// A small (i) button next to a move slot's dropdown trigger, shown only once
+// a move is picked. Opens a focused card with that move's full known detail
+// (type/category/power/accuracy/pp) - no effect-description text yet, since
+// the Move schema/data don't carry one (see ARCHITECTURE.md).
+export function MoveInfoButton({ move }: { move: Move | undefined }) {
+  const [open, setOpen] = useState(false);
+  if (!move) return null;
+
+  const color = TYPE_COLORS[move.type];
+
+  return (
+    <>
+      <Pressable style={styles.button} onPress={() => setOpen(true)}>
+        <Text style={styles.buttonText}>ⓘ</Text>
+      </Pressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
+          <Pressable style={styles.card} onPress={() => {}}>
+            <View style={[styles.cardHeader, { backgroundColor: color }]}>
+              <Text style={styles.cardTitle}>{move.name}</Text>
+              <Text style={styles.cardSubtitle}>
+                {capitalize(move.type)} · {capitalize(move.category)}
+              </Text>
+            </View>
+            <View style={styles.cardBody}>
+              <DetailRow label="Power" value={move.power === null ? "—" : String(move.power)} />
+              <DetailRow label="Accuracy" value={move.accuracy === null ? "—" : `${move.accuracy}%`} />
+              <DetailRow label="PP" value={String(move.pp)} />
+            </View>
+            <Pressable style={styles.closeButton} onPress={() => setOpen(false)}>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailValue}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#f0f0f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { fontSize: 16, color: "#555", fontWeight: "700" },
+  backdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  card: {
+    width: 260,
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    overflow: "hidden",
+  },
+  cardHeader: { paddingHorizontal: 16, paddingVertical: 14 },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: "#fff" },
+  cardSubtitle: { fontSize: 12, color: "#fff", opacity: 0.9, marginTop: 2 },
+  cardBody: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+  detailRow: { flexDirection: "row", justifyContent: "space-between" },
+  detailLabel: { fontSize: 13, color: "#777" },
+  detailValue: { fontSize: 13, fontWeight: "700", color: "#222" },
+  closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#eee" },
+  closeButtonText: { fontSize: 14, fontWeight: "600", color: "#1976d2" },
+});

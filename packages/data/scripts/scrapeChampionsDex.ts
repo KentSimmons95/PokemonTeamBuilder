@@ -316,6 +316,26 @@ interface ScrapedMove {
   pp: number;
 }
 
+interface ScrapedBaseStats {
+  hp: number;
+  attack: number;
+  defense: number;
+  specialAttack: number;
+  specialDefense: number;
+  speed: number;
+}
+
+interface ScrapedMega {
+  name: string;
+  // "-mega" for a species' only Mega variant, "-mega-x"/"-mega-z"/etc. when
+  // a species has more than one (see parseMegaSections) - appended to the
+  // species id to form that variant's PokemonForm id.
+  formIdSuffix: string;
+  types: string[];
+  abilities: Array<{ id: string; name: string }>;
+  baseStats: ScrapedBaseStats;
+}
+
 interface ScrapedSpecies {
   slug: string;
   sourceUrl: string;
@@ -324,15 +344,9 @@ interface ScrapedSpecies {
   dexNumber: number;
   types: string[];
   abilities: Array<{ id: string; name: string }>;
-  baseStats: {
-    hp: number;
-    attack: number;
-    defense: number;
-    specialAttack: number;
-    specialDefense: number;
-    speed: number;
-  };
+  baseStats: ScrapedBaseStats;
   moves: ScrapedMove[];
+  megas: ScrapedMega[];
 }
 
 function slugify(name: string): string {
@@ -369,6 +383,104 @@ function parseNumberOrNull(text: string): number | null {
 function parseAccuracyOrNull(text: string): number | null {
   const n = parseNumberOrNull(text);
   return n !== null && n > 100 ? null : n;
+}
+
+const BASE_STATS_REGEX =
+  /Base Stats - Total: \d+<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>/;
+
+function parseBaseStatsBlock(section: string): ScrapedBaseStats | null {
+  const match = BASE_STATS_REGEX.exec(section);
+  if (!match) return null;
+  const [, hp, attack, defense, spAtk, spDef, speed] = match;
+  return {
+    hp: Number.parseInt(hp!, 10),
+    attack: Number.parseInt(attack!, 10),
+    defense: Number.parseInt(defense!, 10),
+    specialAttack: Number.parseInt(spAtk!, 10),
+    specialDefense: Number.parseInt(spDef!, 10),
+    speed: Number.parseInt(speed!, 10),
+  };
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Mega sections use the same dextable structure as the main page's general/
+// stats/abilities blocks, but with three quirks confirmed by direct fetch:
+// (1) the type images here have no `alt="<Type>-type"` attribute at all
+// (unlike the main page's icons), so type must be read from the type-link
+// href (e.g. `/pokedex-sm/dragon.shtml`) instead; (2) a species can have
+// MORE THAN ONE Mega section back-to-back (confirmed for Raichu X/Y,
+// Charizard X/Y, Garchomp/Garchomp Z, Absol/Absol Z) - the "Name" table
+// cell is identical across variants ("Mega Raichu" both times), but the
+// <h3> heading right after the anchor does carry the X/Y/Z suffix, so
+// that's what's used both to tell variants apart and to isolate each
+// variant's own slice (this anchor up to the next one, or end of page for
+// the last); (3) a species with multiple purely-cosmetic forms (confirmed
+// for Tatsugiri's 3 Curly/Droopy/Stretchy forms) repeats the literal same
+// Mega section once per cosmetic form, not once per real distinct Mega -
+// deduplicated below by heading text, since a genuine second variant
+// always has a different heading (the X/Y/Z suffix) while a cosmetic
+// repeat has the exact same one.
+function parseMegaSections(html: string, slug: string, speciesName: string): ScrapedMega[] {
+  const anchor = '<a name="mega">';
+  const starts: number[] = [];
+  let from = 0;
+  while (true) {
+    const idx = html.indexOf(anchor, from);
+    if (idx === -1) break;
+    starts.push(idx);
+    from = idx + anchor.length;
+  }
+  if (starts.length === 0) return [];
+
+  const namePrefix = new RegExp(`^Mega\\s+${escapeRegExp(speciesName)}\\s*`, "i");
+  const seenHeadings = new Set<string>();
+
+  return starts
+    .map((start, i) => {
+      const end = starts[i + 1] ?? html.length;
+      const section = html.slice(start, end);
+
+      const headingMatch = /<h3>([^<]+)<\/h3>/.exec(section);
+      const heading = headingMatch?.[1]?.replace(/\s+/g, " ").trim();
+      if (!heading) {
+        console.warn(`[warn] ${slug}: Mega section #${i + 1} has no <h3> heading - skipping that variant`);
+        return null;
+      }
+      if (seenHeadings.has(heading)) {
+        return null; // cosmetic-form repeat of an already-seen variant - see comment above
+      }
+      seenHeadings.add(heading);
+      const variantSuffix = heading.replace(namePrefix, "").trim();
+      const name = variantSuffix ? `Mega ${speciesName} ${variantSuffix}` : `Mega ${speciesName}`;
+      const formIdSuffix = variantSuffix ? `-mega-${slugify(variantSuffix)}` : "-mega";
+
+      const typeCellMatch = /<td class="cen">([\s\S]*?)<\/td>\s*<\/tr>/.exec(section);
+      const types = [...(typeCellMatch?.[1] ?? "").matchAll(/pokedex-sm\/([a-z]+)\.shtml/gi)].map((m) =>
+        m[1]!.toLowerCase(),
+      );
+
+      const abilitiesMatch = /class="fooleft"[^>]*><b>Abilities<\/b>:(.*?)<\/td>/s.exec(section);
+      const abilities = [
+        ...(abilitiesMatch?.[1] ?? "").matchAll(/<a href="\/abilitydex\/[^"]*"><b>([^<]+)<\/b><\/a>/g),
+      ].map((m) => {
+        const abilityName = m[1]!.trim();
+        return { id: slugify(abilityName), name: abilityName };
+      });
+
+      const baseStats = parseBaseStatsBlock(section);
+      if (!baseStats || types.length === 0 || abilities.length === 0) {
+        console.warn(
+          `[warn] ${slug}: Mega section #${i + 1} (${heading}) present but stats/types/abilities incomplete - skipping that variant`,
+        );
+        return null;
+      }
+
+      return { name, formIdSuffix, types, abilities, baseStats };
+    })
+    .filter((mega): mega is ScrapedMega => mega !== null);
 }
 
 function sliceSection(html: string, startMarker: string, endMarker: string | null): string {
@@ -452,21 +564,17 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
   const statsSection = hasStatsAnchor
     ? sliceSection(html, '<a name="stats">', null)
     : sliceSection(html, '<a name="general">', '<a name="mega">');
-  const statsMatch =
-    /Base Stats - Total: \d+<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>\s*<td align="center" class="fooinfo">(\d+)<\/td>/.exec(
-      statsSection,
-    );
-  if (!statsMatch) {
+  const parsedBaseStats = parseBaseStatsBlock(statsSection);
+  if (!parsedBaseStats) {
     console.warn(`[warn] ${slug}: base stats parse failed - review output closely`);
   }
-  const [, hpS, attackS, defenseS, spAtkS, spDefS, speedS] = statsMatch ?? [];
-  const baseStats = {
-    hp: Number.parseInt(hpS ?? "0", 10),
-    attack: Number.parseInt(attackS ?? "0", 10),
-    defense: Number.parseInt(defenseS ?? "0", 10),
-    specialAttack: Number.parseInt(spAtkS ?? "0", 10),
-    specialDefense: Number.parseInt(spDefS ?? "0", 10),
-    speed: Number.parseInt(speedS ?? "0", 10),
+  const baseStats = parsedBaseStats ?? {
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAttack: 0,
+    specialDefense: 0,
+    speed: 0,
   };
 
   // Same fallback as the stats section above - these pages have no
@@ -503,6 +611,8 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
     console.warn(`[warn] ${slug}: found zero Standard Moves - page structure may differ for this species`);
   }
 
+  const megas = parseMegaSections(html, slug, name);
+
   return {
     slug,
     sourceUrl,
@@ -513,6 +623,7 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
     abilities,
     baseStats,
     moves,
+    megas,
   };
 }
 
@@ -544,7 +655,10 @@ async function main() {
 
   const outputPath = join(OUTPUT_DIR, "scraped-batch.json");
   await writeFile(outputPath, JSON.stringify(results, null, 2), "utf-8");
+  const speciesWithMega = results.filter((r) => r.megas.length > 0).length;
+  const totalMegaForms = results.reduce((sum, r) => sum + r.megas.length, 0);
   console.log(`\nWrote ${results.length}/${SPECIES_SLUGS.length} species to ${outputPath}`);
+  console.log(`${speciesWithMega} species have a Mega form (${totalMegaForms} Mega form(s) total).`);
   console.log("Review this output by hand before merging anything into src/fixtures/.");
 }
 

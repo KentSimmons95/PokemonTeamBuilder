@@ -1,15 +1,22 @@
 import { useLocalSearchParams } from "expo-router";
 import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
-import type { StatKey } from "@pokemon-champions/schemas";
+import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
+import Slider from "@react-native-community/slider";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ChipRow } from "../../../../src/components/ChipRow";
+import { Dropdown } from "../../../../src/components/Dropdown";
+import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
+import { NatureGrid } from "../../../../src/components/NatureGrid";
+import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
-  FORMS,
   FORMS_BY_ID,
+  FORMS_BY_SPECIES_ID,
   ITEMS,
   LEARNSETS_BY_FORM_ID,
   MOVES,
+  MOVES_BY_ID,
+  SPECIES,
   STAT_ALIGNMENTS,
   STAT_ALIGNMENTS_BY_ID,
 } from "../../../../src/state/lookups";
@@ -25,8 +32,14 @@ const STAT_FIELDS: Array<{ key: StatKey; label: string }> = [
   { key: "speed", label: "Speed" },
 ];
 
-const STAT_STEP = 4;
+const STAT_STEP = 1;
 const MOVE_SLOTS = 4;
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+const MOVE_TYPE_GROUP_ORDER = ALL_POKEMON_TYPES.map(capitalize);
 
 export default function PokemonEditorScreen() {
   const { teamId, memberIndex } = useLocalSearchParams<{ teamId: string; memberIndex: string }>();
@@ -44,6 +57,7 @@ export default function PokemonEditorScreen() {
   }
 
   const form = FORMS_BY_ID[member.formId];
+  const formsForSpecies = FORMS_BY_SPECIES_ID[form.speciesId] ?? [form];
   const alignment = STAT_ALIGNMENTS_BY_ID[member.statAlignmentId];
   const result = validate(team);
   const memberIssues = result.issues.filter(
@@ -84,6 +98,14 @@ export default function PokemonEditorScreen() {
     });
   };
 
+  const setStat = (key: StatKey, value: number) => {
+    const next = Math.max(0, Math.min(32, Math.round(value)));
+    updateMember(team.id, index, (prev) => ({
+      ...prev,
+      statAllocation: { ...prev.statAllocation, [key]: next },
+    }));
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {memberIssues.length > 0 && (
@@ -96,23 +118,46 @@ export default function PokemonEditorScreen() {
         </View>
       )}
 
-      <ChipRow
-        label="Species / Form"
-        options={FORMS}
-        selectedId={member.formId}
-        getId={(f) => f.id}
-        getLabel={(f) => f.name}
-        onSelect={(formId) => {
-          if (!formId) return;
-          const newForm = FORMS_BY_ID[formId];
+      <Dropdown
+        label="Species"
+        options={SPECIES}
+        selectedId={form.speciesId}
+        getId={(s) => s.id}
+        getLabel={(s) => s.name}
+        onSelect={(speciesId) => {
+          if (!speciesId) return;
+          const newForm = FORMS_BY_SPECIES_ID[speciesId]?.[0];
+          if (!newForm) return;
+          const newLearnset = LEARNSETS_BY_FORM_ID[newForm.id];
           updateMember(team.id, index, (prev) => ({
             ...prev,
-            formId,
+            formId: newForm.id,
             abilityId: newForm.abilityIds[0],
+            moveIds: newLearnset ? [newLearnset.moveIds[0]] : prev.moveIds,
           }));
         }}
-        note={form?.isMega ? undefined : "Mega forms aren't in the seed data yet — base forms only."}
+        note="Changing species resets ability and moves to the new species' defaults."
       />
+
+      {formsForSpecies.length > 1 && (
+        <Dropdown
+          label="Form"
+          options={formsForSpecies}
+          selectedId={member.formId}
+          getId={(f) => f.id}
+          getLabel={(f) => f.name}
+          searchable={false}
+          onSelect={(formId) => {
+            if (!formId) return;
+            const newForm = FORMS_BY_ID[formId];
+            updateMember(team.id, index, (prev) => ({
+              ...prev,
+              formId,
+              abilityId: newForm.abilityIds.includes(prev.abilityId) ? prev.abilityId : newForm.abilityIds[0],
+            }));
+          }}
+        />
+      )}
 
       <ChipRow
         label="Ability"
@@ -136,17 +181,12 @@ export default function PokemonEditorScreen() {
         onSelect={(itemId) => updateMember(team.id, index, (prev) => ({ ...prev, itemId }))}
       />
 
-      <ChipRow
+      <NatureGrid
         label="Stat Alignment"
-        options={STAT_ALIGNMENTS}
+        alignments={STAT_ALIGNMENTS}
         selectedId={member.statAlignmentId}
-        getId={(a) => a.id}
-        getLabel={(a) => a.name}
-        onSelect={(statAlignmentId) => {
-          if (!statAlignmentId) return;
-          updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }));
-        }}
-        note="Names are descriptive placeholders — Champions' real alignment naming wasn't confirmed this session."
+        onSelect={(statAlignmentId) => updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }))}
+        note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
       />
 
       <View style={styles.section}>
@@ -157,16 +197,27 @@ export default function PokemonEditorScreen() {
           </Text>
         </View>
         {STAT_FIELDS.map(({ key, label }) => (
-          <View key={key} style={styles.statRow}>
-            <Text style={styles.statLabel}>{label}</Text>
-            <Pressable style={styles.statButton} onPress={() => adjustStat(key, -STAT_STEP)}>
-              <Text style={styles.statButtonText}>−</Text>
-            </Pressable>
-            <Text style={styles.statValue}>{member.statAllocation[key]}</Text>
-            <Pressable style={styles.statButton} onPress={() => adjustStat(key, STAT_STEP)}>
-              <Text style={styles.statButtonText}>+</Text>
-            </Pressable>
-            {computed && <Text style={styles.computedValue}>= {computed[key]}</Text>}
+          <View key={key} style={styles.statBlock}>
+            <View style={styles.statRow}>
+              <Text style={styles.statLabel}>{label}</Text>
+              <Pressable style={styles.statButton} onPress={() => adjustStat(key, -STAT_STEP)}>
+                <Text style={styles.statButtonText}>−</Text>
+              </Pressable>
+              <Text style={styles.statValue}>{member.statAllocation[key]}</Text>
+              <Pressable style={styles.statButton} onPress={() => adjustStat(key, STAT_STEP)}>
+                <Text style={styles.statButtonText}>+</Text>
+              </Pressable>
+              {computed && <Text style={styles.computedValue}>= {computed[key]}</Text>}
+            </View>
+            <Slider
+              style={styles.statSlider}
+              minimumValue={0}
+              maximumValue={32}
+              step={1}
+              value={member.statAllocation[key]}
+              onValueChange={(value) => setStat(key, value)}
+              minimumTrackTintColor="#1976d2"
+            />
           </View>
         ))}
       </View>
@@ -178,15 +229,19 @@ export default function PokemonEditorScreen() {
           exhaustive (see ARCHITECTURE.md).
         </Text>
         {moveSlots.map((moveId, slot) => (
-          <ChipRow
+          <Dropdown
             key={slot}
             label={`Move ${slot + 1}`}
             options={learnableMoves}
             selectedId={moveId}
             getId={(m) => m.id}
             getLabel={(m) => m.name}
+            groupBy={(m) => capitalize(m.type)}
+            groupOrder={MOVE_TYPE_GROUP_ORDER}
+            getAccentColor={(m) => TYPE_COLORS[m.type]}
             allowNone
             onSelect={(id) => setMoveSlot(slot, id)}
+            trailingAccessory={<MoveInfoButton move={moveId ? MOVES_BY_ID[moveId] : undefined} />}
           />
         ))}
       </View>
@@ -206,7 +261,9 @@ const styles = StyleSheet.create({
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   statTotal: { fontSize: 13, fontWeight: "700", color: "#2e7d32" },
   statTotalOver: { color: "#d32f2f" },
+  statBlock: { paddingVertical: 2 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
   statLabel: { width: 70, fontSize: 13 },
   statButton: {
     width: 28,

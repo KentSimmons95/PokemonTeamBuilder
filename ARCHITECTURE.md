@@ -17,7 +17,20 @@ abilities; 56 tests still passing: 11 schemas, 16 data, 29 rules-engine).
 That same growth silently broke new-team creation (every new team got
 one member per fixture species instead of a fixed roster) - fixed the
 same day; five further feature ideas were also scoped into a backlog
-(§15) without being built yet.
+(§15) without being built yet. The Pokémon editor's pickers were then
+reworked (§16): species selection is now a searchable dropdown separate
+from form selection, moves are a dropdown grouped by type, and stat
+points gained a slider alongside fine ±1 steppers. A follow-up pass (§17)
+hid the Form picker when a species has only one form, replaced the
+placeholder Stat Alignment names with real, verified Champions nature
+data shown as a 5x5 grid, color-coded the move picker by type, and added
+a per-move info card. Mega Evolution forms were then implemented (§18):
+the full dex was re-scraped for Mega data, surfacing both a real stat
+source (closing the long-standing §7 gap) and two more real parser bugs
+(multi-variant species like Raichu X/Y, and Tatsugiri's cosmetic-form
+duplicate Mega sections) - 85 Mega forms across 80 species, 75 with a
+real Mega Stone item, are now seeded (254 species, 520 moves, 223
+abilities; 56 tests still passing).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -138,10 +151,13 @@ Regulation, StatAllocation, etc.) as Zod schemas, each carrying
 `packages/data` seeds six Regulation M-D species (Heatran, Garchomp, Latias,
 Latios, Dondozo, Tatsugiri — base forms only), their abilities/items/moves,
 a small set of Stat Alignments, and the Regulation M-D record itself.
-**Mega forms are deliberately not seeded yet**: this session could only find
-partial, aggregator-sourced stat deltas for Mega Heatran (missing HP/Speed),
-which isn't enough to ship as verified data per the brief's "never
-fabricate" rule. The Mega mechanism is still fully modeled in the schema and
+**Mega forms were not seeded yet as of this session**: this session could
+only find partial, aggregator-sourced stat deltas for Mega Heatran (missing
+HP/Speed), which isn't enough to ship as verified data per the brief's
+"never fabricate" rule. Superseded by §18: a later session found that
+Serebii's own per-species Champions page had the real data all along,
+seeding 85 Mega forms across 80 species. The Mega mechanism is still fully
+modeled in the schema and
 exercised by synthetic (clearly-labeled, non-real) fixtures in the
 rules-engine tests instead.
 
@@ -541,7 +557,7 @@ writing anything down:
    type-immunity model, manual weather/terrain/Tailwind-style toggles
    rather than derived board state, matching the existing Speed Tiers
    screen's toggle pattern). "Compare vs common meta threats" (pre-fill
-   the defender from §16 item 3's data) is part of this feature but
+   the defender from item 3's data below) is part of this feature but
    depends on that data existing first. AI assistance explicitly
    deferred - this is a pure form-fill-and-compute screen.
 2. **Visual type matchup for the current team** — already shipped as the
@@ -579,15 +595,202 @@ built in any order; 3 makes 1 and 4 richer once it exists but doesn't
 gate them. Item 5 is gated on item 1 and Phase 4. Item 2 needs nothing
 further.
 
-## 16. Immediate next step
+## 16. Pokémon editor picker rework (implemented)
+
+Three user-requested UX changes to `apps/mobile/app/team/[teamId]/member/
+[memberIndex].tsx`, independent of the §15/§18 backlog:
+
+1. **Species and form are now separate pickers.** The old single "Species /
+   Form" `ChipRow` let any tap swap the member to a completely different
+   species with no warning. It's now a "Species" dropdown (searchable,
+   all 254 species) plus a separate "Form" dropdown scoped to
+   `FORMS_BY_SPECIES_ID[speciesId]` (a new `lookups.ts` grouping, base
+   form(s) before Mega). Changing species resets `abilityId` (to the new
+   form's first ability) and `moveIds` (to the new form's first learnset
+   move) - stat allocation, item, and stat alignment carry over since
+   they aren't species-specific. Changing form within the same species
+   only resets the ability if the current one isn't valid for the new
+   form; moves are left alone (existing `move-not-in-learnset` validation
+   catches anything that becomes invalid, same pattern as elsewhere).
+   Since every species currently has exactly one form (Mega forms still
+   not seeded, per the standing caveat), the Form dropdown is a no-op
+   today but is already shaped correctly for when Mega forms land.
+2. **Moves are a dropdown grouped by type**, not a horizontal `ChipRow`.
+   Groups are ordered via the existing `ALL_POKEMON_TYPES` order
+   (`packages/schemas`), matching Champions' own move-list ordering.
+3. **Stat points gained a slider per stat** (new dependency:
+   `@react-native-community/slider`, confirmed with the user before
+   adding since this app had deliberately avoided any UI library until
+   now per §8) for quickly jumping to a high value, alongside the
+   existing ± buttons - whose step changed from 4 to 1 for fine,
+   single-point adjustment. Neither the slider nor the buttons enforce
+   the 66-point total cap directly; the existing live total readout
+   (red when over) still flags overage, same as before this change.
+
+New shared component: `apps/mobile/src/components/Dropdown.tsx` - a
+modal-backed select with an optional search box and optional grouped
+sections (used by moves; species picking uses it unsearched-by-group,
+flat). `ChipRow` is kept for Ability/Held Item/Stat Alignment, whose
+option counts stay small enough that horizontal chips are still fine.
+
+**Verified**: `pnpm -r build/typecheck/test` (56 tests, unchanged) all
+green. Metro bundle re-checked per the standing `apps/mobile` process -
+fresh `expo start --web`, main bundle fetched directly and confirmed
+`UnableToResolveError`-free with the new symbols present
+(`FORMS_BY_SPECIES_ID`, `MOVE_TYPE_GROUP_ORDER`, the slider package), and
+`expo-sqlite`'s separately-bundled web worker fetched and checked too
+(its URL isn't static - found by searching the main bundle for its
+dynamic `Worker` reference rather than guessing a path). Not verified via
+an actual browser click-through (no browser-automation tool in this
+sandbox, same limitation noted in §14) - flag to the user if any of the
+three pickers misbehave in practice.
+
+**Incidental fix, not part of the ask**: four stale `expo start --web`
+processes from earlier sessions (ports 8098-8101) were left running and
+held file-watcher locks on `node_modules`, causing `pnpm add` to fail
+with `EPERM`/`ENOENT` rename errors. Killed after confirming with the
+user, which unblocked the slider install - worth remembering if a future
+session hits the same pnpm install flakiness on Windows.
+
+## 17. Pokémon editor refinements (implemented)
+
+Follow-up feedback on §16's rework, addressed in the same area:
+
+1. **Form picker now hides itself** when the selected species has only one
+   form (true for all 254 today) instead of always rendering a dropdown
+   with nothing meaningful to pick. `formsForSpecies` is computed once and
+   reused for both the conditional render and the dropdown's options.
+2. **Stat Alignment now uses real Champions nature data, shown as a 5x5
+   grid** instead of the placeholder-named `ChipRow` from §8/§16. Checked
+   this session (see `STAT_ALIGNMENT_SOURCE` in `provenanceSources.ts`):
+   two independent Champions-specific sources (thegamer.com, and
+   pikammo.fr - whose own page is literally titled "All 25 natures")
+   confirm Champions kept the mainline 25 nature names and +10%/-10% stat
+   pairs unchanged, just renamed to "Stat Alignment." A third source
+   (champsdex.com) claims a trimmed 21-alignment system instead - flagged
+   as a conflicting, uncorroborated outlier rather than silently dropped,
+   since it conflicts with another source's own page title. Went with the
+   standard 25-nature table on that basis. `STAT_ALIGNMENT_FIXTURE` was
+   rewritten with real ids/names (`adamant`, `modest`, `jolly`, ...,
+   `hardy`/`docile`/`serious`/`bashful`/`quirky` neutral); the new
+   `apps/mobile/src/components/NatureGrid.tsx` renders the standard
+   5-stat x 5-stat layout (rows = stat increased, columns = stat
+   decreased, diagonal = the 5 neutrals) - that diagonal placement isn't
+   recoverable from the schema alone (every neutral alignment has
+   `increasedStat`/`decreasedStat` both null), so it's a fixed lookup
+   table matching the long-established mainline nature-grid layout.
+   Default seed-data alignment changed from the old placeholder id
+   `"neutral"` to `"hardy"`; one rules-engine test
+   (`teamAnalysis.test.ts`) hardcoded the same old id against the real
+   fixture and was updated to match - the other two tests using
+   `"neutral"` build their own synthetic alignment objects and don't
+   touch the real fixture, so they were unaffected.
+3. **Moves are now color-coded by type.** New `apps/mobile/src/constants/
+   typeColors.ts` (the standard Bulbapedia/Serebii type-color palette -
+   a visual convenience, not game data, so no provenance tracking). The
+   `Dropdown` component gained an optional `getAccentColor` prop: a small
+   colored swatch next to each move row, the selected move's swatch on
+   the trigger itself, and the type group headers tinted to match.
+4. **Move detail via an info-card modal.** User chose this over three
+   other sketched options (always-visible stat line, expandable row,
+   in-picker detail panel) after reviewing previews of each. `Dropdown`
+   gained a generic `trailingAccessory` slot (rendered beside the trigger,
+   outside the picker modal) and the new `apps/mobile/src/components/
+   MoveInfoButton.tsx` renders a small (i) button - shown only once a
+   move is selected - that opens a type-colored card with power/accuracy/
+   PP/category. **Scope note**: the `Move` schema has no effect-
+   description text field (only type/category/power/accuracy/pp), so
+   status moves like Protect or Tailwind show their numeric fields but no
+   "what it does" text - adding that would mean scraping real per-move
+   effect text, a separate data-gap task, not a UI change.
+
+**Verified**: `pnpm -r typecheck/test` green (56 tests - one pre-existing
+test updated per point 2 above, not newly broken), and the standing
+`apps/mobile` Metro-bundle check (fresh `expo start --web`, main bundle
+fetched directly, `UnableToResolveError`-free, new symbols confirmed
+present: `NatureGrid`, `TYPE_COLORS`, `MoveInfoButton`,
+`trailingAccessory`). Not click-tested in a real browser (same standing
+limitation as §14/§16).
+
+## 18. Mega Evolution forms (implemented)
+
+The long-standing §7 blocker ("no verifiable stat deltas found") turned out
+to be stale: that session's search apparently never checked Serebii's own
+per-species Champions dex pages, which do carry a structured Mega section
+(confirmed by direct fetch of Mega Heatran/Mega Latias before committing to
+this). Re-scraped all 254 species with `scrapeChampionsDex.ts` extended to
+also parse that section, producing **80 species with a Mega form (85 Mega
+forms total, up from 0)**.
+
+**Why 85, not 80**: 5 species have *two* Mega variants, not one - Raichu
+(X/Y), Charizard (X/Y), Garchomp (plain/"Z"), Absol (plain/"Z"), Lucario
+(plain/"Z"). Discovered by accident: the first implementation sliced each
+Mega section as "the `<a name="mega">` anchor to end of page," which
+silently concatenated two back-to-back variants for these 5 species into
+one blob, keeping only whichever variant's fields a non-global regex
+happened to match first (confirmed by checking anchor counts directly -
+2 for Raichu/Absol/Charizard/Garchomp/Lucario, 1 for everything else).
+Fixed by slicing anchor-to-next-anchor instead, and reading the variant
+label (X/Y/Z, where present) from the `<h3>` heading rather than the "Name"
+table cell, which is identical across variants ("Mega Raichu" both times)
+and so can't disambiguate them.
+
+**Second real bug found the same way**: Tatsugiri's page repeats the
+*identical* Mega section 3 times - once per its 3 purely-cosmetic
+Curly/Droopy/Stretchy forms, not 3 real variants. Fixed by deduplicating
+on the `<h3>` heading text itself: a genuine second variant always has a
+different heading (the X/Y/Z suffix), a cosmetic repeat has the exact same
+one. Both bugs were caught by spot-checking known multi-form species
+*before* running the full 254-species batch, the same "verify against a
+small sample first" discipline §13 used - re-running against raw saved
+HTML offline, with no live requests, until each case parsed cleanly.
+
+**Data model**: no schema changes needed - `PokemonForm.isMega`/
+`baseFormId` already existed (§7) and were simply populated. Each Mega
+form is its own `PokemonForm` record (e.g. `heatran-mega`, `garchomp-mega`
++ `garchomp-mega-z`) with `baseFormId` pointing at that species' `-base`
+form, scraped stats/types/ability, and a `Learnset` entry reusing the base
+form's moveIds (Mega Evolution doesn't grant or remove moves - it happens
+mid-battle from whatever the Pokémon already knows).
+
+**Mega Stone items**: `packages/data/src/fixtures/items.ts` gained 75 new
+items (`isMegaStone: true`, `megaFormId` pointing at the right `PokemonForm`
+id), one per species with exactly one Mega form - real stone names
+(Heatranite, Garchompite, Latiasite, ...) checked against Serebii's
+Champions items page (`serebii.net/pokemonchampions/items.shtml`, 81
+entries) plus search corroboration for the 4 newest Reg M-D Megas
+(Heatranite/Latiasite/Latiosite/Tatsugirinite), not present on that items
+page yet. **Deliberately left uncovered**: the 5 species with two Mega
+variants - the items page lists two stone names for each (e.g.
+"Garchompite"/"Garchompite Z") but never says which stone maps to which
+variant, and nothing else checked this session resolved that, so rather
+than guess, no stone item exists for those 5 yet. This doesn't block using
+their Mega forms in the mobile editor, which selects a form directly
+rather than via a held item.
+
+**Verified**: `pnpm -r build/typecheck/test` green (56 tests, unchanged -
+these are fixture-scale generic checks per §13, not per-species
+assertions), every `megaFormId` in the new item entries checked to resolve
+to a real form id, the §12 ability-effects data (Levitate/Flash Fire)
+confirmed to have survived the abilities.ts regeneration unchanged, and
+the standing Metro-bundle check (fresh `expo start --web`, main bundle
+fetched directly, `UnableToResolveError`-free, new data confirmed present:
+`heatran-mega`, `Mega Heatran`, `Water Compaction`, `Heatranite`). Not
+click-tested in a real browser (same standing limitation as §14/§16/§17).
+
+## 19. Immediate next step
 
 Not yet agreed — candidates now include §15's items 1/3/4 (no new
 architectural decisions needed for any of them) alongside the
-longer-standing backlog: Mega forms (once verified stats exist), team
-import/export (brief-required JSON + copy/paste text with explicit
-EV-to-Stat-Point conversion, the one unfinished Phase 2 item), scraping
-Serebii's separate "Egg Moves" sub-pages (learnsets are still movepool-
-only, per §11), extending the §12 ability-effects model further, or
+longer-standing backlog: resolving the 5 ambiguous Mega-Stone-to-variant
+mappings from §18 (would need a source that actually states the pairing,
+not just two names and two forms), team import/export (brief-required
+JSON + copy/paste text with explicit EV-to-Stat-Point conversion, the one
+unfinished Phase 2 item), scraping Serebii's separate "Egg Moves"
+sub-pages (learnsets are still movepool-only, per §11), extending the §12
+ability-effects model further (now more relevant - Mega abilities like
+Water Compaction/Drought/Sand Force aren't modeled, same "effects: []
+means not modeled yet" caveat as every other unmodeled ability), or
 starting the AI assistant / §15 item 5 (requires picking an HTTP
 framework for `apps/server` and an AI provider/SDK first, both still
 deliberately undecided per §5 - lowest priority per the user's own
