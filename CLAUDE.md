@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+Standing instructions for working in this repo. Project history, stack
+rationale, and the current "not yet decided" list live in
+`ARCHITECTURE.md` — read that for context, this file is about *how* to work
+here, not *what* has been decided.
+
+## Session start checklist
+
+At the start of any session that will touch code, verify state before doing
+anything else:
+
+```
+npx pnpm install
+npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
+```
+
+- `pnpm` is not installed globally in this environment — always prefix with
+  `npx`. Never use a bare `pnpm` command or `corepack enable`.
+- Current baseline: 44 tests across `packages/schemas` (8),
+  `packages/data` (13), `packages/rules-engine` (23).
+
+## Working style
+
+- **Don't re-ask for stack/architecture signoff every session.** The stack
+  is agreed (see `ARCHITECTURE.md` §2). Only raise it if you want to
+  deviate from what's documented there — otherwise proceed.
+- **Do ask before picking anything in ARCHITECTURE.md's "not yet decided"
+  list** (currently §5 and §9) — don't default-pick an HTTP framework, AI
+  provider/SDK, or state management library unprompted.
+- When game data (stats, movesets, legality) can't be verified against a
+  primary source, say so explicitly rather than filling in a
+  plausible-looking number. Record the gap in `ARCHITECTURE.md` rather than
+  silently resolving it.
+- Keep things local-first (no hosted DB/auth) until there's a real reason
+  to add one.
+- Build incrementally with tests; don't attempt large speculative chunks of
+  the app in one pass.
+- After finishing a milestone, update `ARCHITECTURE.md` with what shipped
+  and why, same as the existing §7/§8 entries.
+
+## apps/mobile gotchas
+
+These have already been hit and fixed once (see `ARCHITECTURE.md` §8) —
+don't regress them:
+
+- Relative imports inside `apps/mobile` must be extensionless (no `.js`
+  suffix). Metro bundles source directly and does not do TypeScript's
+  NodeNext `.js`-to-source rewrite that `packages/*` relies on.
+- `apps/mobile/metro.config.js` adds `"wasm"` to `resolver.assetExts` —
+  required for `expo-sqlite`'s web worker to bundle. Don't remove it.
+- `tsc --noEmit` passing does **not** prove Metro can bundle `apps/mobile`.
+  Verify with:
+  1. `npx expo start --web`
+  2. curl the HTML for the real bundle URL
+     (`<script src="...entry.bundle...">`)
+  3. curl that bundle; check for absence of `UnableToResolveError` and
+     presence of expected symbol names.
+  4. For anything using a Web Worker (e.g. `expo-sqlite`), separately check
+     that worker's own bundle — it's lazily fetched and a clean main-bundle
+     check won't catch worker-bundle failures.
+- `expo-sqlite`: use the async API (`openDatabaseAsync`/`execAsync`/
+  `runAsync`/`getAllAsync`) throughout, never the sync API — the web
+  platform runs SQLite in a worker and the sync API assumes it's already
+  loaded.
+
+## Known open caveats
+
+Surface these when relevant — don't silently resolve them:
+
+- Mega forms are not seeded in `packages/data` (no verifiable stat deltas
+  found). The mobile form picker already notes this to the user.
+- Moves are not learnset-filtered (no `Learnset` entity yet). The editor
+  already notes this.
+- Species/Item Clause scope (6-roster vs 4-active) is defaulted to
+  "roster", unconfirmed against a primary source.
+- Teams only persist locally on-device; no cloud sync/auth, per plan.
+- The Analysis screen's type matrix/coverage use the raw type chart only —
+  no ability/item modifiers (Levitate, Flash Fire, etc.), since `Ability`
+  has no effect-data model yet. The screen already notes this to the user.
