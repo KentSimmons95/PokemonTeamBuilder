@@ -5,5 +5,6 @@ export * from "./fixtures/abilities.js";
 export * from "./fixtures/items.js";
 export * from "./fixtures/moves.js";
 export * from "./fixtures/statAlignments.js";
+export * from "./fixtures/typeChart.js";
 export * from "./fixtures/regulation.js";
 export * from "./fixtures/regulationEligibility.js";

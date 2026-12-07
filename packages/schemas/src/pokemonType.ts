@@ -22,3 +22,5 @@ export const PokemonTypeSchema = z.enum([
 ]);
 
 export type PokemonType = z.infer<typeof PokemonTypeSchema>;
+
+export const ALL_POKEMON_TYPES: readonly PokemonType[] = PokemonTypeSchema.options;

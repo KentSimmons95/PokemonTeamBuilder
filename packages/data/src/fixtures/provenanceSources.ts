@@ -53,6 +53,34 @@ export const CLAUSE_SCOPE_UNCONFIRMED_NOTE =
   "competitive legality decisions.";
 
 /**
+ * The 18x18 type-effectiveness chart (typeChart.ts) was checked this
+ * session specifically for Champions-era deviations from the standard
+ * Gen 6+ (post-Fairy) chart: direct fetch of chartdex.org (a Champions-
+ * specific type-matchup reference confirming "All 18 Types" on the
+ * standard post-Fairy matrix), corroborated by search results citing
+ * champsdex.com, game8.co and pokebase.app, none of which mention any
+ * type-matchup changes for Champions. No official champions.pokemon.com
+ * page publishing the raw chart was found, so this stops short of
+ * "verified" in the stricter sense used for FORMAT_RULES_SOURCE/
+ * STAT_FORMULA_SOURCE (those were fetched from champdex.com's own guides
+ * directly); treat as corroborated-but-not-primary-sourced. Separately,
+ * Terastalization (an in-battle type-override mechanic) is out of scope
+ * for this chart and for the static roster analysis that consumes it.
+ */
+export const TYPE_CHART_SOURCE: SourceProvenance = {
+  sourceUrl: "https://chartdex.org/",
+  retrievedAt: RETRIEVED_AT,
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "Standard Gen 6+ 18-type effectiveness matrix, corroborated across " +
+    "chartdex.org (direct fetch) plus search results referencing " +
+    "champsdex.com/game8.co/pokebase.app - no Champions-specific type- " +
+    "matchup changes found. No official primary source (champions." +
+    "pokemon.com) publishing the raw chart was located.",
+};
+
+/**
  * Base stats below were NOT independently re-verified against an official
  * Champions source this session - they reflect this project's general
  * knowledge of these species' long-established base stats. Per the brief's

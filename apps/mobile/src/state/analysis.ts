@@ -1,0 +1,22 @@
+import { analyzeTeamDefense, analyzeTeamOffense, rankTeamSpeed, type SpeedTierOptions } from "@pokemon-champions/rules-engine";
+import type { Team } from "@pokemon-champions/schemas";
+import { FORMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "./lookups";
+
+const context = {
+  formsById: FORMS_BY_ID,
+  movesById: MOVES_BY_ID,
+  statAlignmentsById: STAT_ALIGNMENTS_BY_ID,
+  typeChart: TYPE_CHART,
+};
+
+export function getTeamDefense(team: Team) {
+  return analyzeTeamDefense(team, context);
+}
+
+export function getTeamOffense(team: Team) {
+  return analyzeTeamOffense(team, context);
+}
+
+export function getTeamSpeedTiers(team: Team, options?: SpeedTierOptions) {
+  return rankTeamSpeed(team, context, options);
+}

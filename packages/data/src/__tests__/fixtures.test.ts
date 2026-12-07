@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AbilitySchema,
+  ALL_POKEMON_TYPES,
   ItemSchema,
   MoveSchema,
   PokemonFormSchema,
@@ -18,6 +19,7 @@ import {
   REGULATION_FIXTURE,
   SPECIES_FIXTURE,
   STAT_ALIGNMENT_FIXTURE,
+  TYPE_CHART,
 } from "../index.js";
 
 // Sanity check: every seed record must actually satisfy its own schema.
@@ -48,5 +50,36 @@ describe("referential integrity", () => {
     for (const entry of REGULATION_ELIGIBILITY_FIXTURE) {
       expect(formIds.has(entry.formId)).toBe(true);
     }
+  });
+});
+
+describe("TYPE_CHART", () => {
+  it("has every attacking type as a key, each with every defending type as a key", () => {
+    expect(Object.keys(TYPE_CHART).sort()).toEqual([...ALL_POKEMON_TYPES].sort());
+    for (const attacker of ALL_POKEMON_TYPES) {
+      expect(Object.keys(TYPE_CHART[attacker]).sort()).toEqual([...ALL_POKEMON_TYPES].sort());
+    }
+  });
+
+  it("only ever contains 0, 0.5, 1, or 2", () => {
+    for (const attacker of ALL_POKEMON_TYPES) {
+      for (const defender of ALL_POKEMON_TYPES) {
+        expect([0, 0.5, 1, 2]).toContain(TYPE_CHART[attacker][defender]);
+      }
+    }
+  });
+
+  it("matches well-known spot-check matchups", () => {
+    expect(TYPE_CHART.water.fire).toBe(2);
+    expect(TYPE_CHART.fire.water).toBe(0.5);
+    expect(TYPE_CHART.normal.ghost).toBe(0);
+    expect(TYPE_CHART.electric.ground).toBe(0);
+    expect(TYPE_CHART.ground.flying).toBe(0);
+    expect(TYPE_CHART.ground.electric).toBe(2);
+    expect(TYPE_CHART.dragon.fairy).toBe(0);
+    expect(TYPE_CHART.fighting.ghost).toBe(0);
+    expect(TYPE_CHART.steel.fairy).toBe(2);
+    expect(TYPE_CHART.fairy.dragon).toBe(2);
+    expect(TYPE_CHART.normal.normal).toBe(1);
   });
 });

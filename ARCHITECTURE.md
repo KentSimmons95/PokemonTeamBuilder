@@ -1,9 +1,11 @@
 # Architecture
 
 Status: MVP stack agreed 2026-12-07. Monorepo scaffolded; typed models,
-seed-data fixture and regulation/stat validation implemented and tested
-(31 tests passing). First `apps/mobile` UI milestone (team list, team detail,
-Pokémon editor) implemented the same day, with SQLite persistence.
+seed-data fixture and regulation/stat validation implemented and tested.
+First `apps/mobile` UI milestone (team list, team detail, Pokémon editor)
+implemented the same day, with SQLite persistence. Analysis screen
+(defensive type matrix, offensive coverage, speed tiers) added 2026-12-07
+(44 tests passing: 8 schemas, 13 data, 23 rules-engine).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -193,10 +195,65 @@ testing only; neither affects the Android target):
   `TeamsProvider`/the team list screen as a safety net for this class of
   failure generally.
 
-## 9. Immediate next step
+## 9. Analysis screen milestone (implemented)
 
-Not yet agreed — candidates from the brief's roadmap: the Analysis screen
-(type matrix, speed tiers), richer Pokémon-editor data (real learnsets,
-Mega forms once verified stats exist), or starting the AI assistant
-(requires picking an HTTP framework for `apps/server` and an AI
-provider/SDK first, both still deliberately undecided per §5).
+`apps/mobile/app/team/[teamId]/analysis.tsx` (routed via a header "Analysis"
+button on the team detail screen) adds a defensive type matrix, offensive
+coverage list, and speed tiers, per the brief's roadmap phase 3.
+
+New deterministic logic lives in `packages/rules-engine`, following
+`teamValidation.ts`'s existing pattern (pure functions + a caller-supplied
+context of `Record<string, T>` lookup maps, no dependency on
+`packages/data`):
+
+- `typeEffectiveness.ts` — `getEffectiveness(attackingType, defendingTypes,
+  chart)`, multiplying across a 1-2-type defender.
+- `teamAnalysis.ts` — `analyzeTeamDefense` (per-member effectiveness by
+  attacking type), `analyzeTeamOffense` (per-defending-type best multiplier
+  the team's current moves achieve, and which member/move achieves it),
+  and `rankTeamSpeed` (reuses the existing `calculateStats`, with
+  `trickRoom`/`tailwind` toggles).
+
+The 18x18 type chart itself is a new `packages/data` fixture
+(`TYPE_CHART` in `typeChart.ts`) rather than living in `rules-engine`,
+matching the rest of `packages/data`'s "versioned, source-attributed seed
+data" role. Checked this session for Champions-era deviations from the
+standard Gen 6+ (post-Fairy) chart: direct fetch of chartdex.org (a
+Champions-specific type-matchup reference confirming the standard 18-type
+matrix), corroborated by search results citing champsdex.com, game8.co and
+pokebase.app, with no type-matchup changes found anywhere. No official
+`champions.pokemon.com` page publishing the raw chart was located, so this
+is corroborated-but-not-primary-sourced — see `TYPE_CHART_SOURCE` in
+`provenanceSources.ts`.
+
+**Deliberate scope cuts, flagged rather than silently resolved:**
+
+- **Raw type chart only — no ability/item modifiers.** The brief itself
+  distinguishes "raw type charts from actual ability-dependent matchups";
+  this ships the former. Levitate/Flash Fire-style immunities need an
+  ability-effects data model that doesn't exist yet (`Ability` is
+  currently just `{id, name, provenance}`); the mobile screen notes this
+  caveat to the user, same as the existing Mega-forms/learnset caveats.
+- **No damage ranges.** Explicitly a "later" item per the brief's
+  deterministic-analysis section and roadmap phase 6 (damage engine).
+- **Offensive coverage is evaluated per single defending type** (18 cases),
+  not every dual-type combination (171 cases) — the same simplification
+  Smogon-style coverage tools use, and the only way to keep the mobile UI
+  readable.
+- **Speed tiers include Tailwind (×2) and Trick Room (reverse order)**
+  toggles only — both are static and explicitly named in the brief's
+  first-phase speed-comparison scope. Weather/priority/in-battle stat
+  boosts are excluded as battle-state concepts; battle simulation is
+  already a separate "later feature" in the brief.
+- Terastalization (an in-battle type-override mechanic confirmed to exist
+  in Champions per the research above) is out of scope for this static,
+  roster-level chart.
+
+## 10. Immediate next step
+
+Not yet agreed — candidates from the brief's roadmap: richer Pokémon-
+editor data (real learnsets, Mega forms once verified stats exist), the
+ability-effects data model needed to make the type matrix ability-aware
+(Levitate, Flash Fire, etc.), or starting the AI assistant (requires
+picking an HTTP framework for `apps/server` and an AI provider/SDK first,
+both still deliberately undecided per §5).

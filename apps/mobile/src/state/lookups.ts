@@ -7,6 +7,7 @@ import {
   REGULATION_FIXTURE,
   SPECIES_FIXTURE,
   STAT_ALIGNMENT_FIXTURE,
+  TYPE_CHART,
 } from "@pokemon-champions/data";
 import type {
   Ability,
@@ -38,6 +39,8 @@ export const STAT_ALIGNMENTS = STAT_ALIGNMENT_FIXTURE;
 // Only one regulation exists in the fixture; this app has nowhere else to
 // pick a regulation yet, so it's used as the sole default.
 export const DEFAULT_REGULATION = REGULATION_FIXTURE[0];
+
+export { TYPE_CHART };
 
 export const ELIGIBILITY_BY_FORM_ID: Record<string, RegulationEligibility> = indexBy(
   REGULATION_ELIGIBILITY_FIXTURE,

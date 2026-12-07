@@ -8,6 +8,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ title: "My Teams" }} />
         <Stack.Screen name="team/[teamId]/index" options={{ title: "Team" }} />
         <Stack.Screen name="team/[teamId]/member/[memberIndex]" options={{ title: "Pokémon Editor" }} />
+        <Stack.Screen name="team/[teamId]/analysis" options={{ title: "Analysis" }} />
       </Stack>
     </TeamsProvider>
   );
