@@ -1,0 +1,120 @@
+import { useRouter } from "expo-router";
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import type { Team } from "@pokemon-champions/schemas";
+import { ValidityBadge } from "../src/components/ValidityBadge";
+import { useTeams } from "../src/state/teamsContext";
+import { validate } from "../src/state/validate";
+
+export default function TeamListScreen() {
+  const router = useRouter();
+  const { teams, isLoading, loadError, retryLoad, addTeam, deleteTeam } = useTeams();
+
+  if (loadError) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.errorText}>Couldn't load your teams.</Text>
+        <Text style={styles.errorDetail}>{loadError}</Text>
+        <Pressable style={styles.retryButton} onPress={retryLoad}>
+          <Text style={styles.retryButtonText}>Retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  const handleNewTeam = () => {
+    const team = addTeam();
+    router.push(`/team/${team.id}`);
+  };
+
+  const handleDelete = (team: Team) => {
+    Alert.alert("Delete team?", `"${team.name}" will be removed.`, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => deleteTeam(team.id) },
+    ]);
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={teams}
+        keyExtractor={(team) => team.id}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => (
+          <Pressable style={styles.row} onPress={() => router.push(`/team/${item.id}`)}>
+            <View style={styles.rowMain}>
+              <Text style={styles.teamName}>{item.name}</Text>
+              <Text style={styles.teamMeta}>{item.members.length} members</Text>
+            </View>
+            <ValidityBadge result={validate(item)} />
+            <Pressable
+              style={styles.deleteButton}
+              onPress={(event) => {
+                event.stopPropagation();
+                handleDelete(item);
+              }}
+            >
+              <Text style={styles.deleteText}>Delete</Text>
+            </Pressable>
+          </Pressable>
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>No teams yet. Create one to get started.</Text>}
+      />
+      <Pressable style={styles.newTeamButton} onPress={handleNewTeam}>
+        <Text style={styles.newTeamText}>+ New Team</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#fff" },
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    gap: 12,
+  },
+  errorText: { fontSize: 16, fontWeight: "700", color: "#d32f2f" },
+  errorDetail: { fontSize: 13, color: "#666", textAlign: "center" },
+  retryButton: {
+    marginTop: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: "#1976d2",
+  },
+  retryButtonText: { color: "#fff", fontWeight: "700" },
+  listContent: { padding: 16, gap: 12 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: "#f2f2f2",
+  },
+  rowMain: { flex: 1 },
+  teamName: { fontSize: 16, fontWeight: "600" },
+  teamMeta: { fontSize: 12, color: "#666", marginTop: 2 },
+  deleteButton: { paddingHorizontal: 8, paddingVertical: 4 },
+  deleteText: { color: "#d32f2f", fontSize: 13 },
+  empty: { textAlign: "center", color: "#888", marginTop: 40 },
+  newTeamButton: {
+    margin: 16,
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: "#1976d2",
+    alignItems: "center",
+  },
+  newTeamText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+});
