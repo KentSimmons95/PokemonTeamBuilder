@@ -1,6 +1,8 @@
 # Architecture
 
-Status: MVP stack agreed 2026-12-07. Monorepo scaffolded, no feature code yet.
+Status: MVP stack agreed 2026-12-07. Monorepo scaffolded; typed models,
+seed-data fixture and regulation/stat validation implemented and tested
+(31 tests passing). No UI yet.
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -112,9 +114,42 @@ monorepo of this size.
   manually curated sources with provenance tracking (source URL, retrieval
   date, effective version), per the brief's data-model requirements.
 
-## 7. Immediate next step
+## 7. Data foundation (implemented)
 
-Per the brief's closing instruction and the user's request: implement
-`packages/schemas` (typed models) and `packages/rules-engine` (regulation
-validation) against a small, hand-verified data fixture — not a full
-speculative Pokémon database.
+`packages/schemas` defines the typed models (Species, PokemonForm, Team,
+Regulation, StatAllocation, etc.) as Zod schemas, each carrying
+`SourceProvenance` (source URL, retrieval date, `verified` flag, notes).
+
+`packages/data` seeds six Regulation M-D species (Heatran, Garchomp, Latias,
+Latios, Dondozo, Tatsugiri — base forms only), their abilities/items/moves,
+a small set of Stat Alignments, and the Regulation M-D record itself.
+**Mega forms are deliberately not seeded yet**: this session could only find
+partial, aggregator-sourced stat deltas for Mega Heatran (missing HP/Speed),
+which isn't enough to ship as verified data per the brief's "never
+fabricate" rule. The Mega mechanism is still fully modeled in the schema and
+exercised by synthetic (clearly-labeled, non-real) fixtures in the
+rules-engine tests instead.
+
+`packages/rules-engine` implements:
+
+- `calculateStats` — the confirmed level-50 formula (fixed level 50, perfect
+  31 IVs, Stat Points 0-32 per stat capped at 66 total, ±10% Stat Alignment
+  multiplier on every stat except HP), verified against hand-computed
+  worked examples in tests.
+- `validateStatAllocation` — enforces the 66-point total cap.
+- `validateTeam` — roster size, Species Clause, Item Clause, per-member move
+  duplicate check, regulation eligibility (warns rather than silently
+  passing when eligibility data is missing), and an informational note when
+  more roster members are Mega-capable than the regulation's per-battle
+  Mega limit allows.
+
+Known open verification item, flagged rather than silently assumed: whether
+Species/Item Clause scope to the full 6-member roster or only the 4 Pokemon
+brought into a given battle — sources disagreed; defaulted to "roster" (see
+`packages/data/src/fixtures/provenanceSources.ts`).
+
+## 8. Immediate next step
+
+Per the agreed roadmap: a minimal UI in `apps/mobile` (team list +
+Pokémon editor) wired to these packages — the first screens a user can
+actually see and interact with.

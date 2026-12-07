@@ -15,6 +15,7 @@
     "@pokemon-champions/schemas": "workspace:*"
   },
   "devDependencies": {
+    "@pokemon-champions/data": "workspace:*",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

@@ -16,6 +16,7 @@ pnpm install
 ```bash
 pnpm -r run build        # build all packages
 pnpm -r run typecheck    # typecheck all packages/apps
+pnpm -r run test         # run all test suites
 pnpm --filter @pokemon-champions/server run dev    # run the backend placeholder
 cd apps/mobile && npx expo start                   # run the mobile app
 ```

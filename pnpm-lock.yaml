@@ -61,9 +61,6 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
-      vitest:
-        specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(terser@5.51.4)
 
   packages/data:
     dependencies:
@@ -84,6 +81,9 @@ importers:
         specifier: workspace:*
         version: link:../schemas
     devDependencies:
+      '@pokemon-champions/data':
+        specifier: workspace:*
+        version: link:../data
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

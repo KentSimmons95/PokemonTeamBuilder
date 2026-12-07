@@ -1,7 +1,6 @@
 import { createServer } from "node:http";
-import { SCHEMAS_PACKAGE_VERSION } from "@pokemon-champions/schemas";
-import { RULES_ENGINE_PACKAGE_VERSION } from "@pokemon-champions/rules-engine";
-import { DATA_PACKAGE_VERSION } from "@pokemon-champions/data";
+import { REGULATION_FIXTURE, SPECIES_FIXTURE } from "@pokemon-champions/data";
+import { validateStatAllocation } from "@pokemon-champions/rules-engine";
 
 // Placeholder entrypoint only. The real server will expose typed AI
 // tool-calling handlers (GetTeam, ValidateTeam, CalculateDamage, ...) backed
@@ -15,11 +14,18 @@ const server = createServer((_req, res) => {
   res.end(
     JSON.stringify({
       status: "ok",
-      packages: {
-        schemas: SCHEMAS_PACKAGE_VERSION,
-        rulesEngine: RULES_ENGINE_PACKAGE_VERSION,
-        data: DATA_PACKAGE_VERSION,
-      },
+      // Proves the server can resolve and call into the shared workspace
+      // packages, not just typecheck against them.
+      loadedSpeciesCount: SPECIES_FIXTURE.length,
+      loadedRegulations: REGULATION_FIXTURE.map((r) => r.id),
+      sampleStatAllocationCheck: validateStatAllocation({
+        hp: 32,
+        attack: 32,
+        defense: 2,
+        specialAttack: 0,
+        specialDefense: 0,
+        speed: 0,
+      }),
     }),
   );
 });

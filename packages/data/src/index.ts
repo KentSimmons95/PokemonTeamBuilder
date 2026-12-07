@@ -1,6 +1,9 @@
-// Curated, versioned fixture/seed data with source URL, retrieval date and
-// effective-version provenance will live here (see ARCHITECTURE.md -> Data
-// model). Starts as a small hand-verified fixture, not a full speculative
-// Pokemon database.
-
-export const DATA_PACKAGE_VERSION = "0.0.1";
+export * from "./fixtures/provenanceSources.js";
+export * from "./fixtures/species.js";
+export * from "./fixtures/pokemonForms.js";
+export * from "./fixtures/abilities.js";
+export * from "./fixtures/items.js";
+export * from "./fixtures/moves.js";
+export * from "./fixtures/statAlignments.js";
+export * from "./fixtures/regulation.js";
+export * from "./fixtures/regulationEligibility.js";
