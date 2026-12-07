@@ -2,7 +2,8 @@
 
 Status: MVP stack agreed 2026-12-07. Monorepo scaffolded; typed models,
 seed-data fixture and regulation/stat validation implemented and tested
-(31 tests passing). No UI yet.
+(31 tests passing). First `apps/mobile` UI milestone (team list, team detail,
+Pokémon editor) implemented the same day, with SQLite persistence.
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -148,8 +149,54 @@ Species/Item Clause scope to the full 6-member roster or only the 4 Pokemon
 brought into a given battle — sources disagreed; defaulted to "roster" (see
 `packages/data/src/fixtures/provenanceSources.ts`).
 
-## 8. Immediate next step
+## 8. Mobile UI milestone (implemented)
 
-Per the agreed roadmap: a minimal UI in `apps/mobile` (team list +
-Pokémon editor) wired to these packages — the first screens a user can
-actually see and interact with.
+`apps/mobile` now has its first real screens, navigated via **Expo Router**
+(file-based routing — chosen over React Navigation because it scales
+cleanly to the brief's other eventual screens as flat route files, and is
+Expo's current idiomatic default):
+
+- `app/index.tsx` — team list, with a per-team validity badge computed live
+  from `validateTeam`.
+- `app/team/[teamId]/index.tsx` — team detail: rename/duplicate/delete,
+  the full validation issue list, and the 6 roster rows.
+- `app/team/[teamId]/member/[memberIndex].tsx` — Pokémon editor:
+  form/ability/item/stat-alignment pickers, stat-point steppers with live
+  66-point-cap validation, 4 move-slot pickers, and computed stats via
+  `calculateStats`. Plain React Native components throughout (no UI
+  library) to avoid an unprompted dependency choice.
+
+State is a React Context (`src/state/teamsContext.tsx`) backed by
+**SQLite** (`expo-sqlite`), fulfilling the storage layer this doc already
+named but hadn't wired up. Schema: one `teams` table, one JSON blob per
+team (`src/state/storage.ts`), each row re-validated against `TeamSchema`
+on load — chosen over normalized relational tables because there's no
+query requirement yet that would justify the extra migration complexity.
+Writes are fire-and-forget from the UI's perspective (persisted
+asynchronously after each state update) so the mutator API stays
+synchronous for screens to call directly.
+
+Two Metro-specific build issues surfaced and were fixed (web-platform
+testing only; neither affects the Android target):
+
+- Relative imports inside `apps/mobile` must be extensionless. Unlike
+  `packages/*`/`apps/server`, which use TypeScript's NodeNext `.js`-suffix
+  convention because `tsc` compiles them first, Metro bundles
+  `apps/mobile`'s `.tsx`/`.ts` source directly and does not do that
+  `.js`→`.ts` rewrite.
+- `apps/mobile/metro.config.js` adds `"wasm"` to `resolver.assetExts`.
+  `expo-sqlite`'s web worker imports its wa-sqlite WASM binary directly;
+  without this, that worker bundle fails silently (a separate, lazily-
+  fetched bundle — invisible to a check of the main app bundle), the
+  worker never signals ready, and any SQLite call hangs forever rather
+  than throwing. A load-timeout + retry-button fallback was also added to
+  `TeamsProvider`/the team list screen as a safety net for this class of
+  failure generally.
+
+## 9. Immediate next step
+
+Not yet agreed — candidates from the brief's roadmap: the Analysis screen
+(type matrix, speed tiers), richer Pokémon-editor data (real learnsets,
+Mega forms once verified stats exist), or starting the AI assistant
+(requires picking an HTTP framework for `apps/server` and an AI
+provider/SDK first, both still deliberately undecided per §5).
