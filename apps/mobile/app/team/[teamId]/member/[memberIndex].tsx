@@ -3,6 +3,7 @@ import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-
 import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
 import Slider from "@react-native-community/slider";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
@@ -281,6 +282,7 @@ export default function PokemonEditorScreen() {
             groupBy={(m) => capitalize(m.type)}
             groupOrder={MOVE_TYPE_GROUP_ORDER}
             getAccentColor={(m) => TYPE_COLORS[m.type]}
+            renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             allowNone
             onSelect={(id) => setMoveSlot(slot, id)}
             trailingAccessory={<MoveInfoButton move={moveId ? MOVES_BY_ID[moveId] : undefined} />}

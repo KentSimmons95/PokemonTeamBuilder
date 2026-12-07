@@ -1,6 +1,7 @@
 import type { Move } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { CategoryBadge } from "./CategoryBadge";
 import { TYPE_COLORS } from "../constants/typeColors";
 
 function capitalize(value: string): string {
@@ -26,10 +27,11 @@ export function MoveInfoButton({ move }: { move: Move | undefined }) {
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable style={styles.card} onPress={() => {}}>
             <View style={[styles.cardHeader, { backgroundColor: color }]}>
-              <Text style={styles.cardTitle}>{move.name}</Text>
-              <Text style={styles.cardSubtitle}>
-                {capitalize(move.type)} · {capitalize(move.category)}
-              </Text>
+              <View style={styles.cardTitleRow}>
+                <Text style={styles.cardTitle}>{move.name}</Text>
+                <CategoryBadge category={move.category} />
+              </View>
+              <Text style={styles.cardSubtitle}>{capitalize(move.type)}</Text>
             </View>
             <View style={styles.cardBody}>
               <DetailRow label="Power" value={move.power === null ? "—" : String(move.power)} />
@@ -78,6 +80,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   cardHeader: { paddingHorizontal: 16, paddingVertical: 14 },
+  cardTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   cardTitle: { fontSize: 16, fontWeight: "700", color: "#fff" },
   cardSubtitle: { fontSize: 12, color: "#fff", opacity: 0.9, marginTop: 2 },
   cardBody: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },

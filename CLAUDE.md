@@ -59,6 +59,20 @@ don't regress them:
   4. For anything using a Web Worker (e.g. `expo-sqlite`), separately check
      that worker's own bundle — it's lazily fetched and a clean main-bundle
      check won't catch worker-bundle failures.
+- `expo start` **must** be run with `apps/mobile` as the actual process cwd,
+  not the repo root. A shell's cwd persists across tool calls — if an
+  earlier command in the same session did `cd <repo root> && ...`, that
+  persists forward and silently misroots the next `expo start` call unless
+  it `cd`s back itself. A misrooted server still serves *something* (expo
+  CLI doesn't error), but Expo Router finds zero files under the
+  nonexistent `<repo root>/app/`, so the bundle it serves is just the
+  router shell with no screens in it at all — `UnableToResolveError` genuinely
+  absent, but vacuously (nothing was resolved, not "everything resolved
+  cleanly"). Tell: compare bundle size against a known-good run (~5.6-5.7MB
+  for this app as of §21/§22; a misrooted one came back ~4.0MB) and confirm
+  a definitely-always-loaded symbol (e.g. the root route's screen component
+  name) is actually present before trusting a clean `UnableToResolveError`
+  grep on its own.
 - `expo-sqlite`: use the async API (`openDatabaseAsync`/`execAsync`/
   `runAsync`/`getAllAsync`) throughout, never the sync API — the web
   platform runs SQLite in a worker and the sync API assumes it's already

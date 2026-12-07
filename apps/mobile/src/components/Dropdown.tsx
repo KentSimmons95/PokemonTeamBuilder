@@ -20,6 +20,7 @@ export function Dropdown<T>({
   groupBy,
   groupOrder,
   getAccentColor,
+  renderBadge,
   trailingAccessory,
 }: {
   label: string;
@@ -36,6 +37,11 @@ export function Dropdown<T>({
   groupBy?: (option: T) => string;
   groupOrder?: string[];
   getAccentColor?: (option: T) => string;
+  // Extra per-option badge (e.g. a move's category pill) shown after the
+  // accent-color swatch, in both the trigger and each option row. Separate
+  // from getAccentColor since an option can have both (type color + a
+  // differently-colored category badge are independent properties).
+  renderBadge?: (option: T) => ReactNode;
   trailingAccessory?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -80,6 +86,7 @@ export function Dropdown<T>({
             <Text style={[styles.triggerText, !selected && !(selectedId === null && allowNone) && styles.placeholder]}>
               {triggerLabel}
             </Text>
+            {selected && renderBadge && renderBadge(selected)}
           </View>
           <Text style={styles.chevron}>▾</Text>
         </Pressable>
@@ -141,9 +148,10 @@ export function Dropdown<T>({
                         {getAccentColor && (
                           <View style={[styles.swatch, { backgroundColor: getAccentColor(option) }]} />
                         )}
-                        <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
+                        <Text style={[styles.optionText, styles.optionTextFlex, isSelected && styles.optionTextSelected]}>
                           {getLabel(option)}
                         </Text>
+                        {renderBadge && renderBadge(option)}
                       </Pressable>
                     );
                   })}
@@ -215,6 +223,7 @@ const styles = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8, borderRadius: 6 },
   optionSelected: { backgroundColor: "#e3f2fd" },
   optionText: { fontSize: 14, color: "#222" },
+  optionTextFlex: { flex: 1 },
   optionTextSelected: { color: "#1976d2", fontWeight: "700" },
   empty: { textAlign: "center", color: "#999", paddingVertical: 20 },
   closeButton: { marginTop: 10, alignItems: "center", paddingVertical: 10 },

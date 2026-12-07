@@ -33,9 +33,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 - `[ ]` **App theme** — tokenized Red/White "Victory Road" color/spacing
   theme applied across `apps/mobile`, structured so a later multi-theme
   switcher doesn't require a rework.
-- `[ ]` **Sprite/image licensing research** — check reuse terms for PokeAPI's
-  sprite assets, Bulbapedia, and any Champions-specific image source before
-  seeding any art. Write findings into `ARCHITECTURE.md` (§6-style).
 - `[ ]` **Move effect text** (e.g. Hyper Beam's recharge turn, status-move
   effects) — add an effect-description field to the `Move` schema and scrape
   Serebii's per-move effect text. Closes the §17 scope note that status
@@ -62,6 +59,10 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
   5) — lowest priority, gated on both the damage calculator and the AI
   assistant existing first.
+- `[ ]` **Wire sprites into team list/detail + Pokémon editor** — the
+  Pokédex screens already show sprites (§21); the team roster rows and
+  the editor's species/form pickers don't yet. Same `sprites.ts` maps,
+  just not consumed there yet.
 
 ## Done (this session)
 
@@ -85,3 +86,13 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   applicable). Common-set display still deferred until the meta-usage
   snapshot exists. See `ARCHITECTURE.md` §20.
 - `[x]` This file.
+- `[x]` Sprite/image licensing research — checked PokeAPI/sprites,
+  Bulbapedia, and Serebii; recommended PokeAPI/sprites (CC0 repo) as the
+  art source. See `ARCHITECTURE.md` §6.
+- `[x]` Seed sprites — downloaded PokeAPI/sprites art for all 254 species
+  and all 85 Mega forms (0 misses), wired into the Pokédex list + detail
+  screens. See `ARCHITECTURE.md` §21.
+- `[x]` Move category badges (Physical/Special/Status) — a `CategoryBadge`
+  pill, separate from the existing type badge, wired into the editor's
+  move picker, the move info-card, and the Pokédex learnset rows. See
+  `ARCHITECTURE.md` §22.

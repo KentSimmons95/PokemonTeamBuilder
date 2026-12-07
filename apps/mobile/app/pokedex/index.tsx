@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas";
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
+import { SPECIES_ICON_SPRITES } from "../../src/constants/sprites";
 import { FORMS_BY_SPECIES_ID, SPECIES } from "../../src/state/lookups";
 
 function capitalize(value: string): string {
@@ -58,6 +59,9 @@ export default function PokedexListScreen() {
           const form = FORMS_BY_SPECIES_ID[species.id]?.[0];
           return (
             <Pressable style={styles.row} onPress={() => router.push(`/pokedex/${species.id}`)}>
+              {SPECIES_ICON_SPRITES[species.id] && (
+                <Image source={SPECIES_ICON_SPRITES[species.id]} style={styles.icon} resizeMode="contain" />
+              )}
               <Text style={styles.dexNumber}>#{String(species.dexNumber).padStart(3, "0")}</Text>
               <Text style={styles.speciesName}>{species.name}</Text>
               {form && <TypeBadgeRow types={form.types} size="sm" />}
@@ -90,6 +94,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#f2f2f2",
   },
+  icon: { width: 32, height: 32 },
   dexNumber: { fontSize: 12, color: "#999", width: 36 },
   speciesName: { fontSize: 14, fontWeight: "600", flex: 1 },
   empty: { textAlign: "center", color: "#888", marginTop: 40 },

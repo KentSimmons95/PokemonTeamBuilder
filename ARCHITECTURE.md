@@ -30,7 +30,10 @@ source (closing the long-standing §7 gap) and two more real parser bugs
 (multi-variant species like Raichu X/Y, and Tatsugiri's cosmetic-form
 duplicate Mega sections) - 85 Mega forms across 80 species, 75 with a
 real Mega Stone item, are now seeded (254 species, 520 moves, 223
-abilities; 56 tests still passing).
+abilities; 56 tests still passing). Sprite/image licensing was then
+researched (§6) and, on the user's confirmation, acted on: PokeAPI/sprites
+(CC0 repo) sprites for all 254 species and all 85 Mega forms were
+downloaded and wired into the Pokédex list/detail screens (§21).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -142,6 +145,43 @@ monorepo of this size.
 - **Official Champions site / Limitless VGC**: no public API; treat as
   manually curated sources with provenance tracking (source URL, retrieval
   date, effective version), per the brief's data-model requirements.
+- **Sprite/image licensing** (researched, no art seeded yet): three
+  candidate sources were checked.
+  - **PokeAPI/sprites GitHub repo** (`github.com/PokeAPI/sprites`, the
+    asset host behind the API — mirrors veekun data, Bulbapedia-sourced
+    sprites, and Smogon's community-contributed Gen 8-9 B&W-style sprites):
+    `LICENCE.txt` CC0-dedicates the *repository* (the compilation/structure
+    of files), but opens with "All image contents within are Copyright The
+    Pokémon Company" — the CC0 waiver covers the repo maintainers'
+    contribution, not the underlying artwork; The Pokémon Company's claim
+    is unaffected. This is the de facto standard sprite source for fan
+    tools (Pokémon Showdown, countless Discord bots) precisely because
+    reuse is low-friction for non-commercial fan projects, but it does not
+    clear the underlying Nintendo/Game Freak/TPC artwork copyright — same
+    gate as §1/§6's existing "personal use now, public release needs a
+    trademark/licensing pass" stance, not a new blocker for an offline
+    personal app.
+  - **Bulbapedia / Bulbagarden Archives**: images are explicitly tagged
+    and tracked as fair-use, non-free content. Their own copyright policy
+    states fair-use images' "redistribution and modification may be
+    limited, if permitted at all" and that reusers must independently
+    satisfy the fair-use doctrine themselves — Bulbapedia claims no
+    license to grant. Not a source to vendor/bundle images from.
+  - **Serebii.net** (already this project's data source for the
+    Champions species/move/item scrape, §13): its terms of use state
+    "No site content, information, translations, news, images or
+    otherwise may be reposted to any website without express permission
+    from the staff" — images are explicitly, unambiguously off-limits to
+    repost without asking first. This is stricter than the stance this
+    project has taken on Serebii's *text* data (scraped with provenance
+    tracking under the same personal-use/not-yet-public framing as
+    PokeAPI above); the two aren't equivalent and shouldn't be treated as
+    one policy.
+  - **Recommendation**: use PokeAPI/sprites as the art source when sprite
+    seeding starts — it's the only one of the three without an explicit
+    no-reposting term, and it's the ecosystem default for exactly this
+    reason. Still revisit before any public/commercial release, alongside
+    the rest of §6.
 
 ## 7. Data foundation (implemented)
 
@@ -900,7 +940,104 @@ present: `PokedexListScreen`, `PokedexDetailScreen`,
 `SPECIES_BY_DEX_NUMBER`). Not click-tested in a real browser (same standing
 limitation as §14/§16/§17/§18/§19).
 
-## 21. Immediate next step
+## 21. Sprite seeding (implemented)
+
+§6's sprite-licensing research picked PokeAPI/sprites as the art source
+(CC0 repo; user confirmed this is fine for a personal, not-widely-
+distributed project). `apps/mobile/scripts/downloadSprites.ts` (dev-time
+only, `npx pnpm --filter @pokemon-champions/mobile run download:sprites`)
+downloads sprites into `apps/mobile/assets/sprites/` and regenerates
+`src/constants/sprites.ts`:
+
+- **Base species** (254/254 hit): small list-icon + large official-artwork
+  PNG, both keyed by national dex number directly against the PokeAPI/
+  sprites repo - no API call needed.
+- **Mega forms** (85/85 hit, 0 misses): official-artwork resolved by
+  querying `pokeapi.co/api/v2/pokemon/{form.id}` live (e.g. `absol-mega`,
+  `raichu-mega-x`). Two species (Meowstic, Tatsugiri) don't resolve this
+  way - PokeAPI namespaces their Mega art under a cosmetic *variety* name
+  instead (`meowstic-male-mega`, `tatsugiri-curly-mega`), not the bare
+  species name. The script falls back to the species' default-variety name
+  from `pokeapi.co/api/v2/pokemon-species/{id}` before giving up. Initial
+  assumption going in was that the 5 known two-Mega-variant species (§18)
+  would be the likely misses (guessed as Champions-exclusive new content
+  PokeAPI's mainline-only data wouldn't have) - that assumption was wrong;
+  the real misses were these two unrelated cosmetic-variety cases, found
+  and fixed by checking PokeAPI directly rather than asserting the guess in
+  the UI/docs. **No actual gap exists today** (every seeded Mega form has
+  real art), but the UI still has a fallback path (render the base
+  species' artwork) for if a future-added Mega form genuinely isn't on
+  PokeAPI, since §18 confirms some of this project's Mega content is
+  Champions-exclusive and PokeAPI only tracks mainline games.
+- Metro's bundler needs static, literally-written `require()` calls - it
+  cannot resolve `require(pathVariable)` - so the generated
+  `src/constants/sprites.ts` writes one explicit `require()` line per
+  downloaded file (three maps: `SPECIES_ICON_SPRITES`,
+  `SPECIES_ARTWORK_SPRITES`, `MEGA_FORM_ARTWORK_SPRITES`), rather than the
+  app computing a path at runtime.
+- Wired into the two existing Pokédex screens (§20) only, as the first
+  increment: a small icon per row in the list, and large artwork on the
+  detail screen that switches with the form `ChipRow` already there. Team
+  list/detail and the Pokémon editor are unwired - `FEATURES.md` carries
+  that as a separate, not-yet-started follow-up rather than bundling it in.
+- `apps/mobile/assets/sprites/` is ~46MB, committed to the repo (the
+  "bundle locally" option the user picked over fetching sprite URLs at
+  runtime, to keep the app working with no network - consistent with its
+  "offline-capable" product goal, §1).
+
+**Verified**: `pnpm -r build/typecheck/test` green (61 tests, unchanged -
+no schema/rules-engine changes). Standing `apps/mobile` Metro-bundle check
+(fresh `expo start --web`, main bundle fetched directly,
+`UnableToResolveError`-free, new symbols confirmed present:
+`SPECIES_ICON_SPRITES`, `SPECIES_ARTWORK_SPRITES`,
+`MEGA_FORM_ARTWORK_SPRITES`). Not click-tested in a real browser (same
+standing limitation as §14/§16/§17/§18/§19/§20).
+
+## 22. Move category badges (implemented)
+
+User asked to confirm their understanding - moves have both a **type**
+(Fire, Water, ...) and a separate **category** (Physical/Special/Status) -
+and pointed out category had no visual treatment yet (only type did, via
+`TYPE_COLORS`/`TypeBadgeRow`). Confirmed correct: `Move.category` already
+existed in the schema but was only ever rendered as plain text.
+
+Unlike sprites (§6/§21), category icons aren't Nintendo artwork - they're
+generic UI iconography, so no licensing research was needed, just a design
+choice: a small colored pill (`CategoryBadge`, new
+`apps/mobile/src/constants/moveCategoryColors.ts` for the
+color/abbreviation lookup - "PHY"/"SPC"/"STA" - same "visual convenience,
+not game data" framing as `TYPE_COLORS`).
+
+- `Dropdown` (the generic picker used for species/form/move/ability)
+  gained an optional `renderBadge` prop, rendered after the existing
+  `getAccentColor` swatch in both the trigger and each option row - kept
+  separate from `getAccentColor` since an option can have both a type
+  color *and* a differently-colored category badge as independent
+  properties, not one overriding the other.
+- Wired into: the editor's move `Dropdown` (`renderBadge`), the move
+  info-card modal (`MoveInfoButton` - title row now shows name + badge,
+  subtitle simplified to just the type since category moved to the badge),
+  and the Pokédex detail screen's learnset rows (next to the existing type
+  swatch).
+
+**Verified**: `pnpm -r build/typecheck/test` green (61 tests, unchanged).
+Standing `apps/mobile` Metro-bundle check - this run surfaced a false
+negative in the check method itself, not in the app: the dev server had
+inherited a stray `cd <repo root>` from an unrelated prior command in the
+same shell session, so `expo start` ran rooted at the repo root instead of
+`apps/mobile`. Expo Router then found zero routes under the (nonexistent)
+`<repo root>/app/`, so the bundle it served was just the router shell with
+no screens - genuinely `UnableToResolveError`-free, but only because
+nothing app-specific was in it to fail. Caught by noticing the bundle size
+was ~4.0MB instead of the expected ~5.6-5.7MB and that even the
+always-loaded root screen's symbol was missing; re-ran with `apps/mobile`
+as the confirmed cwd and got a clean bundle with `CategoryBadge`,
+`MOVE_CATEGORY_COLORS`, and `MOVE_CATEGORY_ABBREVIATIONS` all present.
+Documented as a standing gotcha in `CLAUDE.md` so this doesn't silently
+pass next time. Not click-tested in a real browser (same standing
+limitation as §14/§16/§17/§18/§19/§20/§21).
+
+## 23. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being

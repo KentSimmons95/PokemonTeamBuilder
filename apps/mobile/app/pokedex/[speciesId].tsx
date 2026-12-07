@@ -2,9 +2,11 @@ import { useLocalSearchParams } from "expo-router";
 import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
+import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
@@ -52,6 +54,9 @@ export default function PokedexDetailScreen() {
     );
   }
 
+  const artwork = MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[species.id];
+  const artworkIsFallback = form.isMega && !MEGA_FORM_ARTWORK_SPRITES[form.id];
+
   const learnset = LEARNSETS_BY_FORM_ID[form.id];
   const learnableMoves = (learnset?.moveIds ?? []).map((id) => MOVES_BY_ID[id]).filter((m) => !!m);
   const movesByType = new Map<string, typeof learnableMoves>();
@@ -65,9 +70,13 @@ export default function PokedexDetailScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
+        {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
         <Text style={styles.dexNumber}>#{String(species.dexNumber).padStart(3, "0")}</Text>
         <Text style={styles.name}>{form.name}</Text>
         <TypeBadgeRow types={form.types} />
+        {artworkIsFallback && (
+          <Text style={styles.note}>No distinct art found for this Mega form - showing the base species artwork instead.</Text>
+        )}
       </View>
 
       {forms.length > 1 && (
@@ -145,6 +154,7 @@ export default function PokedexDetailScreen() {
           {moves.map((move) => (
             <View key={move.id} style={styles.moveRow}>
               <View style={[styles.moveSwatch, { backgroundColor: TYPE_COLORS[move.type] }]} />
+              <CategoryBadge category={move.category} size="sm" />
               <Text style={styles.moveName}>{move.name}</Text>
               <Text style={styles.moveMeta}>
                 {move.power ?? "—"} / {move.accuracy ?? "—"} / {move.pp} PP
@@ -162,6 +172,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: "#888", marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
+  artwork: { width: 180, height: 180, alignSelf: "center" },
   dexNumber: { fontSize: 12, color: "#999" },
   name: { fontSize: 22, fontWeight: "700" },
   sectionTitle: { fontSize: 14, fontWeight: "700", color: "#444", marginTop: 20, marginBottom: 8 },
