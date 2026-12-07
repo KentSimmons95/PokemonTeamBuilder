@@ -9,12 +9,15 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "scrape:champions-dex": "tsx scripts/scrapeChampionsDex.ts",
+    "merge:scraped-batch": "tsx scripts/mergeScrapedBatch.ts"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"
   },
   "devDependencies": {
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

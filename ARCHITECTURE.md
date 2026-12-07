@@ -5,8 +5,11 @@ seed-data fixture and regulation/stat validation implemented and tested.
 First `apps/mobile` UI milestone (team list, team detail, Pokémon editor)
 implemented the same day, with SQLite persistence. Analysis screen
 (defensive type matrix, offensive coverage, speed tiers) and real,
-Champions-sourced learnsets both added 2026-12-07 (48 tests passing:
-8 schemas, 16 data, 24 rules-engine).
+Champions-sourced learnsets both added 2026-12-07; learnsets then
+regenerated the same day via a build-time scraper covering 19 species'
+full movepools (314 moves, 38 abilities) in place of the original
+hand-curated 6-species subset (48 tests passing: 8 schemas, 16 data,
+24 rules-engine).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -250,55 +253,97 @@ is corroborated-but-not-primary-sourced — see `TYPE_CHART_SOURCE` in
   in Champions per the research above) is out of scope for this static,
   roster-level chart.
 
-## 10. Real learnsets milestone (implemented)
+## 10. Real learnsets, first pass (superseded by §11)
 
 Moves were previously a flat, unfiltered 12-move list with no per-species
-restriction (the gap §7/§9 both flagged). This adds a `Learnset` entity
+restriction (the gap §7/§9 both flagged). This added a `Learnset` entity
 (per the brief's own suggested data model) that restricts each seeded
 form to the moves it can actually learn in Champions, enforced in both
 `validateTeam` and the Pokémon editor's move picker.
 
 `packages/schemas/src/learnset.ts` adds `LearnsetSchema = { formId,
 moveIds, provenance }`, one record per form (same keying convention as
-`RegulationEligibility`). `packages/data/src/fixtures/learnsets.ts` seeds
-one `Learnset` per of the 6 existing forms.
+`RegulationEligibility`) — this shape is unchanged by §11's rework below.
 
-**Sourcing**: Champions has its own dedicated Pokédex section
-(`serebii.net/pokedex-champions/<species>/`, distinct from Serebii's
-mainline SV dex), cross-checked against `champdex.com/dex/<species>` —
-both Champions-specific, satisfying the brief's "don't assume SV data
-applies to Champions" instruction. One species was independently
-re-fetched and corroborated directly this session, not just by research-
-agent report, before being trusted (see `learnsetSource()` in
-`provenanceSources.ts`). This surfaced and fixed **two real errors in the
-previously-seeded example data**: Dondozo does not learn Scald in
-Champions (`scald` removed from `MOVE_FIXTURE` entirely, replaced with
-`liquidation` everywhere it was used — fixtures, tests, and the mobile
-app's demo seed team), and Tatsugiri does not learn Stealth Rock
-(replaced with `taunt`). Each form's "Egg Moves" sub-page 404'd on
-Serebii for all 6 species, so every learnset is documented as a
-**verified-but-possibly-non-exhaustive representative subset**, not a
-claimed-complete movepool.
+This first pass hand-curated a 6-8-move subset per species (12 → 20 total
+moves), cross-checking `serebii.net/pokedex-champions/<species>/` against
+`champdex.com/dex/<species>/`. This surfaced and fixed **two real errors
+in the previously-seeded example data**: Dondozo does not learn Scald in
+Champions (replaced with Liquidation), and Tatsugiri does not learn
+Stealth Rock (replaced with Taunt) — both confirmed by independently
+re-fetching the page directly, not just trusting a research-agent report.
+`validateTeam` gained a `learnsetsByFormId` context field and a
+`move-not-in-learnset` error-severity issue here, which §11 reuses
+unchanged.
 
-**Scope decision**: grew `MOVE_FIXTURE` modestly (12 → 20 moves, sharing
-moves across species where the source data showed overlap, e.g. Dragon
-Pulse/Draco Meteor/Protect) rather than seeding every move from each
-species' full real movepool (15-25 moves each) — per the brief's own
-"small validated fixture, not a full speculative Pokémon database"
-instruction. The 9 new moves' power/accuracy/PP reuse this project's
-existing not-independently-re-verified-for-Champions convention (same as
-`MOVE_FIXTURE`'s pre-existing entries) — only learnset *membership* was
-checked against Champions-specific sources this session, not every move's
-numeric values.
+## 11. Full-movepool learnsets via a scraper (implemented)
 
-`validateTeam` gained a `learnsetsByFormId` context field and a new
-`move-not-in-learnset` error-severity issue, consistent with how
-`species-clause`/`form-not-eligible` are already treated as genuine
-in-game illegalities rather than warnings.
+§10's hand-curated subset undersold what was actually available: once
+Champions-specific data was confirmed real and fetchable, there was no
+remaining "never fabricate" reason to keep trimming each species' list by
+hand. This pass replaced the curated subset with each seeded species'
+**complete** listed Champions movepool, sourced by an actual build-time
+scraper rather than more manual research.
 
-## 11. Immediate next step
+**Why a scraper, not an API**: PokeAPI only reflects mainline-game data,
+not Champions-specific learnsets (confirmed by checking) — the only
+Champions-specific sources (Serebii's dedicated `pokedex-champions`
+section, champdex.com) are plain web pages, not APIs. Checked both sites'
+`robots.txt` before writing anything (neither disallows the relevant
+paths) and confirmed this is personal, non-commercial use, consistent
+with the brief's own "investigate licensing risks" instruction.
 
-Not yet agreed — candidates from the brief's roadmap: Mega forms (once
+`packages/data/scripts/scrapeChampionsDex.ts` (dev-time only — excluded
+from `tsconfig.json`'s `include`, never bundled into the app) fetches
+Serebii's Champions dex page per species, sequentially with a polite delay
+and an identifying User-Agent, and parses it with plain regex rather than
+a DOM library (`cheerio`'s transitive dependency `htmlparser2` reproducibly
+failed to install under this project's pnpm hoisted-linker setup on
+Windows — a tooling incompatibility, not a code issue). The page structure
+was verified via direct raw-HTML fetch before writing any parsing logic,
+and the parser was sanity-checked offline against a saved copy before
+spending any live requests.
+
+`packages/data/scripts/mergeScrapedBatch.ts` (also dev-time only) turns
+reviewed scraper output into `src/fixtures/{species,pokemonForms,
+abilities,moves,learnsets}.ts`, regenerating them from the scraped batch
+rather than hand-transcribing hundreds of records. A new
+`scrapedChampionsDexSource()` provenance helper (replacing the old
+`learnsetSource()`) marks this data `verified: true` but single-source
+(Serebii only — not cross-corroborated against champdex the way §10's
+smaller subset was).
+
+**Scope, per an explicit staged rollout**: Regulation M-D allows ~254
+species (confirmed via Serebii's own species-picker dropdown, cross-
+validated two ways), not a short list — far more than "small validated
+fixture" territory in one pass. This run covered a 20-species batch (the
+original 6 + 14 common, clearly-non-restricted species; Amoonguss 404'd
+and was skipped). **The remaining ~234 species are a tracked backlog
+item** (see §12), deliberately not attempted in this pass.
+
+**Findings from the scrape, not previously known**:
+- Heatran's ability list was previously incomplete (missing Flame Body;
+  only Flash Fire was seeded) — now fixed.
+- Champions appears to have **reworked the PP pool system**, the same way
+  it reworked EVs→Stat Points and Natures→Stat Alignments. Several moves'
+  PP differs from mainline values (Protect is 8 PP, not 10; Earthquake/
+  Earth Power/Flash Cannon are 12, not 10) while type/power/accuracy/
+  category matched mainline exactly everywhere checked. Only the moves
+  covered by this 20-species batch have Champions-verified PP; the rest
+  of any future full-dex data should be assumed mainline-sourced until
+  re-scraped.
+- Indeedee's male/female forms have different abilities, which Serebii
+  lists together on one page; this project's schema has no gender-form
+  concept, so its ability list is a deduplicated union rather than two
+  forms — a known simplification, not a claimed-precise model.
+- Current fixture scale: 19 species, 314 unique moves, 38 unique
+  abilities (up from 6/20/5).
+
+## 12. Immediate next step
+
+Not yet agreed — candidates: the full ~254-species Reg M-D scrape (§11's
+tracked backlog item — straightforward to run with the existing script,
+just a larger `SPECIES_SLUGS` list and more review time), Mega forms (once
 verified stats exist), the ability-effects data model needed to make the
 Analysis screen's type matrix ability-aware (Levitate, Flash Fire, etc.),
 or starting the AI assistant (requires picking an HTTP framework for

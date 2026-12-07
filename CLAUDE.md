@@ -26,7 +26,7 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
   is agreed (see `ARCHITECTURE.md` §2). Only raise it if you want to
   deviate from what's documented there — otherwise proceed.
 - **Do ask before picking anything in ARCHITECTURE.md's "not yet decided"
-  list** (currently §5 and §11) — don't default-pick an HTTP framework, AI
+  list** (currently §5 and §12) — don't default-pick an HTTP framework, AI
   provider/SDK, or state management library unprompted.
 - When game data (stats, movesets, legality) can't be verified against a
   primary source, say so explicitly rather than filling in a
@@ -70,10 +70,12 @@ Surface these when relevant — don't silently resolve them:
 
 - Mega forms are not seeded in `packages/data` (no verifiable stat deltas
   found). The mobile form picker already notes this to the user.
-- Moves are now learnset-filtered, but each seeded form's `Learnset` is a
-  verified-but-possibly-non-exhaustive subset (egg-move sub-pages weren't
-  retrievable) — not a claimed-complete movepool. The editor already
-  notes this.
+- Only 19 of ~254 Regulation M-D-legal species are seeded (scraped from
+  Serebii's Champions dex via `packages/data/scripts/scrapeChampionsDex.ts`
+  + `mergeScrapedBatch.ts`); the full-dex run is a tracked backlog item
+  (ARCHITECTURE.md §12), not yet done. Each seeded species' `Learnset` is
+  its full listed Champions movepool, but egg-move sub-pages weren't
+  scraped, so even seeded species' lists may be non-exhaustive.
 - Species/Item Clause scope (6-roster vs 4-active) is defaulted to
   "roster", unconfirmed against a primary source.
 - Teams only persist locally on-device; no cloud sync/auth, per plan.

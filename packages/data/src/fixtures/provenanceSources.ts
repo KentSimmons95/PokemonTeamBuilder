@@ -81,30 +81,25 @@ export const TYPE_CHART_SOURCE: SourceProvenance = {
 };
 
 /**
- * Learnsets (learnsets.ts) were checked this session against Champions'
- * own dedicated Pokedex section (serebii.net/pokedex-champions/..., not
- * its mainline SV dex), cross-checked against champdex.com/dex/... - both
- * Champions-specific, independent sources, with one spot-checked via a
- * direct fetch this session. Champions collapses level-up/TM/egg-move
- * distinctions into one flat per-species "Standard Moves" list, which is
- * why a flat moveIds array is sufficient here. Each species' per-form
- * "Egg Moves" sub-page 404'd on Serebii for all 6 seeded forms, so these
- * lists should be treated as verified-but-possibly-non-exhaustive, not a
- * claimed-complete movepool. Move power/accuracy/PP values reuse this
- * project's existing move-data conventions (see MOVE_FIXTURE's own
- * provenance notes) and were not independently re-verified for
- * Champions specifically - only learnset *membership* was checked here.
+ * Species/form/move/ability/learnset data scraped directly from
+ * Serebii's Champions-specific Pokedex page this session (see
+ * packages/data/scripts/scrapeChampionsDex.ts), covering that species'
+ * full listed types, abilities, base stats, and Standard Moves at
+ * retrieval time. Single-source (Serebii only) - not cross-corroborated
+ * against a second independent site. Reviewed by hand (spot-checked
+ * against known facts, cross-checked against this project's earlier
+ * manually-researched learnsets for 6 species, all consistent) before
+ * being merged via scripts/mergeScrapedBatch.ts.
  */
-export function learnsetSource(serebiiUrl: string, champdexUrl: string): SourceProvenance {
+export function scrapedChampionsDexSource(sourceUrl: string): SourceProvenance {
   return {
-    sourceUrl: serebiiUrl,
+    sourceUrl,
     retrievedAt: RETRIEVED_AT,
     effectiveVersion: "Regulation M-D",
     verified: true,
     notes:
-      `Champions-specific "Standard Moves" list, corroborated against ${champdexUrl}. ` +
-      "Representative subset, not confirmed exhaustive (egg-move sub-pages were unavailable). " +
-      "Move power/accuracy/PP were not independently re-verified for Champions specifically.",
+      "Directly scraped from Serebii's Champions-specific Pokedex page this session. " +
+      "Single-source only, not cross-corroborated against a second independent site.",
   };
 }
 
@@ -113,7 +108,9 @@ export function learnsetSource(serebiiUrl: string, champdexUrl: string): SourceP
  * Champions source this session - they reflect this project's general
  * knowledge of these species' long-established base stats. Per the brief's
  * "never fabricate, say so if unknown" principle, verified is left false
- * and every consumer should treat these as pending confirmation.
+ * and every consumer should treat these as pending confirmation. (Only
+ * used by data this session couldn't scrape directly - see
+ * scrapedChampionsDexSource for the now-preferred, directly-verified path.)
  */
 export function unverifiedBaseStatsSource(sourceUrl: string): SourceProvenance {
   return {
