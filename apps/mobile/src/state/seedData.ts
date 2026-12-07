@@ -1,5 +1,5 @@
 import type { Team, TeamMember } from "@pokemon-champions/schemas";
-import { DEFAULT_REGULATION, FORMS } from "./lookups";
+import { DEFAULT_REGULATION, FORMS, FORMS_BY_ID } from "./lookups";
 
 // Arbitrary flavor picks, not a claimed-legal or optimized build: each
 // member gets items/moves roughly matching its typing just so the editor
@@ -14,11 +14,22 @@ const DEMO_MEMBER_OVERRIDES: Record<string, { itemId: string | null; moveIds: st
   "tatsugiri-base": { itemId: "focus-sash", moveIds: ["icy-wind", "helping-hand"] },
 };
 
+// A new team must have exactly the regulation's roster size, not one member
+// per seeded species - this broke silently once the dex grew past 6 species
+// (ARCHITECTURE.md §13), since this used to just happen to equal 6. Prefers
+// the curated demo species above (filled out from FORMS if a future
+// regulation ever needs a larger roster than there are overrides for).
 function buildDefaultMembers(): TeamMember[] {
-  return FORMS.map((form) => {
-    const overrides = DEMO_MEMBER_OVERRIDES[form.id];
+  const rosterSize = DEFAULT_REGULATION.rosterSize;
+  const curatedFormIds = Object.keys(DEMO_MEMBER_OVERRIDES);
+  const fallbackFormIds = FORMS.map((form) => form.id).filter((id) => !curatedFormIds.includes(id));
+  const formIds = [...curatedFormIds, ...fallbackFormIds].slice(0, rosterSize);
+
+  return formIds.map((formId) => {
+    const form = FORMS_BY_ID[formId]!;
+    const overrides = DEMO_MEMBER_OVERRIDES[formId];
     return {
-      formId: form.id,
+      formId,
       itemId: overrides?.itemId ?? null,
       abilityId: form.abilityIds[0],
       statAlignmentId: "neutral",

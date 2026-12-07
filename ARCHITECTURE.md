@@ -14,6 +14,10 @@ screen's defensive matrix partially ability-aware. The scraper was then
 run against the full ~254-species Reg M-D dex (up from 19), fixing three
 real parser bugs surfaced by that run along the way (520 moves, 208
 abilities; 56 tests still passing: 11 schemas, 16 data, 29 rules-engine).
+That same growth silently broke new-team creation (every new team got
+one member per fixture species instead of a fixed roster) - fixed the
+same day; five further feature ideas were also scoped into a backlog
+(§15) without being built yet.
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -325,8 +329,8 @@ species (confirmed via Serebii's own species-picker dropdown, cross-
 validated two ways), not a short list — far more than "small validated
 fixture" territory in one pass. This run covered a 20-species batch (the
 original 6 + 14 common, clearly-non-restricted species; Amoonguss 404'd
-and was skipped). **The remaining ~234 species are a tracked backlog
-item** (see §12), deliberately not attempted in this pass.
+and was skipped). **The remaining ~234 species were a tracked backlog
+item, completed in §13**, deliberately not attempted in this pass.
 
 **Findings from the scrape, not previously known**:
 - Heatran's ability list was previously incomplete (missing Flame Body;
@@ -481,13 +485,110 @@ Levitate/Flash Fire `effects` data (every other scraped ability still
 regenerates with `effects: []`, as before) - confirmed present in the
 regenerated `abilities.ts` after merging.
 
-## 14. Immediate next step
+## 14. New-team/delete bug fix (resolved)
 
-Not yet agreed — candidates: Mega forms (once verified stats exist),
-team import/export (brief-required JSON + copy/paste text with explicit
+`apps/mobile/src/state/seedData.ts`'s `buildDefaultMembers()` mapped over
+`FORMS` (`POKEMON_FORM_FIXTURE`) to build a new team's starting roster.
+This was only ever correct by coincidence: back when the fixture had
+exactly 6 species, "one member per fixture entry" and "one member per
+roster slot" were the same thing. §13's scrape grew the fixture to 254
+species without anyone revisiting this function, so every newly-created
+team silently got 254 members instead of `DEFAULT_REGULATION.rosterSize`
+(6) - reported by the user as "making a new team auto-adds all 200+
+Pokémon."
+
+The reported "delete team is broken" turned out to be a downstream
+symptom of the same bug, not a separate defect: `validateTeam` (species/
+item clause maps, per-member learnset checks) and the team-list/detail
+screens' rendering all run once per member on every relevant render, so
+a 254-member team made the UI janky enough that delete taps could get
+dropped. Code review of both delete call sites (`apps/mobile/app/
+index.tsx`, `apps/mobile/app/team/[teamId]/index.tsx` → `TeamsContext
+.deleteTeam` → `storage.ts`'s parameterized `DELETE FROM teams WHERE id
+= ?`) found no actual logic defect - fixing the root cause should resolve
+this too, but hasn't been re-confirmed by the user clicking through it
+themselves yet (see verification note below).
+
+Fix: `buildDefaultMembers()` now builds exactly `rosterSize` members from
+the 6 curated demo species (`DEMO_MEMBER_OVERRIDES`'s keys), falling back
+to arbitrary `FORMS` entries only if a future regulation ever needs a
+larger roster than there are curated demo picks for.
+
+**Verification**: confirmed directly (not just by inspection) that
+`createTeam()` now produces exactly 6 members, via a throwaway `tsx`
+script run against the real function (removed after use) - this project
+has no browser-automation tooling installed (no Playwright/chromium-cli
+in this Windows sandbox, and none was ever part of this repo's verified
+`apps/mobile` process), so this is a direct test of the actual reported
+logic bug rather than a full UI click-through. Also re-confirmed the
+standing bundle check (fresh `expo start --web`, no `UnableToResolveError`,
+the fixed function present in the bundle). The delete flow itself was
+verified by code reading only, per the reasoning above - flag to the user
+if it's still misbehaving after this fix, since that would point to a
+real separate defect worth a follow-up session.
+
+## 15. Planned features backlog (scoped from user ideas, not yet built)
+
+Five feature ideas proposed by the user, cross-checked against this doc
+and the brief, with scope clarified via follow-up questions before
+writing anything down:
+
+1. **Damage calculator (manual only, no AI yet)** — pick any saved team
+   member (full build) as attacker and either another team member or a
+   fully manual build as defender; compute a min-max damage range and
+   %HP. Needs a new damage-range engine in `rules-engine` (STAB, the
+   existing `TYPE_CHART`, crit range, the existing `AbilityEffect`
+   type-immunity model, manual weather/terrain/Tailwind-style toggles
+   rather than derived board state, matching the existing Speed Tiers
+   screen's toggle pattern). "Compare vs common meta threats" (pre-fill
+   the defender from §16 item 3's data) is part of this feature but
+   depends on that data existing first. AI assistance explicitly
+   deferred - this is a pure form-fill-and-compute screen.
+2. **Visual type matchup for the current team** — already shipped as the
+   Analysis screen's defensive matrix (§9). No new work unless the user
+   asks for something the existing screen doesn't do.
+3. **Current meta Pokémon (Pikalytics-style)** — a new, manually-curated
+   (not live-scraped) `MetaSnapshot`-shaped fixture: per-species usage
+   rank, common item/ability/move/EV-spread combos, sample size, format,
+   date, source - same `SourceProvenance` pattern as the rest of
+   `packages/data`. Refreshed by hand on whatever cadence the user wants,
+   not a scheduled job. New **Competitive meta** screen (named in the
+   brief) listing current builds, every entry visibly dated/sourced per
+   the brief's "never present ratings as measured win probabilities"
+   rule. Feeds items 1 and 4.
+4. **Full Pokédex with Mega's and common sets** — new searchable/
+   filterable screen over all 254 seeded species plus a detail view
+   (stats, learnset, abilities, type effectiveness via the existing
+   `getEffectiveness`/`TYPE_CHART`) - buildable now since the underlying
+   data already exists. Mega's slot in as a form toggle once verified
+   Mega stat deltas exist (still blocked, longstanding caveat). Common
+   sets slot in once item 3 exists. Explicitly build the base screen now
+   and backfill both once their dependencies land, rather than waiting.
+5. **Guided EV-spread deduction from a damage description** — lowest
+   priority, explicitly deferred until after the AI assistant (Phase 4)
+   exists, since it's inherently conversational: a chat-driven tool that
+   takes battle observations (move used, %HP dealt, known field
+   conditions), asks clarifying follow-ups for ambiguous modifiers, and
+   back-solves item 1's damage formula across the EV/item search space -
+   likely ranked against item 3's meta data rather than just enumerating
+   every mathematically-possible spread. Hard dependency on both item 1
+   and the AI assistant.
+
+Items 1, 3, and 4 have no blocking dependencies on each other and can be
+built in any order; 3 makes 1 and 4 richer once it exists but doesn't
+gate them. Item 5 is gated on item 1 and Phase 4. Item 2 needs nothing
+further.
+
+## 16. Immediate next step
+
+Not yet agreed — candidates now include §15's items 1/3/4 (no new
+architectural decisions needed for any of them) alongside the
+longer-standing backlog: Mega forms (once verified stats exist), team
+import/export (brief-required JSON + copy/paste text with explicit
 EV-to-Stat-Point conversion, the one unfinished Phase 2 item), scraping
 Serebii's separate "Egg Moves" sub-pages (learnsets are still movepool-
-only, per §11), extending the §12 ability-effects model to more
-abilities/mechanics, or starting the AI assistant (requires picking an
-HTTP framework for `apps/server` and an AI provider/SDK first, both still
-deliberately undecided per §5).
+only, per §11), extending the §12 ability-effects model further, or
+starting the AI assistant / §15 item 5 (requires picking an HTTP
+framework for `apps/server` and an AI provider/SDK first, both still
+deliberately undecided per §5 - lowest priority per the user's own
+stated preference for local-first work).

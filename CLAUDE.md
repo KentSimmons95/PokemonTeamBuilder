@@ -26,7 +26,7 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
   is agreed (see `ARCHITECTURE.md` §2). Only raise it if you want to
   deviate from what's documented there — otherwise proceed.
 - **Do ask before picking anything in ARCHITECTURE.md's "not yet decided"
-  list** (currently §5 and §14) — don't default-pick an HTTP framework, AI
+  list** (currently §5 and §16) — don't default-pick an HTTP framework, AI
   provider/SDK, or state management library unprompted.
 - When game data (stats, movesets, legality) can't be verified against a
   primary source, say so explicitly rather than filling in a
