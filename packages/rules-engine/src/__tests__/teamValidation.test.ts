@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Item, PokemonForm, RegulationEligibility, Team, TeamMember } from "@pokemon-champions/schemas";
+import type { Item, Learnset, PokemonForm, RegulationEligibility, Team, TeamMember } from "@pokemon-champions/schemas";
 import {
   ITEM_FIXTURE,
+  LEARNSET_FIXTURE,
   POKEMON_FORM_FIXTURE,
   REGULATION_ELIGIBILITY_FIXTURE,
   REGULATION_FIXTURE,
@@ -18,8 +19,17 @@ const itemsById: Record<string, Item> = Object.fromEntries(ITEM_FIXTURE.map((ite
 const eligibilityByFormId: Record<string, RegulationEligibility> = Object.fromEntries(
   REGULATION_ELIGIBILITY_FIXTURE.filter((e) => e.regulationId === regulation.id).map((e) => [e.formId, e]),
 );
+const learnsetsByFormId: Record<string, Learnset> = Object.fromEntries(
+  LEARNSET_FIXTURE.map((learnset) => [learnset.formId, learnset]),
+);
 
-const context: TeamValidationContext = { regulation, formsById, itemsById, eligibilityByFormId };
+const context: TeamValidationContext = {
+  regulation,
+  formsById,
+  itemsById,
+  eligibilityByFormId,
+  learnsetsByFormId,
+};
 
 function member(overrides: Partial<TeamMember>): TeamMember {
   return {
@@ -43,8 +53,8 @@ function buildValidTeam(): Team {
       member({ formId: "garchomp-base", itemId: "choice-band", abilityId: "rough-skin", moveIds: ["earthquake", "dragon-pulse"] }),
       member({ formId: "latias-base", itemId: "assault-vest", abilityId: "levitate", moveIds: ["dragon-pulse", "icy-wind"] }),
       member({ formId: "latios-base", itemId: "choice-specs", abilityId: "levitate", moveIds: ["draco-meteor", "tailwind"] }),
-      member({ formId: "dondozo-base", itemId: "focus-sash", abilityId: "unaware", moveIds: ["scald", "heavy-slam"] }),
-      member({ formId: "tatsugiri-base", itemId: null, abilityId: "commander", moveIds: ["helping-hand", "stealth-rock"] }),
+      member({ formId: "dondozo-base", itemId: "focus-sash", abilityId: "unaware", moveIds: ["liquidation", "heavy-slam"] }),
+      member({ formId: "tatsugiri-base", itemId: null, abilityId: "commander", moveIds: ["helping-hand", "taunt"] }),
     ],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -100,6 +110,14 @@ describe("validateTeam", () => {
     const result = validateTeam(team, context);
     expect(result.valid).toBe(false);
     expect(result.issues.some((i) => i.code === "duplicate-move")).toBe(true);
+  });
+
+  it("flags a move outside the Pokemon's learnset", () => {
+    const team = buildValidTeam();
+    team.members[0] = member({ itemId: "leftovers", moveIds: ["protect", "liquidation"] });
+    const result = validateTeam(team, context);
+    expect(result.valid).toBe(false);
+    expect(result.issues.some((i) => i.code === "move-not-in-learnset")).toBe(true);
   });
 
   it("flags a roster size mismatch", () => {

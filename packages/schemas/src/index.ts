@@ -11,5 +11,6 @@ export * from "./species.js";
 export * from "./pokemonForm.js";
 export * from "./regulation.js";
 export * from "./regulationEligibility.js";
+export * from "./learnset.js";
 export * from "./validation.js";
 export * from "./team.js";

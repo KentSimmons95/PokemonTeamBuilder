@@ -8,3 +8,4 @@ export * from "./fixtures/statAlignments.js";
 export * from "./fixtures/typeChart.js";
 export * from "./fixtures/regulation.js";
 export * from "./fixtures/regulationEligibility.js";
+export * from "./fixtures/learnsets.js";

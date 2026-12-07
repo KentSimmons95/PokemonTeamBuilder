@@ -1,6 +1,7 @@
 import {
   ABILITY_FIXTURE,
   ITEM_FIXTURE,
+  LEARNSET_FIXTURE,
   MOVE_FIXTURE,
   POKEMON_FORM_FIXTURE,
   REGULATION_ELIGIBILITY_FIXTURE,
@@ -12,6 +13,7 @@ import {
 import type {
   Ability,
   Item,
+  Learnset,
   Move,
   PokemonForm,
   RegulationEligibility,
@@ -44,5 +46,10 @@ export { TYPE_CHART };
 
 export const ELIGIBILITY_BY_FORM_ID: Record<string, RegulationEligibility> = indexBy(
   REGULATION_ELIGIBILITY_FIXTURE,
+  (entry) => entry.formId,
+);
+
+export const LEARNSETS_BY_FORM_ID: Record<string, Learnset> = indexBy(
+  LEARNSET_FIXTURE,
   (entry) => entry.formId,
 );

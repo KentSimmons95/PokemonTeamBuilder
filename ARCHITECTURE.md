@@ -4,8 +4,9 @@ Status: MVP stack agreed 2026-12-07. Monorepo scaffolded; typed models,
 seed-data fixture and regulation/stat validation implemented and tested.
 First `apps/mobile` UI milestone (team list, team detail, Pokémon editor)
 implemented the same day, with SQLite persistence. Analysis screen
-(defensive type matrix, offensive coverage, speed tiers) added 2026-12-07
-(44 tests passing: 8 schemas, 13 data, 23 rules-engine).
+(defensive type matrix, offensive coverage, speed tiers) and real,
+Champions-sourced learnsets both added 2026-12-07 (48 tests passing:
+8 schemas, 16 data, 24 rules-engine).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -141,10 +142,10 @@ rules-engine tests instead.
   worked examples in tests.
 - `validateStatAllocation` — enforces the 66-point total cap.
 - `validateTeam` — roster size, Species Clause, Item Clause, per-member move
-  duplicate check, regulation eligibility (warns rather than silently
-  passing when eligibility data is missing), and an informational note when
-  more roster members are Mega-capable than the regulation's per-battle
-  Mega limit allows.
+  duplicate check, learnset membership (see §11), regulation eligibility
+  (warns rather than silently passing when eligibility data is missing),
+  and an informational note when more roster members are Mega-capable than
+  the regulation's per-battle Mega limit allows.
 
 Known open verification item, flagged rather than silently assumed: whether
 Species/Item Clause scope to the full 6-member roster or only the 4 Pokemon
@@ -233,7 +234,7 @@ is corroborated-but-not-primary-sourced — see `TYPE_CHART_SOURCE` in
   this ships the former. Levitate/Flash Fire-style immunities need an
   ability-effects data model that doesn't exist yet (`Ability` is
   currently just `{id, name, provenance}`); the mobile screen notes this
-  caveat to the user, same as the existing Mega-forms/learnset caveats.
+  caveat to the user, same as the existing Mega-forms caveat.
 - **No damage ranges.** Explicitly a "later" item per the brief's
   deterministic-analysis section and roadmap phase 6 (damage engine).
 - **Offensive coverage is evaluated per single defending type** (18 cases),
@@ -249,11 +250,57 @@ is corroborated-but-not-primary-sourced — see `TYPE_CHART_SOURCE` in
   in Champions per the research above) is out of scope for this static,
   roster-level chart.
 
-## 10. Immediate next step
+## 10. Real learnsets milestone (implemented)
 
-Not yet agreed — candidates from the brief's roadmap: richer Pokémon-
-editor data (real learnsets, Mega forms once verified stats exist), the
-ability-effects data model needed to make the type matrix ability-aware
-(Levitate, Flash Fire, etc.), or starting the AI assistant (requires
-picking an HTTP framework for `apps/server` and an AI provider/SDK first,
-both still deliberately undecided per §5).
+Moves were previously a flat, unfiltered 12-move list with no per-species
+restriction (the gap §7/§9 both flagged). This adds a `Learnset` entity
+(per the brief's own suggested data model) that restricts each seeded
+form to the moves it can actually learn in Champions, enforced in both
+`validateTeam` and the Pokémon editor's move picker.
+
+`packages/schemas/src/learnset.ts` adds `LearnsetSchema = { formId,
+moveIds, provenance }`, one record per form (same keying convention as
+`RegulationEligibility`). `packages/data/src/fixtures/learnsets.ts` seeds
+one `Learnset` per of the 6 existing forms.
+
+**Sourcing**: Champions has its own dedicated Pokédex section
+(`serebii.net/pokedex-champions/<species>/`, distinct from Serebii's
+mainline SV dex), cross-checked against `champdex.com/dex/<species>` —
+both Champions-specific, satisfying the brief's "don't assume SV data
+applies to Champions" instruction. One species was independently
+re-fetched and corroborated directly this session, not just by research-
+agent report, before being trusted (see `learnsetSource()` in
+`provenanceSources.ts`). This surfaced and fixed **two real errors in the
+previously-seeded example data**: Dondozo does not learn Scald in
+Champions (`scald` removed from `MOVE_FIXTURE` entirely, replaced with
+`liquidation` everywhere it was used — fixtures, tests, and the mobile
+app's demo seed team), and Tatsugiri does not learn Stealth Rock
+(replaced with `taunt`). Each form's "Egg Moves" sub-page 404'd on
+Serebii for all 6 species, so every learnset is documented as a
+**verified-but-possibly-non-exhaustive representative subset**, not a
+claimed-complete movepool.
+
+**Scope decision**: grew `MOVE_FIXTURE` modestly (12 → 20 moves, sharing
+moves across species where the source data showed overlap, e.g. Dragon
+Pulse/Draco Meteor/Protect) rather than seeding every move from each
+species' full real movepool (15-25 moves each) — per the brief's own
+"small validated fixture, not a full speculative Pokémon database"
+instruction. The 9 new moves' power/accuracy/PP reuse this project's
+existing not-independently-re-verified-for-Champions convention (same as
+`MOVE_FIXTURE`'s pre-existing entries) — only learnset *membership* was
+checked against Champions-specific sources this session, not every move's
+numeric values.
+
+`validateTeam` gained a `learnsetsByFormId` context field and a new
+`move-not-in-learnset` error-severity issue, consistent with how
+`species-clause`/`form-not-eligible` are already treated as genuine
+in-game illegalities rather than warnings.
+
+## 11. Immediate next step
+
+Not yet agreed — candidates from the brief's roadmap: Mega forms (once
+verified stats exist), the ability-effects data model needed to make the
+Analysis screen's type matrix ability-aware (Levitate, Flash Fire, etc.),
+or starting the AI assistant (requires picking an HTTP framework for
+`apps/server` and an AI provider/SDK first, both still deliberately
+undecided per §5).

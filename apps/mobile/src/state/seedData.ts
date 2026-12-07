@@ -10,7 +10,7 @@ const DEMO_MEMBER_OVERRIDES: Record<string, { itemId: string | null; moveIds: st
   "garchomp-base": { itemId: "choice-band", moveIds: ["earthquake", "protect"] },
   "latias-base": { itemId: null, moveIds: ["dragon-pulse", "protect"] },
   "latios-base": { itemId: "choice-specs", moveIds: ["draco-meteor", "tailwind"] },
-  "dondozo-base": { itemId: "assault-vest", moveIds: ["scald", "protect"] },
+  "dondozo-base": { itemId: "assault-vest", moveIds: ["liquidation", "protect"] },
   "tatsugiri-base": { itemId: "focus-sash", moveIds: ["icy-wind", "helping-hand"] },
 };
 

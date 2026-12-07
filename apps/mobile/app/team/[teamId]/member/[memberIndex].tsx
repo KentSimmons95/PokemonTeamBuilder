@@ -8,6 +8,7 @@ import {
   FORMS,
   FORMS_BY_ID,
   ITEMS,
+  LEARNSETS_BY_FORM_ID,
   MOVES,
   STAT_ALIGNMENTS,
   STAT_ALIGNMENTS_BY_ID,
@@ -58,6 +59,9 @@ export default function PokemonEditorScreen() {
     member.statAllocation.speed;
 
   const computed = form && alignment ? calculateStats(form.baseStats, member.statAllocation, alignment) : null;
+
+  const learnset = form ? LEARNSETS_BY_FORM_ID[form.id] : undefined;
+  const learnableMoves = learnset ? MOVES.filter((move) => learnset.moveIds.includes(move.id)) : MOVES;
 
   const moveSlots: Array<string | null> = Array.from(
     { length: MOVE_SLOTS },
@@ -170,14 +174,14 @@ export default function PokemonEditorScreen() {
       <View style={styles.section}>
         <Text style={styles.label}>Moves</Text>
         <Text style={styles.note}>
-          Showing every seeded move — there's no learnset data yet, so this isn't filtered to moves this
-          species can actually learn.
+          Filtered to this species' verified Champions learnset — a representative subset, not guaranteed
+          exhaustive (see ARCHITECTURE.md).
         </Text>
         {moveSlots.map((moveId, slot) => (
           <ChipRow
             key={slot}
             label={`Move ${slot + 1}`}
-            options={MOVES}
+            options={learnableMoves}
             selectedId={moveId}
             getId={(m) => m.id}
             getLabel={(m) => m.name}

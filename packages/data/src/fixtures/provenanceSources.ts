@@ -81,6 +81,34 @@ export const TYPE_CHART_SOURCE: SourceProvenance = {
 };
 
 /**
+ * Learnsets (learnsets.ts) were checked this session against Champions'
+ * own dedicated Pokedex section (serebii.net/pokedex-champions/..., not
+ * its mainline SV dex), cross-checked against champdex.com/dex/... - both
+ * Champions-specific, independent sources, with one spot-checked via a
+ * direct fetch this session. Champions collapses level-up/TM/egg-move
+ * distinctions into one flat per-species "Standard Moves" list, which is
+ * why a flat moveIds array is sufficient here. Each species' per-form
+ * "Egg Moves" sub-page 404'd on Serebii for all 6 seeded forms, so these
+ * lists should be treated as verified-but-possibly-non-exhaustive, not a
+ * claimed-complete movepool. Move power/accuracy/PP values reuse this
+ * project's existing move-data conventions (see MOVE_FIXTURE's own
+ * provenance notes) and were not independently re-verified for
+ * Champions specifically - only learnset *membership* was checked here.
+ */
+export function learnsetSource(serebiiUrl: string, champdexUrl: string): SourceProvenance {
+  return {
+    sourceUrl: serebiiUrl,
+    retrievedAt: RETRIEVED_AT,
+    effectiveVersion: "Regulation M-D",
+    verified: true,
+    notes:
+      `Champions-specific "Standard Moves" list, corroborated against ${champdexUrl}. ` +
+      "Representative subset, not confirmed exhaustive (egg-move sub-pages were unavailable). " +
+      "Move power/accuracy/PP were not independently re-verified for Champions specifically.",
+  };
+}
+
+/**
  * Base stats below were NOT independently re-verified against an official
  * Champions source this session - they reflect this project's general
  * knowledge of these species' long-established base stats. Per the brief's

@@ -3,6 +3,7 @@ import {
   AbilitySchema,
   ALL_POKEMON_TYPES,
   ItemSchema,
+  LearnsetSchema,
   MoveSchema,
   PokemonFormSchema,
   RegulationEligibilitySchema,
@@ -13,6 +14,7 @@ import {
 import {
   ABILITY_FIXTURE,
   ITEM_FIXTURE,
+  LEARNSET_FIXTURE,
   MOVE_FIXTURE,
   POKEMON_FORM_FIXTURE,
   REGULATION_ELIGIBILITY_FIXTURE,
@@ -35,6 +37,7 @@ describe("seed data conforms to its schemas", () => {
   it("regulations", () => REGULATION_FIXTURE.forEach((r) => expect(() => RegulationSchema.parse(r)).not.toThrow()));
   it("regulation eligibility", () =>
     REGULATION_ELIGIBILITY_FIXTURE.forEach((e) => expect(() => RegulationEligibilitySchema.parse(e)).not.toThrow()));
+  it("learnsets", () => LEARNSET_FIXTURE.forEach((l) => expect(() => LearnsetSchema.parse(l)).not.toThrow()));
 });
 
 describe("referential integrity", () => {
@@ -49,6 +52,22 @@ describe("referential integrity", () => {
     const formIds = new Set(POKEMON_FORM_FIXTURE.map((f) => f.id));
     for (const entry of REGULATION_ELIGIBILITY_FIXTURE) {
       expect(formIds.has(entry.formId)).toBe(true);
+    }
+  });
+
+  it("every learnset references a form that exists", () => {
+    const formIds = new Set(POKEMON_FORM_FIXTURE.map((f) => f.id));
+    for (const learnset of LEARNSET_FIXTURE) {
+      expect(formIds.has(learnset.formId)).toBe(true);
+    }
+  });
+
+  it("every learnset move references a move that exists", () => {
+    const moveIds = new Set(MOVE_FIXTURE.map((m) => m.id));
+    for (const learnset of LEARNSET_FIXTURE) {
+      for (const moveId of learnset.moveIds) {
+        expect(moveIds.has(moveId)).toBe(true);
+      }
     }
   });
 });

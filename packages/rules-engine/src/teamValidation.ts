@@ -1,5 +1,6 @@
 import type {
   Item,
+  Learnset,
   PokemonForm,
   Regulation,
   RegulationEligibility,
@@ -15,6 +16,7 @@ export interface TeamValidationContext {
   itemsById: Record<string, Item>;
   /** Eligibility records already filtered to this regulation. */
   eligibilityByFormId: Record<string, RegulationEligibility>;
+  learnsetsByFormId: Record<string, Learnset>;
 }
 
 function isMegaCapable(form: PokemonForm, itemId: string | null, itemsById: Record<string, Item>): boolean {
@@ -24,7 +26,7 @@ function isMegaCapable(form: PokemonForm, itemId: string | null, itemsById: Reco
 }
 
 export function validateTeam(team: Team, context: TeamValidationContext): ValidationResult {
-  const { regulation, formsById, itemsById, eligibilityByFormId } = context;
+  const { regulation, formsById, itemsById, eligibilityByFormId, learnsetsByFormId } = context;
   const issues: ValidationIssue[] = [];
 
   if (team.members.length !== regulation.rosterSize) {
@@ -70,6 +72,20 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
         message: "A Pokemon cannot have the same move more than once",
         path: [...memberPath, "moveIds"],
       });
+    }
+
+    const learnset = learnsetsByFormId[member.formId];
+    if (learnset) {
+      for (const moveId of member.moveIds) {
+        if (!learnset.moveIds.includes(moveId)) {
+          issues.push({
+            code: "move-not-in-learnset",
+            severity: "error",
+            message: `"${moveId}" is not in "${form.name}"'s learnset`,
+            path: [...memberPath, "moveIds"],
+          });
+        }
+      }
     }
 
     const statAllocationResult = validateStatAllocation(member.statAllocation, [
