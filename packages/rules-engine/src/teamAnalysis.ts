@@ -1,5 +1,6 @@
 import {
   ALL_POKEMON_TYPES,
+  type Ability,
   type Move,
   type PokemonForm,
   type PokemonType,
@@ -13,28 +14,35 @@ export interface TeamAnalysisContext {
   formsById: Record<string, PokemonForm>;
   movesById: Record<string, Move>;
   statAlignmentsById: Record<string, StatAlignment>;
+  abilitiesById: Record<string, Ability>;
   typeChart: TypeChart;
 }
 
 export interface MemberDefensiveProfile {
   memberIndex: number;
   formId: string;
-  /** Raw type-chart multiplier per attacking type - no ability/item modifiers applied. */
+  /**
+   * Type-chart multiplier per attacking type, with the member's chosen
+   * ability's type-immunity effect applied if it has one (currently only
+   * Levitate/Flash Fire are modeled) - other ability/item modifiers are not.
+   */
   effectivenessByAttackingType: Record<PokemonType, number>;
 }
 
-// Raw type chart only (per the brief's own distinction between "raw type
-// charts" and "actual ability-dependent matchups"). Ability/item modifiers
-// like Levitate or Flash Fire are not applied - there is no ability-effect
-// data model yet.
+// Mostly the raw type chart (per the brief's own distinction between "raw
+// type charts" and "actual ability-dependent matchups"), except for the one
+// ability mechanic AbilityEffect currently models: full-type immunity
+// (Levitate/Ground, Flash Fire/Fire). Every other ability/item modifier is
+// still not applied - there is no broader effects model yet.
 export function analyzeTeamDefense(team: Team, context: TeamAnalysisContext): MemberDefensiveProfile[] {
-  const { formsById, typeChart } = context;
+  const { formsById, abilitiesById, typeChart } = context;
   return team.members.map((member, memberIndex) => {
     const form = formsById[member.formId];
+    const ability = abilitiesById[member.abilityId];
     const effectivenessByAttackingType = {} as Record<PokemonType, number>;
     for (const attackingType of ALL_POKEMON_TYPES) {
       effectivenessByAttackingType[attackingType] = form
-        ? getEffectiveness(attackingType, form.types, typeChart)
+        ? getEffectiveness(attackingType, form.types, typeChart, ability)
         : 1;
     }
     return { memberIndex, formId: member.formId, effectivenessByAttackingType };

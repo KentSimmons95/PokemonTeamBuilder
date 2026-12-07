@@ -1,5 +1,5 @@
-import { MOVE_FIXTURE, POKEMON_FORM_FIXTURE, STAT_ALIGNMENT_FIXTURE, TYPE_CHART } from "@pokemon-champions/data";
-import type { Move, PokemonForm, StatAlignment, Team, TeamMember } from "@pokemon-champions/schemas";
+import { ABILITY_FIXTURE, MOVE_FIXTURE, POKEMON_FORM_FIXTURE, STAT_ALIGNMENT_FIXTURE, TYPE_CHART } from "@pokemon-champions/data";
+import type { Ability, Move, PokemonForm, StatAlignment, Team, TeamMember } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import { analyzeTeamDefense, analyzeTeamOffense, rankTeamSpeed, type TeamAnalysisContext } from "../teamAnalysis.js";
 
@@ -8,8 +8,9 @@ const movesById: Record<string, Move> = Object.fromEntries(MOVE_FIXTURE.map((m) 
 const statAlignmentsById: Record<string, StatAlignment> = Object.fromEntries(
   STAT_ALIGNMENT_FIXTURE.map((a) => [a.id, a]),
 );
+const abilitiesById: Record<string, Ability> = Object.fromEntries(ABILITY_FIXTURE.map((a) => [a.id, a]));
 
-const context: TeamAnalysisContext = { formsById, movesById, statAlignmentsById, typeChart: TYPE_CHART };
+const context: TeamAnalysisContext = { formsById, movesById, statAlignmentsById, abilitiesById, typeChart: TYPE_CHART };
 
 function member(overrides: Partial<TeamMember>): TeamMember {
   return {
@@ -60,6 +61,22 @@ describe("analyzeTeamDefense", () => {
     team.members[0] = member({ formId: "no-such-form" });
     const [profile] = analyzeTeamDefense(team, context);
     expect(profile?.effectivenessByAttackingType.ground).toBe(1);
+  });
+
+  it("applies Flash Fire's Fire immunity for Heatran (would otherwise be 2x)", () => {
+    const [heatran] = analyzeTeamDefense(buildTeam(), context);
+    expect(heatran?.effectivenessByAttackingType.fire).toBe(0);
+  });
+
+  it("applies Levitate's Ground immunity for Latias/Latios (would otherwise be neutral or worse)", () => {
+    const [, , latias, latios] = analyzeTeamDefense(buildTeam(), context);
+    expect(latias?.effectivenessByAttackingType.ground).toBe(0);
+    expect(latios?.effectivenessByAttackingType.ground).toBe(0);
+  });
+
+  it("does not apply a type-immunity effect belonging to a different ability (Garchomp's Rough Skin)", () => {
+    const [, garchomp] = analyzeTeamDefense(buildTeam(), context);
+    expect(garchomp?.effectivenessByAttackingType.ice).toBe(4);
   });
 });
 

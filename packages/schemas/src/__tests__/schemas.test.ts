@@ -1,7 +1,43 @@
 import { describe, expect, it } from "vitest";
+import { AbilitySchema } from "../ability.js";
 import { StatAlignmentSchema } from "../statAlignment.js";
 import { StatAllocationSchema } from "../statAllocation.js";
 import { TeamSchema } from "../team.js";
+
+const PROVENANCE = {
+  sourceUrl: "https://example.com",
+  retrievedAt: "2026-12-07",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+};
+
+describe("AbilitySchema", () => {
+  it("defaults effects to an empty array when omitted", () => {
+    const ability = AbilitySchema.parse({ id: "intimidate", name: "Intimidate", provenance: PROVENANCE });
+    expect(ability.effects).toEqual([]);
+  });
+
+  it("accepts a type-immunity effect", () => {
+    const ability = AbilitySchema.parse({
+      id: "levitate",
+      name: "Levitate",
+      effects: [{ kind: "type-immunity", type: "ground" }],
+      provenance: PROVENANCE,
+    });
+    expect(ability.effects).toEqual([{ kind: "type-immunity", type: "ground" }]);
+  });
+
+  it("rejects an unknown effect kind", () => {
+    expect(() =>
+      AbilitySchema.parse({
+        id: "bad",
+        name: "Bad",
+        effects: [{ kind: "not-a-real-effect" }],
+        provenance: PROVENANCE,
+      }),
+    ).toThrow();
+  });
+});
 
 describe("StatAlignmentSchema", () => {
   it("accepts a fully neutral alignment", () => {

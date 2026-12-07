@@ -104,6 +104,38 @@ export function scrapedChampionsDexSource(sourceUrl: string): SourceProvenance {
 }
 
 /**
+ * Levitate (Ground immunity) and Flash Fire (Fire immunity) are long-
+ * established mainline mechanics; checked this session specifically for a
+ * Champions-specific change the way TYPE_CHART_SOURCE checked the chart
+ * itself. Found: Champions' own ability-changes list (per pokemondb's
+ * pokebase, citing Bulbapedia's Champions entry, and corroborated by
+ * pokechamp.io's per-ability pages) only calls out Flash Fire persisting
+ * through Mega Evolution - no change to either ability's base type-immunity
+ * mechanic. No official champions.pokemon.com page was found publishing
+ * ability text directly, so (like TYPE_CHART_SOURCE) this is corroborated-
+ * but-not-primary-sourced, not independently fetched from champdex.com the
+ * way FORMAT_RULES_SOURCE/STAT_FORMULA_SOURCE were. This source covers only
+ * the `effects` field added to these two Ability records - which species
+ * carry each ability is still sourced via scrapedChampionsDexSource on
+ * PokemonForm.abilityIds, unchanged.
+ */
+export const ABILITY_EFFECT_SOURCE: SourceProvenance = {
+  sourceUrl: "https://www.pokechamp.io/abilities/flash-fire",
+  retrievedAt: RETRIEVED_AT,
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "Levitate grants full Ground-type damage immunity; Flash Fire grants " +
+    "full Fire-type damage immunity (plus a same-session-only 1.5x power " +
+    "boost to the holder's own Fire moves, not modeled here since this " +
+    "project's type chart only covers incoming damage). Corroborated via " +
+    "pokemondb pokebase (citing Bulbapedia) and pokechamp.io; Champions' " +
+    "only documented ability change affecting Flash Fire is that it now " +
+    "persists through Mega Evolution, which doesn't touch the base " +
+    "immunity modeled here. No official primary source located.",
+};
+
+/**
  * Base stats below were NOT independently re-verified against an official
  * Champions source this session - they reflect this project's general
  * knowledge of these species' long-established base stats. Per the brief's

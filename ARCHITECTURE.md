@@ -8,8 +8,10 @@ implemented the same day, with SQLite persistence. Analysis screen
 Champions-sourced learnsets both added 2026-12-07; learnsets then
 regenerated the same day via a build-time scraper covering 19 species'
 full movepools (314 moves, 38 abilities) in place of the original
-hand-curated 6-species subset (48 tests passing: 8 schemas, 16 data,
-24 rules-engine).
+hand-curated 6-species subset. A minimal ability-effects data model
+(type-immunity only, covering Levitate/Flash Fire) then made the Analysis
+screen's defensive matrix partially ability-aware (56 tests passing:
+11 schemas, 16 data, 29 rules-engine).
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -232,12 +234,15 @@ is corroborated-but-not-primary-sourced — see `TYPE_CHART_SOURCE` in
 
 **Deliberate scope cuts, flagged rather than silently resolved:**
 
-- **Raw type chart only — no ability/item modifiers.** The brief itself
-  distinguishes "raw type charts from actual ability-dependent matchups";
-  this ships the former. Levitate/Flash Fire-style immunities need an
-  ability-effects data model that doesn't exist yet (`Ability` is
-  currently just `{id, name, provenance}`); the mobile screen notes this
-  caveat to the user, same as the existing Mega-forms caveat.
+- **Raw type chart, plus Levitate/Flash Fire-style type immunities only —
+  no other ability/item modifiers.** The brief itself distinguishes "raw
+  type charts from actual ability-dependent matchups"; this originally
+  shipped the former only. §12 added a minimal `AbilityEffectSchema`
+  (`type-immunity` is its only variant so far) and wired it into the
+  defensive matrix, but every other ability/item mechanic (stat stages,
+  weather, redirection, etc.) is still unmodeled; the mobile screen's
+  caveat text reflects this partial state, same as the existing
+  Mega-forms caveat.
 - **No damage ranges.** Explicitly a "later" item per the brief's
   deterministic-analysis section and roadmap phase 6 (damage engine).
 - **Offensive coverage is evaluated per single defending type** (18 cases),
@@ -339,13 +344,63 @@ item** (see §12), deliberately not attempted in this pass.
 - Current fixture scale: 19 species, 314 unique moves, 38 unique
   abilities (up from 6/20/5).
 
-## 12. Immediate next step
+## 12. Ability-effects data model, first pass (implemented)
+
+Of §12's original four candidates, this one was picked: a minimal
+ability-effects data model so the Analysis screen's defensive type matrix
+can apply the two type-immunity abilities already present in the seeded
+data (Flash Fire on Heatran, Levitate on Latias/Latios), rather than
+treating every ability as a no-op.
+
+**Scope, deliberately narrow**: `packages/schemas/src/ability.ts` adds
+`AbilityEffectSchema`, a discriminated union with exactly one variant so
+far — `{ kind: "type-immunity", type: PokemonType }` — modeling full
+damage immunity to one attacking type. `AbilitySchema` gains an
+`effects: AbilityEffect[]` field (defaulted to `[]`). An empty array means
+"not modeled yet," not "verified to have no effect" (documented inline) —
+of the 38 seeded abilities, only `levitate` (Ground) and `flash-fire`
+(Fire) have a populated `effects` array; the other 36 (Intimidate,
+Prankster, Storm Drain's redirect-and-boost, etc.) are mechanically real
+but simply not modeled, since nothing in this app's current scope needs
+them yet. No new ability mechanic was added speculatively — Storm Drain
+was checked and confirmed to redirect/boost rather than block damage, so
+it correctly has no type-immunity effect.
+
+**Verification**: checked this session, the same way `TYPE_CHART_SOURCE`
+checked the type chart itself, for a Champions-specific change to either
+ability's base immunity mechanic. Found none — Champions' own
+ability-changes list (per pokemondb's pokebase citing Bulbapedia, and
+pokechamp.io's per-ability pages) only documents Flash Fire's immunity now
+persisting through Mega Evolution, not a change to the immunity itself.
+No official `champions.pokemon.com` ability-text page was found, so (like
+the type chart) this is corroborated-but-not-primary-sourced — see
+`ABILITY_EFFECT_SOURCE` in `provenanceSources.ts`.
+
+`packages/rules-engine/src/typeEffectiveness.ts`'s `getEffectiveness` takes
+an optional `defenderAbility` parameter; a matching `type-immunity` effect
+overrides the chart multiplier to 0 outright, matching how Flash Fire/
+Levitate actually work in-game (immunity regardless of the defender's own
+typing). `teamAnalysis.ts`'s `TeamAnalysisContext` gained `abilitiesById`,
+and `analyzeTeamDefense` looks up each member's chosen `abilityId` (not
+just their form) and passes it through. `apps/mobile`'s Analysis screen
+caveat text was updated to describe this (partial) ability-awareness
+instead of claiming none exists. 56 tests passing (11 schemas, 16 data,
+29 rules-engine, up from 48) — new coverage includes Heatran losing its
+2x Fire weakness and Latias/Latios losing their Ground weakness, with a
+control case (Garchomp's Rough Skin) confirming an unrelated ability
+doesn't accidentally suppress its real 4x Ice weakness. Verified beyond
+`tsc`: fetched the actual Metro bundle via `expo start --web` and
+confirmed no `UnableToResolveError` and presence of the new symbols
+(`analyzeTeamDefense`, `ABILITIES_BY_ID`, `type-immunity`), plus a direct
+check of `expo-sqlite`'s separately-bundled web worker per this repo's
+known gotcha.
+
+## 13. Immediate next step
 
 Not yet agreed — candidates: the full ~254-species Reg M-D scrape (§11's
 tracked backlog item — straightforward to run with the existing script,
 just a larger `SPECIES_SLUGS` list and more review time), Mega forms (once
-verified stats exist), the ability-effects data model needed to make the
-Analysis screen's type matrix ability-aware (Levitate, Flash Fire, etc.),
-or starting the AI assistant (requires picking an HTTP framework for
-`apps/server` and an AI provider/SDK first, both still deliberately
-undecided per §5).
+verified stats exist), extending the §12 ability-effects model to more
+abilities/mechanics as they become relevant, or starting the AI assistant
+(requires picking an HTTP framework for `apps/server` and an AI
+provider/SDK first, both still deliberately undecided per §5).

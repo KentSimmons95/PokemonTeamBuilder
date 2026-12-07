@@ -148,8 +148,9 @@ export default function AnalysisScreen() {
       </View>
 
       <Text style={styles.caveat}>
-        Raw type chart only - ability/item modifiers (e.g. Levitate, Flash Fire) are not yet applied. Offensive
-        coverage is evaluated per single defending type, not every dual-type combination.
+        Defensive matrix applies Levitate/Flash Fire-style type immunities for the member's chosen ability, but no
+        other ability or item modifiers yet. Offensive coverage is evaluated per single defending type, not every
+        dual-type combination.
       </Text>
     </ScrollView>
   );

@@ -1,6 +1,21 @@
 import { TYPE_CHART } from "@pokemon-champions/data";
+import type { Ability } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import { getEffectiveness } from "../typeEffectiveness.js";
+
+const PROVENANCE = {
+  sourceUrl: "https://example.com",
+  retrievedAt: "2026-12-07",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+};
+
+const LEVITATE: Ability = {
+  id: "levitate",
+  name: "Levitate",
+  effects: [{ kind: "type-immunity", type: "ground" }],
+  provenance: PROVENANCE,
+};
 
 describe("getEffectiveness", () => {
   it("returns the single-type multiplier unchanged", () => {
@@ -20,5 +35,14 @@ describe("getEffectiveness", () => {
   it("matches the real seeded Heatran (Fire/Steel) against Ground and Water", () => {
     expect(getEffectiveness("ground", ["fire", "steel"], TYPE_CHART)).toBe(4);
     expect(getEffectiveness("water", ["fire", "steel"], TYPE_CHART)).toBe(2);
+  });
+
+  it("overrides the chart to 0 when the defender's ability grants type immunity", () => {
+    // Without Levitate this would be 4x (Ground vs Fire/Steel); with it, 0.
+    expect(getEffectiveness("ground", ["fire", "steel"], TYPE_CHART, LEVITATE)).toBe(0);
+  });
+
+  it("leaves the chart multiplier unchanged for a non-matching ability effect", () => {
+    expect(getEffectiveness("water", ["fire", "steel"], TYPE_CHART, LEVITATE)).toBe(2);
   });
 });

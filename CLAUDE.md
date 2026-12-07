@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 48 tests across `packages/schemas` (8),
-  `packages/data` (16), `packages/rules-engine` (24).
+- Current baseline: 56 tests across `packages/schemas` (11),
+  `packages/data` (16), `packages/rules-engine` (29).
 
 ## Working style
 
@@ -79,6 +79,7 @@ Surface these when relevant — don't silently resolve them:
 - Species/Item Clause scope (6-roster vs 4-active) is defaulted to
   "roster", unconfirmed against a primary source.
 - Teams only persist locally on-device; no cloud sync/auth, per plan.
-- The Analysis screen's type matrix/coverage use the raw type chart only —
-  no ability/item modifiers (Levitate, Flash Fire, etc.), since `Ability`
-  has no effect-data model yet. The screen already notes this to the user.
+- The Analysis screen's defensive matrix applies Levitate/Flash Fire-style
+  type immunities (via `AbilitySchema`'s new `effects` field) but no other
+  ability/item modifier; offensive coverage still uses the raw type chart
+  only. The screen already notes this to the user.
