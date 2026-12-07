@@ -46,6 +46,28 @@ function buildDefaultMembers(): TeamMember[] {
   });
 }
 
+// A roster slot the user has cleared via "Remove" - formId/abilityId/
+// statAlignmentId/moveIds are all unset rather than defaulted to some
+// species, since roster size is fixed at 6 and this is the only way to
+// represent "not picked yet" without shrinking the members array.
+export function createBlankMember(): TeamMember {
+  return {
+    formId: null,
+    itemId: null,
+    abilityId: null,
+    statAlignmentId: null,
+    statAllocation: {
+      hp: 0,
+      attack: 0,
+      defense: 0,
+      specialAttack: 0,
+      specialDefense: 0,
+      speed: 0,
+    },
+    moveIds: [],
+  };
+}
+
 let teamCounter = 0;
 
 export function createTeam(name: string): Team {

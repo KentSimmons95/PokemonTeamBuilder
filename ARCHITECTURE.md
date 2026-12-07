@@ -117,7 +117,8 @@ monorepo of this size.
 - HTTP/tool-calling framework for `apps/server` (Fastify/Hono/tRPC/etc.) —
   the placeholder entrypoint uses plain `node:http` on purpose so this isn't
   accidentally locked in.
-- AI model provider and SDK.
+- AI provider is decided (OpenAI/ChatGPT, §20) — the SDK/abstraction-layer
+  shape (e.g. Vercel AI SDK per §2) is not.
 - State management library for the mobile app.
 - Whether the backend exposes a typed REST contract (OpenAPI) or something
   like tRPC — moot while both ends are TypeScript, but affects how strict
@@ -778,20 +779,144 @@ fetched directly, `UnableToResolveError`-free, new data confirmed present:
 `heatran-mega`, `Mega Heatran`, `Water Compaction`, `Heatranite`). Not
 click-tested in a real browser (same standing limitation as §14/§16/§17).
 
-## 19. Immediate next step
+## 19. Type color-coding, stat-display regression fix, and blank roster slots (implemented)
 
-Not yet agreed — candidates now include §15's items 1/3/4 (no new
-architectural decisions needed for any of them) alongside the
-longer-standing backlog: resolving the 5 ambiguous Mega-Stone-to-variant
-mappings from §18 (would need a source that actually states the pairing,
-not just two names and two forms), team import/export (brief-required
-JSON + copy/paste text with explicit EV-to-Stat-Point conversion, the one
-unfinished Phase 2 item), scraping Serebii's separate "Egg Moves"
-sub-pages (learnsets are still movepool-only, per §11), extending the §12
-ability-effects model further (now more relevant - Mega abilities like
-Water Compaction/Drought/Sand Force aren't modeled, same "effects: []
-means not modeled yet" caveat as every other unmodeled ability), or
-starting the AI assistant / §15 item 5 (requires picking an HTTP
-framework for `apps/server` and an AI provider/SDK first, both still
-deliberately undecided per §5 - lowest priority per the user's own
-stated preference for local-first work).
+Three more user-requested items, addressed together in one session:
+
+**Type color-coding.** New `apps/mobile/src/components/TypeBadge.tsx`
+(`TypeBadgeRow`) renders a form's 1-2 types as colored pills, reusing the
+existing `TYPE_COLORS` palette (§17) rather than inventing a second one. Wired
+into the editor (a visible badge row under the Species/Form pickers, plus
+`getAccentColor` swatches on both those dropdowns) and the team detail
+screen's roster rows. Deliberately **not** added to the Analysis screen's
+defensive matrix - that screen already has its own intentional color language
+(multiplier-based: 4x/2x/immune/etc.), and overlaying type-identity colors on
+top of effectiveness colors would make it harder to read, not easier.
+
+**Stat-display regression, root-caused and fixed.** §17 renamed Stat
+Alignment ids from the placeholder `"neutral"` to real nature ids (`hardy`,
+`adamant`, ...), but didn't migrate already-persisted teams. Any team created
+before that session still carried `statAlignmentId: "neutral"` in SQLite -
+an id no longer in the fixture, so every lookup silently resolved to
+`undefined` and the editor's computed-stat readout (`apps/mobile/.../member/
+[memberIndex].tsx`) went blank with no error, matching the user's report of
+"only seeing stat points, not computed stats." `TeamSchema` has no enum check
+on that field, so nothing ever threw. Fixed in `apps/mobile/src/state/
+storage.ts`'s `loadTeams()`: any non-null `statAlignmentId` that doesn't
+resolve in `STAT_ALIGNMENTS_BY_ID` is migrated to `"hardy"` and re-persisted,
+once, at load time - rather than patching every read site (editor, speed
+tiers, team list) separately. Verified directly with a throwaway `tsx` script
+(removed after use, same pattern as §14) before relying on it.
+
+**Blank roster slots ("remove a Pokemon").** There was no way to remove a
+single Pokemon from a team before this - only whole-team deletion existed
+(§14). Roster size is this app's own fixed scope (`regulation.rosterSize ===
+6`, enforced by `roster-size-mismatch`), so true deletion was never going to
+be legal; checked with the user, who confirmed "reset the slot to blank"
+over "swap in a default species."
+
+- `TeamMemberSchema` (`packages/schemas/src/team.ts`): `formId`, `abilityId`,
+  and `statAlignmentId` are now nullable, and `moveIds` no longer has a
+  `.min(1)` floor - a fully blank member is `{ formId: null, itemId: null,
+  abilityId: null, statAlignmentId: null, moveIds: [] }` (statAllocation
+  stays the existing all-zero shape, already valid). `itemId` was already
+  nullable for "no item held" before this - the others now follow the same
+  pattern rather than inventing a separate "empty member" type/union, so
+  every existing `TeamMember`-shaped object elsewhere in the codebase needed
+  only null-guards, not a structural rewrite.
+- `validateTeam` (`packages/rules-engine/src/teamValidation.ts`): a null
+  `formId` now produces a dedicated `incomplete-member` error (distinct from
+  `unknown-form`, which still means "has an id, but it's not a real one") and
+  skips the rest of that member's per-member checks - it still counts toward
+  `roster-size-mismatch` (same array slot, not a removed entry). Also added
+  a `no-moves` error for the now-newly-possible case of a filled member with
+  zero moves, which `.min(1)` used to make structurally impossible.
+- `analyzeTeamDefense`/`analyzeTeamOffense`/`rankTeamSpeed`
+  (`packages/rules-engine/src/teamAnalysis.ts`) already degraded gracefully
+  for a form/alignment that fails to resolve (neutral effectiveness, speed 0)
+  from the existing "unknown form id" handling - only needed null-guards at
+  the lookup sites to satisfy TypeScript once the id fields became nullable,
+  no logic rewrite.
+- `apps/mobile/src/state/seedData.ts` gained `createBlankMember()`. The team
+  detail screen (`app/team/[teamId]/index.tsx`) renders a dashed "Empty slot"
+  row in place of a blank member and a "Remove" button (with an `Alert`
+  confirmation, same pattern as team deletion) on filled rows that calls
+  `updateMember(..., () => createBlankMember())`. The editor screen
+  (`.../member/[memberIndex].tsx`) now branches early on `!member.formId`
+  into a species-only picker view; selecting a species fills in
+  `abilityId`/`moveIds` the same way changing species already did, plus a
+  `statAlignmentId` default (`"hardy"`) since a blank slot's was null.
+
+**Verified**: `pnpm -r build/typecheck/test` green - 61 tests, up from 56 (5
+new: a schemas acceptance test for a fully-blank member, two `validateTeam`
+tests for `incomplete-member`/`no-moves`, two `teamAnalysis` tests for a
+blank slot defaulting to neutral effectiveness/zero speed rather than
+throwing). Standing `apps/mobile` Metro-bundle check (fresh `expo start
+--web`, main bundle fetched directly, `UnableToResolveError`-free, new
+symbols confirmed present: `TypeBadgeRow`, `createBlankMember`,
+`handleRemoveMember`, `incomplete-member`, `"Empty slot"`). Not click-tested
+in a real browser (same standing limitation as §14/§16/§17/§18).
+
+## 20. Full Pokédex screen (implemented)
+
+§15 item 4, picked as the next feature to build: a searchable/filterable
+screen over all 254 seeded species plus a per-species detail view, built
+entirely from data that already exists (no new scraping needed).
+
+- `apps/mobile/app/pokedex/index.tsx` - species list sorted by `dexNumber`
+  (not the alphabetical `SPECIES` export `lookups.ts` already had, which
+  is tuned for the editor's searchable species picker instead), with a
+  name search box and a type filter (`ChipRow` over `ALL_POKEMON_TYPES`,
+  reusing the existing allowNone/"All" pattern rather than building new
+  filter UI). Each row shows dex number, name, and `TypeBadgeRow` (§19).
+- `apps/mobile/app/pokedex/[speciesId].tsx` - detail view: a `ChipRow` form
+  toggle when a species has a Mega form (closed by §18 - this is the first
+  screen to actually use that data for something other than the team
+  editor), base stats as proportional bars, abilities, a type-effectiveness
+  list, and the full learnset grouped by type (same color-coding as the
+  editor's move picker). Type effectiveness is deliberately **typing-only,
+  no ability modifier** here - unlike the Analysis screen, which has one
+  specific member's chosen ability to apply, a Pokédex entry has no single
+  "the" ability to pick among a form's 1-3 options, so showing the raw
+  chart and labeling it as such avoids implying a specific ability's
+  immunity applies when it may not be the one in play.
+- Both routes registered in `app/_layout.tsx`; reached via a new "Pokédex"
+  button on the team list screen (`app/index.tsx`).
+
+No new rules-engine or schema changes - this screen is a new UI consumer of
+existing exports (`getEffectiveness`, `TYPE_CHART`, the `lookups.ts`
+`FORMS_BY_SPECIES_ID`/`LEARNSETS_BY_FORM_ID`/etc. maps), so the 61-test
+baseline from §19 is unchanged.
+
+**Explicitly deferred, per §15 item 4's own scope note**: "common sets" per
+species (depends on the meta-usage snapshot, §15 item 3, which doesn't exist
+yet) - the detail screen has no section for it yet, to backfill once that
+data exists rather than stub it out now.
+
+**Verified**: `pnpm -r build/typecheck/test` green (61 tests, unchanged).
+Standing `apps/mobile` Metro-bundle check (fresh `expo start --web`, main
+bundle fetched directly, `UnableToResolveError`-free, new symbols confirmed
+present: `PokedexListScreen`, `PokedexDetailScreen`,
+`SPECIES_BY_DEX_NUMBER`). Not click-tested in a real browser (same standing
+limitation as §14/§16/§17/§18/§19).
+
+## 21. Immediate next step
+
+The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
+(added this session, status-tagged, user-editable) rather than being
+re-listed and re-synced here on every change - this doc stays the "what
+shipped and why" record. See `FEATURES.md` for the current punch list
+(damage calculator, meta-usage snapshot, app theme, sprite
+licensing, move effect text, full item list, egg-move scraping, extending
+ability-effects, team import/export, and the still-open decisions: the
+5 ambiguous Mega-Stone-to-variant mappings from §18, and the AI
+assistant's SDK shape / `apps/server` HTTP framework - provider itself is
+now decided, per below).
+
+One decision did land this session: the AI provider is **OpenAI/ChatGPT**
+(user's explicit choice), resolving half of §5's "AI model provider and
+SDK" bullet. The SDK/abstraction-layer shape (§2 proposed something
+provider-agnostic like the Vercel AI SDK, specifically so the provider
+stays swappable) and the HTTP framework for `apps/server` are both still
+open - neither blocks anything else, and the user has independently
+ranked the AI assistant lowest priority.

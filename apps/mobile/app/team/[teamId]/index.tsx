@@ -2,7 +2,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
+import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
+import { createBlankMember } from "../../../src/state/seedData";
 import { useTeams } from "../../../src/state/teamsContext";
 import { validate } from "../../../src/state/validate";
 
@@ -15,7 +17,7 @@ const SEVERITY_COLOR: Record<ValidationIssue["severity"], string> = {
 export default function TeamDetailScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
-  const { getTeam, renameTeam, deleteTeam, duplicateTeam } = useTeams();
+  const { getTeam, renameTeam, deleteTeam, duplicateTeam, updateMember } = useTeams();
   const team = getTeam(teamId);
   const [nameDraft, setNameDraft] = useState(team?.name ?? "");
 
@@ -46,6 +48,17 @@ export default function TeamDetailScreen() {
   const handleDuplicate = () => {
     const copy = duplicateTeam(team.id);
     if (copy) router.push(`/team/${copy.id}`);
+  };
+
+  const handleRemoveMember = (index: number, name: string) => {
+    Alert.alert("Remove Pokémon?", `"${name}" will be cleared from this slot. You can pick a new one afterward.`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => updateMember(team.id, index, () => createBlankMember()),
+      },
+    ]);
   };
 
   return (
@@ -88,17 +101,43 @@ export default function TeamDetailScreen() {
         keyExtractor={(_, index) => String(index)}
         contentContainerStyle={styles.listContent}
         renderItem={({ item: member, index }) => {
-          const form = FORMS_BY_ID[member.formId];
+          const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
           const item = member.itemId ? ITEMS_BY_ID[member.itemId] : null;
-          const alignment = STAT_ALIGNMENTS_BY_ID[member.statAlignmentId];
+          const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : null;
+
+          if (!form) {
+            return (
+              <Pressable
+                style={[styles.memberRow, styles.memberRowEmpty]}
+                onPress={() => router.push(`/team/${team.id}/member/${index}`)}
+              >
+                <Text style={styles.memberEmptyText}>Empty slot — tap to add a Pokémon</Text>
+              </Pressable>
+            );
+          }
+
           return (
             <Pressable
               style={styles.memberRow}
               onPress={() => router.push(`/team/${team.id}/member/${index}`)}
             >
-              <Text style={styles.memberName}>{form?.name ?? member.formId}</Text>
+              <View style={styles.memberHeaderRow}>
+                <View style={styles.memberNameRow}>
+                  <Text style={styles.memberName}>{form.name}</Text>
+                  <TypeBadgeRow types={form.types} size="sm" />
+                </View>
+                <Pressable
+                  style={styles.removeButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleRemoveMember(index, form.name);
+                  }}
+                >
+                  <Text style={styles.removeButtonText}>Remove</Text>
+                </Pressable>
+              </View>
               <Text style={styles.memberMeta}>
-                {item?.name ?? "No item"} · {alignment?.name ?? member.statAlignmentId} · {member.moveIds.length}{" "}
+                {item?.name ?? "No item"} · {alignment?.name ?? "No alignment"} · {member.moveIds.length}{" "}
                 move{member.moveIds.length === 1 ? "" : "s"}
               </Text>
             </Pressable>
@@ -132,6 +171,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#f2f2f2",
   },
+  memberRowEmpty: { backgroundColor: "#fafafa", borderWidth: 1, borderColor: "#eee", borderStyle: "dashed" },
+  memberEmptyText: { fontSize: 13, color: "#999", fontStyle: "italic" },
+  memberHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  memberNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   memberName: { fontSize: 15, fontWeight: "600" },
   memberMeta: { fontSize: 12, color: "#666", marginTop: 4 },
+  removeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: "#fdecea" },
+  removeButtonText: { fontSize: 11, fontWeight: "600", color: "#d32f2f" },
 });

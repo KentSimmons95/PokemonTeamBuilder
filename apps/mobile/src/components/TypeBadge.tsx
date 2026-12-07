@@ -1,0 +1,38 @@
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import type { PokemonType } from "@pokemon-champions/schemas";
+import { TYPE_COLORS } from "../constants/typeColors";
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+// Color-coded type pill(s) for a form's 1-2 types, reusing the same
+// TYPE_COLORS palette the move picker already uses - keeps type color
+// meaning consistent everywhere a type appears in the app.
+export function TypeBadgeRow({
+  types,
+  size = "md",
+  style,
+}: {
+  types: readonly PokemonType[];
+  size?: "sm" | "md";
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.row, style]}>
+      {types.map((type) => (
+        <View key={type} style={[styles.badge, size === "sm" && styles.badgeSm, { backgroundColor: TYPE_COLORS[type] }]}>
+          <Text style={[styles.badgeText, size === "sm" && styles.badgeTextSm]}>{capitalize(type)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 6 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  badgeSm: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9 },
+  badgeText: { fontSize: 12, fontWeight: "700", color: "#fff" },
+  badgeTextSm: { fontSize: 10 },
+});

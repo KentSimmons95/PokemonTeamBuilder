@@ -7,6 +7,7 @@ import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
+import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
@@ -34,6 +35,8 @@ const STAT_FIELDS: Array<{ key: StatKey; label: string }> = [
 
 const STAT_STEP = 1;
 const MOVE_SLOTS = 4;
+// Same fallback storage.ts's migration uses for a stale/missing alignment id.
+const DEFAULT_STAT_ALIGNMENT_ID = "hardy";
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -56,13 +59,56 @@ export default function PokemonEditorScreen() {
     );
   }
 
-  const form = FORMS_BY_ID[member.formId];
-  const formsForSpecies = FORMS_BY_SPECIES_ID[form.speciesId] ?? [form];
-  const alignment = STAT_ALIGNMENTS_BY_ID[member.statAlignmentId];
   const result = validate(team);
   const memberIssues = result.issues.filter(
     (issue) => issue.path[0] === "members" && issue.path[1] === index,
   );
+
+  const selectSpecies = (speciesId: string | null) => {
+    if (!speciesId) return;
+    const newForm = FORMS_BY_SPECIES_ID[speciesId]?.[0];
+    if (!newForm) return;
+    const newLearnset = LEARNSETS_BY_FORM_ID[newForm.id];
+    updateMember(team.id, index, (prev) => ({
+      ...prev,
+      formId: newForm.id,
+      abilityId: newForm.abilityIds[0],
+      statAlignmentId: prev.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID,
+      moveIds: newLearnset ? [newLearnset.moveIds[0]] : prev.moveIds,
+    }));
+  };
+
+  if (!member.formId) {
+    return (
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        {memberIssues.length > 0 && (
+          <View style={styles.issuesBox}>
+            {memberIssues.map((issue, i) => (
+              <Text key={i} style={styles.issueText}>
+                • {issue.message}
+              </Text>
+            ))}
+          </View>
+        )}
+        <Dropdown
+          label="Species"
+          options={SPECIES}
+          selectedId={null}
+          getId={(s) => s.id}
+          getLabel={(s) => s.name}
+          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_SPECIES_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+          allowNone
+          noneLabel="Empty slot"
+          onSelect={selectSpecies}
+          note="This roster slot is empty - pick a species to fill it."
+        />
+      </ScrollView>
+    );
+  }
+
+  const form = FORMS_BY_ID[member.formId];
+  const formsForSpecies = FORMS_BY_SPECIES_ID[form.speciesId] ?? [form];
+  const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : undefined;
 
   const statTotal =
     member.statAllocation.hp +
@@ -124,20 +170,12 @@ export default function PokemonEditorScreen() {
         selectedId={form.speciesId}
         getId={(s) => s.id}
         getLabel={(s) => s.name}
-        onSelect={(speciesId) => {
-          if (!speciesId) return;
-          const newForm = FORMS_BY_SPECIES_ID[speciesId]?.[0];
-          if (!newForm) return;
-          const newLearnset = LEARNSETS_BY_FORM_ID[newForm.id];
-          updateMember(team.id, index, (prev) => ({
-            ...prev,
-            formId: newForm.id,
-            abilityId: newForm.abilityIds[0],
-            moveIds: newLearnset ? [newLearnset.moveIds[0]] : prev.moveIds,
-          }));
-        }}
+        getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_SPECIES_ID[s.id]?.[0] ?? form).types[0]]}
+        onSelect={selectSpecies}
         note="Changing species resets ability and moves to the new species' defaults."
       />
+
+      <TypeBadgeRow types={form.types} style={styles.typeBadgeRow} />
 
       {formsForSpecies.length > 1 && (
         <Dropdown
@@ -146,6 +184,7 @@ export default function PokemonEditorScreen() {
           selectedId={member.formId}
           getId={(f) => f.id}
           getLabel={(f) => f.name}
+          getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
           searchable={false}
           onSelect={(formId) => {
             if (!formId) return;
@@ -153,7 +192,10 @@ export default function PokemonEditorScreen() {
             updateMember(team.id, index, (prev) => ({
               ...prev,
               formId,
-              abilityId: newForm.abilityIds.includes(prev.abilityId) ? prev.abilityId : newForm.abilityIds[0],
+              abilityId:
+                prev.abilityId && newForm.abilityIds.includes(prev.abilityId)
+                  ? prev.abilityId
+                  : newForm.abilityIds[0],
             }));
           }}
         />
@@ -184,7 +226,7 @@ export default function PokemonEditorScreen() {
       <NatureGrid
         label="Stat Alignment"
         alignments={STAT_ALIGNMENTS}
-        selectedId={member.statAlignmentId}
+        selectedId={member.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID}
         onSelect={(statAlignmentId) => updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }))}
         note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
       />
@@ -258,6 +300,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "700", color: "#444", marginBottom: 6 },
   note: { fontSize: 11, color: "#999", marginBottom: 8 },
+  typeBadgeRow: { marginBottom: 16 },
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   statTotal: { fontSize: 13, fontWeight: "700", color: "#2e7d32" },
   statTotalOver: { color: "#d32f2f" },

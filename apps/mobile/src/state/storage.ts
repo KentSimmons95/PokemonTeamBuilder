@@ -1,5 +1,27 @@
 import { TeamSchema, type Team } from "@pokemon-champions/schemas";
 import * as SQLite from "expo-sqlite";
+import { STAT_ALIGNMENTS_BY_ID } from "./lookups";
+
+// §17 renamed Stat Alignment ids from the old placeholder "neutral" to real
+// Champions nature ids ("hardy", "adamant", ...). Teams saved before that
+// change still carry "neutral" (or any other id no longer in the fixture),
+// which silently breaks every stat-computation call site (editor display,
+// speed tiers) since none of them treat a missing lookup as an error. Fixed
+// at load time, once, rather than patching every read site separately.
+const DEFAULT_STAT_ALIGNMENT_ID = "hardy";
+
+function migrateStaleStatAlignmentIds(team: Team): Team {
+  let changed = false;
+  const members = team.members.map((member) => {
+    // null is a deliberate "blank roster slot" state (not yet modeled when
+    // this migration was first written) - only a non-null id that no longer
+    // resolves is stale data in need of migrating.
+    if (member.statAlignmentId === null || STAT_ALIGNMENTS_BY_ID[member.statAlignmentId]) return member;
+    changed = true;
+    return { ...member, statAlignmentId: DEFAULT_STAT_ALIGNMENT_ID };
+  });
+  return changed ? { ...team, members } : team;
+}
 
 interface TeamRow {
   id: string;
@@ -41,7 +63,9 @@ export async function loadTeams(): Promise<Team[]> {
   for (const row of rows) {
     const parsed = TeamSchema.safeParse(JSON.parse(row.data));
     if (parsed.success) {
-      teams.push(parsed.data);
+      const migrated = migrateStaleStatAlignmentIds(parsed.data);
+      if (migrated !== parsed.data) await saveTeam(migrated);
+      teams.push(migrated);
     } else {
       console.warn(`Skipping stored team "${row.id}": failed schema validation`, parsed.error.message);
     }

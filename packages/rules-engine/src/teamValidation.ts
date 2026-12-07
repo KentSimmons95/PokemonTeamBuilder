@@ -44,6 +44,17 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
 
   team.members.forEach((member, index) => {
     const memberPath = ["members", index] as Array<string | number>;
+
+    if (member.formId === null) {
+      issues.push({
+        code: "incomplete-member",
+        severity: "error",
+        message: `Roster slot ${index + 1} is empty - pick a Pokemon to fill it`,
+        path: [...memberPath, "formId"],
+      });
+      return;
+    }
+
     const form = formsById[member.formId];
 
     if (!form) {
@@ -54,6 +65,15 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
         path: [...memberPath, "formId"],
       });
       return;
+    }
+
+    if (member.moveIds.length === 0) {
+      issues.push({
+        code: "no-moves",
+        severity: "error",
+        message: `"${form.name}" has no moves selected`,
+        path: [...memberPath, "moveIds"],
+      });
     }
 
     const existingForSpecies = membersBySpecies.get(form.speciesId) ?? [];

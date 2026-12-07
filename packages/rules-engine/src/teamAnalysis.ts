@@ -20,7 +20,7 @@ export interface TeamAnalysisContext {
 
 export interface MemberDefensiveProfile {
   memberIndex: number;
-  formId: string;
+  formId: string | null;
   /**
    * Type-chart multiplier per attacking type, with the member's chosen
    * ability's type-immunity effect applied if it has one (currently only
@@ -37,8 +37,8 @@ export interface MemberDefensiveProfile {
 export function analyzeTeamDefense(team: Team, context: TeamAnalysisContext): MemberDefensiveProfile[] {
   const { formsById, abilitiesById, typeChart } = context;
   return team.members.map((member, memberIndex) => {
-    const form = formsById[member.formId];
-    const ability = abilitiesById[member.abilityId];
+    const form = member.formId ? formsById[member.formId] : undefined;
+    const ability = member.abilityId ? abilitiesById[member.abilityId] : undefined;
     const effectivenessByAttackingType = {} as Record<PokemonType, number>;
     for (const attackingType of ALL_POKEMON_TYPES) {
       effectivenessByAttackingType[attackingType] = form
@@ -91,7 +91,7 @@ export function analyzeTeamOffense(team: Team, context: TeamAnalysisContext): Of
 
 export interface SpeedTierEntry {
   memberIndex: number;
-  formId: string;
+  formId: string | null;
   speed: number;
 }
 
@@ -110,8 +110,8 @@ export function rankTeamSpeed(
   const { formsById, statAlignmentsById } = context;
 
   const entries = team.members.map((member, memberIndex): SpeedTierEntry => {
-    const form = formsById[member.formId];
-    const alignment = statAlignmentsById[member.statAlignmentId];
+    const form = member.formId ? formsById[member.formId] : undefined;
+    const alignment = member.statAlignmentId ? statAlignmentsById[member.statAlignmentId] : undefined;
     let speed = form && alignment ? calculateStats(form.baseStats, member.statAllocation, alignment).speed : 0;
     if (options.tailwind) speed *= 2;
     return { memberIndex, formId: member.formId, speed };

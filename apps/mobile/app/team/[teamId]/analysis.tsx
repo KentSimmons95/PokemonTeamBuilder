@@ -82,7 +82,7 @@ export default function AnalysisScreen() {
             <View key={profile.memberIndex} style={styles.row}>
               <View style={styles.labelCell}>
                 <Text style={styles.labelCellText} numberOfLines={1}>
-                  {FORMS_BY_ID[profile.formId]?.name ?? profile.formId}
+                  {(profile.formId && FORMS_BY_ID[profile.formId]?.name) || "Empty slot"}
                 </Text>
               </View>
               {ALL_POKEMON_TYPES.map((type) => {
@@ -141,7 +141,7 @@ export default function AnalysisScreen() {
         {speedTiers.map((entry, rank) => (
           <View key={entry.memberIndex} style={styles.speedRow}>
             <Text style={styles.speedRank}>{rank + 1}</Text>
-            <Text style={styles.speedName}>{FORMS_BY_ID[entry.formId]?.name ?? entry.formId}</Text>
+            <Text style={styles.speedName}>{(entry.formId && FORMS_BY_ID[entry.formId]?.name) || "Empty slot"}</Text>
             <Text style={styles.speedValue}>{entry.speed}</Text>
           </View>
         ))}

@@ -133,4 +133,26 @@ describe("TeamSchema", () => {
       }),
     ).toThrow();
   });
+
+  it("accepts a blank roster slot (formId/abilityId/statAlignmentId null, no moves)", () => {
+    expect(() =>
+      TeamSchema.parse({
+        id: "t1",
+        name: "Team",
+        regulationId: "regulation-m-d",
+        members: [
+          {
+            formId: null,
+            itemId: null,
+            abilityId: null,
+            statAlignmentId: null,
+            statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+            moveIds: [],
+          },
+        ],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }),
+    ).not.toThrow();
+  });
 });

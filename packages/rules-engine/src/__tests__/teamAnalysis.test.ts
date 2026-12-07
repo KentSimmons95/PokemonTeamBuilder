@@ -78,6 +78,21 @@ describe("analyzeTeamDefense", () => {
     const [, garchomp] = analyzeTeamDefense(buildTeam(), context);
     expect(garchomp?.effectivenessByAttackingType.ice).toBe(4);
   });
+
+  it("defaults to neutral (1x everywhere) for a blank roster slot rather than throwing", () => {
+    const team = buildTeam();
+    team.members[0] = {
+      formId: null,
+      itemId: null,
+      abilityId: null,
+      statAlignmentId: null,
+      statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+      moveIds: [],
+    };
+    const [profile] = analyzeTeamDefense(team, context);
+    expect(profile?.formId).toBeNull();
+    expect(profile?.effectivenessByAttackingType.ground).toBe(1);
+  });
 });
 
 describe("analyzeTeamOffense", () => {
@@ -126,5 +141,20 @@ describe("rankTeamSpeed", () => {
     for (const entry of normal) {
       expect(bySpeed.get(entry.memberIndex)).toBe(entry.speed * 2);
     }
+  });
+
+  it("gives a blank roster slot speed 0 rather than throwing", () => {
+    const team = buildTeam();
+    team.members[0] = {
+      formId: null,
+      itemId: null,
+      abilityId: null,
+      statAlignmentId: null,
+      statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+      moveIds: [],
+    };
+    const ranked = rankTeamSpeed(team, context);
+    const blank = ranked.find((entry) => entry.formId === null);
+    expect(blank?.speed).toBe(0);
   });
 });

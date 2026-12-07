@@ -127,4 +127,30 @@ describe("validateTeam", () => {
     expect(result.valid).toBe(false);
     expect(result.issues.some((i) => i.code === "roster-size-mismatch")).toBe(true);
   });
+
+  it("flags a blank roster slot (reset via Remove) without throwing", () => {
+    const team = buildValidTeam();
+    team.members[0] = {
+      formId: null,
+      itemId: null,
+      abilityId: null,
+      statAlignmentId: null,
+      statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+      moveIds: [],
+    };
+    const result = validateTeam(team, context);
+    expect(result.valid).toBe(false);
+    expect(result.issues.some((i) => i.code === "incomplete-member" && i.path[1] === 0)).toBe(true);
+    // A blank slot should still count toward roster size - it's the same
+    // array entry, not a removed one.
+    expect(result.issues.some((i) => i.code === "roster-size-mismatch")).toBe(false);
+  });
+
+  it("flags a member with no moves selected", () => {
+    const team = buildValidTeam();
+    team.members[0] = member({ itemId: "leftovers", moveIds: [] });
+    const result = validateTeam(team, context);
+    expect(result.valid).toBe(false);
+    expect(result.issues.some((i) => i.code === "no-moves")).toBe(true);
+  });
 });
