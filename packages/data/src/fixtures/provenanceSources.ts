@@ -180,6 +180,33 @@ export const ABILITY_EFFECT_SOURCE_EXTENDED: SourceProvenance = {
 };
 
 /**
+ * Scrappy and Sand Force's mechanics, directly fetched from Serebii's
+ * AbilityDex (serebii.net/abilitydex/scrappy.shtml and .../sandforce.shtml)
+ * rather than corroborated secondhand like ABILITY_EFFECT_SOURCE_EXTENDED -
+ * a primary source for the mainline mechanic. Neither ability appears on
+ * Champions' own documented ability-changes list (Healer/Unseen Fist/Run
+ * Away/Flash Fire/Stalwart only, per ABILITY_EFFECT_SOURCE_EXTENDED's
+ * pokebase source), so the mainline mechanic is assumed to carry over
+ * unchanged, same reasoning as that source's other 14 abilities. Sand
+ * Force's other documented effect (immunity to Sandstorm's own per-turn
+ * chip damage) isn't modeled - this project has no HP-over-time/field-
+ * damage mechanic at all.
+ */
+export const ABILITY_EFFECT_SOURCE_ATTACKER: SourceProvenance = {
+  sourceUrl: "https://www.serebii.net/abilitydex/scrappy.shtml",
+  retrievedAt: "2026-12-08",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "Scrappy: 'Allows the Pokemon to hit Ghost-type Pokemon with Normal-" +
+    "type and Fighting-type moves' (also blocks Intimidate, not modeled - " +
+    "no stat-stage mechanic exists here). Sand Force (serebii.net/" +
+    "abilitydex/sandforce.shtml): 'Ground-type, Rock-type & Steel-type " +
+    "moves have their power increased by 30% in a Sandstorm.' Both fetched " +
+    "directly, not assumed from memory.",
+};
+
+/**
  * Stat Alignment (Champions' renamed Natures) proper names, previously left
  * as descriptive placeholders ("+Attack / -Sp. Atk") because this hadn't
  * been checked. Checked this session: searched and directly fetched four

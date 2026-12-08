@@ -238,8 +238,51 @@ export default function PokemonEditorScreen() {
         getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
         groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
         groupOrder={["Hold Item", "Mega Stone", "Berry"]}
+        renderBadge={(i) =>
+          i.megaFormId && FORMS_BY_ID[i.megaFormId]?.pokemonId === form.pokemonId ? (
+            <View style={styles.ownStoneBadge}>
+              <Text style={styles.ownStoneBadgeText}>This Pokémon's Stone</Text>
+            </View>
+          ) : undefined
+        }
         allowNone
-        onSelect={(itemId) => updateMember(team.id, index, (prev) => ({ ...prev, itemId }))}
+        onSelect={(itemId) => {
+          const selectedItem = itemId ? ITEMS_BY_ID[itemId] : null;
+          const matchingMegaForm =
+            selectedItem?.isMegaStone && selectedItem.megaFormId
+              ? FORMS_BY_ID[selectedItem.megaFormId]
+              : null;
+          updateMember(team.id, index, (prev) => {
+            const prevForm = FORMS_BY_ID[prev.formId!];
+            if (matchingMegaForm && matchingMegaForm.pokemonId === prevForm.pokemonId) {
+              return {
+                ...prev,
+                itemId,
+                formId: matchingMegaForm.id,
+                abilityId:
+                  prev.abilityId && matchingMegaForm.abilityIds.includes(prev.abilityId)
+                    ? prev.abilityId
+                    : matchingMegaForm.abilityIds[0],
+              };
+            }
+            if (prevForm.isMega && prevForm.baseFormId) {
+              const ownStone = ITEMS.find((candidate) => candidate.megaFormId === prevForm.id);
+              if (!ownStone || ownStone.id !== itemId) {
+                const baseForm = FORMS_BY_ID[prevForm.baseFormId];
+                return {
+                  ...prev,
+                  itemId,
+                  formId: baseForm.id,
+                  abilityId:
+                    prev.abilityId && baseForm.abilityIds.includes(prev.abilityId)
+                      ? prev.abilityId
+                      : baseForm.abilityIds[0],
+                };
+              }
+            }
+            return { ...prev, itemId };
+          });
+        }}
         note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
       />
 
@@ -341,4 +384,12 @@ const styles = StyleSheet.create({
   statButtonText: { fontSize: 16, fontWeight: "700" },
   statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600" },
   computedValue: { marginLeft: 8, fontSize: 13, color: colors.textSecondary },
+  ownStoneBadge: {
+    marginLeft: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 5,
+    backgroundColor: colors.success,
+  },
+  ownStoneBadgeText: { fontSize: 9, fontWeight: "700", color: colors.onPrimary },
 });

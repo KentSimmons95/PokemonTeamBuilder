@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 63 tests across `packages/schemas` (12),
-  `packages/data` (18), `packages/rules-engine` (33).
+- Current baseline: 80 tests across `packages/schemas` (12),
+  `packages/data` (18), `packages/rules-engine` (50).
 
 ## Working style
 
@@ -91,11 +91,20 @@ Surface these when relevant — don't silently resolve them:
   Champions dex via `packages/data/scripts/scrapeChampionsDex.ts` +
   `mergeScrapedBatch.ts`; ARCHITECTURE.md §13). Each species' `Learnset` is
   its full listed Champions movepool, but egg-move sub-pages weren't
-  scraped, so lists may still be non-exhaustive.
+  scraped, so lists may still be non-exhaustive. Investigated further in
+  ARCHITECTURE.md §30: this is blocked on Serebii's own Champions-dex
+  content (its `egg.shtml` sub-page 404s site-wide, confirmed across 6
+  species), not on scraping effort - nothing to scrape until they publish
+  it.
 - Species/Item Clause scope (6-roster vs 4-active) is defaulted to
   "roster", unconfirmed against a primary source.
 - Teams only persist locally on-device; no cloud sync/auth, per plan.
-- The Analysis screen's defensive matrix applies Levitate/Flash Fire-style
-  type immunities (via `AbilitySchema`'s new `effects` field) but no other
-  ability/item modifier; offensive coverage still uses the raw type chart
-  only. The screen already notes this to the user.
+- The Analysis screen's defensive matrix applies the chosen ability's
+  modeled type-immunity/resistance/weakness effects (16 abilities so far,
+  via `AbilitySchema`'s `effects` field) but no held-item modifier.
+  Offensive coverage also applies each attacker's own ability where
+  modeled (e.g. Scrappy's Ghost-immunity bypass, ARCHITECTURE.md §31), but
+  most abilities still aren't modeled at all (stat-stage changes, weather-
+  setting, redirection, and most Mega abilities remain unmodeled - add a
+  mechanic only once a concrete ability needs it, verified against a
+  primary source). The screen already notes this to the user.

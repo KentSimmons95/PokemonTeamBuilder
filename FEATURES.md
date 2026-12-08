@@ -17,29 +17,39 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   user's own stated preference.
 - `[?]` **Species/Item Clause scope** (roster-of-6 vs. active-4) — sources
   disagree, defaulted to "roster" (`ARCHITECTURE.md` §7).
+- `[?]` **Egg-move scraping** — blocked on the source, not on effort: every
+  Champions dex species page links to an `egg.shtml` sub-page, but that
+  sub-page 404s site-wide (checked 6 species, breedable and not). No
+  inline Egg Moves section exists on the Champions page either (unlike
+  the mainline SV dex, which has both). Serebii has not published Egg
+  Moves data for this game mode yet — nothing to scrape until they do.
+  See `ARCHITECTURE.md` §30.
 
 ## Backlog (not started)
 
 - `[ ]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
   fixture (usage rank, common builds, sample size, dated/sourced) + a
   Competitive Meta screen. Feeds the damage calculator and Pokédex.
-- `[ ]` **Auto-enable Mega form on matching stone** — selecting a Pokémon's
-  own Mega Stone as held item should auto-switch its form to the matching
-  Mega; its own stone should also be easy to spot in the item picker. The
-  full item list now exists (§23) so this is unblocked.
-- `[ ]` **Egg-move scraping** — Serebii's separate per-species Egg Moves
-  sub-pages aren't scraped yet, so learnsets are movepool-only (§11 gap).
-- `[ ]` **Extend ability-effects model further** — 16 abilities now model a
-  type-chart-relevant defensive mechanic (§25); Mega abilities (Water
-  Compaction, Drought, Sand Force, ...), attacker-side overrides (Scrappy),
-  and non-type mechanics (stat stages, weather, redirection, ...) are still
-  unmodeled.
+- `[~]` **Extend ability-effects model further** — Scrappy (attacker-side
+  Ghost-immunity bypass) and Sand Force (Sandstorm move-power boost) now
+  modeled (§31), on top of the 16 defensive abilities from §25. Water
+  Compaction turned out not to fit (a post-hit stat-stage change, not a
+  type-chart/damage-formula mechanic). Still unmodeled: stat-stage changes
+  generally, auto-weather-setting (Drought/Drizzle/Sand Stream/Snow
+  Warning), redirection, and most other Mega abilities — add one only
+  once a concrete need arises, verified against a primary source.
 - `[ ]` **Team import/export** — brief-required JSON + copy/paste text
   export/import, with explicit EV-to-Stat-Point conversion. The one
   unfinished Phase 2 item.
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
   5) — lowest priority, gated on both the damage calculator and the AI
   assistant existing first.
+
+- `[x]` **Auto-enable Mega form on matching stone** — equipping a
+  Pokémon's own Mega Stone as held item auto-switches its form to the
+  matching Mega (and back to base on unequip); the item picker highlights
+  that Pokémon's own stone with a "This Pokémon's Stone" badge. See
+  `ARCHITECTURE.md` §29.
 
 ## Done (this session)
 

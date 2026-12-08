@@ -1,17 +1,21 @@
 import type { Ability } from "@pokemon-champions/schemas";
 import {
   ABILITY_EFFECT_SOURCE,
+  ABILITY_EFFECT_SOURCE_ATTACKER,
   ABILITY_EFFECT_SOURCE_EXTENDED,
   scrapedChampionsDexSource,
 } from "./provenanceSources.js";
 
 // Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from
 // Serebii's Champions dex alongside the species that carry them. effects is
-// [] (not modeled) for everything except the 16 abilities with a type-
-// chart-relevant defensive mechanic (full immunity, a flat resistance/
-// weakness multiplier, or a Filter/Solid-Rock-style super-effective
-// reduction) - see ARCHITECTURE.md's ability-effects milestone;
-// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 16
+// [] (not modeled) for everything except: 16 abilities with a type-chart-
+// relevant defensive mechanic (full immunity, a flat resistance/weakness
+// multiplier, or a Filter/Solid-Rock-style super-effective reduction), plus
+// Scrappy (bypasses the chart's own Ghost immunity for Normal/Fighting
+// moves) and Sand Force (a Sandstorm-conditional move-power boost) - the
+// two attacker-side mechanics added alongside the Mega-stone auto-form-
+// switch session. See ARCHITECTURE.md's ability-effects milestones;
+// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 18
 // across re-scrapes.
 const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");
 
@@ -123,14 +127,14 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "competitive", name: "Competitive", effects: [], provenance: SCRAPE_SOURCE },
   { id: "opportunist", name: "Opportunist", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sand-rush", name: "Sand Rush", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "sand-force", name: "Sand Force", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "sand-force", name: "Sand Force", effects: [{ kind: "weather-move-power-boost", weather: "sand", moveTypes: ["ground", "rock", "steel"], multiplier: 1.3 }], provenance: ABILITY_EFFECT_SOURCE_ATTACKER },
   { id: "piercing-drill", name: "Piercing Drill", effects: [], provenance: SCRAPE_SOURCE },
   { id: "battle-armor", name: "Battle Armor", effects: [], provenance: SCRAPE_SOURCE },
   { id: "keen-eye", name: "Keen Eye", effects: [], provenance: SCRAPE_SOURCE },
   { id: "cud-chew", name: "Cud Chew", effects: [], provenance: SCRAPE_SOURCE },
   { id: "armor-tail", name: "Armor Tail", effects: [], provenance: SCRAPE_SOURCE },
   { id: "dragonize", name: "Dragonize", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "scrappy", name: "Scrappy", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "scrappy", name: "Scrappy", effects: [{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }], provenance: ABILITY_EFFECT_SOURCE_ATTACKER },
   { id: "tangled-feet", name: "Tangled Feet", effects: [], provenance: SCRAPE_SOURCE },
   { id: "costar", name: "Costar", effects: [], provenance: SCRAPE_SOURCE },
   { id: "hustle", name: "Hustle", effects: [], provenance: SCRAPE_SOURCE },

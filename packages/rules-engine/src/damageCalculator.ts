@@ -44,6 +44,16 @@ function isGrounded(combatant: DamageCombatant): boolean {
   return true;
 }
 
+// Sand Force-style abilities: a flat power boost for moves of specific
+// types while a specific weather is active (see AbilityEffectSchema's
+// "weather-move-power-boost" kind).
+function abilityWeatherPowerMultiplier(ability: Ability | undefined, weather: Weather, moveType: PokemonType): number {
+  const effect = ability?.effects.find(
+    (e) => e.kind === "weather-move-power-boost" && e.weather === weather && e.moveTypes.includes(moveType),
+  );
+  return effect?.kind === "weather-move-power-boost" ? effect.multiplier : 1;
+}
+
 function weatherPowerMultiplier(weather: Weather, moveType: PokemonType): number {
   if (weather === "sun") {
     if (moveType === "fire") return 1.5;
@@ -108,7 +118,13 @@ export function calculateDamage(
 
   const { weather = "none", terrain = "none", isCriticalHit = false } = options;
 
-  const typeEffectivenessMultiplier = getEffectiveness(move.type, defender.types, typeChart, defender.ability);
+  const typeEffectivenessMultiplier = getEffectiveness(
+    move.type,
+    defender.types,
+    typeChart,
+    defender.ability,
+    attacker.ability,
+  );
   if (typeEffectivenessMultiplier === 0) {
     return { minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 };
   }
@@ -120,7 +136,8 @@ export function calculateDamage(
   const power =
     move.power *
     weatherPowerMultiplier(weather, move.type) *
-    terrainAttackerPowerMultiplier(terrain, move.type, isGrounded(attacker));
+    terrainAttackerPowerMultiplier(terrain, move.type, isGrounded(attacker)) *
+    abilityWeatherPowerMultiplier(attacker.ability, weather, move.type);
 
   const rawBase = Math.floor(Math.floor((LEVEL_FACTOR * power * attackStat) / defenseStat) / 50) + 2;
 

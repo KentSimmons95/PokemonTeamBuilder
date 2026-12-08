@@ -1388,17 +1388,192 @@ Verified: `pnpm -r run typecheck` clean, plus an `expo start --web`
 bundle check (zero `UnableToResolveError`, confirmed `ITEM_ICON_SPRITES`
 and a sample icon key present in the served bundle).
 
-## 29. Immediate next step
+## 29. Auto-enable Mega form on matching stone (implemented)
+
+Closed the `FEATURES.md` item: equipping a Pokémon's own Mega Stone as
+held item in the member editor (`apps/mobile/app/team/[teamId]/member/
+[memberIndex].tsx`) now auto-switches `formId` to that stone's
+`megaFormId`, and reverts back to the base form if the stone is later
+unequipped or swapped for something else. No schema changes needed - the
+`Item.megaFormId` link (§18) and `PokemonForm.baseFormId` (§7) already
+carried everything required; this was purely editor-screen logic.
+
+**Matching rule**: on Held Item select, if the chosen item is a Mega
+Stone whose `megaFormId` resolves to a `PokemonForm` sharing the current
+`pokemonId`, switch to that form (this also correctly handles the 5
+two-variant Mega species, §18/§23 - picking either of a species' two
+stones switches to the matching variant, not just "any Mega"). Ability is
+kept if still valid for the new form, else reset to its first ability -
+same convention the existing Form dropdown's `onSelect` already used.
+Conversely, if the form in play is a Mega form and the newly-selected
+item is not that exact form's own stone (including "None"), the editor
+reverts to `baseFormId` the same way, rather than leaving a Mega form
+with no stone equipped.
+
+**Picker affordance**: the Held Item `Dropdown` now passes a
+`renderBadge` that shows a green "This Pokémon's Stone" pill next to the
+one Mega Stone (if any) matching the current Pokémon, reusing the same
+`renderBadge` slot the move picker's `CategoryBadge` already uses - no
+`Dropdown` component changes needed.
+
+**Verified**: `pnpm -r run build/typecheck/test` green (74 tests,
+unchanged). Click-tested end-to-end in headless Chromium (Playwright,
+installed into a scratchpad against the system's already-cached
+Chromium binary rather than the repo - no new committed dependency):
+opened a new team's pre-seeded Heatran, confirmed the "This Pokémon's
+Stone" badge next to Heatranite, selected it and confirmed Form/Ability/
+artwork all flipped to Mega Heatran / Water Compaction, then cleared the
+item and confirmed all three reverted to base Heatran / Flash Fire. The
+click-test recipe (including a gotcha where react-native-web leaves
+closed Dropdown modals' option rows in the DOM, off-screen, which can
+make a naive "click by option text" script hit a stale node) is now
+captured in `apps/mobile/.claude/skills/verify/SKILL.md` for reuse.
+
+## 30. Egg-move scraping investigated - blocked on the source (unresolved)
+
+Attempted to close the `FEATURES.md` egg-move gap (§11/§13: learnsets are
+movepool-only, Serebii's separate per-species Egg Moves sub-pages
+weren't scraped). Before writing a scraper, fetched the actual pages
+directly to confirm the page structure the same way §13's dex scrape did
+- and found there is currently nothing to scrape.
+
+Every Champions dex species page (`serebii.net/pokedex-champions/
+<slug>/`) carries a nav tab `<a href="egg.shtml">Egg Moves</a>`, but that
+`egg.shtml` sub-page returns HTTP 404 site-wide. Checked 6 species
+directly: Heatran (a No-Eggs-group legendary, so a 404 there is
+expected) plus 5 definitely-breedable species - Garchomp, Charizard,
+Gardevoir, Tyranitar, Dragapult - all 404 identically. The Champions
+page also has no inline Egg Moves section/anchor at all (unlike
+Standard Moves, which is both linked via tab *and* inlined under `<a
+name="standardlevel">`). Cross-checked against the mainline SV dex
+(`pokedex-sv/garchomp/`) for the same species as a sanity check on the
+scraping approach itself: there, `egg.shtml` returns 200 **and** the
+main page separately inlines a real Egg Moves table under `<a
+name="eggmoves">` - confirming the technique is sound and the gap is on
+Serebii's Champions-dex content, not a wrong URL or parsing approach on
+this project's side. The Champions hub (`/pokemonchampions/`) and dex
+index (`/pokedex-champions/`) pages were also checked for any
+alternative egg-move resource; neither links to one.
+
+**Deliberately not done**: pulling egg moves from the mainline SV dex
+and treating them as this project's Champions egg-move data. Champions
+already has its own documented rule deltas from mainline (e.g. §13's PP
+differences), so there's no verified basis that egg-move legality
+carries over unchanged - doing so would be exactly the "fill in a
+plausible-looking number without a primary source" the project's
+working style rules out. Recorded here instead, per that same rule,
+rather than silently resolved or silently dropped.
+
+**Current status**: blocked on Serebii publishing this data for the
+Champions dex, not on scraping effort - revisit by re-checking whether
+`egg.shtml` 404s are still happening next time this item comes up.
+Learnsets remain movepool-only as documented since §13.
+
+## 31. Extend ability-effects model: Scrappy and Sand Force (implemented)
+
+Partially closed the `FEATURES.md` "extend ability-effects model further"
+item - picked two concrete, verifiable abilities out of that item's
+example list (Mega abilities, attacker-side overrides, non-type
+mechanics) rather than attempting all of it at once, same incremental
+approach as §12/§25's earlier ability-effects work. Chosen specifically
+because both are genuinely seeded Mega abilities in this project's own
+dex (Mega Lopunny = Scrappy, Mega Steelix = Sand Force) and both fit the
+existing `AbilityEffect`/`getEffectiveness`/`calculateDamage` plumbing
+without requiring a stateful battle engine - unlike stat-stage changes,
+auto-weather-setting (Drought/Drizzle/Sand Stream/Snow Warning), or
+redirection, which remain unmodeled for the reason already stated in
+`AbilityEffectSchema`'s own comment (no concrete need + no battle-state
+model to hang them on yet). Water Compaction (also named in that
+backlog bullet) was checked and turned out not to fit either: it's a
+post-hit stat-stage change (raises Defense after being hit by a Water
+move), not a type-chart or damage-formula mechanic, so it's left with
+empty `effects` like every other unmodeled ability.
+
+**Data model**: two new `AbilityEffect` kinds, both attacker-side (the
+first attacker-side kinds added - everything from §12/§25 was defender-
+side only):
+- `ignore-type-immunity` (`attackingTypes: PokemonType[]`) - moves of
+  these types hit the type chart's own hard-coded 0x immunities as if
+  neutral instead. Deliberately scoped to the raw chart only, not an
+  ability-granted immunity (Flash Fire, Levitate, ...) - that's a
+  different mechanic (Mold Breaker's job), not requested here and not
+  modeled.
+- `weather-move-power-boost` (`weather`, `moveTypes: PokemonType[]`,
+  `multiplier`) - moves of these types get a flat power multiplier while
+  the named weather is active.
+
+**Verified against a primary source** (not assumed from memory): fetched
+Serebii's AbilityDex directly (`serebii.net/abilitydex/scrappy.shtml` and
+`.../sandforce.shtml`) - Scrappy: "Allows the Pokemon to hit Ghost-type
+Pokemon with Normal-type and Fighting-type moves" (also blocks
+Intimidate, not modeled - no stat-stage mechanic exists here at all);
+Sand Force: "Ground-type, Rock-type & Steel-type moves have their power
+increased by 30% in a Sandstorm" (also blocks Sandstorm's own chip
+damage, not modeled - no HP-over-time/field-damage mechanic exists
+either). Neither ability appears on Champions' own documented ability-
+changes list (§25's `ABILITY_EFFECT_SOURCE_EXTENDED` source: Healer/
+Unseen Fist/Run Away/Flash Fire/Stalwart only), so the mainline mechanic
+is assumed to carry over unchanged - same reasoning §25 used for its 14
+abilities. New `ABILITY_EFFECT_SOURCE_ATTACKER` provenance entry in
+`provenanceSources.ts` records this.
+
+**Rules-engine wiring**: `getEffectiveness` gained an `attackerAbility`
+parameter - per defending type, a chart entry of exactly 0 is treated as
+1 instead when the attacker's ability covers that attacking type,
+*before* the existing defender-ability checks run (so Scrappy still
+correctly fails to bypass an actual ability-granted immunity, verified
+by test). `calculateDamage` now passes `attacker.ability` through to
+that call (previously only `defender.ability` was used - attacker's own
+ability was otherwise only consulted for the existing Levitate-grounded
+check) and applies `weather-move-power-boost` as an extra power-stage
+multiplier alongside the existing weather/terrain ones.
+`analyzeTeamOffense` (the Analysis screen's offensive-coverage table)
+now also looks up and passes each move's own user's ability, so Scrappy
+correctly shows Ghost-type coverage there too - previously that function
+never consulted ability data at all. `analyzeTeamDefense` is unchanged
+(a defending member's hypothetical incoming-attacker ability isn't
+knowable in the abstract).
+
+**Fixture data**: `scrappy`/`sand-force` entries in `abilities.ts` gained
+real `effects` (previously `[]` like every unmodeled ability) and the
+new provenance; `KNOWN_ABILITY_EFFECTS` in `mergeScrapedBatch.ts` gained
+both so a future full-dex re-scrape doesn't regress them, same pattern
+§25 established for the other 16.
+
+**UI**: Calculator screen's caveat text and Analysis screen's caveat text
+both updated to describe what's now modeled instead of claiming Scrappy
+specifically is unmodeled (the Calculator's caveat previously named it
+by name as a gap).
+
+**Verified**: `pnpm -r run build/typecheck/test` green, 80 tests (up from
+74 - 3 new `typeEffectiveness` cases, 3 new `damageCalculator` cases; the
+existing generic `ABILITY_FIXTURE.forEach(... AbilitySchema.parse ...)`
+fixture test in `packages/data` already covers the two new effect shapes
+without a dedicated new test, same as every previous ability-effects
+addition). Also click-tested end-to-end in headless Chromium against the
+real Calculator screen, since the actual damage math changed (not just
+copy): edited a roster member to Lopunny, confirmed base Lopunny's
+Facade shows "Immune" / 0 damage against a Gengar defender, then
+switched the same member's Form to Mega Lopunny (ability auto-switches
+to Scrappy per §29) and confirmed the *same* matchup flips to "1×
+(neutral)" / 79-93 damage with no other change. Separately, built a Mega
+Steelix with Iron Head and confirmed its damage against Garchomp rises
+from 58-69 with no weather to 75-88 with Sandstorm toggled on - the
+expected ~1.3x Sand Force boost (floor-rounding accounts for the
+non-exact ratio).
+
+## 32. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
-(added this session, status-tagged, user-editable) rather than being
+(added in §28's session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(meta-usage snapshot, auto-enable Mega form on matching stone, egg-move
-scraping, further ability-effects, team import/export, the guided
-EV-spread deduction tool, and the still-open decisions: the AI
-assistant's SDK shape / `apps/server` HTTP framework - provider itself is
-now decided, per below - and Species/Item Clause scope).
+(meta-usage snapshot, further ability-effects - stat-stage changes,
+auto-weather-setting, redirection, and most Mega abilities remain
+unmodeled per §31 - team import/export, the guided EV-spread deduction
+tool, and the still-open decisions: the AI assistant's SDK shape /
+`apps/server` HTTP framework - provider itself is now decided, per below
+- Species/Item Clause scope, and egg-move scraping, blocked per §30).
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and

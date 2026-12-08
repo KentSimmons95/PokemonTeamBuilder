@@ -66,18 +66,23 @@ export interface OffensiveCoverageEntry {
 // Evaluated against each of the 18 single types individually, not every
 // dual-type combination - the standard simplification used by Smogon-style
 // coverage tools, and the only way to keep this readable in a mobile UI.
+// Each move's own user is passed as the attacker for getEffectiveness, so
+// an attacker-side AbilityEffect (e.g. Scrappy) is reflected here too -
+// the defending side is always a hypothetical pure single type, so there's
+// no defender ability to apply.
 export function analyzeTeamOffense(team: Team, context: TeamAnalysisContext): OffensiveCoverageEntry[] {
-  const { movesById, typeChart } = context;
+  const { movesById, abilitiesById, typeChart } = context;
   return ALL_POKEMON_TYPES.map((defendingType) => {
     let bestMultiplier = 0;
     let achievedBy: CoverageSource[] = [];
 
     team.members.forEach((member, memberIndex) => {
+      const ability = member.abilityId ? abilitiesById[member.abilityId] : undefined;
       member.moveIds.forEach((moveId) => {
         const move = movesById[moveId];
         if (!move || move.power === null) return;
 
-        const multiplier = getEffectiveness(move.type, [defendingType], typeChart);
+        const multiplier = getEffectiveness(move.type, [defendingType], typeChart, undefined, ability);
         if (multiplier > bestMultiplier) {
           bestMultiplier = multiplier;
           achievedBy = [{ memberIndex, moveId }];

@@ -150,8 +150,9 @@ export default function AnalysisScreen() {
 
       <Text style={styles.caveat}>
         Defensive matrix applies the member's chosen ability's modeled type-immunity/resistance/weakness effects (16
-        abilities so far), but no held-item modifiers yet. Offensive coverage is evaluated per single defending type, not every
-        dual-type combination.
+        abilities so far), but no held-item modifiers yet. Offensive coverage also applies each attacker's own
+        ability where modeled (e.g. Scrappy's Ghost-immunity bypass) and is evaluated per single defending type, not
+        every dual-type combination.
       </Text>
     </ScrollView>
   );

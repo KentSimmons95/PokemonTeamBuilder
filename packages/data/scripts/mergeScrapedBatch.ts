@@ -262,6 +262,16 @@ export function unverifiedBaseStatsSource(`,
       effects: `[{ kind: "resist-super-effective", multiplier: 0.75 }]`,
       provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
     },
+    scrappy: {
+      effects: `[{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_ATTACKER",
+    },
+    "sand-force": {
+      effects:
+        `[{ kind: "weather-move-power-boost", weather: "sand", ` +
+        `moveTypes: ["ground", "rock", "steel"], multiplier: 1.3 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_ATTACKER",
+    },
   };
   const abilityLines = [...abilitiesById.entries()]
     .map(([id, name]) => {
@@ -275,15 +285,17 @@ export function unverifiedBaseStatsSource(`,
     `import type { Ability } from "@pokemon-champions/schemas";\n` +
     `import {\n` +
     `  ABILITY_EFFECT_SOURCE,\n` +
+    `  ABILITY_EFFECT_SOURCE_ATTACKER,\n` +
     `  ABILITY_EFFECT_SOURCE_EXTENDED,\n` +
     `  scrapedChampionsDexSource,\n` +
     `} from "./provenanceSources.js";\n\n` +
     `// Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from\n` +
     `// Serebii's Champions dex alongside the species that carry them. effects is\n` +
-    `// [] (not modeled) for everything except the 16 abilities with a type-\n` +
-    `// chart-relevant defensive mechanic - see ARCHITECTURE.md's ability-effects\n` +
-    `// milestone; KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts\n` +
-    `// re-applies all 16 across re-scrapes.\n` +
+    `// [] (not modeled) for everything except the 18 abilities with a modeled\n` +
+    `// mechanic (16 type-chart-relevant defensive ones, plus Scrappy/Sand\n` +
+    `// Force's attacker-side ones) - see ARCHITECTURE.md's ability-effects\n` +
+    `// milestones; KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts\n` +
+    `// re-applies all 18 across re-scrapes.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const ABILITY_FIXTURE: Ability[] = [\n${abilityLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "abilities.ts"), abilitiesContent, "utf-8");

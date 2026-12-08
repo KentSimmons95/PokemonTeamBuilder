@@ -185,186 +185,200 @@ export default function DamageCalculatorScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.sectionTitle}>Attacker</Text>
-      <Dropdown
-        label="Pokémon"
-        options={membersWithMoves}
-        selectedId={attackerIndex !== null ? String(attackerIndex) : null}
-        getId={(entry) => String(entry.index)}
-        getLabel={(entry) => entry.form!.name}
-        getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-        getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-        searchable={false}
-        onSelect={(id) => {
-          const index = id !== null ? Number(id) : null;
-          setAttackerIndex(index);
-          const entry = membersWithMoves.find((e) => e.index === index);
-          setAttackerMoveId(entry?.member.moveIds[0] ?? null);
-        }}
-      />
-      {attackerEntry && (
-        <Dropdown
-          label="Move"
-          options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
-          selectedId={attackerMoveId}
-          getId={(m) => m.id}
-          getLabel={(m) => m.name}
-          getAccentColor={(m) => TYPE_COLORS[m.type]}
-          renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-          searchable={false}
-          onSelect={setAttackerMoveId}
-        />
-      )}
-
-      <Text style={styles.sectionTitle}>Defender</Text>
-      <ChipRow
-        label="Source"
-        options={[
-          { id: "team", label: "Another team member" },
-          { id: "manual", label: "Manual build" },
-        ]}
-        selectedId={defenderMode}
-        getId={(o) => o.id}
-        getLabel={(o) => o.label}
-        onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
-      />
-
-      {defenderMode === "team" ? (
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Attacker</Text>
         <Dropdown
           label="Pokémon"
-          options={defendableMembers}
-          selectedId={defenderIndex !== null ? String(defenderIndex) : null}
+          options={membersWithMoves}
+          selectedId={attackerIndex !== null ? String(attackerIndex) : null}
           getId={(entry) => String(entry.index)}
           getLabel={(entry) => entry.form!.name}
           getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
           getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
           searchable={false}
-          onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
+          onSelect={(id) => {
+            const index = id !== null ? Number(id) : null;
+            setAttackerIndex(index);
+            const entry = membersWithMoves.find((e) => e.index === index);
+            setAttackerMoveId(entry?.member.moveIds[0] ?? null);
+          }}
         />
-      ) : (
-        <>
-          {defenderArtwork && <Image source={defenderArtwork} style={styles.artwork} resizeMode="contain" />}
+        {attackerEntry && (
+          <Dropdown
+            label="Move"
+            options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
+            selectedId={attackerMoveId}
+            getId={(m) => m.id}
+            getLabel={(m) => m.name}
+            getAccentColor={(m) => TYPE_COLORS[m.type]}
+            renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+            searchable={false}
+            onSelect={setAttackerMoveId}
+          />
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Defender</Text>
+        <ChipRow
+          label="Source"
+          options={[
+            { id: "team", label: "Another team member" },
+            { id: "manual", label: "Manual build" },
+          ]}
+          selectedId={defenderMode}
+          getId={(o) => o.id}
+          getLabel={(o) => o.label}
+          onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
+        />
+
+        {defenderMode === "team" ? (
           <Dropdown
             label="Pokémon"
-            options={POKEMON}
-            selectedId={manualPokemonId}
-            getId={(s) => s.id}
-            getLabel={(s) => s.name}
-            getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
-            getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
-            allowNone
-            noneLabel="Pick a Pokémon"
-            onSelect={selectManualPokemon}
+            options={defendableMembers}
+            selectedId={defenderIndex !== null ? String(defenderIndex) : null}
+            getId={(entry) => String(entry.index)}
+            getLabel={(entry) => entry.form!.name}
+            getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
+            getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
+            searchable={false}
+            onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
           />
-          {manualForm && (
-            <>
-              <TypeBadgeRow types={manualForm.types} style={styles.typeBadgeRow} />
-              {manualFormsForPokemon.length > 1 && (
-                <Dropdown
-                  label="Form"
-                  options={manualFormsForPokemon}
-                  selectedId={manualFormId}
-                  getId={(f) => f.id}
-                  getLabel={(f) => f.name}
-                  getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
-                  getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
-                  searchable={false}
-                  onSelect={(formId) => {
-                    setManualFormId(formId);
-                    const newForm = formId ? FORMS_BY_ID[formId] : undefined;
-                    setManualAbilityId(
-                      manualAbilityId && newForm?.abilityIds.includes(manualAbilityId)
-                        ? manualAbilityId
-                        : (newForm?.abilityIds[0] ?? null),
-                    );
-                  }}
+        ) : (
+          <>
+            {defenderArtwork && <Image source={defenderArtwork} style={styles.artwork} resizeMode="contain" />}
+            <Dropdown
+              label="Pokémon"
+              options={POKEMON}
+              selectedId={manualPokemonId}
+              getId={(s) => s.id}
+              getLabel={(s) => s.name}
+              getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+              getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+              allowNone
+              noneLabel="Pick a Pokémon"
+              onSelect={selectManualPokemon}
+            />
+            {manualForm && (
+              <>
+                <TypeBadgeRow types={manualForm.types} style={styles.typeBadgeRow} />
+                {manualFormsForPokemon.length > 1 && (
+                  <Dropdown
+                    label="Form"
+                    options={manualFormsForPokemon}
+                    selectedId={manualFormId}
+                    getId={(f) => f.id}
+                    getLabel={(f) => f.name}
+                    getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
+                    getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
+                    searchable={false}
+                    onSelect={(formId) => {
+                      setManualFormId(formId);
+                      const newForm = formId ? FORMS_BY_ID[formId] : undefined;
+                      setManualAbilityId(
+                        manualAbilityId && newForm?.abilityIds.includes(manualAbilityId)
+                          ? manualAbilityId
+                          : (newForm?.abilityIds[0] ?? null),
+                      );
+                    }}
+                  />
+                )}
+                <ChipRow
+                  label="Ability"
+                  options={manualForm.abilityIds.map((id) => ABILITIES_BY_ID[id])}
+                  selectedId={manualAbilityId}
+                  getId={(a) => a.id}
+                  getLabel={(a) => a.name}
+                  onSelect={(id) => setManualAbilityId(id)}
                 />
-              )}
-              <ChipRow
-                label="Ability"
-                options={manualForm.abilityIds.map((id) => ABILITIES_BY_ID[id])}
-                selectedId={manualAbilityId}
-                getId={(a) => a.id}
-                getLabel={(a) => a.name}
-                onSelect={(id) => setManualAbilityId(id)}
-              />
-              <NatureGrid
-                label="Stat Alignment"
-                alignments={STAT_ALIGNMENTS}
-                selectedId={manualAlignmentId}
-                onSelect={setManualAlignmentId}
-              />
-              <View style={styles.section}>
-                <View style={styles.statHeaderRow}>
-                  <Text style={styles.label}>Stat Points</Text>
-                  <Text style={[styles.statTotal, manualStatTotal > MAX_TOTAL_STAT_POINTS && styles.statTotalOver]}>
-                    {manualStatTotal} / {MAX_TOTAL_STAT_POINTS}
-                  </Text>
-                </View>
-                {STAT_FIELDS.map(({ key, label }) => (
-                  <View key={key} style={styles.statRow}>
-                    <Text style={styles.statLabel}>{label}</Text>
-                    <Pressable style={styles.statButton} onPress={() => adjustManualStat(key, -1)}>
-                      <Text style={styles.statButtonText}>−</Text>
-                    </Pressable>
-                    <Text style={styles.statValue}>{manualStatAllocation[key]}</Text>
-                    <Pressable style={styles.statButton} onPress={() => adjustManualStat(key, 1)}>
-                      <Text style={styles.statButtonText}>+</Text>
-                    </Pressable>
+                <NatureGrid
+                  label="Stat Alignment"
+                  alignments={STAT_ALIGNMENTS}
+                  selectedId={manualAlignmentId}
+                  onSelect={setManualAlignmentId}
+                />
+                <View style={styles.section}>
+                  <View style={styles.statHeaderRow}>
+                    <Text style={styles.label}>Stat Points</Text>
+                    <Text style={[styles.statTotal, manualStatTotal > MAX_TOTAL_STAT_POINTS && styles.statTotalOver]}>
+                      {manualStatTotal} / {MAX_TOTAL_STAT_POINTS}
+                    </Text>
                   </View>
-                ))}
-              </View>
-            </>
-          )}
-        </>
-      )}
+                  {STAT_FIELDS.map(({ key, label }) => (
+                    <View key={key} style={styles.statRow}>
+                      <Text style={styles.statLabel}>{label}</Text>
+                      <Pressable style={styles.statButton} onPress={() => adjustManualStat(key, -1)}>
+                        <Text style={styles.statButtonText}>−</Text>
+                      </Pressable>
+                      <Text style={styles.statValue}>{manualStatAllocation[key]}</Text>
+                      <Pressable style={styles.statButton} onPress={() => adjustManualStat(key, 1)}>
+                        <Text style={styles.statButtonText}>+</Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
+          </>
+        )}
+      </View>
 
-      <Text style={styles.sectionTitle}>Field conditions</Text>
-      <ChipRow
-        label="Weather"
-        options={WEATHER_OPTIONS}
-        selectedId={weather}
-        getId={(o) => o.id}
-        getLabel={(o) => o.label}
-        onSelect={(id) => setWeather((id as Weather) ?? "none")}
-      />
-      <ChipRow
-        label="Terrain"
-        options={TERRAIN_OPTIONS}
-        selectedId={terrain}
-        getId={(o) => o.id}
-        getLabel={(o) => o.label}
-        onSelect={(id) => setTerrain((id as Terrain) ?? "none")}
-      />
-      <Pressable style={[styles.toggle, isCriticalHit && styles.toggleActive]} onPress={() => setIsCriticalHit((v) => !v)}>
-        <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
-      </Pressable>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Field conditions</Text>
+        <ChipRow
+          label="Weather"
+          options={WEATHER_OPTIONS}
+          selectedId={weather}
+          getId={(o) => o.id}
+          getLabel={(o) => o.label}
+          onSelect={(id) => setWeather((id as Weather) ?? "none")}
+        />
+        <ChipRow
+          label="Terrain"
+          options={TERRAIN_OPTIONS}
+          selectedId={terrain}
+          getId={(o) => o.id}
+          getLabel={(o) => o.label}
+          onSelect={(id) => setTerrain((id as Terrain) ?? "none")}
+        />
+        <Pressable
+          style={[styles.toggle, isCriticalHit && styles.toggleActive]}
+          onPress={() => setIsCriticalHit((v) => !v)}
+        >
+          <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
+        </Pressable>
+      </View>
 
-      <Text style={styles.sectionTitle}>Result</Text>
-      {!move && <Text style={styles.note}>Pick an attacker with at least one move.</Text>}
-      {move && !defenderCombatant && <Text style={styles.note}>Pick a defender to see the damage range.</Text>}
-      {move && defenderCombatant && !result && (
-        <Text style={styles.note}>{move.name} is a status move - it doesn't deal direct damage.</Text>
-      )}
-      {result && (
-        <View style={styles.resultBox}>
-          <Text style={styles.resultRange}>
-            {result.minDamage} – {result.maxDamage} damage
-          </Text>
-          <Text style={styles.resultPercent}>
-            {result.minPercent}% – {result.maxPercent}% of defender's HP
-          </Text>
-          <Text style={[styles.resultEffectiveness, { color: effectivenessColor(result.typeEffectivenessMultiplier) }]}>
-            {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
-          </Text>
-        </View>
-      )}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Result</Text>
+        {!move && <Text style={styles.note}>Pick an attacker with at least one move.</Text>}
+        {move && !defenderCombatant && <Text style={styles.note}>Pick a defender to see the damage range.</Text>}
+        {move && defenderCombatant && !result && (
+          <Text style={styles.note}>{move.name} is a status move - it doesn't deal direct damage.</Text>
+        )}
+        {result && (
+          <View style={styles.resultBox}>
+            <Text style={styles.resultRange}>
+              {result.minDamage} – {result.maxDamage} damage
+            </Text>
+            <Text style={styles.resultPercent}>
+              {result.minPercent}% – {result.maxPercent}% of defender's HP
+            </Text>
+            <Text
+              style={[styles.resultEffectiveness, { color: effectivenessColor(result.typeEffectivenessMultiplier) }]}
+            >
+              {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
+            </Text>
+          </View>
+        )}
+      </View>
 
       <Text style={styles.caveat}>
-        Manual-only calculator: no held-item modifiers, no stat-stage changes, no Adaptability/Scrappy-style
-        attacker-ability overrides, and the field-condition modifiers above are combined and rounded once rather
-        than per-stage like the exact in-game algorithm - expect results within ~1 HP of a cartridge-accurate
-        calculator, not bit-for-bit identical.
+        Manual-only calculator: no held-item modifiers, no stat-stage changes, no Adaptability-style power
+        overrides (Scrappy's Ghost-immunity bypass and Sand Force's Sandstorm power boost are modeled), and the
+        field-condition modifiers above are combined and rounded once rather than per-stage like the exact
+        in-game algorithm - expect results within ~1 HP of a cartridge-accurate calculator, not bit-for-bit
+        identical.
       </Text>
     </ScrollView>
   );
@@ -374,7 +388,15 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
-  sectionTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginTop: 16, marginBottom: 8 },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    marginBottom: 16,
+  },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
   section: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
   note: { fontSize: 13, color: colors.textMuted },
@@ -406,7 +428,7 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: colors.primary },
   toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
   toggleTextActive: { color: colors.onPrimary },
-  resultBox: { padding: 16, borderRadius: radius.md, backgroundColor: colors.surface, gap: 4 },
+  resultBox: { padding: 16, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, gap: 4, marginTop: 4 },
   resultRange: { fontSize: 18, fontWeight: "700", color: colors.textPrimary },
   resultPercent: { fontSize: 14, color: colors.textSecondary },
   resultEffectiveness: { fontSize: 13, fontWeight: "600", marginTop: 4 },

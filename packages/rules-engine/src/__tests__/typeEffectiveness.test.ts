@@ -44,6 +44,13 @@ const FILTER: Ability = {
   provenance: PROVENANCE,
 };
 
+const SCRAPPY: Ability = {
+  id: "scrappy",
+  name: "Scrappy",
+  effects: [{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }],
+  provenance: PROVENANCE,
+};
+
 describe("getEffectiveness", () => {
   it("returns the single-type multiplier unchanged", () => {
     expect(getEffectiveness("water", ["fire"], TYPE_CHART)).toBe(2);
@@ -90,5 +97,37 @@ describe("getEffectiveness", () => {
     expect(getEffectiveness("water", ["fire", "steel"], TYPE_CHART, FILTER)).toBe(1.5);
     // A neutral (1x) matchup is untouched.
     expect(getEffectiveness("normal", ["normal"], TYPE_CHART, FILTER)).toBe(1);
+  });
+
+  it("lets an attacker-side ignore-type-immunity effect bypass the chart's own immunity", () => {
+    // Normal vs pure Ghost is 0x in the raw chart; Scrappy treats it as neutral.
+    expect(getEffectiveness("normal", ["ghost"], TYPE_CHART, undefined, SCRAPPY)).toBe(1);
+    expect(getEffectiveness("fighting", ["ghost"], TYPE_CHART, undefined, SCRAPPY)).toBe(1);
+    // Without Scrappy, the immunity is untouched.
+    expect(getEffectiveness("normal", ["ghost"], TYPE_CHART)).toBe(0);
+    // Scrappy only covers Normal/Fighting - an unrelated attacking type's
+    // own immunity (Electric vs Ground) is untouched.
+    expect(getEffectiveness("electric", ["ground"], TYPE_CHART, undefined, SCRAPPY)).toBe(0);
+  });
+
+  it("still multiplies in a dual-type defender's other (non-immune) type after Scrappy bypasses the immune one", () => {
+    // Normal vs Ghost/Flying: chart is 0x (Ghost) * 1x (Flying) = 0 normally;
+    // Scrappy makes the Ghost slot neutral, so only Flying's 1x remains.
+    expect(getEffectiveness("normal", ["ghost", "flying"], TYPE_CHART, undefined, SCRAPPY)).toBe(1);
+  });
+
+  it("does not let ignore-type-immunity bypass an ability-granted defender immunity", () => {
+    // A synthetic defender ability granting Normal-type immunity (no real
+    // ability does this - standing in for "any ability-granted immunity").
+    // Scrappy only bypasses the chart's own built-in Ghost immunity, not an
+    // ability-granted one (that's a different mechanic, e.g. Mold Breaker's
+    // job, not modeled here).
+    const syntheticNormalImmunity: Ability = {
+      id: "test-normal-immunity",
+      name: "Test Normal Immunity",
+      effects: [{ kind: "type-immunity", type: "normal" }],
+      provenance: PROVENANCE,
+    };
+    expect(getEffectiveness("normal", ["ghost"], TYPE_CHART, syntheticNormalImmunity, SCRAPPY)).toBe(0);
   });
 });

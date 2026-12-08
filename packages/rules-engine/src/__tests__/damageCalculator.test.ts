@@ -53,6 +53,46 @@ const WATER_ABSORB: Ability = {
   provenance: PROVENANCE,
 };
 
+const SAND_FORCE: Ability = {
+  id: "sand-force",
+  name: "Sand Force",
+  effects: [{ kind: "weather-move-power-boost", weather: "sand", moveTypes: ["ground", "rock", "steel"], multiplier: 1.3 }],
+  provenance: PROVENANCE,
+};
+
+const SCRAPPY: Ability = {
+  id: "scrappy",
+  name: "Scrappy",
+  effects: [{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }],
+  provenance: PROVENANCE,
+};
+
+const ROCK_MOVE: Move = {
+  id: "test-rock-slide",
+  name: "Test Rock Slide",
+  type: "rock",
+  category: "physical",
+  power: 100,
+  accuracy: 90,
+  pp: 16,
+  effectText: "No additional effect beyond dealing damage.",
+  provenance: PROVENANCE,
+};
+
+const NORMAL_MOVE: Move = {
+  id: "test-tackle",
+  name: "Test Tackle",
+  type: "normal",
+  category: "physical",
+  power: 100,
+  accuracy: 100,
+  pp: 20,
+  effectText: "No additional effect beyond dealing damage.",
+  provenance: PROVENANCE,
+};
+
+const GHOST_DEFENDER: DamageCombatant = { types: ["ghost"], stats: STATS };
+
 const WATER_MOVE: Move = {
   id: "test-water-gun",
   name: "Test Water Gun",
@@ -125,6 +165,32 @@ describe("calculateDamage", () => {
     const immuneDefender: DamageCombatant = { types: ["normal"], ability: WATER_ABSORB, stats: STATS };
     const result = calculateDamage(WATER_MOVE, NORMAL_ATTACKER, immuneDefender, TYPE_CHART);
     expect(result).toEqual({ minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 });
+  });
+
+  it("boosts a Rock/Ground/Steel move's power by 30% in Sandstorm for an attacker with Sand Force", () => {
+    const rockAttacker: DamageCombatant = { types: ["rock"], ability: SAND_FORCE, stats: STATS };
+    const withoutSandForce = calculateDamage(ROCK_MOVE, { types: ["rock"], stats: STATS }, NORMAL_DEFENDER, TYPE_CHART, {
+      weather: "sand",
+    });
+    const withSandForce = calculateDamage(ROCK_MOVE, rockAttacker, NORMAL_DEFENDER, TYPE_CHART, { weather: "sand" });
+    expect(withSandForce!.minDamage).toBeGreaterThan(withoutSandForce!.minDamage);
+    expect(withSandForce!.maxDamage).toBeGreaterThan(withoutSandForce!.maxDamage);
+  });
+
+  it("does not boost Sand Force's power outside Sandstorm or for a non-matching move type", () => {
+    const rockAttacker: DamageCombatant = { types: ["rock"], ability: SAND_FORCE, stats: STATS };
+    const noWeather = calculateDamage(ROCK_MOVE, rockAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const baseline = calculateDamage(ROCK_MOVE, { types: ["rock"], stats: STATS }, NORMAL_DEFENDER, TYPE_CHART);
+    expect(noWeather).toEqual(baseline);
+  });
+
+  it("lets a Scrappy attacker's Normal move hit a Ghost-type defender instead of being blocked", () => {
+    const scrappyAttacker: DamageCombatant = { types: ["normal"], ability: SCRAPPY, stats: STATS };
+    const blocked = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, GHOST_DEFENDER, TYPE_CHART);
+    const bypassed = calculateDamage(NORMAL_MOVE, scrappyAttacker, GHOST_DEFENDER, TYPE_CHART);
+    expect(blocked).toEqual({ minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 });
+    expect(bypassed!.typeEffectivenessMultiplier).toBe(1);
+    expect(bypassed!.minDamage).toBeGreaterThan(0);
   });
 
   it("never returns damage below 1", () => {
