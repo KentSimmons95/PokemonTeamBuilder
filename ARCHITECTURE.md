@@ -1305,7 +1305,57 @@ confirmed the Steel-resists-Water matchup computed correctly (28-33,
 0.5x resisted); toggled Critical Hit and confirmed the result updated
 (42-49, exactly 1.5x the non-crit range). No console errors.
 
-## 27. Immediate next step
+## 27. "Species" → "Pokemon" identifier rename (implemented)
+
+Earlier sessions used "Species" as the model name for a dex entry (the
+record grouping a Pokemon's base + Mega forms), reserving "Pokemon" for
+chat/UI wording only (see the user-memory note on this - chat terminology
+changed first, codebase identifiers deliberately left alone pending a
+later decision). This session extended that to the identifiers
+themselves, since "Species" read as confusing/incorrect model-naming
+once code and conversation diverged on the same concept:
+
+- `packages/schemas`: `species.ts` → `pokemon.ts`, `SpeciesSchema` →
+  `PokemonSchema`, `Species` → `Pokemon`; `PokemonForm.speciesId` →
+  `PokemonForm.pokemonId`.
+- `packages/data`: `fixtures/species.ts` → `fixtures/pokemon.ts`,
+  `SPECIES_FIXTURE` → `POKEMON_FIXTURE`; `pokemonForms.ts`'s 340
+  `speciesId` field occurrences → `pokemonId`; the two scrape/merge
+  scripts (`scrapeChampionsDex.ts`, `mergeScrapedBatch.ts`,
+  `mergeScrapedItems.ts`) updated to emit/consume the new names so a
+  future re-scrape doesn't regress the rename.
+- `packages/rules-engine`: `teamValidation.ts`'s internal grouping
+  (`membersBySpecies` → `membersByPokemon`, etc.) renamed to match the FK
+  field.
+- `apps/mobile`: `pokedex/[speciesId].tsx` → `pokedex/[pokemonId].tsx`
+  (and the matching `_layout.tsx` route registration);
+  `SPECIES_ICON_SPRITES`/`SPECIES_ARTWORK_SPRITES` → `POKEMON_ICON_SPRITES`/
+  `POKEMON_ARTWORK_SPRITES` (`sprites.ts` and its generator,
+  `downloadSprites.ts`); `lookups.ts`'s `SPECIES`/`SPECIES_BY_ID`/
+  `FORMS_BY_SPECIES_ID` → `POKEMON`/`POKEMON_BY_ID`/`FORMS_BY_POKEMON_ID`;
+  every screen consuming these (pokedex list/detail, team detail, member
+  editor, damage calculator) updated to match, including user-visible
+  "Species" labels/placeholders → "Pokémon".
+- `apps/server`: updated its one consumer (`SPECIES_FIXTURE` import and
+  the `loadedSpeciesCount` field it exposes) to match.
+
+Deliberately NOT renamed: "Species Clause" (the `species-clause` issue
+code, its message text, and `Regulation.speciesClauseScope`) - this is
+the actual competitive-Pokemon rule name (parallel to "Item Clause"),
+not an internal naming choice, so renaming it would be a domain error
+rather than a consistency fix. `teamValidation.ts` still reports a
+"Species Clause" violation; it just does so by grouping on the
+renamed `pokemonId` field now.
+
+Verified: `pnpm -r run build && typecheck && test` all green (74 tests,
+same as before - this was a pure rename, no behavior change) plus an
+`expo start --web` bundle check (bundle ~5.8MB, in the known-good range
+per §21/§22's baseline; zero `UnableToResolveError`; confirmed
+`PokedexDetailScreen` and the renamed `pokemonId`/`POKEMON_FIXTURE`
+symbols present in the served bundle) since this touched a dynamic route
+filename and several screens' imports, not just types.
+
+## 28. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being

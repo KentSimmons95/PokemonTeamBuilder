@@ -4,7 +4,7 @@
 // AFTER reviewing scripts/output/scraped-batch.json by hand.
 //
 // Reads the reviewed scrape output and regenerates
-// src/fixtures/{species,pokemonForms,abilities,moves,learnsets}.ts from
+// src/fixtures/{pokemon,pokemonForms,abilities,moves,learnsets}.ts from
 // it. This fully replaces those 5 files' content - every species in the
 // scraped batch supersedes any previous hand-curated entry for it, since
 // the scraped data is a verified superset (cross-checked against the
@@ -45,11 +45,11 @@ interface ScrapedMega {
   baseStats: ScrapedBaseStats;
 }
 
-interface ScrapedSpecies {
+interface ScrapedPokemon {
   slug: string;
   sourceUrl: string;
   name: string;
-  speciesId: string;
+  pokemonId: string;
   dexNumber: number;
   types: string[];
   abilities: Array<{ id: string; name: string }>;
@@ -68,11 +68,11 @@ function tsStringArray(values: string[]): string {
 
 async function main() {
   const raw = await readFile(INPUT_PATH, "utf-8");
-  const species: ScrapedSpecies[] = JSON.parse(raw);
+  const pokemonList: ScrapedPokemon[] = JSON.parse(raw);
 
   const movesById = new Map<string, ScrapedMove>();
   const abilitiesById = new Map<string, string>();
-  for (const s of species) {
+  for (const s of pokemonList) {
     for (const move of s.moves) {
       if (!movesById.has(move.id)) movesById.set(move.id, move);
     }
@@ -120,36 +120,36 @@ export function unverifiedBaseStatsSource(`,
     await writeFile(provenancePath, provenanceContent, "utf-8");
   }
 
-  // --- species.ts ---
-  const speciesLines = species
+  // --- pokemon.ts ---
+  const pokemonLines = pokemonList
     .map(
       (s) =>
         `  {\n` +
-        `    id: ${tsString(s.speciesId)},\n` +
+        `    id: ${tsString(s.pokemonId)},\n` +
         `    name: ${tsString(s.name)},\n` +
         `    dexNumber: ${s.dexNumber},\n` +
         `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
         `  },`,
     )
     .join("\n");
-  const speciesContent =
-    `import type { Species } from "@pokemon-champions/schemas";\n` +
+  const pokemonContent =
+    `import type { Pokemon } from "@pokemon-champions/schemas";\n` +
     `import { scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
     `// Scraped from Serebii's Champions dex - see scripts/scrapeChampionsDex.ts and\n` +
-    `// scripts/mergeScrapedBatch.ts. Regulation M-D legal species only (Serebii does\n` +
-    `// not serve pages for banned species - see ARCHITECTURE.md).\n` +
-    `export const SPECIES_FIXTURE: Species[] = [\n${speciesLines}\n];\n`;
-  await writeFile(join(FIXTURES_DIR, "species.ts"), speciesContent, "utf-8");
+    `// scripts/mergeScrapedBatch.ts. Regulation M-D legal Pokemon only (Serebii does\n` +
+    `// not serve pages for banned Pokemon - see ARCHITECTURE.md).\n` +
+    `export const POKEMON_FIXTURE: Pokemon[] = [\n${pokemonLines}\n];\n`;
+  await writeFile(join(FIXTURES_DIR, "pokemon.ts"), pokemonContent, "utf-8");
 
   // --- pokemonForms.ts ---
-  const formLines = species
+  const formLines = pokemonList
     .flatMap((s) => {
-      const baseFormId = `${s.speciesId}-base`;
+      const baseFormId = `${s.pokemonId}-base`;
       const abilityIds = [...new Set(s.abilities.map((a) => a.id))];
       const baseLine =
         `  {\n` +
         `    id: ${tsString(baseFormId)},\n` +
-        `    speciesId: ${tsString(s.speciesId)},\n` +
+        `    pokemonId: ${tsString(s.pokemonId)},\n` +
         `    name: ${tsString(s.name)},\n` +
         `    isMega: false,\n` +
         `    baseFormId: null,\n` +
@@ -162,8 +162,8 @@ export function unverifiedBaseStatsSource(`,
         const megaAbilityIds = [...new Set(mega.abilities.map((a) => a.id))];
         return (
           `  {\n` +
-          `    id: ${tsString(`${s.speciesId}${mega.formIdSuffix}`)},\n` +
-          `    speciesId: ${tsString(s.speciesId)},\n` +
+          `    id: ${tsString(`${s.pokemonId}${mega.formIdSuffix}`)},\n` +
+          `    pokemonId: ${tsString(s.pokemonId)},\n` +
           `    name: ${tsString(mega.name)},\n` +
           `    isMega: true,\n` +
           `    baseFormId: ${tsString(baseFormId)},\n` +
@@ -183,7 +183,7 @@ export function unverifiedBaseStatsSource(`,
     `// Scraped from Serebii's Champions dex. Base forms plus, for species that\n` +
     `// have one, their Mega form(s) - a species can have more than one (Raichu\n` +
     `// X/Y, Charizard X/Y, Garchomp/Garchomp Z, Absol/Absol Z, ...), each its own\n` +
-    `// entry with the same speciesId and baseFormId pointing at that species'\n` +
+    `// entry with the same pokemonId and baseFormId pointing at that species'\n` +
     `// "-base" form. See ARCHITECTURE.md for what was checked when this was added.\n` +
     `export const POKEMON_FORM_FIXTURE: PokemonForm[] = [\n${formLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "pokemonForms.ts"), formsContent, "utf-8");
@@ -317,18 +317,18 @@ export function unverifiedBaseStatsSource(`,
   // Mega form's own id) - Mega Evolution happens mid-battle from whatever
   // moves the Pokemon already knows, it doesn't grant or remove any, so
   // there is no separate "Mega movepool" to scrape.
-  const learnsetLines = species
+  const learnsetLines = pokemonList
     .flatMap((s) => {
       const baseLine =
         `  {\n` +
-        `    formId: ${tsString(`${s.speciesId}-base`)},\n` +
+        `    formId: ${tsString(`${s.pokemonId}-base`)},\n` +
         `    moveIds: ${tsStringArray(s.moves.map((m) => m.id))},\n` +
         `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
         `  },`;
       const megaLines = s.megas.map(
         (mega) =>
           `  {\n` +
-          `    formId: ${tsString(`${s.speciesId}${mega.formIdSuffix}`)},\n` +
+          `    formId: ${tsString(`${s.pokemonId}${mega.formIdSuffix}`)},\n` +
           `    moveIds: ${tsStringArray(s.moves.map((m) => m.id))},\n` +
           `    provenance: scrapedChampionsDexSource(${tsString(s.sourceUrl)}),\n` +
           `  },`,
@@ -347,7 +347,7 @@ export function unverifiedBaseStatsSource(`,
     `export const LEARNSET_FIXTURE: Learnset[] = [\n${learnsetLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "learnsets.ts"), learnsetsContent, "utf-8");
 
-  console.log(`Regenerated fixtures from ${species.length} species:`);
+  console.log(`Regenerated fixtures from ${pokemonList.length} Pokemon:`);
   console.log(`  ${movesById.size} unique moves`);
   console.log(`  ${abilitiesById.size} unique abilities`);
 }

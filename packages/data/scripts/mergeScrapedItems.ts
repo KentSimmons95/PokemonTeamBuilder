@@ -11,7 +11,7 @@
 //
 // Mega Stone -> PokemonForm linkage is resolved from the effect text itself
 // ("A held item that allows X to Mega Evolve[ into Mega Y]."), matched
-// against the EXISTING species.ts/pokemonForms.ts fixtures by exact display
+// against the EXISTING pokemon.ts/pokemonForms.ts fixtures by exact display
 // name - not re-derived or guessed. This is what newly resolves the 5
 // previously-ambiguous two-Mega-variant species (Absol, Charizard, Garchomp,
 // Lucario, Raichu - see ARCHITECTURE.md §18): their effect text explicitly
@@ -21,7 +21,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { POKEMON_FORM_FIXTURE } from "../src/fixtures/pokemonForms.js";
-import { SPECIES_FIXTURE } from "../src/fixtures/species.js";
+import { POKEMON_FIXTURE } from "../src/fixtures/pokemon.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const INPUT_PATH = join(__dirname, "output", "scraped-items.json");
@@ -73,7 +73,7 @@ const MEGA_EFFECT_REGEX = /allows ([A-Za-z][A-Za-z' .-]*?) to Mega Evolve(?: int
 // cosmetic/lore variant name for the same species (no separate dex entry,
 // mechanically identical to Floette) rather than a typo or a species this
 // project is missing. One explicit, documented exception, not a guess.
-const SPECIES_NAME_ALIASES: Record<string, string> = {
+const POKEMON_NAME_ALIASES: Record<string, string> = {
   "Eternal Flower Floette": "Floette",
 };
 
@@ -82,8 +82,8 @@ function resolveMegaFormId(item: ScrapedItem): string {
   if (!match) {
     throw new Error(`Mega Stone "${item.name}" effect text didn't match the expected pattern: "${item.effectText}"`);
   }
-  const [, rawSpeciesName, explicitMegaName] = match;
-  const speciesName = SPECIES_NAME_ALIASES[rawSpeciesName] ?? rawSpeciesName;
+  const [, rawPokemonName, explicitMegaName] = match;
+  const pokemonName = POKEMON_NAME_ALIASES[rawPokemonName] ?? rawPokemonName;
 
   if (explicitMegaName) {
     const form = POKEMON_FORM_FIXTURE.find((f) => f.name === explicitMegaName);
@@ -93,12 +93,12 @@ function resolveMegaFormId(item: ScrapedItem): string {
     return form.id;
   }
 
-  const species = SPECIES_FIXTURE.find((s) => s.name === speciesName);
-  if (!species) throw new Error(`"${item.name}" names species "${speciesName}", not found in SPECIES_FIXTURE`);
-  const megaForms = POKEMON_FORM_FIXTURE.filter((f) => f.speciesId === species.id && f.isMega);
+  const pokemon = POKEMON_FIXTURE.find((s) => s.name === pokemonName);
+  if (!pokemon) throw new Error(`"${item.name}" names Pokemon "${pokemonName}", not found in POKEMON_FIXTURE`);
+  const megaForms = POKEMON_FORM_FIXTURE.filter((f) => f.pokemonId === pokemon.id && f.isMega);
   if (megaForms.length !== 1) {
     throw new Error(
-      `"${item.name}" has no explicit variant name, but ${species.name} has ${megaForms.length} Mega forms ` +
+      `"${item.name}" has no explicit variant name, but ${pokemon.name} has ${megaForms.length} Mega forms ` +
         `(expected exactly 1 for implicit resolution to be unambiguous)`,
     );
   }

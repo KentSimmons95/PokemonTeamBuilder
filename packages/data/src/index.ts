@@ -1,5 +1,5 @@
 export * from "./fixtures/provenanceSources.js";
-export * from "./fixtures/species.js";
+export * from "./fixtures/pokemon.js";
 export * from "./fixtures/pokemonForms.js";
 export * from "./fixtures/abilities.js";
 export * from "./fixtures/items.js";

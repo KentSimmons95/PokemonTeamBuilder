@@ -4,12 +4,12 @@ import { scrapedChampionsDexSource } from "./provenanceSources.js";
 // Scraped from Serebii's Champions dex. Base forms plus, for species that
 // have one, their Mega form(s) - a species can have more than one (Raichu
 // X/Y, Charizard X/Y, Garchomp/Garchomp Z, Absol/Absol Z, ...), each its own
-// entry with the same speciesId and baseFormId pointing at that species'
+// entry with the same pokemonId and baseFormId pointing at that species'
 // "-base" form. See ARCHITECTURE.md for what was checked when this was added.
 export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   {
     id: "abomasnow-base",
-    speciesId: "abomasnow",
+    pokemonId: "abomasnow",
     name: "Abomasnow",
     isMega: false,
     baseFormId: null,
@@ -20,7 +20,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "abomasnow-mega",
-    speciesId: "abomasnow",
+    pokemonId: "abomasnow",
     name: "Mega Abomasnow",
     isMega: true,
     baseFormId: "abomasnow-base",
@@ -31,7 +31,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "absol-base",
-    speciesId: "absol",
+    pokemonId: "absol",
     name: "Absol",
     isMega: false,
     baseFormId: null,
@@ -42,7 +42,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "absol-mega",
-    speciesId: "absol",
+    pokemonId: "absol",
     name: "Mega Absol",
     isMega: true,
     baseFormId: "absol-base",
@@ -53,7 +53,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "absol-mega-z",
-    speciesId: "absol",
+    pokemonId: "absol",
     name: "Mega Absol Z",
     isMega: true,
     baseFormId: "absol-base",
@@ -64,7 +64,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aegislash-base",
-    speciesId: "aegislash",
+    pokemonId: "aegislash",
     name: "Aegislash",
     isMega: false,
     baseFormId: null,
@@ -75,7 +75,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aerodactyl-base",
-    speciesId: "aerodactyl",
+    pokemonId: "aerodactyl",
     name: "Aerodactyl",
     isMega: false,
     baseFormId: null,
@@ -86,7 +86,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aerodactyl-mega",
-    speciesId: "aerodactyl",
+    pokemonId: "aerodactyl",
     name: "Mega Aerodactyl",
     isMega: true,
     baseFormId: "aerodactyl-base",
@@ -97,7 +97,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aggron-base",
-    speciesId: "aggron",
+    pokemonId: "aggron",
     name: "Aggron",
     isMega: false,
     baseFormId: null,
@@ -108,7 +108,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aggron-mega",
-    speciesId: "aggron",
+    pokemonId: "aggron",
     name: "Mega Aggron",
     isMega: true,
     baseFormId: "aggron-base",
@@ -119,7 +119,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "alakazam-base",
-    speciesId: "alakazam",
+    pokemonId: "alakazam",
     name: "Alakazam",
     isMega: false,
     baseFormId: null,
@@ -130,7 +130,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "alakazam-mega",
-    speciesId: "alakazam",
+    pokemonId: "alakazam",
     name: "Mega Alakazam",
     isMega: true,
     baseFormId: "alakazam-base",
@@ -141,7 +141,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "alcremie-base",
-    speciesId: "alcremie",
+    pokemonId: "alcremie",
     name: "Alcremie",
     isMega: false,
     baseFormId: null,
@@ -152,7 +152,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "altaria-base",
-    speciesId: "altaria",
+    pokemonId: "altaria",
     name: "Altaria",
     isMega: false,
     baseFormId: null,
@@ -163,7 +163,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "altaria-mega",
-    speciesId: "altaria",
+    pokemonId: "altaria",
     name: "Mega Altaria",
     isMega: true,
     baseFormId: "altaria-base",
@@ -174,7 +174,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ampharos-base",
-    speciesId: "ampharos",
+    pokemonId: "ampharos",
     name: "Ampharos",
     isMega: false,
     baseFormId: null,
@@ -185,7 +185,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ampharos-mega",
-    speciesId: "ampharos",
+    pokemonId: "ampharos",
     name: "Mega Ampharos",
     isMega: true,
     baseFormId: "ampharos-base",
@@ -196,7 +196,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "annihilape-base",
-    speciesId: "annihilape",
+    pokemonId: "annihilape",
     name: "Annihilape",
     isMega: false,
     baseFormId: null,
@@ -207,7 +207,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "appletun-base",
-    speciesId: "appletun",
+    pokemonId: "appletun",
     name: "Appletun",
     isMega: false,
     baseFormId: null,
@@ -218,7 +218,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "araquanid-base",
-    speciesId: "araquanid",
+    pokemonId: "araquanid",
     name: "Araquanid",
     isMega: false,
     baseFormId: null,
@@ -229,7 +229,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "arbok-base",
-    speciesId: "arbok",
+    pokemonId: "arbok",
     name: "Arbok",
     isMega: false,
     baseFormId: null,
@@ -240,7 +240,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "arboliva-base",
-    speciesId: "arboliva",
+    pokemonId: "arboliva",
     name: "Arboliva",
     isMega: false,
     baseFormId: null,
@@ -251,7 +251,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "arcanine-base",
-    speciesId: "arcanine",
+    pokemonId: "arcanine",
     name: "Arcanine",
     isMega: false,
     baseFormId: null,
@@ -262,7 +262,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "archaludon-base",
-    speciesId: "archaludon",
+    pokemonId: "archaludon",
     name: "Archaludon",
     isMega: false,
     baseFormId: null,
@@ -273,7 +273,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ariados-base",
-    speciesId: "ariados",
+    pokemonId: "ariados",
     name: "Ariados",
     isMega: false,
     baseFormId: null,
@@ -284,7 +284,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "armarouge-base",
-    speciesId: "armarouge",
+    pokemonId: "armarouge",
     name: "Armarouge",
     isMega: false,
     baseFormId: null,
@@ -295,7 +295,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aromatisse-base",
-    speciesId: "aromatisse",
+    pokemonId: "aromatisse",
     name: "Aromatisse",
     isMega: false,
     baseFormId: null,
@@ -306,7 +306,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "audino-base",
-    speciesId: "audino",
+    pokemonId: "audino",
     name: "Audino",
     isMega: false,
     baseFormId: null,
@@ -317,7 +317,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "audino-mega",
-    speciesId: "audino",
+    pokemonId: "audino",
     name: "Mega Audino",
     isMega: true,
     baseFormId: "audino-base",
@@ -328,7 +328,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "aurorus-base",
-    speciesId: "aurorus",
+    pokemonId: "aurorus",
     name: "Aurorus",
     isMega: false,
     baseFormId: null,
@@ -339,7 +339,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "avalugg-base",
-    speciesId: "avalugg",
+    pokemonId: "avalugg",
     name: "Avalugg",
     isMega: false,
     baseFormId: null,
@@ -350,7 +350,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "azumarill-base",
-    speciesId: "azumarill",
+    pokemonId: "azumarill",
     name: "Azumarill",
     isMega: false,
     baseFormId: null,
@@ -361,7 +361,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "banette-base",
-    speciesId: "banette",
+    pokemonId: "banette",
     name: "Banette",
     isMega: false,
     baseFormId: null,
@@ -372,7 +372,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "banette-mega",
-    speciesId: "banette",
+    pokemonId: "banette",
     name: "Mega Banette",
     isMega: true,
     baseFormId: "banette-base",
@@ -383,7 +383,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "barbaracle-base",
-    speciesId: "barbaracle",
+    pokemonId: "barbaracle",
     name: "Barbaracle",
     isMega: false,
     baseFormId: null,
@@ -394,7 +394,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "barbaracle-mega",
-    speciesId: "barbaracle",
+    pokemonId: "barbaracle",
     name: "Mega Barbaracle",
     isMega: true,
     baseFormId: "barbaracle-base",
@@ -405,7 +405,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "basculegion-base",
-    speciesId: "basculegion",
+    pokemonId: "basculegion",
     name: "Basculegion",
     isMega: false,
     baseFormId: null,
@@ -416,7 +416,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "bastiodon-base",
-    speciesId: "bastiodon",
+    pokemonId: "bastiodon",
     name: "Bastiodon",
     isMega: false,
     baseFormId: null,
@@ -427,7 +427,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "baxcalibur-base",
-    speciesId: "baxcalibur",
+    pokemonId: "baxcalibur",
     name: "Baxcalibur",
     isMega: false,
     baseFormId: null,
@@ -438,7 +438,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "baxcalibur-mega",
-    speciesId: "baxcalibur",
+    pokemonId: "baxcalibur",
     name: "Mega Baxcalibur",
     isMega: true,
     baseFormId: "baxcalibur-base",
@@ -449,7 +449,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "beartic-base",
-    speciesId: "beartic",
+    pokemonId: "beartic",
     name: "Beartic",
     isMega: false,
     baseFormId: null,
@@ -460,7 +460,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "beedrill-base",
-    speciesId: "beedrill",
+    pokemonId: "beedrill",
     name: "Beedrill",
     isMega: false,
     baseFormId: null,
@@ -471,7 +471,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "beedrill-mega",
-    speciesId: "beedrill",
+    pokemonId: "beedrill",
     name: "Mega Beedrill",
     isMega: true,
     baseFormId: "beedrill-base",
@@ -482,7 +482,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "bellibolt-base",
-    speciesId: "bellibolt",
+    pokemonId: "bellibolt",
     name: "Bellibolt",
     isMega: false,
     baseFormId: null,
@@ -493,7 +493,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "blastoise-base",
-    speciesId: "blastoise",
+    pokemonId: "blastoise",
     name: "Blastoise",
     isMega: false,
     baseFormId: null,
@@ -504,7 +504,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "blastoise-mega",
-    speciesId: "blastoise",
+    pokemonId: "blastoise",
     name: "Mega Blastoise",
     isMega: true,
     baseFormId: "blastoise-base",
@@ -515,7 +515,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "blaziken-base",
-    speciesId: "blaziken",
+    pokemonId: "blaziken",
     name: "Blaziken",
     isMega: false,
     baseFormId: null,
@@ -526,7 +526,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "blaziken-mega",
-    speciesId: "blaziken",
+    pokemonId: "blaziken",
     name: "Mega Blaziken",
     isMega: true,
     baseFormId: "blaziken-base",
@@ -537,7 +537,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "camerupt-base",
-    speciesId: "camerupt",
+    pokemonId: "camerupt",
     name: "Camerupt",
     isMega: false,
     baseFormId: null,
@@ -548,7 +548,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "camerupt-mega",
-    speciesId: "camerupt",
+    pokemonId: "camerupt",
     name: "Mega Camerupt",
     isMega: true,
     baseFormId: "camerupt-base",
@@ -559,7 +559,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "castform-base",
-    speciesId: "castform",
+    pokemonId: "castform",
     name: "Castform",
     isMega: false,
     baseFormId: null,
@@ -570,7 +570,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ceruledge-base",
-    speciesId: "ceruledge",
+    pokemonId: "ceruledge",
     name: "Ceruledge",
     isMega: false,
     baseFormId: null,
@@ -581,7 +581,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chandelure-base",
-    speciesId: "chandelure",
+    pokemonId: "chandelure",
     name: "Chandelure",
     isMega: false,
     baseFormId: null,
@@ -592,7 +592,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chandelure-mega",
-    speciesId: "chandelure",
+    pokemonId: "chandelure",
     name: "Mega Chandelure",
     isMega: true,
     baseFormId: "chandelure-base",
@@ -603,7 +603,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "charizard-base",
-    speciesId: "charizard",
+    pokemonId: "charizard",
     name: "Charizard",
     isMega: false,
     baseFormId: null,
@@ -614,7 +614,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "charizard-mega-x",
-    speciesId: "charizard",
+    pokemonId: "charizard",
     name: "Mega Charizard X",
     isMega: true,
     baseFormId: "charizard-base",
@@ -625,7 +625,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "charizard-mega-y",
-    speciesId: "charizard",
+    pokemonId: "charizard",
     name: "Mega Charizard Y",
     isMega: true,
     baseFormId: "charizard-base",
@@ -636,7 +636,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chesnaught-base",
-    speciesId: "chesnaught",
+    pokemonId: "chesnaught",
     name: "Chesnaught",
     isMega: false,
     baseFormId: null,
@@ -647,7 +647,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chesnaught-mega",
-    speciesId: "chesnaught",
+    pokemonId: "chesnaught",
     name: "Mega Chesnaught",
     isMega: true,
     baseFormId: "chesnaught-base",
@@ -658,7 +658,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chimecho-base",
-    speciesId: "chimecho",
+    pokemonId: "chimecho",
     name: "Chimecho",
     isMega: false,
     baseFormId: null,
@@ -669,7 +669,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "chimecho-mega",
-    speciesId: "chimecho",
+    pokemonId: "chimecho",
     name: "Mega Chimecho",
     isMega: true,
     baseFormId: "chimecho-base",
@@ -680,7 +680,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "cinderace-base",
-    speciesId: "cinderace",
+    pokemonId: "cinderace",
     name: "Cinderace",
     isMega: false,
     baseFormId: null,
@@ -691,7 +691,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "clawitzer-base",
-    speciesId: "clawitzer",
+    pokemonId: "clawitzer",
     name: "Clawitzer",
     isMega: false,
     baseFormId: null,
@@ -702,7 +702,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "clefable-base",
-    speciesId: "clefable",
+    pokemonId: "clefable",
     name: "Clefable",
     isMega: false,
     baseFormId: null,
@@ -713,7 +713,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "clefable-mega",
-    speciesId: "clefable",
+    pokemonId: "clefable",
     name: "Mega Clefable",
     isMega: true,
     baseFormId: "clefable-base",
@@ -724,7 +724,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "cobalion-base",
-    speciesId: "cobalion",
+    pokemonId: "cobalion",
     name: "Cobalion",
     isMega: false,
     baseFormId: null,
@@ -735,7 +735,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "cofagrigus-base",
-    speciesId: "cofagrigus",
+    pokemonId: "cofagrigus",
     name: "Cofagrigus",
     isMega: false,
     baseFormId: null,
@@ -746,7 +746,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "conkeldurr-base",
-    speciesId: "conkeldurr",
+    pokemonId: "conkeldurr",
     name: "Conkeldurr",
     isMega: false,
     baseFormId: null,
@@ -757,7 +757,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "corviknight-base",
-    speciesId: "corviknight",
+    pokemonId: "corviknight",
     name: "Corviknight",
     isMega: false,
     baseFormId: null,
@@ -768,7 +768,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "crabominable-base",
-    speciesId: "crabominable",
+    pokemonId: "crabominable",
     name: "Crabominable",
     isMega: false,
     baseFormId: null,
@@ -779,7 +779,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "crabominable-mega",
-    speciesId: "crabominable",
+    pokemonId: "crabominable",
     name: "Mega Crabominable",
     isMega: true,
     baseFormId: "crabominable-base",
@@ -790,7 +790,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "cryogonal-base",
-    speciesId: "cryogonal",
+    pokemonId: "cryogonal",
     name: "Cryogonal",
     isMega: false,
     baseFormId: null,
@@ -801,7 +801,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "decidueye-base",
-    speciesId: "decidueye",
+    pokemonId: "decidueye",
     name: "Decidueye",
     isMega: false,
     baseFormId: null,
@@ -812,7 +812,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dedenne-base",
-    speciesId: "dedenne",
+    pokemonId: "dedenne",
     name: "Dedenne",
     isMega: false,
     baseFormId: null,
@@ -823,7 +823,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "delphox-base",
-    speciesId: "delphox",
+    pokemonId: "delphox",
     name: "Delphox",
     isMega: false,
     baseFormId: null,
@@ -834,7 +834,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "delphox-mega",
-    speciesId: "delphox",
+    pokemonId: "delphox",
     name: "Mega Delphox",
     isMega: true,
     baseFormId: "delphox-base",
@@ -845,7 +845,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "diggersby-base",
-    speciesId: "diggersby",
+    pokemonId: "diggersby",
     name: "Diggersby",
     isMega: false,
     baseFormId: null,
@@ -856,7 +856,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ditto-base",
-    speciesId: "ditto",
+    pokemonId: "ditto",
     name: "Ditto",
     isMega: false,
     baseFormId: null,
@@ -867,7 +867,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dondozo-base",
-    speciesId: "dondozo",
+    pokemonId: "dondozo",
     name: "Dondozo",
     isMega: false,
     baseFormId: null,
@@ -878,7 +878,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dragalge-base",
-    speciesId: "dragalge",
+    pokemonId: "dragalge",
     name: "Dragalge",
     isMega: false,
     baseFormId: null,
@@ -889,7 +889,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dragalge-mega",
-    speciesId: "dragalge",
+    pokemonId: "dragalge",
     name: "Mega Dragalge",
     isMega: true,
     baseFormId: "dragalge-base",
@@ -900,7 +900,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dragapult-base",
-    speciesId: "dragapult",
+    pokemonId: "dragapult",
     name: "Dragapult",
     isMega: false,
     baseFormId: null,
@@ -911,7 +911,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dragonite-base",
-    speciesId: "dragonite",
+    pokemonId: "dragonite",
     name: "Dragonite",
     isMega: false,
     baseFormId: null,
@@ -922,7 +922,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "dragonite-mega",
-    speciesId: "dragonite",
+    pokemonId: "dragonite",
     name: "Mega Dragonite",
     isMega: true,
     baseFormId: "dragonite-base",
@@ -933,7 +933,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "drampa-base",
-    speciesId: "drampa",
+    pokemonId: "drampa",
     name: "Drampa",
     isMega: false,
     baseFormId: null,
@@ -944,7 +944,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "drampa-mega",
-    speciesId: "drampa",
+    pokemonId: "drampa",
     name: "Mega Drampa",
     isMega: true,
     baseFormId: "drampa-base",
@@ -955,7 +955,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "eelektross-base",
-    speciesId: "eelektross",
+    pokemonId: "eelektross",
     name: "Eelektross",
     isMega: false,
     baseFormId: null,
@@ -966,7 +966,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "eelektross-mega",
-    speciesId: "eelektross",
+    pokemonId: "eelektross",
     name: "Mega Eelektross",
     isMega: true,
     baseFormId: "eelektross-base",
@@ -977,7 +977,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "emboar-base",
-    speciesId: "emboar",
+    pokemonId: "emboar",
     name: "Emboar",
     isMega: false,
     baseFormId: null,
@@ -988,7 +988,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "emboar-mega",
-    speciesId: "emboar",
+    pokemonId: "emboar",
     name: "Mega Emboar",
     isMega: true,
     baseFormId: "emboar-base",
@@ -999,7 +999,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "emolga-base",
-    speciesId: "emolga",
+    pokemonId: "emolga",
     name: "Emolga",
     isMega: false,
     baseFormId: null,
@@ -1010,7 +1010,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "empoleon-base",
-    speciesId: "empoleon",
+    pokemonId: "empoleon",
     name: "Empoleon",
     isMega: false,
     baseFormId: null,
@@ -1021,7 +1021,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "espathra-base",
-    speciesId: "espathra",
+    pokemonId: "espathra",
     name: "Espathra",
     isMega: false,
     baseFormId: null,
@@ -1032,7 +1032,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "espeon-base",
-    speciesId: "espeon",
+    pokemonId: "espeon",
     name: "Espeon",
     isMega: false,
     baseFormId: null,
@@ -1043,7 +1043,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "excadrill-base",
-    speciesId: "excadrill",
+    pokemonId: "excadrill",
     name: "Excadrill",
     isMega: false,
     baseFormId: null,
@@ -1054,7 +1054,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "excadrill-mega",
-    speciesId: "excadrill",
+    pokemonId: "excadrill",
     name: "Mega Excadrill",
     isMega: true,
     baseFormId: "excadrill-base",
@@ -1065,7 +1065,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "falinks-base",
-    speciesId: "falinks",
+    pokemonId: "falinks",
     name: "Falinks",
     isMega: false,
     baseFormId: null,
@@ -1076,7 +1076,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "falinks-mega",
-    speciesId: "falinks",
+    pokemonId: "falinks",
     name: "Mega Falinks",
     isMega: true,
     baseFormId: "falinks-base",
@@ -1087,7 +1087,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "farfetchd-base",
-    speciesId: "farfetchd",
+    pokemonId: "farfetchd",
     name: "Farfetch'd",
     isMega: false,
     baseFormId: null,
@@ -1098,7 +1098,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "farigiraf-base",
-    speciesId: "farigiraf",
+    pokemonId: "farigiraf",
     name: "Farigiraf",
     isMega: false,
     baseFormId: null,
@@ -1109,7 +1109,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "feraligatr-base",
-    speciesId: "feraligatr",
+    pokemonId: "feraligatr",
     name: "Feraligatr",
     isMega: false,
     baseFormId: null,
@@ -1120,7 +1120,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "feraligatr-mega",
-    speciesId: "feraligatr",
+    pokemonId: "feraligatr",
     name: "Mega Feraligatr",
     isMega: true,
     baseFormId: "feraligatr-base",
@@ -1131,7 +1131,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "flamigo-base",
-    speciesId: "flamigo",
+    pokemonId: "flamigo",
     name: "Flamigo",
     isMega: false,
     baseFormId: null,
@@ -1142,7 +1142,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "flapple-base",
-    speciesId: "flapple",
+    pokemonId: "flapple",
     name: "Flapple",
     isMega: false,
     baseFormId: null,
@@ -1153,7 +1153,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "flareon-base",
-    speciesId: "flareon",
+    pokemonId: "flareon",
     name: "Flareon",
     isMega: false,
     baseFormId: null,
@@ -1164,7 +1164,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "floette-base",
-    speciesId: "floette",
+    pokemonId: "floette",
     name: "Floette",
     isMega: false,
     baseFormId: null,
@@ -1175,7 +1175,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "floette-mega",
-    speciesId: "floette",
+    pokemonId: "floette",
     name: "Mega Floette",
     isMega: true,
     baseFormId: "floette-base",
@@ -1186,7 +1186,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "florges-base",
-    speciesId: "florges",
+    pokemonId: "florges",
     name: "Florges",
     isMega: false,
     baseFormId: null,
@@ -1197,7 +1197,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "flygon-base",
-    speciesId: "flygon",
+    pokemonId: "flygon",
     name: "Flygon",
     isMega: false,
     baseFormId: null,
@@ -1208,7 +1208,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "forretress-base",
-    speciesId: "forretress",
+    pokemonId: "forretress",
     name: "Forretress",
     isMega: false,
     baseFormId: null,
@@ -1219,7 +1219,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "froslass-base",
-    speciesId: "froslass",
+    pokemonId: "froslass",
     name: "Froslass",
     isMega: false,
     baseFormId: null,
@@ -1230,7 +1230,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "froslass-mega",
-    speciesId: "froslass",
+    pokemonId: "froslass",
     name: "Mega Froslass",
     isMega: true,
     baseFormId: "froslass-base",
@@ -1241,7 +1241,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "furfrou-base",
-    speciesId: "furfrou",
+    pokemonId: "furfrou",
     name: "Furfrou",
     isMega: false,
     baseFormId: null,
@@ -1252,7 +1252,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gallade-base",
-    speciesId: "gallade",
+    pokemonId: "gallade",
     name: "Gallade",
     isMega: false,
     baseFormId: null,
@@ -1263,7 +1263,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gallade-mega",
-    speciesId: "gallade",
+    pokemonId: "gallade",
     name: "Mega Gallade",
     isMega: true,
     baseFormId: "gallade-base",
@@ -1274,7 +1274,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "garbodor-base",
-    speciesId: "garbodor",
+    pokemonId: "garbodor",
     name: "Garbodor",
     isMega: false,
     baseFormId: null,
@@ -1285,7 +1285,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "garchomp-base",
-    speciesId: "garchomp",
+    pokemonId: "garchomp",
     name: "Garchomp",
     isMega: false,
     baseFormId: null,
@@ -1296,7 +1296,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "garchomp-mega",
-    speciesId: "garchomp",
+    pokemonId: "garchomp",
     name: "Mega Garchomp",
     isMega: true,
     baseFormId: "garchomp-base",
@@ -1307,7 +1307,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "garchomp-mega-z",
-    speciesId: "garchomp",
+    pokemonId: "garchomp",
     name: "Mega Garchomp Z",
     isMega: true,
     baseFormId: "garchomp-base",
@@ -1318,7 +1318,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gardevoir-base",
-    speciesId: "gardevoir",
+    pokemonId: "gardevoir",
     name: "Gardevoir",
     isMega: false,
     baseFormId: null,
@@ -1329,7 +1329,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gardevoir-mega",
-    speciesId: "gardevoir",
+    pokemonId: "gardevoir",
     name: "Mega Gardevoir",
     isMega: true,
     baseFormId: "gardevoir-base",
@@ -1340,7 +1340,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "garganacl-base",
-    speciesId: "garganacl",
+    pokemonId: "garganacl",
     name: "Garganacl",
     isMega: false,
     baseFormId: null,
@@ -1351,7 +1351,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gengar-base",
-    speciesId: "gengar",
+    pokemonId: "gengar",
     name: "Gengar",
     isMega: false,
     baseFormId: null,
@@ -1362,7 +1362,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gengar-mega",
-    speciesId: "gengar",
+    pokemonId: "gengar",
     name: "Mega Gengar",
     isMega: true,
     baseFormId: "gengar-base",
@@ -1373,7 +1373,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gholdengo-base",
-    speciesId: "gholdengo",
+    pokemonId: "gholdengo",
     name: "Gholdengo",
     isMega: false,
     baseFormId: null,
@@ -1384,7 +1384,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "glaceon-base",
-    speciesId: "glaceon",
+    pokemonId: "glaceon",
     name: "Glaceon",
     isMega: false,
     baseFormId: null,
@@ -1395,7 +1395,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "glalie-base",
-    speciesId: "glalie",
+    pokemonId: "glalie",
     name: "Glalie",
     isMega: false,
     baseFormId: null,
@@ -1406,7 +1406,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "glalie-mega",
-    speciesId: "glalie",
+    pokemonId: "glalie",
     name: "Mega Glalie",
     isMega: true,
     baseFormId: "glalie-base",
@@ -1417,7 +1417,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "glimmora-base",
-    speciesId: "glimmora",
+    pokemonId: "glimmora",
     name: "Glimmora",
     isMega: false,
     baseFormId: null,
@@ -1428,7 +1428,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "glimmora-mega",
-    speciesId: "glimmora",
+    pokemonId: "glimmora",
     name: "Mega Glimmora",
     isMega: true,
     baseFormId: "glimmora-base",
@@ -1439,7 +1439,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gliscor-base",
-    speciesId: "gliscor",
+    pokemonId: "gliscor",
     name: "Gliscor",
     isMega: false,
     baseFormId: null,
@@ -1450,7 +1450,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gogoat-base",
-    speciesId: "gogoat",
+    pokemonId: "gogoat",
     name: "Gogoat",
     isMega: false,
     baseFormId: null,
@@ -1461,7 +1461,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "golisopod-base",
-    speciesId: "golisopod",
+    pokemonId: "golisopod",
     name: "Golisopod",
     isMega: false,
     baseFormId: null,
@@ -1472,7 +1472,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "golisopod-mega",
-    speciesId: "golisopod",
+    pokemonId: "golisopod",
     name: "Mega Golisopod",
     isMega: true,
     baseFormId: "golisopod-base",
@@ -1483,7 +1483,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "golurk-base",
-    speciesId: "golurk",
+    pokemonId: "golurk",
     name: "Golurk",
     isMega: false,
     baseFormId: null,
@@ -1494,7 +1494,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "golurk-mega",
-    speciesId: "golurk",
+    pokemonId: "golurk",
     name: "Mega Golurk",
     isMega: true,
     baseFormId: "golurk-base",
@@ -1505,7 +1505,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "goodra-base",
-    speciesId: "goodra",
+    pokemonId: "goodra",
     name: "Goodra",
     isMega: false,
     baseFormId: null,
@@ -1516,7 +1516,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gourgeist-base",
-    speciesId: "gourgeist",
+    pokemonId: "gourgeist",
     name: "Gourgeist",
     isMega: false,
     baseFormId: null,
@@ -1527,7 +1527,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "grafaiai-base",
-    speciesId: "grafaiai",
+    pokemonId: "grafaiai",
     name: "Grafaiai",
     isMega: false,
     baseFormId: null,
@@ -1538,7 +1538,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "grapploct-base",
-    speciesId: "grapploct",
+    pokemonId: "grapploct",
     name: "Grapploct",
     isMega: false,
     baseFormId: null,
@@ -1549,7 +1549,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "greninja-base",
-    speciesId: "greninja",
+    pokemonId: "greninja",
     name: "Greninja",
     isMega: false,
     baseFormId: null,
@@ -1560,7 +1560,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "greninja-mega",
-    speciesId: "greninja",
+    pokemonId: "greninja",
     name: "Mega Greninja",
     isMega: true,
     baseFormId: "greninja-base",
@@ -1571,7 +1571,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "grimmsnarl-base",
-    speciesId: "grimmsnarl",
+    pokemonId: "grimmsnarl",
     name: "Grimmsnarl",
     isMega: false,
     baseFormId: null,
@@ -1582,7 +1582,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "grumpig-base",
-    speciesId: "grumpig",
+    pokemonId: "grumpig",
     name: "Grumpig",
     isMega: false,
     baseFormId: null,
@@ -1593,7 +1593,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gyarados-base",
-    speciesId: "gyarados",
+    pokemonId: "gyarados",
     name: "Gyarados",
     isMega: false,
     baseFormId: null,
@@ -1604,7 +1604,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "gyarados-mega",
-    speciesId: "gyarados",
+    pokemonId: "gyarados",
     name: "Mega Gyarados",
     isMega: true,
     baseFormId: "gyarados-base",
@@ -1615,7 +1615,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hatterene-base",
-    speciesId: "hatterene",
+    pokemonId: "hatterene",
     name: "Hatterene",
     isMega: false,
     baseFormId: null,
@@ -1626,7 +1626,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hawlucha-base",
-    speciesId: "hawlucha",
+    pokemonId: "hawlucha",
     name: "Hawlucha",
     isMega: false,
     baseFormId: null,
@@ -1637,7 +1637,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hawlucha-mega",
-    speciesId: "hawlucha",
+    pokemonId: "hawlucha",
     name: "Mega Hawlucha",
     isMega: true,
     baseFormId: "hawlucha-base",
@@ -1648,7 +1648,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "heatran-base",
-    speciesId: "heatran",
+    pokemonId: "heatran",
     name: "Heatran",
     isMega: false,
     baseFormId: null,
@@ -1659,7 +1659,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "heatran-mega",
-    speciesId: "heatran",
+    pokemonId: "heatran",
     name: "Mega Heatran",
     isMega: true,
     baseFormId: "heatran-base",
@@ -1670,7 +1670,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "heliolisk-base",
-    speciesId: "heliolisk",
+    pokemonId: "heliolisk",
     name: "Heliolisk",
     isMega: false,
     baseFormId: null,
@@ -1681,7 +1681,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "heracross-base",
-    speciesId: "heracross",
+    pokemonId: "heracross",
     name: "Heracross",
     isMega: false,
     baseFormId: null,
@@ -1692,7 +1692,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "heracross-mega",
-    speciesId: "heracross",
+    pokemonId: "heracross",
     name: "Mega Heracross",
     isMega: true,
     baseFormId: "heracross-base",
@@ -1703,7 +1703,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hippowdon-base",
-    speciesId: "hippowdon",
+    pokemonId: "hippowdon",
     name: "Hippowdon",
     isMega: false,
     baseFormId: null,
@@ -1714,7 +1714,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "houndoom-base",
-    speciesId: "houndoom",
+    pokemonId: "houndoom",
     name: "Houndoom",
     isMega: false,
     baseFormId: null,
@@ -1725,7 +1725,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "houndoom-mega",
-    speciesId: "houndoom",
+    pokemonId: "houndoom",
     name: "Mega Houndoom",
     isMega: true,
     baseFormId: "houndoom-base",
@@ -1736,7 +1736,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "houndstone-base",
-    speciesId: "houndstone",
+    pokemonId: "houndstone",
     name: "Houndstone",
     isMega: false,
     baseFormId: null,
@@ -1747,7 +1747,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hydrapple-base",
-    speciesId: "hydrapple",
+    pokemonId: "hydrapple",
     name: "Hydrapple",
     isMega: false,
     baseFormId: null,
@@ -1758,7 +1758,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "hydreigon-base",
-    speciesId: "hydreigon",
+    pokemonId: "hydreigon",
     name: "Hydreigon",
     isMega: false,
     baseFormId: null,
@@ -1769,7 +1769,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "incineroar-base",
-    speciesId: "incineroar",
+    pokemonId: "incineroar",
     name: "Incineroar",
     isMega: false,
     baseFormId: null,
@@ -1780,7 +1780,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "indeedee-base",
-    speciesId: "indeedee",
+    pokemonId: "indeedee",
     name: "Indeedee",
     isMega: false,
     baseFormId: null,
@@ -1791,7 +1791,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "infernape-base",
-    speciesId: "infernape",
+    pokemonId: "infernape",
     name: "Infernape",
     isMega: false,
     baseFormId: null,
@@ -1802,7 +1802,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "inteleon-base",
-    speciesId: "inteleon",
+    pokemonId: "inteleon",
     name: "Inteleon",
     isMega: false,
     baseFormId: null,
@@ -1813,7 +1813,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "jolteon-base",
-    speciesId: "jolteon",
+    pokemonId: "jolteon",
     name: "Jolteon",
     isMega: false,
     baseFormId: null,
@@ -1824,7 +1824,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kangaskhan-base",
-    speciesId: "kangaskhan",
+    pokemonId: "kangaskhan",
     name: "Kangaskhan",
     isMega: false,
     baseFormId: null,
@@ -1835,7 +1835,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kangaskhan-mega",
-    speciesId: "kangaskhan",
+    pokemonId: "kangaskhan",
     name: "Mega Kangaskhan",
     isMega: true,
     baseFormId: "kangaskhan-base",
@@ -1846,7 +1846,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kecleon-base",
-    speciesId: "kecleon",
+    pokemonId: "kecleon",
     name: "Kecleon",
     isMega: false,
     baseFormId: null,
@@ -1857,7 +1857,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kingambit-base",
-    speciesId: "kingambit",
+    pokemonId: "kingambit",
     name: "Kingambit",
     isMega: false,
     baseFormId: null,
@@ -1868,7 +1868,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kleavor-base",
-    speciesId: "kleavor",
+    pokemonId: "kleavor",
     name: "Kleavor",
     isMega: false,
     baseFormId: null,
@@ -1879,7 +1879,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "klefki-base",
-    speciesId: "klefki",
+    pokemonId: "klefki",
     name: "Klefki",
     isMega: false,
     baseFormId: null,
@@ -1890,7 +1890,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "kommo-o-base",
-    speciesId: "kommo-o",
+    pokemonId: "kommo-o",
     name: "Kommo-o",
     isMega: false,
     baseFormId: null,
@@ -1901,7 +1901,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "krookodile-base",
-    speciesId: "krookodile",
+    pokemonId: "krookodile",
     name: "Krookodile",
     isMega: false,
     baseFormId: null,
@@ -1912,7 +1912,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "latias-base",
-    speciesId: "latias",
+    pokemonId: "latias",
     name: "Latias",
     isMega: false,
     baseFormId: null,
@@ -1923,7 +1923,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "latias-mega",
-    speciesId: "latias",
+    pokemonId: "latias",
     name: "Mega Latias",
     isMega: true,
     baseFormId: "latias-base",
@@ -1934,7 +1934,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "latios-base",
-    speciesId: "latios",
+    pokemonId: "latios",
     name: "Latios",
     isMega: false,
     baseFormId: null,
@@ -1945,7 +1945,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "latios-mega",
-    speciesId: "latios",
+    pokemonId: "latios",
     name: "Mega Latios",
     isMega: true,
     baseFormId: "latios-base",
@@ -1956,7 +1956,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "leafeon-base",
-    speciesId: "leafeon",
+    pokemonId: "leafeon",
     name: "Leafeon",
     isMega: false,
     baseFormId: null,
@@ -1967,7 +1967,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "liepard-base",
-    speciesId: "liepard",
+    pokemonId: "liepard",
     name: "Liepard",
     isMega: false,
     baseFormId: null,
@@ -1978,7 +1978,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lopunny-base",
-    speciesId: "lopunny",
+    pokemonId: "lopunny",
     name: "Lopunny",
     isMega: false,
     baseFormId: null,
@@ -1989,7 +1989,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lopunny-mega",
-    speciesId: "lopunny",
+    pokemonId: "lopunny",
     name: "Mega Lopunny",
     isMega: true,
     baseFormId: "lopunny-base",
@@ -2000,7 +2000,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lucario-base",
-    speciesId: "lucario",
+    pokemonId: "lucario",
     name: "Lucario",
     isMega: false,
     baseFormId: null,
@@ -2011,7 +2011,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lucario-mega",
-    speciesId: "lucario",
+    pokemonId: "lucario",
     name: "Mega Lucario",
     isMega: true,
     baseFormId: "lucario-base",
@@ -2022,7 +2022,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lucario-mega-z",
-    speciesId: "lucario",
+    pokemonId: "lucario",
     name: "Mega Lucario Z",
     isMega: true,
     baseFormId: "lucario-base",
@@ -2033,7 +2033,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "luxray-base",
-    speciesId: "luxray",
+    pokemonId: "luxray",
     name: "Luxray",
     isMega: false,
     baseFormId: null,
@@ -2044,7 +2044,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "lycanroc-base",
-    speciesId: "lycanroc",
+    pokemonId: "lycanroc",
     name: "Lycanroc",
     isMega: false,
     baseFormId: null,
@@ -2055,7 +2055,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mabosstiff-base",
-    speciesId: "mabosstiff",
+    pokemonId: "mabosstiff",
     name: "Mabosstiff",
     isMega: false,
     baseFormId: null,
@@ -2066,7 +2066,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "machamp-base",
-    speciesId: "machamp",
+    pokemonId: "machamp",
     name: "Machamp",
     isMega: false,
     baseFormId: null,
@@ -2077,7 +2077,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "malamar-base",
-    speciesId: "malamar",
+    pokemonId: "malamar",
     name: "Malamar",
     isMega: false,
     baseFormId: null,
@@ -2088,7 +2088,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "malamar-mega",
-    speciesId: "malamar",
+    pokemonId: "malamar",
     name: "Mega Malamar",
     isMega: true,
     baseFormId: "malamar-base",
@@ -2099,7 +2099,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mamoswine-base",
-    speciesId: "mamoswine",
+    pokemonId: "mamoswine",
     name: "Mamoswine",
     isMega: false,
     baseFormId: null,
@@ -2110,7 +2110,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "manectric-base",
-    speciesId: "manectric",
+    pokemonId: "manectric",
     name: "Manectric",
     isMega: false,
     baseFormId: null,
@@ -2121,7 +2121,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "manectric-mega",
-    speciesId: "manectric",
+    pokemonId: "manectric",
     name: "Mega Manectric",
     isMega: true,
     baseFormId: "manectric-base",
@@ -2132,7 +2132,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "maushold-base",
-    speciesId: "maushold",
+    pokemonId: "maushold",
     name: "Maushold",
     isMega: false,
     baseFormId: null,
@@ -2143,7 +2143,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mawile-base",
-    speciesId: "mawile",
+    pokemonId: "mawile",
     name: "Mawile",
     isMega: false,
     baseFormId: null,
@@ -2154,7 +2154,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mawile-mega",
-    speciesId: "mawile",
+    pokemonId: "mawile",
     name: "Mega Mawile",
     isMega: true,
     baseFormId: "mawile-base",
@@ -2165,7 +2165,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "medicham-base",
-    speciesId: "medicham",
+    pokemonId: "medicham",
     name: "Medicham",
     isMega: false,
     baseFormId: null,
@@ -2176,7 +2176,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "medicham-mega",
-    speciesId: "medicham",
+    pokemonId: "medicham",
     name: "Mega Medicham",
     isMega: true,
     baseFormId: "medicham-base",
@@ -2187,7 +2187,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "meganium-base",
-    speciesId: "meganium",
+    pokemonId: "meganium",
     name: "Meganium",
     isMega: false,
     baseFormId: null,
@@ -2198,7 +2198,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "meganium-mega",
-    speciesId: "meganium",
+    pokemonId: "meganium",
     name: "Mega Meganium",
     isMega: true,
     baseFormId: "meganium-base",
@@ -2209,7 +2209,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "meowscarada-base",
-    speciesId: "meowscarada",
+    pokemonId: "meowscarada",
     name: "Meowscarada",
     isMega: false,
     baseFormId: null,
@@ -2220,7 +2220,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "meowstic-base",
-    speciesId: "meowstic",
+    pokemonId: "meowstic",
     name: "Meowstic",
     isMega: false,
     baseFormId: null,
@@ -2231,7 +2231,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "meowstic-mega",
-    speciesId: "meowstic",
+    pokemonId: "meowstic",
     name: "Mega Meowstic",
     isMega: true,
     baseFormId: "meowstic-base",
@@ -2242,7 +2242,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "metagross-base",
-    speciesId: "metagross",
+    pokemonId: "metagross",
     name: "Metagross",
     isMega: false,
     baseFormId: null,
@@ -2253,7 +2253,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "metagross-mega",
-    speciesId: "metagross",
+    pokemonId: "metagross",
     name: "Mega Metagross",
     isMega: true,
     baseFormId: "metagross-base",
@@ -2264,7 +2264,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "milotic-base",
-    speciesId: "milotic",
+    pokemonId: "milotic",
     name: "Milotic",
     isMega: false,
     baseFormId: null,
@@ -2275,7 +2275,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mimikyu-base",
-    speciesId: "mimikyu",
+    pokemonId: "mimikyu",
     name: "Mimikyu",
     isMega: false,
     baseFormId: null,
@@ -2286,7 +2286,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "morpeko-base",
-    speciesId: "morpeko",
+    pokemonId: "morpeko",
     name: "Morpeko",
     isMega: false,
     baseFormId: null,
@@ -2297,7 +2297,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mr-mime-base",
-    speciesId: "mr-mime",
+    pokemonId: "mr-mime",
     name: "Mr. Mime",
     isMega: false,
     baseFormId: null,
@@ -2308,7 +2308,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mr-rime-base",
-    speciesId: "mr-rime",
+    pokemonId: "mr-rime",
     name: "Mr. Rime",
     isMega: false,
     baseFormId: null,
@@ -2319,7 +2319,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "mudsdale-base",
-    speciesId: "mudsdale",
+    pokemonId: "mudsdale",
     name: "Mudsdale",
     isMega: false,
     baseFormId: null,
@@ -2330,7 +2330,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "musharna-base",
-    speciesId: "musharna",
+    pokemonId: "musharna",
     name: "Musharna",
     isMega: false,
     baseFormId: null,
@@ -2341,7 +2341,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "ninetales-base",
-    speciesId: "ninetales",
+    pokemonId: "ninetales",
     name: "Ninetales",
     isMega: false,
     baseFormId: null,
@@ -2352,7 +2352,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "noivern-base",
-    speciesId: "noivern",
+    pokemonId: "noivern",
     name: "Noivern",
     isMega: false,
     baseFormId: null,
@@ -2363,7 +2363,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "oranguru-base",
-    speciesId: "oranguru",
+    pokemonId: "oranguru",
     name: "Oranguru",
     isMega: false,
     baseFormId: null,
@@ -2374,7 +2374,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "orthworm-base",
-    speciesId: "orthworm",
+    pokemonId: "orthworm",
     name: "Orthworm",
     isMega: false,
     baseFormId: null,
@@ -2385,7 +2385,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "overqwil-base",
-    speciesId: "overqwil",
+    pokemonId: "overqwil",
     name: "Overqwil",
     isMega: false,
     baseFormId: null,
@@ -2396,7 +2396,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "palafin-base",
-    speciesId: "palafin",
+    pokemonId: "palafin",
     name: "Palafin",
     isMega: false,
     baseFormId: null,
@@ -2407,7 +2407,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pangoro-base",
-    speciesId: "pangoro",
+    pokemonId: "pangoro",
     name: "Pangoro",
     isMega: false,
     baseFormId: null,
@@ -2418,7 +2418,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "passimian-base",
-    speciesId: "passimian",
+    pokemonId: "passimian",
     name: "Passimian",
     isMega: false,
     baseFormId: null,
@@ -2429,7 +2429,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pawmot-base",
-    speciesId: "pawmot",
+    pokemonId: "pawmot",
     name: "Pawmot",
     isMega: false,
     baseFormId: null,
@@ -2440,7 +2440,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pelipper-base",
-    speciesId: "pelipper",
+    pokemonId: "pelipper",
     name: "Pelipper",
     isMega: false,
     baseFormId: null,
@@ -2451,7 +2451,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "perrserker-base",
-    speciesId: "perrserker",
+    pokemonId: "perrserker",
     name: "Perrserker",
     isMega: false,
     baseFormId: null,
@@ -2462,7 +2462,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "persian-base",
-    speciesId: "persian",
+    pokemonId: "persian",
     name: "Persian",
     isMega: false,
     baseFormId: null,
@@ -2473,7 +2473,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pidgeot-base",
-    speciesId: "pidgeot",
+    pokemonId: "pidgeot",
     name: "Pidgeot",
     isMega: false,
     baseFormId: null,
@@ -2484,7 +2484,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pidgeot-mega",
-    speciesId: "pidgeot",
+    pokemonId: "pidgeot",
     name: "Mega Pidgeot",
     isMega: true,
     baseFormId: "pidgeot-base",
@@ -2495,7 +2495,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pikachu-base",
-    speciesId: "pikachu",
+    pokemonId: "pikachu",
     name: "Pikachu",
     isMega: false,
     baseFormId: null,
@@ -2506,7 +2506,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pincurchin-base",
-    speciesId: "pincurchin",
+    pokemonId: "pincurchin",
     name: "Pincurchin",
     isMega: false,
     baseFormId: null,
@@ -2517,7 +2517,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pinsir-base",
-    speciesId: "pinsir",
+    pokemonId: "pinsir",
     name: "Pinsir",
     isMega: false,
     baseFormId: null,
@@ -2528,7 +2528,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pinsir-mega",
-    speciesId: "pinsir",
+    pokemonId: "pinsir",
     name: "Mega Pinsir",
     isMega: true,
     baseFormId: "pinsir-base",
@@ -2539,7 +2539,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "politoed-base",
-    speciesId: "politoed",
+    pokemonId: "politoed",
     name: "Politoed",
     isMega: false,
     baseFormId: null,
@@ -2550,7 +2550,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "polteageist-base",
-    speciesId: "polteageist",
+    pokemonId: "polteageist",
     name: "Polteageist",
     isMega: false,
     baseFormId: null,
@@ -2561,7 +2561,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "porygon-z-base",
-    speciesId: "porygon-z",
+    pokemonId: "porygon-z",
     name: "Porygon-Z",
     isMega: false,
     baseFormId: null,
@@ -2572,7 +2572,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "primarina-base",
-    speciesId: "primarina",
+    pokemonId: "primarina",
     name: "Primarina",
     isMega: false,
     baseFormId: null,
@@ -2583,7 +2583,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pyroar-base",
-    speciesId: "pyroar",
+    pokemonId: "pyroar",
     name: "Pyroar",
     isMega: false,
     baseFormId: null,
@@ -2594,7 +2594,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "pyroar-mega",
-    speciesId: "pyroar",
+    pokemonId: "pyroar",
     name: "Mega Pyroar",
     isMega: true,
     baseFormId: "pyroar-base",
@@ -2605,7 +2605,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "quaquaval-base",
-    speciesId: "quaquaval",
+    pokemonId: "quaquaval",
     name: "Quaquaval",
     isMega: false,
     baseFormId: null,
@@ -2616,7 +2616,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "qwilfish-base",
-    speciesId: "qwilfish",
+    pokemonId: "qwilfish",
     name: "Qwilfish",
     isMega: false,
     baseFormId: null,
@@ -2627,7 +2627,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "raichu-base",
-    speciesId: "raichu",
+    pokemonId: "raichu",
     name: "Raichu",
     isMega: false,
     baseFormId: null,
@@ -2638,7 +2638,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "raichu-mega-x",
-    speciesId: "raichu",
+    pokemonId: "raichu",
     name: "Mega Raichu X",
     isMega: true,
     baseFormId: "raichu-base",
@@ -2649,7 +2649,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "raichu-mega-y",
-    speciesId: "raichu",
+    pokemonId: "raichu",
     name: "Mega Raichu Y",
     isMega: true,
     baseFormId: "raichu-base",
@@ -2660,7 +2660,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "rampardos-base",
-    speciesId: "rampardos",
+    pokemonId: "rampardos",
     name: "Rampardos",
     isMega: false,
     baseFormId: null,
@@ -2671,7 +2671,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "regice-base",
-    speciesId: "regice",
+    pokemonId: "regice",
     name: "Regice",
     isMega: false,
     baseFormId: null,
@@ -2682,7 +2682,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "regidrago-base",
-    speciesId: "regidrago",
+    pokemonId: "regidrago",
     name: "Regidrago",
     isMega: false,
     baseFormId: null,
@@ -2693,7 +2693,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "regieleki-base",
-    speciesId: "regieleki",
+    pokemonId: "regieleki",
     name: "Regieleki",
     isMega: false,
     baseFormId: null,
@@ -2704,7 +2704,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "regigigas-base",
-    speciesId: "regigigas",
+    pokemonId: "regigigas",
     name: "Regigigas",
     isMega: false,
     baseFormId: null,
@@ -2715,7 +2715,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "regirock-base",
-    speciesId: "regirock",
+    pokemonId: "regirock",
     name: "Regirock",
     isMega: false,
     baseFormId: null,
@@ -2726,7 +2726,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "registeel-base",
-    speciesId: "registeel",
+    pokemonId: "registeel",
     name: "Registeel",
     isMega: false,
     baseFormId: null,
@@ -2737,7 +2737,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "reuniclus-base",
-    speciesId: "reuniclus",
+    pokemonId: "reuniclus",
     name: "Reuniclus",
     isMega: false,
     baseFormId: null,
@@ -2748,7 +2748,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "rhyperior-base",
-    speciesId: "rhyperior",
+    pokemonId: "rhyperior",
     name: "Rhyperior",
     isMega: false,
     baseFormId: null,
@@ -2759,7 +2759,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "rillaboom-base",
-    speciesId: "rillaboom",
+    pokemonId: "rillaboom",
     name: "Rillaboom",
     isMega: false,
     baseFormId: null,
@@ -2770,7 +2770,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "roserade-base",
-    speciesId: "roserade",
+    pokemonId: "roserade",
     name: "Roserade",
     isMega: false,
     baseFormId: null,
@@ -2781,7 +2781,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "rotom-base",
-    speciesId: "rotom",
+    pokemonId: "rotom",
     name: "Rotom",
     isMega: false,
     baseFormId: null,
@@ -2792,7 +2792,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "runerigus-base",
-    speciesId: "runerigus",
+    pokemonId: "runerigus",
     name: "Runerigus",
     isMega: false,
     baseFormId: null,
@@ -2803,7 +2803,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sableye-base",
-    speciesId: "sableye",
+    pokemonId: "sableye",
     name: "Sableye",
     isMega: false,
     baseFormId: null,
@@ -2814,7 +2814,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sableye-mega",
-    speciesId: "sableye",
+    pokemonId: "sableye",
     name: "Mega Sableye",
     isMega: true,
     baseFormId: "sableye-base",
@@ -2825,7 +2825,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "salamence-base",
-    speciesId: "salamence",
+    pokemonId: "salamence",
     name: "Salamence",
     isMega: false,
     baseFormId: null,
@@ -2836,7 +2836,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "salamence-mega",
-    speciesId: "salamence",
+    pokemonId: "salamence",
     name: "Mega Salamence",
     isMega: true,
     baseFormId: "salamence-base",
@@ -2847,7 +2847,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "salazzle-base",
-    speciesId: "salazzle",
+    pokemonId: "salazzle",
     name: "Salazzle",
     isMega: false,
     baseFormId: null,
@@ -2858,7 +2858,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "samurott-base",
-    speciesId: "samurott",
+    pokemonId: "samurott",
     name: "Samurott",
     isMega: false,
     baseFormId: null,
@@ -2869,7 +2869,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sandaconda-base",
-    speciesId: "sandaconda",
+    pokemonId: "sandaconda",
     name: "Sandaconda",
     isMega: false,
     baseFormId: null,
@@ -2880,7 +2880,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sceptile-base",
-    speciesId: "sceptile",
+    pokemonId: "sceptile",
     name: "Sceptile",
     isMega: false,
     baseFormId: null,
@@ -2891,7 +2891,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sceptile-mega",
-    speciesId: "sceptile",
+    pokemonId: "sceptile",
     name: "Mega Sceptile",
     isMega: true,
     baseFormId: "sceptile-base",
@@ -2902,7 +2902,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scizor-base",
-    speciesId: "scizor",
+    pokemonId: "scizor",
     name: "Scizor",
     isMega: false,
     baseFormId: null,
@@ -2913,7 +2913,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scizor-mega",
-    speciesId: "scizor",
+    pokemonId: "scizor",
     name: "Mega Scizor",
     isMega: true,
     baseFormId: "scizor-base",
@@ -2924,7 +2924,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scolipede-base",
-    speciesId: "scolipede",
+    pokemonId: "scolipede",
     name: "Scolipede",
     isMega: false,
     baseFormId: null,
@@ -2935,7 +2935,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scolipede-mega",
-    speciesId: "scolipede",
+    pokemonId: "scolipede",
     name: "Mega Scolipede",
     isMega: true,
     baseFormId: "scolipede-base",
@@ -2946,7 +2946,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scovillain-base",
-    speciesId: "scovillain",
+    pokemonId: "scovillain",
     name: "Scovillain",
     isMega: false,
     baseFormId: null,
@@ -2957,7 +2957,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scovillain-mega",
-    speciesId: "scovillain",
+    pokemonId: "scovillain",
     name: "Mega Scovillain",
     isMega: true,
     baseFormId: "scovillain-base",
@@ -2968,7 +2968,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scrafty-base",
-    speciesId: "scrafty",
+    pokemonId: "scrafty",
     name: "Scrafty",
     isMega: false,
     baseFormId: null,
@@ -2979,7 +2979,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "scrafty-mega",
-    speciesId: "scrafty",
+    pokemonId: "scrafty",
     name: "Mega Scrafty",
     isMega: true,
     baseFormId: "scrafty-base",
@@ -2990,7 +2990,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "serperior-base",
-    speciesId: "serperior",
+    pokemonId: "serperior",
     name: "Serperior",
     isMega: false,
     baseFormId: null,
@@ -3001,7 +3001,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "seviper-base",
-    speciesId: "seviper",
+    pokemonId: "seviper",
     name: "Seviper",
     isMega: false,
     baseFormId: null,
@@ -3012,7 +3012,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sharpedo-base",
-    speciesId: "sharpedo",
+    pokemonId: "sharpedo",
     name: "Sharpedo",
     isMega: false,
     baseFormId: null,
@@ -3023,7 +3023,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sharpedo-mega",
-    speciesId: "sharpedo",
+    pokemonId: "sharpedo",
     name: "Mega Sharpedo",
     isMega: true,
     baseFormId: "sharpedo-base",
@@ -3034,7 +3034,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "simipour-base",
-    speciesId: "simipour",
+    pokemonId: "simipour",
     name: "Simipour",
     isMega: false,
     baseFormId: null,
@@ -3045,7 +3045,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "simisage-base",
-    speciesId: "simisage",
+    pokemonId: "simisage",
     name: "Simisage",
     isMega: false,
     baseFormId: null,
@@ -3056,7 +3056,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "simisear-base",
-    speciesId: "simisear",
+    pokemonId: "simisear",
     name: "Simisear",
     isMega: false,
     baseFormId: null,
@@ -3067,7 +3067,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sinistcha-base",
-    speciesId: "sinistcha",
+    pokemonId: "sinistcha",
     name: "Sinistcha",
     isMega: false,
     baseFormId: null,
@@ -3078,7 +3078,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sirfetchd-base",
-    speciesId: "sirfetchd",
+    pokemonId: "sirfetchd",
     name: "Sirfetch'd",
     isMega: false,
     baseFormId: null,
@@ -3089,7 +3089,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "skarmory-base",
-    speciesId: "skarmory",
+    pokemonId: "skarmory",
     name: "Skarmory",
     isMega: false,
     baseFormId: null,
@@ -3100,7 +3100,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "skarmory-mega",
-    speciesId: "skarmory",
+    pokemonId: "skarmory",
     name: "Mega Skarmory",
     isMega: true,
     baseFormId: "skarmory-base",
@@ -3111,7 +3111,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "skeledirge-base",
-    speciesId: "skeledirge",
+    pokemonId: "skeledirge",
     name: "Skeledirge",
     isMega: false,
     baseFormId: null,
@@ -3122,7 +3122,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "slowbro-base",
-    speciesId: "slowbro",
+    pokemonId: "slowbro",
     name: "Slowbro",
     isMega: false,
     baseFormId: null,
@@ -3133,7 +3133,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "slowbro-mega",
-    speciesId: "slowbro",
+    pokemonId: "slowbro",
     name: "Mega Slowbro",
     isMega: true,
     baseFormId: "slowbro-base",
@@ -3144,7 +3144,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "slowking-base",
-    speciesId: "slowking",
+    pokemonId: "slowking",
     name: "Slowking",
     isMega: false,
     baseFormId: null,
@@ -3155,7 +3155,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "slurpuff-base",
-    speciesId: "slurpuff",
+    pokemonId: "slurpuff",
     name: "Slurpuff",
     isMega: false,
     baseFormId: null,
@@ -3166,7 +3166,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sneasler-base",
-    speciesId: "sneasler",
+    pokemonId: "sneasler",
     name: "Sneasler",
     isMega: false,
     baseFormId: null,
@@ -3177,7 +3177,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "snorlax-base",
-    speciesId: "snorlax",
+    pokemonId: "snorlax",
     name: "Snorlax",
     isMega: false,
     baseFormId: null,
@@ -3188,7 +3188,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "spiritomb-base",
-    speciesId: "spiritomb",
+    pokemonId: "spiritomb",
     name: "Spiritomb",
     isMega: false,
     baseFormId: null,
@@ -3199,7 +3199,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "squawkabilly-base",
-    speciesId: "squawkabilly",
+    pokemonId: "squawkabilly",
     name: "Squawkabilly",
     isMega: false,
     baseFormId: null,
@@ -3210,7 +3210,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "staraptor-base",
-    speciesId: "staraptor",
+    pokemonId: "staraptor",
     name: "Staraptor",
     isMega: false,
     baseFormId: null,
@@ -3221,7 +3221,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "staraptor-mega",
-    speciesId: "staraptor",
+    pokemonId: "staraptor",
     name: "Mega Staraptor",
     isMega: true,
     baseFormId: "staraptor-base",
@@ -3232,7 +3232,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "starmie-base",
-    speciesId: "starmie",
+    pokemonId: "starmie",
     name: "Starmie",
     isMega: false,
     baseFormId: null,
@@ -3243,7 +3243,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "starmie-mega",
-    speciesId: "starmie",
+    pokemonId: "starmie",
     name: "Mega Starmie",
     isMega: true,
     baseFormId: "starmie-base",
@@ -3254,7 +3254,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "steelix-base",
-    speciesId: "steelix",
+    pokemonId: "steelix",
     name: "Steelix",
     isMega: false,
     baseFormId: null,
@@ -3265,7 +3265,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "steelix-mega",
-    speciesId: "steelix",
+    pokemonId: "steelix",
     name: "Mega Steelix",
     isMega: true,
     baseFormId: "steelix-base",
@@ -3276,7 +3276,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "stunfisk-base",
-    speciesId: "stunfisk",
+    pokemonId: "stunfisk",
     name: "Stunfisk",
     isMega: false,
     baseFormId: null,
@@ -3287,7 +3287,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "swalot-base",
-    speciesId: "swalot",
+    pokemonId: "swalot",
     name: "Swalot",
     isMega: false,
     baseFormId: null,
@@ -3298,7 +3298,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "swampert-base",
-    speciesId: "swampert",
+    pokemonId: "swampert",
     name: "Swampert",
     isMega: false,
     baseFormId: null,
@@ -3309,7 +3309,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "swampert-mega",
-    speciesId: "swampert",
+    pokemonId: "swampert",
     name: "Mega Swampert",
     isMega: true,
     baseFormId: "swampert-base",
@@ -3320,7 +3320,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "sylveon-base",
-    speciesId: "sylveon",
+    pokemonId: "sylveon",
     name: "Sylveon",
     isMega: false,
     baseFormId: null,
@@ -3331,7 +3331,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "talonflame-base",
-    speciesId: "talonflame",
+    pokemonId: "talonflame",
     name: "Talonflame",
     isMega: false,
     baseFormId: null,
@@ -3342,7 +3342,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tatsugiri-base",
-    speciesId: "tatsugiri",
+    pokemonId: "tatsugiri",
     name: "Tatsugiri",
     isMega: false,
     baseFormId: null,
@@ -3353,7 +3353,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tatsugiri-mega",
-    speciesId: "tatsugiri",
+    pokemonId: "tatsugiri",
     name: "Mega Tatsugiri",
     isMega: true,
     baseFormId: "tatsugiri-base",
@@ -3364,7 +3364,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tauros-base",
-    speciesId: "tauros",
+    pokemonId: "tauros",
     name: "Tauros",
     isMega: false,
     baseFormId: null,
@@ -3375,7 +3375,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "terrakion-base",
-    speciesId: "terrakion",
+    pokemonId: "terrakion",
     name: "Terrakion",
     isMega: false,
     baseFormId: null,
@@ -3386,7 +3386,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "thievul-base",
-    speciesId: "thievul",
+    pokemonId: "thievul",
     name: "Thievul",
     isMega: false,
     baseFormId: null,
@@ -3397,7 +3397,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tinkaton-base",
-    speciesId: "tinkaton",
+    pokemonId: "tinkaton",
     name: "Tinkaton",
     isMega: false,
     baseFormId: null,
@@ -3408,7 +3408,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "torkoal-base",
-    speciesId: "torkoal",
+    pokemonId: "torkoal",
     name: "Torkoal",
     isMega: false,
     baseFormId: null,
@@ -3419,7 +3419,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "torterra-base",
-    speciesId: "torterra",
+    pokemonId: "torterra",
     name: "Torterra",
     isMega: false,
     baseFormId: null,
@@ -3430,7 +3430,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "toucannon-base",
-    speciesId: "toucannon",
+    pokemonId: "toucannon",
     name: "Toucannon",
     isMega: false,
     baseFormId: null,
@@ -3441,7 +3441,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "toxapex-base",
-    speciesId: "toxapex",
+    pokemonId: "toxapex",
     name: "Toxapex",
     isMega: false,
     baseFormId: null,
@@ -3452,7 +3452,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "toxicroak-base",
-    speciesId: "toxicroak",
+    pokemonId: "toxicroak",
     name: "Toxicroak",
     isMega: false,
     baseFormId: null,
@@ -3463,7 +3463,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "toxtricity-base",
-    speciesId: "toxtricity",
+    pokemonId: "toxtricity",
     name: "Toxtricity",
     isMega: false,
     baseFormId: null,
@@ -3474,7 +3474,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "trevenant-base",
-    speciesId: "trevenant",
+    pokemonId: "trevenant",
     name: "Trevenant",
     isMega: false,
     baseFormId: null,
@@ -3485,7 +3485,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tsareena-base",
-    speciesId: "tsareena",
+    pokemonId: "tsareena",
     name: "Tsareena",
     isMega: false,
     baseFormId: null,
@@ -3496,7 +3496,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "typhlosion-base",
-    speciesId: "typhlosion",
+    pokemonId: "typhlosion",
     name: "Typhlosion",
     isMega: false,
     baseFormId: null,
@@ -3507,7 +3507,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tyranitar-base",
-    speciesId: "tyranitar",
+    pokemonId: "tyranitar",
     name: "Tyranitar",
     isMega: false,
     baseFormId: null,
@@ -3518,7 +3518,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tyranitar-mega",
-    speciesId: "tyranitar",
+    pokemonId: "tyranitar",
     name: "Mega Tyranitar",
     isMega: true,
     baseFormId: "tyranitar-base",
@@ -3529,7 +3529,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "tyrantrum-base",
-    speciesId: "tyrantrum",
+    pokemonId: "tyrantrum",
     name: "Tyrantrum",
     isMega: false,
     baseFormId: null,
@@ -3540,7 +3540,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "umbreon-base",
-    speciesId: "umbreon",
+    pokemonId: "umbreon",
     name: "Umbreon",
     isMega: false,
     baseFormId: null,
@@ -3551,7 +3551,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "vanilluxe-base",
-    speciesId: "vanilluxe",
+    pokemonId: "vanilluxe",
     name: "Vanilluxe",
     isMega: false,
     baseFormId: null,
@@ -3562,7 +3562,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "vaporeon-base",
-    speciesId: "vaporeon",
+    pokemonId: "vaporeon",
     name: "Vaporeon",
     isMega: false,
     baseFormId: null,
@@ -3573,7 +3573,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "venusaur-base",
-    speciesId: "venusaur",
+    pokemonId: "venusaur",
     name: "Venusaur",
     isMega: false,
     baseFormId: null,
@@ -3584,7 +3584,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "venusaur-mega",
-    speciesId: "venusaur",
+    pokemonId: "venusaur",
     name: "Mega Venusaur",
     isMega: true,
     baseFormId: "venusaur-base",
@@ -3595,7 +3595,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "victreebel-base",
-    speciesId: "victreebel",
+    pokemonId: "victreebel",
     name: "Victreebel",
     isMega: false,
     baseFormId: null,
@@ -3606,7 +3606,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "victreebel-mega",
-    speciesId: "victreebel",
+    pokemonId: "victreebel",
     name: "Mega Victreebel",
     isMega: true,
     baseFormId: "victreebel-base",
@@ -3617,7 +3617,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "vileplume-base",
-    speciesId: "vileplume",
+    pokemonId: "vileplume",
     name: "Vileplume",
     isMega: false,
     baseFormId: null,
@@ -3628,7 +3628,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "virizion-base",
-    speciesId: "virizion",
+    pokemonId: "virizion",
     name: "Virizion",
     isMega: false,
     baseFormId: null,
@@ -3639,7 +3639,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "vivillon-base",
-    speciesId: "vivillon",
+    pokemonId: "vivillon",
     name: "Vivillon",
     isMega: false,
     baseFormId: null,
@@ -3650,7 +3650,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "volcarona-base",
-    speciesId: "volcarona",
+    pokemonId: "volcarona",
     name: "Volcarona",
     isMega: false,
     baseFormId: null,
@@ -3661,7 +3661,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "watchog-base",
-    speciesId: "watchog",
+    pokemonId: "watchog",
     name: "Watchog",
     isMega: false,
     baseFormId: null,
@@ -3672,7 +3672,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "weavile-base",
-    speciesId: "weavile",
+    pokemonId: "weavile",
     name: "Weavile",
     isMega: false,
     baseFormId: null,
@@ -3683,7 +3683,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "whimsicott-base",
-    speciesId: "whimsicott",
+    pokemonId: "whimsicott",
     name: "Whimsicott",
     isMega: false,
     baseFormId: null,
@@ -3694,7 +3694,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "wigglytuff-base",
-    speciesId: "wigglytuff",
+    pokemonId: "wigglytuff",
     name: "Wigglytuff",
     isMega: false,
     baseFormId: null,
@@ -3705,7 +3705,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "wyrdeer-base",
-    speciesId: "wyrdeer",
+    pokemonId: "wyrdeer",
     name: "Wyrdeer",
     isMega: false,
     baseFormId: null,
@@ -3716,7 +3716,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "zangoose-base",
-    speciesId: "zangoose",
+    pokemonId: "zangoose",
     name: "Zangoose",
     isMega: false,
     baseFormId: null,
@@ -3727,7 +3727,7 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
   },
   {
     id: "zoroark-base",
-    speciesId: "zoroark",
+    pokemonId: "zoroark",
     name: "Zoroark",
     isMega: false,
     baseFormId: null,

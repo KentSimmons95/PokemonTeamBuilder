@@ -4,8 +4,8 @@
 // line here instead of the app computing a path at runtime.
 import type { ImageSourcePropType } from "react-native";
 
-// Small list-row icon, keyed by species id.
-export const SPECIES_ICON_SPRITES: Record<string, ImageSourcePropType> = {
+// Small list-row icon, keyed by Pokemon id.
+export const POKEMON_ICON_SPRITES: Record<string, ImageSourcePropType> = {
   "abomasnow": require("../../assets/sprites/pokemon/abomasnow.png"),
   "absol": require("../../assets/sprites/pokemon/absol.png"),
   "aegislash": require("../../assets/sprites/pokemon/aegislash.png"),
@@ -262,8 +262,8 @@ export const SPECIES_ICON_SPRITES: Record<string, ImageSourcePropType> = {
   "zoroark": require("../../assets/sprites/pokemon/zoroark.png"),
 };
 
-// Large detail-screen artwork for base forms, keyed by species id.
-export const SPECIES_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {
+// Large detail-screen artwork for base forms, keyed by Pokemon id.
+export const POKEMON_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {
   "abomasnow": require("../../assets/sprites/pokemon/official-artwork/abomasnow.png"),
   "absol": require("../../assets/sprites/pokemon/official-artwork/absol.png"),
   "aegislash": require("../../assets/sprites/pokemon/official-artwork/aegislash.png"),
@@ -522,7 +522,7 @@ export const SPECIES_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {
 
 // Large detail-screen artwork for Mega forms that have distinct art on PokeAPI, keyed by
 // PokemonForm id. Forms missing here are real, reported gaps (see ARCHITECTURE.md) - the UI
-// should fall back to SPECIES_ARTWORK_SPRITES[form.speciesId] for those, not render nothing.
+// should fall back to POKEMON_ARTWORK_SPRITES[form.pokemonId] for those, not render nothing.
 export const MEGA_FORM_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {
   "abomasnow-mega": require("../../assets/sprites/pokemon/official-artwork/abomasnow-mega.png"),
   "absol-mega": require("../../assets/sprites/pokemon/official-artwork/absol-mega.png"),

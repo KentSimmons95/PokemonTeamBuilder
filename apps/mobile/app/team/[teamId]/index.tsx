@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Alert, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
-import { SPECIES_ICON_SPRITES } from "../../../src/constants/sprites";
+import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { colors, radius } from "../../../src/constants/theme";
 import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
 import { createBlankMember } from "../../../src/state/seedData";
@@ -128,8 +128,8 @@ export default function TeamDetailScreen() {
             >
               <View style={styles.memberHeaderRow}>
                 <View style={styles.memberNameRow}>
-                  {SPECIES_ICON_SPRITES[form.speciesId] && (
-                    <Image source={SPECIES_ICON_SPRITES[form.speciesId]} style={styles.memberIcon} resizeMode="contain" />
+                  {POKEMON_ICON_SPRITES[form.pokemonId] && (
+                    <Image source={POKEMON_ICON_SPRITES[form.pokemonId]} style={styles.memberIcon} resizeMode="contain" />
                   )}
                   <Text style={styles.memberName}>{form.name}</Text>
                   <TypeBadgeRow types={form.types} size="sm" />

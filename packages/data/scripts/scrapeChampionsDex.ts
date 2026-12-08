@@ -37,7 +37,7 @@ const USER_AGENT = "PokemonTeamBuilder-DataTool/0.1 (personal, non-commercial te
 // Full Reg M-D legal dex (§11's tracked backlog item, now done): every
 // species slug extracted directly from Serebii's Champions dex index page
 // (https://www.serebii.net/pokedex-champions/, regex-matched the same way
-// scrapeSpecies() parses individual pages - not hand-typed) - 254 entries,
+// scrapePokemon() parses individual pages - not hand-typed) - 254 entries,
 // matching ARCHITECTURE.md's independently-confirmed "~254" figure exactly.
 // "amoonguss" is deliberately absent - it 404s on this dex (confirmed both
 // in the original 20-species batch and by its absence from the index).
@@ -49,7 +49,7 @@ const USER_AGENT = "PokemonTeamBuilder-DataTool/0.1 (personal, non-commercial te
 // species (e.g. Bulbasaur, Sprigatito) are genuinely absent from the index
 // itself, not a scraping gap - Serebii's Champions dex only lists species
 // actually usable in the mode, which excludes some lower evolution stages.
-const SPECIES_SLUGS = [
+const POKEMON_SLUGS = [
   "abomasnow",
   "absol",
   "aegislash",
@@ -336,11 +336,11 @@ interface ScrapedMega {
   baseStats: ScrapedBaseStats;
 }
 
-interface ScrapedSpecies {
+interface ScrapedPokemon {
   slug: string;
   sourceUrl: string;
   name: string;
-  speciesId: string;
+  pokemonId: string;
   dexNumber: number;
   types: string[];
   abilities: Array<{ id: string; name: string }>;
@@ -423,7 +423,7 @@ function escapeRegExp(text: string): string {
 // deduplicated below by heading text, since a genuine second variant
 // always has a different heading (the X/Y/Z suffix) while a cosmetic
 // repeat has the exact same one.
-function parseMegaSections(html: string, slug: string, speciesName: string): ScrapedMega[] {
+function parseMegaSections(html: string, slug: string, pokemonName: string): ScrapedMega[] {
   const anchor = '<a name="mega">';
   const starts: number[] = [];
   let from = 0;
@@ -435,7 +435,7 @@ function parseMegaSections(html: string, slug: string, speciesName: string): Scr
   }
   if (starts.length === 0) return [];
 
-  const namePrefix = new RegExp(`^Mega\\s+${escapeRegExp(speciesName)}\\s*`, "i");
+  const namePrefix = new RegExp(`^Mega\\s+${escapeRegExp(pokemonName)}\\s*`, "i");
   const seenHeadings = new Set<string>();
 
   return starts
@@ -454,7 +454,7 @@ function parseMegaSections(html: string, slug: string, speciesName: string): Scr
       }
       seenHeadings.add(heading);
       const variantSuffix = heading.replace(namePrefix, "").trim();
-      const name = variantSuffix ? `Mega ${speciesName} ${variantSuffix}` : `Mega ${speciesName}`;
+      const name = variantSuffix ? `Mega ${pokemonName} ${variantSuffix}` : `Mega ${pokemonName}`;
       const formIdSuffix = variantSuffix ? `-mega-${slugify(variantSuffix)}` : "-mega";
 
       const typeCellMatch = /<td class="cen">([\s\S]*?)<\/td>\s*<\/tr>/.exec(section);
@@ -492,7 +492,7 @@ function sliceSection(html: string, startMarker: string, endMarker: string | nul
   return end === -1 ? rest : rest.slice(0, end);
 }
 
-function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): ScrapedSpecies | null {
+function parsePokemonHtml(html: string, slug: string, sourceUrl: string): ScrapedPokemon | null {
   const generalSection = sliceSection(html, '<a name="general">', '<a name="location">');
 
   const nameMatch = /<td class="fooevo">Name<\/td>[\s\S]*?<td class="fooinfo">([^<]+)<\/td>/.exec(generalSection);
@@ -617,7 +617,7 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
     slug,
     sourceUrl,
     name,
-    speciesId: slugify(name),
+    pokemonId: slugify(name),
     dexNumber,
     types,
     abilities,
@@ -627,7 +627,7 @@ function parseSpeciesHtml(html: string, slug: string, sourceUrl: string): Scrape
   };
 }
 
-async function scrapeSpecies(slug: string): Promise<ScrapedSpecies | null> {
+async function scrapePokemon(slug: string): Promise<ScrapedPokemon | null> {
   const sourceUrl = `https://www.serebii.net/pokedex-champions/${slug}/`;
   const response = await fetch(sourceUrl, { headers: { "User-Agent": USER_AGENT } });
   if (!response.ok) {
@@ -635,17 +635,17 @@ async function scrapeSpecies(slug: string): Promise<ScrapedSpecies | null> {
     return null;
   }
   const html = await response.text();
-  return parseSpeciesHtml(html, slug, sourceUrl);
+  return parsePokemonHtml(html, slug, sourceUrl);
 }
 
 async function main() {
   await mkdir(OUTPUT_DIR, { recursive: true });
-  const results: ScrapedSpecies[] = [];
+  const results: ScrapedPokemon[] = [];
 
-  for (const slug of SPECIES_SLUGS) {
+  for (const slug of POKEMON_SLUGS) {
     console.log(`Fetching ${slug}...`);
     try {
-      const result = await scrapeSpecies(slug);
+      const result = await scrapePokemon(slug);
       if (result) results.push(result);
     } catch (error) {
       console.error(`[error] ${slug}:`, error);
@@ -655,10 +655,10 @@ async function main() {
 
   const outputPath = join(OUTPUT_DIR, "scraped-batch.json");
   await writeFile(outputPath, JSON.stringify(results, null, 2), "utf-8");
-  const speciesWithMega = results.filter((r) => r.megas.length > 0).length;
+  const pokemonWithMega = results.filter((r) => r.megas.length > 0).length;
   const totalMegaForms = results.reduce((sum, r) => sum + r.megas.length, 0);
-  console.log(`\nWrote ${results.length}/${SPECIES_SLUGS.length} species to ${outputPath}`);
-  console.log(`${speciesWithMega} species have a Mega form (${totalMegaForms} Mega form(s) total).`);
+  console.log(`\nWrote ${results.length}/${POKEMON_SLUGS.length} species to ${outputPath}`);
+  console.log(`${pokemonWithMega} species have a Mega form (${totalMegaForms} Mega form(s) total).`);
   console.log("Review this output by hand before merging anything into src/fixtures/.");
 }
 

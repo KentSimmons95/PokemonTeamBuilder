@@ -1,10 +1,10 @@
-import type { Species } from "@pokemon-champions/schemas";
+import type { Pokemon } from "@pokemon-champions/schemas";
 import { scrapedChampionsDexSource } from "./provenanceSources.js";
 
 // Scraped from Serebii's Champions dex - see scripts/scrapeChampionsDex.ts and
-// scripts/mergeScrapedBatch.ts. Regulation M-D legal species only (Serebii does
-// not serve pages for banned species - see ARCHITECTURE.md).
-export const SPECIES_FIXTURE: Species[] = [
+// scripts/mergeScrapedBatch.ts. Regulation M-D legal Pokemon only (Serebii does
+// not serve pages for banned Pokemon - see ARCHITECTURE.md).
+export const POKEMON_FIXTURE: Pokemon[] = [
   {
     id: "abomasnow",
     name: "Abomasnow",

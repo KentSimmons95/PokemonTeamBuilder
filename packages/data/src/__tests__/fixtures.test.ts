@@ -6,9 +6,9 @@ import {
   LearnsetSchema,
   MoveSchema,
   PokemonFormSchema,
+  PokemonSchema,
   RegulationEligibilitySchema,
   RegulationSchema,
-  SpeciesSchema,
   StatAlignmentSchema,
 } from "@pokemon-champions/schemas";
 import {
@@ -16,10 +16,10 @@ import {
   ITEM_FIXTURE,
   LEARNSET_FIXTURE,
   MOVE_FIXTURE,
+  POKEMON_FIXTURE,
   POKEMON_FORM_FIXTURE,
   REGULATION_ELIGIBILITY_FIXTURE,
   REGULATION_FIXTURE,
-  SPECIES_FIXTURE,
   STAT_ALIGNMENT_FIXTURE,
   TYPE_CHART,
 } from "../index.js";
@@ -28,7 +28,7 @@ import {
 // Catches drift between the hand-written fixture data and the typed models
 // as both evolve.
 describe("seed data conforms to its schemas", () => {
-  it("species", () => SPECIES_FIXTURE.forEach((s) => expect(() => SpeciesSchema.parse(s)).not.toThrow()));
+  it("pokemon", () => POKEMON_FIXTURE.forEach((s) => expect(() => PokemonSchema.parse(s)).not.toThrow()));
   it("pokemon forms", () => POKEMON_FORM_FIXTURE.forEach((f) => expect(() => PokemonFormSchema.parse(f)).not.toThrow()));
   it("abilities", () => ABILITY_FIXTURE.forEach((a) => expect(() => AbilitySchema.parse(a)).not.toThrow()));
   it("items", () => ITEM_FIXTURE.forEach((i) => expect(() => ItemSchema.parse(i)).not.toThrow()));
@@ -41,10 +41,10 @@ describe("seed data conforms to its schemas", () => {
 });
 
 describe("referential integrity", () => {
-  it("every form references a species that exists", () => {
-    const speciesIds = new Set(SPECIES_FIXTURE.map((s) => s.id));
+  it("every form references a Pokemon that exists", () => {
+    const pokemonIds = new Set(POKEMON_FIXTURE.map((s) => s.id));
     for (const form of POKEMON_FORM_FIXTURE) {
-      expect(speciesIds.has(form.speciesId)).toBe(true);
+      expect(pokemonIds.has(form.pokemonId)).toBe(true);
     }
   });
 

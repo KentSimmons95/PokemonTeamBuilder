@@ -3,10 +3,10 @@ import {
   ITEM_FIXTURE,
   LEARNSET_FIXTURE,
   MOVE_FIXTURE,
+  POKEMON_FIXTURE,
   POKEMON_FORM_FIXTURE,
   REGULATION_ELIGIBILITY_FIXTURE,
   REGULATION_FIXTURE,
-  SPECIES_FIXTURE,
   STAT_ALIGNMENT_FIXTURE,
   TYPE_CHART,
 } from "@pokemon-champions/data";
@@ -15,9 +15,9 @@ import type {
   Item,
   Learnset,
   Move,
+  Pokemon,
   PokemonForm,
   RegulationEligibility,
-  Species,
   StatAlignment,
 } from "@pokemon-champions/schemas";
 
@@ -28,17 +28,17 @@ function indexBy<T>(records: T[], key: (record: T) => string): Record<string, T>
 const indexById = <T extends { id: string }>(records: T[]) => indexBy(records, (r) => r.id);
 
 export const FORMS = POKEMON_FORM_FIXTURE;
-export const SPECIES: Species[] = [...SPECIES_FIXTURE].sort((a, b) => a.name.localeCompare(b.name));
-export const SPECIES_BY_ID: Record<string, Species> = indexById(SPECIES_FIXTURE);
+export const POKEMON: Pokemon[] = [...POKEMON_FIXTURE].sort((a, b) => a.name.localeCompare(b.name));
+export const POKEMON_BY_ID: Record<string, Pokemon> = indexById(POKEMON_FIXTURE);
 export const FORMS_BY_ID: Record<string, PokemonForm> = indexById(POKEMON_FORM_FIXTURE);
 
-// Forms for one species, base form(s) first then Mega(s) — lets the editor
-// offer a form picker scoped to the species the user already chose, instead
-// of the flat 254-entry list used to pick the species itself.
-export const FORMS_BY_SPECIES_ID: Record<string, PokemonForm[]> = (() => {
+// Forms for one Pokemon, base form(s) first then Mega(s) — lets the editor
+// offer a form picker scoped to the Pokemon the user already chose, instead
+// of the flat 254-entry list used to pick the Pokemon itself.
+export const FORMS_BY_POKEMON_ID: Record<string, PokemonForm[]> = (() => {
   const grouped: Record<string, PokemonForm[]> = {};
   for (const form of POKEMON_FORM_FIXTURE) {
-    (grouped[form.speciesId] ??= []).push(form);
+    (grouped[form.pokemonId] ??= []).push(form);
   }
   for (const forms of Object.values(grouped)) {
     forms.sort((a, b) => Number(a.isMega) - Number(b.isMega));

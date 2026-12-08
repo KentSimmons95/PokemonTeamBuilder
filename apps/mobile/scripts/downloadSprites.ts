@@ -33,7 +33,7 @@
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { POKEMON_FORM_FIXTURE, SPECIES_FIXTURE } from "@pokemon-champions/data";
+import { POKEMON_FIXTURE, POKEMON_FORM_FIXTURE } from "@pokemon-champions/data";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ASSETS_DIR = join(__dirname, "..", "assets", "sprites");
@@ -90,15 +90,15 @@ async function fetchArtworkUrlForPokemon(pokeApiSlug: string): Promise<string | 
 // but "meowstic-male-mega" (its default variety) exists. On a direct miss,
 // re-derive the slug from the species' default variety name instead of
 // assuming a genuine Champions-exclusive gap.
-async function fetchMegaArtworkUrl(speciesId: string, formId: string): Promise<string | null> {
+async function fetchMegaArtworkUrl(pokemonId: string, formId: string): Promise<string | null> {
   const direct = await fetchArtworkUrlForPokemon(formId);
   if (direct) return direct;
 
-  const species = await fetchJson<PokeApiSpecies>(`https://pokeapi.co/api/v2/pokemon-species/${speciesId}`);
+  const species = await fetchJson<PokeApiSpecies>(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}`);
   const defaultVariety = species?.varieties.find((v) => v.is_default)?.pokemon.name;
-  if (!defaultVariety || defaultVariety === speciesId) return null;
+  if (!defaultVariety || defaultVariety === pokemonId) return null;
 
-  const suffix = formId.slice(speciesId.length); // e.g. "-mega", "-mega-x"
+  const suffix = formId.slice(pokemonId.length); // e.g. "-mega", "-mega-x"
   return fetchArtworkUrlForPokemon(`${defaultVariety}${suffix}`);
 }
 
@@ -113,21 +113,21 @@ async function main() {
   const iconHits: string[] = [];
   const artworkHits: string[] = [];
 
-  for (const species of SPECIES_FIXTURE) {
-    const iconPath = join(ICON_DIR, `${species.id}.png`);
-    const artworkPath = join(ARTWORK_DIR, `${species.id}.png`);
+  for (const pokemon of POKEMON_FIXTURE) {
+    const iconPath = join(ICON_DIR, `${pokemon.id}.png`);
+    const artworkPath = join(ARTWORK_DIR, `${pokemon.id}.png`);
     const gotIcon = await downloadTo(
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${species.dexNumber}.png`,
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.dexNumber}.png`,
       iconPath,
     );
     const gotArtwork = await downloadTo(
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${species.dexNumber}.png`,
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.dexNumber}.png`,
       artworkPath,
     );
-    if (gotIcon) iconHits.push(species.id);
-    if (gotArtwork) artworkHits.push(species.id);
+    if (gotIcon) iconHits.push(pokemon.id);
+    if (gotArtwork) artworkHits.push(pokemon.id);
     if (!gotIcon || !gotArtwork) {
-      console.warn(`[species] no sprite found for ${species.id} (dex #${species.dexNumber})`);
+      console.warn(`[pokemon] no sprite found for ${pokemon.id} (dex #${pokemon.dexNumber})`);
     }
     await sleep(REQUEST_DELAY_MS);
   }
@@ -137,7 +137,7 @@ async function main() {
   const megaMisses: string[] = [];
 
   for (const form of megaForms) {
-    const artworkUrl = await fetchMegaArtworkUrl(form.speciesId, form.id);
+    const artworkUrl = await fetchMegaArtworkUrl(form.pokemonId, form.id);
     if (artworkUrl) {
       const ok = await downloadTo(artworkUrl, join(ARTWORK_DIR, `${form.id}.png`));
       if (ok) megaHits.push(form.id);
@@ -148,12 +148,12 @@ async function main() {
     await sleep(REQUEST_DELAY_MS);
   }
 
-  console.log(`\nSpecies icons: ${iconHits.length}/${SPECIES_FIXTURE.length}`);
-  console.log(`Species artwork: ${artworkHits.length}/${SPECIES_FIXTURE.length}`);
+  console.log(`\nPokemon icons: ${iconHits.length}/${POKEMON_FIXTURE.length}`);
+  console.log(`Pokemon artwork: ${artworkHits.length}/${POKEMON_FIXTURE.length}`);
   console.log(`Mega-form artwork found on PokeAPI: ${megaHits.length}/${megaForms.length}`);
   console.log(
     `Mega forms with no distinct PokeAPI art (Champions-exclusive variants; UI falls back to the base ` +
-      `species artwork for these): ${megaMisses.join(", ")}`,
+      `Pokemon artwork for these): ${megaMisses.join(", ")}`,
   );
 
   const lines: string[] = [
@@ -163,13 +163,13 @@ async function main() {
     "// line here instead of the app computing a path at runtime.",
     "import type { ImageSourcePropType } from \"react-native\";",
     "",
-    "// Small list-row icon, keyed by species id.",
-    "export const SPECIES_ICON_SPRITES: Record<string, ImageSourcePropType> = {",
+    "// Small list-row icon, keyed by Pokemon id.",
+    "export const POKEMON_ICON_SPRITES: Record<string, ImageSourcePropType> = {",
     ...iconHits.map((id) => `  ${toJsKey(id)}: require("../../assets/sprites/pokemon/${id}.png"),`),
     "};",
     "",
-    "// Large detail-screen artwork for base forms, keyed by species id.",
-    "export const SPECIES_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {",
+    "// Large detail-screen artwork for base forms, keyed by Pokemon id.",
+    "export const POKEMON_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {",
     ...artworkHits.map(
       (id) => `  ${toJsKey(id)}: require("../../assets/sprites/pokemon/official-artwork/${id}.png"),`,
     ),
@@ -177,7 +177,7 @@ async function main() {
     "",
     "// Large detail-screen artwork for Mega forms that have distinct art on PokeAPI, keyed by",
     "// PokemonForm id. Forms missing here are real, reported gaps (see ARCHITECTURE.md) - the UI",
-    "// should fall back to SPECIES_ARTWORK_SPRITES[form.speciesId] for those, not render nothing.",
+    "// should fall back to POKEMON_ARTWORK_SPRITES[form.pokemonId] for those, not render nothing.",
     "export const MEGA_FORM_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {",
     ...megaHits.map(
       (id) => `  ${toJsKey(id)}: require("../../assets/sprites/pokemon/official-artwork/${id}.png"),`,

@@ -11,7 +11,7 @@ export default function RootLayout() {
         <Stack.Screen name="team/[teamId]/analysis" options={{ title: "Analysis" }} />
         <Stack.Screen name="team/[teamId]/calculator" options={{ title: "Damage Calculator" }} />
         <Stack.Screen name="pokedex/index" options={{ title: "Pokédex" }} />
-        <Stack.Screen name="pokedex/[speciesId]" options={{ title: "Pokédex Entry" }} />
+        <Stack.Screen name="pokedex/[pokemonId]" options={{ title: "Pokédex Entry" }} />
       </Stack>
     </TeamsProvider>
   );

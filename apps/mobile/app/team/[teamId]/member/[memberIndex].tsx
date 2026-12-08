@@ -10,18 +10,18 @@ import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { colors, radius } from "../../../../src/constants/theme";
-import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES, SPECIES_ICON_SPRITES } from "../../../../src/constants/sprites";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
-  FORMS_BY_SPECIES_ID,
+  FORMS_BY_POKEMON_ID,
   ITEMS,
   ITEMS_BY_ID,
   LEARNSETS_BY_FORM_ID,
   MOVES,
   MOVES_BY_ID,
-  SPECIES,
+  POKEMON,
   STAT_ALIGNMENTS,
   STAT_ALIGNMENTS_BY_ID,
 } from "../../../../src/state/lookups";
@@ -68,9 +68,9 @@ export default function PokemonEditorScreen() {
     (issue) => issue.path[0] === "members" && issue.path[1] === index,
   );
 
-  const selectSpecies = (speciesId: string | null) => {
-    if (!speciesId) return;
-    const newForm = FORMS_BY_SPECIES_ID[speciesId]?.[0];
+  const selectPokemon = (pokemonId: string | null) => {
+    if (!pokemonId) return;
+    const newForm = FORMS_BY_POKEMON_ID[pokemonId]?.[0];
     if (!newForm) return;
     const newLearnset = LEARNSETS_BY_FORM_ID[newForm.id];
     updateMember(team.id, index, (prev) => ({
@@ -95,24 +95,24 @@ export default function PokemonEditorScreen() {
           </View>
         )}
         <Dropdown
-          label="Species"
-          options={SPECIES}
+          label="Pokémon"
+          options={POKEMON}
           selectedId={null}
           getId={(s) => s.id}
           getLabel={(s) => s.name}
-          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_SPECIES_ID[s.id]?.[0]?.types[0] ?? "normal"]}
-          getIcon={(s) => SPECIES_ICON_SPRITES[s.id]}
+          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+          getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
           allowNone
           noneLabel="Empty slot"
-          onSelect={selectSpecies}
-          note="This roster slot is empty - pick a species to fill it."
+          onSelect={selectPokemon}
+          note="This roster slot is empty - pick a Pokémon to fill it."
         />
       </ScrollView>
     );
   }
 
   const form = FORMS_BY_ID[member.formId];
-  const formsForSpecies = FORMS_BY_SPECIES_ID[form.speciesId] ?? [form];
+  const formsForPokemon = FORMS_BY_POKEMON_ID[form.pokemonId] ?? [form];
   const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : undefined;
 
   const statTotal =
@@ -169,37 +169,37 @@ export default function PokemonEditorScreen() {
         </View>
       )}
 
-      {(MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[form.speciesId]) && (
+      {(MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]) && (
         <Image
-          source={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[form.speciesId]}
+          source={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]}
           style={styles.artwork}
           resizeMode="contain"
         />
       )}
 
       <Dropdown
-        label="Species"
-        options={SPECIES}
-        selectedId={form.speciesId}
+        label="Pokémon"
+        options={POKEMON}
+        selectedId={form.pokemonId}
         getId={(s) => s.id}
         getLabel={(s) => s.name}
-        getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_SPECIES_ID[s.id]?.[0] ?? form).types[0]]}
-        getIcon={(s) => SPECIES_ICON_SPRITES[s.id]}
-        onSelect={selectSpecies}
-        note="Changing species resets ability and moves to the new species' defaults."
+        getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_POKEMON_ID[s.id]?.[0] ?? form).types[0]]}
+        getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+        onSelect={selectPokemon}
+        note="Changing Pokémon resets ability and moves to the new Pokémon's defaults."
       />
 
       <TypeBadgeRow types={form.types} style={styles.typeBadgeRow} />
 
-      {formsForSpecies.length > 1 && (
+      {formsForPokemon.length > 1 && (
         <Dropdown
           label="Form"
-          options={formsForSpecies}
+          options={formsForPokemon}
           selectedId={member.formId}
           getId={(f) => f.id}
           getLabel={(f) => f.name}
           getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
-          getIcon={(f) => SPECIES_ICON_SPRITES[f.speciesId]}
+          getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
           searchable={false}
           onSelect={(formId) => {
             if (!formId) return;
@@ -285,7 +285,7 @@ export default function PokemonEditorScreen() {
       <View style={styles.section}>
         <Text style={styles.label}>Moves</Text>
         <Text style={styles.note}>
-          Filtered to this species' verified Champions learnset — a representative subset, not guaranteed
+          Filtered to this Pokémon's verified Champions learnset — a representative subset, not guaranteed
           exhaustive (see ARCHITECTURE.md).
         </Text>
         {moveSlots.map((moveId, slot) => (

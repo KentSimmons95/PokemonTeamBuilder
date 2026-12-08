@@ -5,7 +5,7 @@ import { SourceProvenanceSchema } from "./provenance.js";
 
 export const PokemonFormSchema = z.object({
   id: z.string().min(1),
-  speciesId: z.string().min(1),
+  pokemonId: z.string().min(1),
   name: z.string().min(1),
   isMega: z.boolean(),
   // Which base form this Mega form evolves from; null for base forms.

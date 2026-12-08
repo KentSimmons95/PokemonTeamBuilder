@@ -7,7 +7,7 @@ export * from "./statAllocation.js";
 export * from "./ability.js";
 export * from "./item.js";
 export * from "./move.js";
-export * from "./species.js";
+export * from "./pokemon.js";
 export * from "./pokemonForm.js";
 export * from "./regulation.js";
 export * from "./regulationEligibility.js";

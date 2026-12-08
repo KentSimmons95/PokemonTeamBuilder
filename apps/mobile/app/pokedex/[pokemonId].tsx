@@ -6,16 +6,16 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES } from "../../src/constants/sprites";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { colors, effectivenessColors, radius } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
-  FORMS_BY_SPECIES_ID,
+  FORMS_BY_POKEMON_ID,
   LEARNSETS_BY_FORM_ID,
   MOVES_BY_ID,
-  SPECIES_BY_ID,
+  POKEMON_BY_ID,
   TYPE_CHART,
 } from "../../src/state/lookups";
 
@@ -41,21 +41,21 @@ const TYPE_ABBREVIATION: Record<PokemonType, string> = Object.fromEntries(
 ) as Record<PokemonType, string>;
 
 export default function PokedexDetailScreen() {
-  const { speciesId } = useLocalSearchParams<{ speciesId: string }>();
-  const species = SPECIES_BY_ID[speciesId];
-  const forms = FORMS_BY_SPECIES_ID[speciesId] ?? [];
+  const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
+  const pokemon = POKEMON_BY_ID[pokemonId];
+  const forms = FORMS_BY_POKEMON_ID[pokemonId] ?? [];
   const [selectedFormId, setSelectedFormId] = useState<string | undefined>(forms[0]?.id);
   const form = FORMS_BY_ID[selectedFormId ?? ""] ?? forms[0];
 
-  if (!species || !form) {
+  if (!pokemon || !form) {
     return (
       <View style={styles.container}>
-        <Text style={styles.empty}>Species not found.</Text>
+        <Text style={styles.empty}>Pokémon not found.</Text>
       </View>
     );
   }
 
-  const artwork = MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[species.id];
+  const artwork = MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[pokemon.id];
   const artworkIsFallback = form.isMega && !MEGA_FORM_ARTWORK_SPRITES[form.id];
 
   const learnset = LEARNSETS_BY_FORM_ID[form.id];
@@ -72,11 +72,11 @@ export default function PokedexDetailScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
-        <Text style={styles.dexNumber}>#{String(species.dexNumber).padStart(3, "0")}</Text>
+        <Text style={styles.dexNumber}>#{String(pokemon.dexNumber).padStart(3, "0")}</Text>
         <Text style={styles.name}>{form.name}</Text>
         <TypeBadgeRow types={form.types} />
         {artworkIsFallback && (
-          <Text style={styles.note}>No distinct art found for this Mega form - showing the base species artwork instead.</Text>
+          <Text style={styles.note}>No distinct art found for this Mega form - showing the base Pokémon artwork instead.</Text>
         )}
       </View>
 
@@ -146,7 +146,7 @@ export default function PokedexDetailScreen() {
 
       <Text style={styles.sectionTitle}>Learnset ({learnableMoves.length} moves)</Text>
       <Text style={styles.note}>
-        Filtered to this species' verified Champions learnset - a representative subset, not guaranteed exhaustive
+        Filtered to this Pokémon's verified Champions learnset - a representative subset, not guaranteed exhaustive
         (see ARCHITECTURE.md).
       </Text>
       {[...movesByType.entries()].map(([typeLabel, moves]) => (

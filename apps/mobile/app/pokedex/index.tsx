@@ -4,15 +4,15 @@ import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "r
 import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas";
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { SPECIES_ICON_SPRITES } from "../../src/constants/sprites";
+import { POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { colors, radius } from "../../src/constants/theme";
-import { FORMS_BY_SPECIES_ID, SPECIES } from "../../src/state/lookups";
+import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-const SPECIES_BY_DEX_NUMBER = [...SPECIES].sort((a, b) => a.dexNumber - b.dexNumber);
+const POKEMON_BY_DEX_NUMBER = [...POKEMON].sort((a, b) => a.dexNumber - b.dexNumber);
 
 export default function PokedexListScreen() {
   const router = useRouter();
@@ -21,10 +21,10 @@ export default function PokedexListScreen() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SPECIES_BY_DEX_NUMBER.filter((species) => {
-      if (q && !species.name.toLowerCase().includes(q)) return false;
+    return POKEMON_BY_DEX_NUMBER.filter((pokemon) => {
+      if (q && !pokemon.name.toLowerCase().includes(q)) return false;
       if (typeFilter) {
-        const baseForm = FORMS_BY_SPECIES_ID[species.id]?.[0];
+        const baseForm = FORMS_BY_POKEMON_ID[pokemon.id]?.[0];
         if (!baseForm?.types.includes(typeFilter)) return false;
       }
       return true;
@@ -36,7 +36,7 @@ export default function PokedexListScreen() {
       <View style={styles.filters}>
         <TextInput
           style={styles.search}
-          placeholder="Search species…"
+          placeholder="Search Pokémon…"
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
@@ -54,22 +54,22 @@ export default function PokedexListScreen() {
       </View>
       <FlatList
         data={filtered}
-        keyExtractor={(species) => species.id}
+        keyExtractor={(pokemon) => pokemon.id}
         contentContainerStyle={styles.listContent}
-        renderItem={({ item: species }) => {
-          const form = FORMS_BY_SPECIES_ID[species.id]?.[0];
+        renderItem={({ item: pokemon }) => {
+          const form = FORMS_BY_POKEMON_ID[pokemon.id]?.[0];
           return (
-            <Pressable style={styles.row} onPress={() => router.push(`/pokedex/${species.id}`)}>
-              {SPECIES_ICON_SPRITES[species.id] && (
-                <Image source={SPECIES_ICON_SPRITES[species.id]} style={styles.icon} resizeMode="contain" />
+            <Pressable style={styles.row} onPress={() => router.push(`/pokedex/${pokemon.id}`)}>
+              {POKEMON_ICON_SPRITES[pokemon.id] && (
+                <Image source={POKEMON_ICON_SPRITES[pokemon.id]} style={styles.icon} resizeMode="contain" />
               )}
-              <Text style={styles.dexNumber}>#{String(species.dexNumber).padStart(3, "0")}</Text>
-              <Text style={styles.speciesName}>{species.name}</Text>
+              <Text style={styles.dexNumber}>#{String(pokemon.dexNumber).padStart(3, "0")}</Text>
+              <Text style={styles.speciesName}>{pokemon.name}</Text>
               {form && <TypeBadgeRow types={form.types} size="sm" />}
             </Pressable>
           );
         }}
-        ListEmptyComponent={<Text style={styles.empty}>No species match.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>No Pokémon match.</Text>}
       />
     </View>
   );

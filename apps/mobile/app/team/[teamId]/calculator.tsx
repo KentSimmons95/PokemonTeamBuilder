@@ -10,15 +10,15 @@ import { Dropdown } from "../../../src/components/Dropdown";
 import { NatureGrid } from "../../../src/components/NatureGrid";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { colors, effectivenessColors, radius } from "../../../src/constants/theme";
-import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES, SPECIES_ICON_SPRITES } from "../../../src/constants/sprites";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { buildCombatant, getDamage } from "../../../src/state/damageCalculator";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
-  FORMS_BY_SPECIES_ID,
+  FORMS_BY_POKEMON_ID,
   MOVES_BY_ID,
-  SPECIES,
+  POKEMON,
   STAT_ALIGNMENTS,
 } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -102,7 +102,7 @@ export default function DamageCalculatorScreen() {
     defendableMembers.find((entry) => entry.index !== attackerIndex)?.index ?? defendableMembers[0]?.index ?? null,
   );
 
-  const [manualSpeciesId, setManualSpeciesId] = useState<string | null>(null);
+  const [manualPokemonId, setManualPokemonId] = useState<string | null>(null);
   const [manualFormId, setManualFormId] = useState<string | null>(null);
   const [manualAbilityId, setManualAbilityId] = useState<string | null>(null);
   const [manualAlignmentId, setManualAlignmentId] = useState("hardy");
@@ -128,15 +128,15 @@ export default function DamageCalculatorScreen() {
     );
   }
 
-  const selectManualSpecies = (speciesId: string | null) => {
-    setManualSpeciesId(speciesId);
-    const firstForm = speciesId ? FORMS_BY_SPECIES_ID[speciesId]?.[0] : undefined;
+  const selectManualPokemon = (pokemonId: string | null) => {
+    setManualPokemonId(pokemonId);
+    const firstForm = pokemonId ? FORMS_BY_POKEMON_ID[pokemonId]?.[0] : undefined;
     setManualFormId(firstForm?.id ?? null);
     setManualAbilityId(firstForm?.abilityIds[0] ?? null);
   };
 
   const manualForm = manualFormId ? FORMS_BY_ID[manualFormId] : undefined;
-  const manualFormsForSpecies = manualSpeciesId ? (FORMS_BY_SPECIES_ID[manualSpeciesId] ?? []) : [];
+  const manualFormsForPokemon = manualPokemonId ? (FORMS_BY_POKEMON_ID[manualPokemonId] ?? []) : [];
   const manualStatTotal =
     manualStatAllocation.hp +
     manualStatAllocation.attack +
@@ -180,7 +180,7 @@ export default function DamageCalculatorScreen() {
       : null;
 
   const defenderArtwork = manualForm
-    ? (MEGA_FORM_ARTWORK_SPRITES[manualForm.id] ?? SPECIES_ARTWORK_SPRITES[manualForm.speciesId])
+    ? (MEGA_FORM_ARTWORK_SPRITES[manualForm.id] ?? POKEMON_ARTWORK_SPRITES[manualForm.pokemonId])
     : undefined;
 
   return (
@@ -192,7 +192,7 @@ export default function DamageCalculatorScreen() {
         selectedId={attackerIndex !== null ? String(attackerIndex) : null}
         getId={(entry) => String(entry.index)}
         getLabel={(entry) => entry.form!.name}
-        getIcon={(entry) => SPECIES_ICON_SPRITES[entry.form!.speciesId]}
+        getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
         getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
         searchable={false}
         onSelect={(id) => {
@@ -236,7 +236,7 @@ export default function DamageCalculatorScreen() {
           selectedId={defenderIndex !== null ? String(defenderIndex) : null}
           getId={(entry) => String(entry.index)}
           getLabel={(entry) => entry.form!.name}
-          getIcon={(entry) => SPECIES_ICON_SPRITES[entry.form!.speciesId]}
+          getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
           getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
           searchable={false}
           onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
@@ -245,28 +245,28 @@ export default function DamageCalculatorScreen() {
         <>
           {defenderArtwork && <Image source={defenderArtwork} style={styles.artwork} resizeMode="contain" />}
           <Dropdown
-            label="Species"
-            options={SPECIES}
-            selectedId={manualSpeciesId}
+            label="Pokémon"
+            options={POKEMON}
+            selectedId={manualPokemonId}
             getId={(s) => s.id}
             getLabel={(s) => s.name}
-            getIcon={(s) => SPECIES_ICON_SPRITES[s.id]}
-            getAccentColor={(s) => TYPE_COLORS[FORMS_BY_SPECIES_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+            getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+            getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
             allowNone
-            noneLabel="Pick a species"
-            onSelect={selectManualSpecies}
+            noneLabel="Pick a Pokémon"
+            onSelect={selectManualPokemon}
           />
           {manualForm && (
             <>
               <TypeBadgeRow types={manualForm.types} style={styles.typeBadgeRow} />
-              {manualFormsForSpecies.length > 1 && (
+              {manualFormsForPokemon.length > 1 && (
                 <Dropdown
                   label="Form"
-                  options={manualFormsForSpecies}
+                  options={manualFormsForPokemon}
                   selectedId={manualFormId}
                   getId={(f) => f.id}
                   getLabel={(f) => f.name}
-                  getIcon={(f) => SPECIES_ICON_SPRITES[f.speciesId]}
+                  getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
                   getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
                   searchable={false}
                   onSelect={(formId) => {

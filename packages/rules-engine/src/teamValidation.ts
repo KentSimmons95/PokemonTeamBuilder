@@ -38,7 +38,7 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
     });
   }
 
-  const membersBySpecies = new Map<string, number[]>();
+  const membersByPokemon = new Map<string, number[]>();
   const membersByItem = new Map<string, number[]>();
   let megaCapableCount = 0;
 
@@ -76,8 +76,8 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
       });
     }
 
-    const existingForSpecies = membersBySpecies.get(form.speciesId) ?? [];
-    membersBySpecies.set(form.speciesId, [...existingForSpecies, index]);
+    const existingForPokemon = membersByPokemon.get(form.pokemonId) ?? [];
+    membersByPokemon.set(form.pokemonId, [...existingForPokemon, index]);
 
     if (member.itemId !== null) {
       const existingForItem = membersByItem.get(member.itemId) ?? [];
@@ -137,12 +137,12 @@ export function validateTeam(team: Team, context: TeamValidationContext): Valida
     }
   });
 
-  for (const [speciesId, indices] of membersBySpecies) {
+  for (const [pokemonId, indices] of membersByPokemon) {
     if (indices.length > 1) {
       issues.push({
         code: "species-clause",
         severity: "error",
-        message: `Species Clause: "${speciesId}" appears on ${regulation.speciesClauseScope} more than once (members ${indices.join(", ")})`,
+        message: `Species Clause: "${pokemonId}" appears on ${regulation.speciesClauseScope} more than once (members ${indices.join(", ")})`,
         path: ["members"],
       });
     }
