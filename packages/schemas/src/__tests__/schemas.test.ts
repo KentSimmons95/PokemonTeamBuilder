@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AbilitySchema } from "../ability.js";
+import { ItemSchema } from "../item.js";
 import { StatAlignmentSchema } from "../statAlignment.js";
 import { StatAllocationSchema } from "../statAllocation.js";
 import { TeamSchema } from "../team.js";
@@ -34,6 +35,41 @@ describe("AbilitySchema", () => {
         name: "Bad",
         effects: [{ kind: "not-a-real-effect" }],
         provenance: PROVENANCE,
+      }),
+    ).toThrow();
+  });
+});
+
+const ITEM_BASE = {
+  name: "Test Item",
+  effectText: "Does something.",
+  isMegaStone: false,
+  isBerry: false,
+  megaFormId: null,
+  provenance: PROVENANCE,
+};
+
+describe("ItemSchema", () => {
+  it("defaults effects to an empty array when omitted", () => {
+    const item = ItemSchema.parse({ id: "test-item", ...ITEM_BASE });
+    expect(item.effects).toEqual([]);
+  });
+
+  it("accepts a stat-multiplier effect", () => {
+    const item = ItemSchema.parse({
+      id: "choice-band",
+      ...ITEM_BASE,
+      effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 1.5 }],
+    });
+    expect(item.effects).toEqual([{ kind: "stat-multiplier", stat: "attack", multiplier: 1.5 }]);
+  });
+
+  it("rejects an unknown effect kind", () => {
+    expect(() =>
+      ItemSchema.parse({
+        id: "bad-item",
+        ...ITEM_BASE,
+        effects: [{ kind: "not-a-real-effect" }],
       }),
     ).toThrow();
   });

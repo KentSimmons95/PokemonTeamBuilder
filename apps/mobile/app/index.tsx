@@ -44,9 +44,14 @@ export default function TeamListScreen() {
 
   return (
     <View style={styles.container}>
-      <Pressable style={styles.pokedexButton} onPress={() => router.push("/pokedex")}>
-        <Text style={styles.pokedexButtonText}>Pokédex</Text>
-      </Pressable>
+      <View style={styles.topButtonRow}>
+        <Pressable style={[styles.pokedexButton, styles.topButton]} onPress={() => router.push("/pokedex")}>
+          <Text style={styles.pokedexButtonText}>Pokédex</Text>
+        </Pressable>
+        <Pressable style={[styles.pokedexButton, styles.topButton]} onPress={() => router.push("/calculator")}>
+          <Text style={styles.pokedexButtonText}>Calculator</Text>
+        </Pressable>
+      </View>
       <FlatList
         data={teams}
         keyExtractor={(team) => team.id}
@@ -98,14 +103,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   retryButtonText: { color: colors.onPrimary, fontWeight: "700" },
+  topButtonRow: { flexDirection: "row", gap: 12, margin: 16, marginBottom: 0 },
   pokedexButton: {
-    margin: 16,
-    marginBottom: 0,
     paddingVertical: 10,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     alignItems: "center",
   },
+  topButton: { flex: 1 },
   pokedexButtonText: { fontWeight: "700", fontSize: 14, color: colors.textPrimary },
   listContent: { padding: 16, gap: 12 },
   row: {

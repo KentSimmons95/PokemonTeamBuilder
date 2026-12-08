@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
 import Slider from "@react-native-community/slider";
@@ -51,6 +51,7 @@ const MOVE_TYPE_GROUP_ORDER = ALL_POKEMON_TYPES.map(capitalize);
 
 export default function PokemonEditorScreen() {
   const { teamId, memberIndex } = useLocalSearchParams<{ teamId: string; memberIndex: string }>();
+  const router = useRouter();
   const { getTeam, updateMember } = useTeams();
   const team = getTeam(teamId);
   const index = Number(memberIndex);
@@ -86,6 +87,9 @@ export default function PokemonEditorScreen() {
   if (!member.formId) {
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
+          <Text style={styles.calculatorButtonText}>Open Calculator</Text>
+        </Pressable>
         {memberIssues.length > 0 && (
           <View style={styles.issuesBox}>
             {memberIssues.map((issue, i) => (
@@ -160,6 +164,9 @@ export default function PokemonEditorScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
+        <Text style={styles.calculatorButtonText}>Open Calculator</Text>
+      </Pressable>
       {memberIssues.length > 0 && (
         <View style={styles.issuesBox}>
           {memberIssues.map((issue, i) => (
@@ -359,6 +366,15 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  calculatorButton: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    marginBottom: 16,
+  },
+  calculatorButtonText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
   artwork: { width: 140, height: 140, alignSelf: "center", marginBottom: 8 },
   issuesBox: { padding: 12, borderRadius: radius.sm, backgroundColor: colors.dangerSoft, marginBottom: 16, gap: 4 },
   issueText: { fontSize: 13, color: colors.danger },

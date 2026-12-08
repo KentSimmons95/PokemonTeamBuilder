@@ -1,4 +1,4 @@
-import type { Ability, Move, PokemonType } from "@pokemon-champions/schemas";
+import type { Ability, Item, Move, PokemonType } from "@pokemon-champions/schemas";
 import type { ComputedStats } from "./stats.js";
 import { getEffectiveness, type TypeChart } from "./typeEffectiveness.js";
 
@@ -10,10 +10,17 @@ import { getEffectiveness, type TypeChart } from "./typeEffectiveness.js";
 export type Weather = "none" | "sun" | "rain" | "sand" | "snow";
 export type Terrain = "none" | "electric" | "grass" | "psychic" | "misty";
 
+// The only stat stages this formula consumes - HP/Speed never feed the
+// damage formula itself, so they're deliberately excluded (same "only
+// model what's needed" rule the ability effects follow).
+export type DamageRelevantStatKey = "attack" | "defense" | "specialAttack" | "specialDefense";
+
 export interface DamageCombatant {
   types: readonly PokemonType[];
   ability?: Ability;
+  item?: Item;
   stats: ComputedStats;
+  statStages?: Partial<Record<DamageRelevantStatKey, number>>;
 }
 
 export interface DamageCalculatorOptions {
@@ -100,13 +107,54 @@ function defenseStatWithWeatherBoost(
   return baseDefenseStat;
 }
 
+// Real in-game stat-stage table (-6..+6), expressed as the same
+// numerator/denominator the cartridge uses rather than a plain fraction,
+// so the subsequent floor() matches cartridge integer division exactly.
+function statStageFraction(stage: number): [numerator: number, denominator: number] {
+  const clamped = Math.max(-6, Math.min(6, stage));
+  return clamped >= 0 ? [2 + clamped, 2] : [2, 2 - clamped];
+}
+
+function statWithStage(stat: number, stage: number): number {
+  const [numerator, denominator] = statStageFraction(stage);
+  return Math.floor((stat * numerator) / denominator);
+}
+
+// Choice Band/Specs/Scarf, Assault Vest: a flat multiplier on one of the
+// holder's own stats.
+function itemStatMultiplier(item: Item | undefined, stat: DamageRelevantStatKey): number {
+  const effect = item?.effects.find((e) => e.kind === "stat-multiplier" && e.stat === stat);
+  return effect?.kind === "stat-multiplier" ? effect.multiplier : 1;
+}
+
+// Type-boosting items (Charcoal, Black Belt, ...), category-boosting items
+// (Muscle Band, Wise Glasses), and Life Orb's unconditional all-moves boost
+// - all fold into the move's power the same way ability power boosts do.
+function itemPowerMultiplier(item: Item | undefined, moveType: PokemonType, category: "physical" | "special"): number {
+  let multiplier = 1;
+  for (const effect of item?.effects ?? []) {
+    if (effect.kind === "move-type-power-boost" && effect.moveTypes.includes(moveType)) multiplier *= effect.multiplier;
+    if (effect.kind === "move-category-power-boost" && effect.category === category) multiplier *= effect.multiplier;
+    if (effect.kind === "all-moves-power-boost") multiplier *= effect.multiplier;
+  }
+  return multiplier;
+}
+
+// Expert Belt: only boosts moves that are already super-effective.
+function itemSuperEffectiveMultiplier(item: Item | undefined, typeEffectivenessMultiplier: number): number {
+  const effect = item?.effects.find((e) => e.kind === "super-effective-power-boost");
+  return effect?.kind === "super-effective-power-boost" && typeEffectivenessMultiplier > 1 ? effect.multiplier : 1;
+}
+
 // Simplification, flagged rather than hidden: the real cartridge algorithm
 // floors after each individual modifier stage (targets, weather, crit,
 // random, STAB, type, burn, other, applied separately). This combines
-// STAB/type/crit/terrain into one multiplier and floors once at the end,
-// which can differ from the exact in-game value by at most ~1 HP in rare
-// cases - acceptable for a planning tool, not meant to replace an exact
-// cartridge-accurate calculator.
+// STAB/type/crit/terrain/item-super-effective into one multiplier and
+// floors once at the end, which can differ from the exact in-game value by
+// at most ~1 HP in rare cases - acceptable for a planning tool, not meant
+// to replace an exact cartridge-accurate calculator. Also not modeled: the
+// real crit rule that ignores stat-stage drops/boosts unfavorable to the
+// attacker - a crit here still uses whatever stages were entered.
 export function calculateDamage(
   move: Move,
   attacker: DamageCombatant,
@@ -129,22 +177,34 @@ export function calculateDamage(
     return { minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 };
   }
 
-  const attackStat = move.category === "physical" ? attacker.stats.attack : attacker.stats.specialAttack;
-  const rawDefenseStat = move.category === "physical" ? defender.stats.defense : defender.stats.specialDefense;
-  const defenseStat = defenseStatWithWeatherBoost(weather, defender.types, move.category, rawDefenseStat);
+  const attackStatKey: DamageRelevantStatKey = move.category === "physical" ? "attack" : "specialAttack";
+  const defenseStatKey: DamageRelevantStatKey = move.category === "physical" ? "defense" : "specialDefense";
+
+  const attackStatStaged = statWithStage(attacker.stats[attackStatKey], attacker.statStages?.[attackStatKey] ?? 0);
+  const attackStat = Math.floor(attackStatStaged * itemStatMultiplier(attacker.item, attackStatKey));
+
+  const defenseStatStaged = statWithStage(defender.stats[defenseStatKey], defender.statStages?.[defenseStatKey] ?? 0);
+  const defenseStatWithItem = Math.floor(defenseStatStaged * itemStatMultiplier(defender.item, defenseStatKey));
+  const defenseStat = defenseStatWithWeatherBoost(weather, defender.types, move.category, defenseStatWithItem);
 
   const power =
     move.power *
     weatherPowerMultiplier(weather, move.type) *
     terrainAttackerPowerMultiplier(terrain, move.type, isGrounded(attacker)) *
-    abilityWeatherPowerMultiplier(attacker.ability, weather, move.type);
+    abilityWeatherPowerMultiplier(attacker.ability, weather, move.type) *
+    itemPowerMultiplier(attacker.item, move.type, move.category);
 
   const rawBase = Math.floor(Math.floor((LEVEL_FACTOR * power * attackStat) / defenseStat) / 50) + 2;
 
   const stab = attacker.types.includes(move.type) ? 1.5 : 1;
   const critMultiplier = isCriticalHit ? 1.5 : 1;
   const terrainDefMultiplier = terrainDefenderMultiplier(terrain, move.type, isGrounded(defender));
-  const modifier = stab * typeEffectivenessMultiplier * critMultiplier * terrainDefMultiplier;
+  const modifier =
+    stab *
+    typeEffectivenessMultiplier *
+    critMultiplier *
+    terrainDefMultiplier *
+    itemSuperEffectiveMultiplier(attacker.item, typeEffectivenessMultiplier);
 
   const minDamage = Math.max(1, Math.floor(rawBase * modifier * 0.85));
   const maxDamage = Math.max(1, Math.floor(rawBase * modifier * 1.0));

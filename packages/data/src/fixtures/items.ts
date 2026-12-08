@@ -45,6 +45,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -54,6 +55,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "stat-multiplier", stat: "specialDefense", multiplier: 1.5 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -63,6 +65,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -72,6 +75,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -81,6 +85,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["fighting"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -90,6 +95,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["dark"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -99,6 +105,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -108,6 +115,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["fire"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -117,6 +125,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 1.5 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -126,6 +135,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "stat-multiplier", stat: "speed", multiplier: 1.5 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -135,6 +145,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "stat-multiplier", stat: "specialAttack", multiplier: 1.5 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -144,6 +155,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -153,6 +165,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["dragon"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -162,6 +175,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -171,6 +185,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -180,6 +195,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "super-effective-power-boost", multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -189,6 +205,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["fairy"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -198,6 +215,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -207,6 +225,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -216,6 +235,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -225,6 +245,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -234,6 +255,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["rock"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -243,6 +265,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -252,6 +275,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -261,6 +285,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -270,6 +295,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -279,6 +305,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -288,6 +315,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -297,6 +325,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "all-moves-power-boost", multiplier: 1.3 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -306,6 +335,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -315,6 +345,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -324,6 +355,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["electric"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -333,6 +365,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -342,6 +375,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["steel"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -351,6 +385,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -360,6 +395,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["grass"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -369,6 +405,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -378,6 +415,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -387,6 +425,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-category-power-boost", category: "physical", multiplier: 1.1 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -396,6 +435,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["water"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -405,6 +445,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["ice"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -414,6 +455,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -423,6 +465,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["poison"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -432,6 +475,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -441,6 +485,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -450,6 +495,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -459,6 +505,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -468,6 +515,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -477,6 +525,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["flying"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -486,6 +535,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -495,6 +545,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -504,6 +555,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["normal"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -513,6 +565,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["bug"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -522,6 +575,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -531,6 +585,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["ground"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -540,6 +595,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["ghost"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -549,6 +605,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -558,6 +615,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -567,6 +625,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["psychic"], multiplier: 1.2 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -576,6 +635,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -585,6 +645,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -594,6 +655,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -603,6 +665,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [{ kind: "move-category-power-boost", category: "special", multiplier: 1.1 }],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -612,6 +675,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -621,6 +685,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "abomasnow-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -630,6 +695,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "absol-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -639,6 +705,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "absol-mega-z",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -648,6 +715,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "aerodactyl-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -657,6 +725,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "aggron-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -666,6 +735,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "alakazam-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -675,6 +745,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "altaria-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -684,6 +755,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "ampharos-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -693,6 +765,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "audino-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -702,6 +775,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "banette-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -711,6 +785,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "barbaracle-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -720,6 +795,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "baxcalibur-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -729,6 +805,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "beedrill-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -738,6 +815,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "blastoise-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -747,6 +825,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "blaziken-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -756,6 +835,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "camerupt-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -765,6 +845,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "chandelure-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -774,6 +855,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "charizard-mega-x",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -783,6 +865,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "charizard-mega-y",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -792,6 +875,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "chesnaught-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -801,6 +885,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "chimecho-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -810,6 +895,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "clefable-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -819,6 +905,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "crabominable-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -828,6 +915,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "delphox-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -837,6 +925,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "dragalge-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -846,6 +935,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "dragonite-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -855,6 +945,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "drampa-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -864,6 +955,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "eelektross-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -873,6 +965,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "emboar-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -882,6 +975,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "excadrill-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -891,6 +985,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "falinks-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -900,6 +995,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "feraligatr-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -909,6 +1005,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "floette-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -918,6 +1015,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "froslass-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -927,6 +1025,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "gallade-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -936,6 +1035,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "garchomp-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -945,6 +1045,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "garchomp-mega-z",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -954,6 +1055,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "gardevoir-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -963,6 +1065,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "gengar-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -972,6 +1075,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "glalie-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -981,6 +1085,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "glimmora-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -990,6 +1095,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "golisopod-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -999,6 +1105,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "golurk-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1008,6 +1115,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "greninja-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1017,6 +1125,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "gyarados-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1026,6 +1135,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "hawlucha-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1035,6 +1145,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "heracross-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1044,6 +1155,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "houndoom-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1053,6 +1165,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "kangaskhan-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1062,6 +1175,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "lopunny-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1071,6 +1185,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "lucario-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1080,6 +1195,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "lucario-mega-z",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1089,6 +1205,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "malamar-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1098,6 +1215,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "manectric-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1107,6 +1225,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "mawile-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1116,6 +1235,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "medicham-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1125,6 +1245,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "meganium-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1134,6 +1255,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "meowstic-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1143,6 +1265,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "metagross-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1152,6 +1275,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "pidgeot-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1161,6 +1285,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "pinsir-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1170,6 +1295,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "pyroar-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1179,6 +1305,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "raichu-mega-x",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1188,6 +1315,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "raichu-mega-y",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1197,6 +1325,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "sableye-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1206,6 +1335,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "salamence-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1215,6 +1345,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "sceptile-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1224,6 +1355,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "scizor-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1233,6 +1365,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "scolipede-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1242,6 +1375,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "scovillain-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1251,6 +1385,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "scrafty-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1260,6 +1395,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "sharpedo-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1269,6 +1405,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "skarmory-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1278,6 +1415,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "slowbro-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1287,6 +1425,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "staraptor-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1296,6 +1435,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "starmie-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1305,6 +1445,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "steelix-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1314,6 +1455,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "swampert-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1323,6 +1465,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "tyranitar-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1332,6 +1475,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "venusaur-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1341,6 +1485,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "victreebel-mega",
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1350,6 +1495,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1359,6 +1505,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1368,6 +1515,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1377,6 +1525,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1386,6 +1535,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1395,6 +1545,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1404,6 +1555,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1413,6 +1565,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1422,6 +1575,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1431,6 +1585,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1440,6 +1595,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1449,6 +1605,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1458,6 +1615,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1467,6 +1625,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1476,6 +1635,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1485,6 +1645,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1494,6 +1655,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1503,6 +1665,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1512,6 +1675,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1521,6 +1685,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1530,6 +1695,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1539,6 +1705,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1548,6 +1715,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1557,6 +1725,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1566,6 +1735,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1575,6 +1745,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1584,6 +1755,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1593,6 +1765,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
+    effects: [],
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1602,6 +1775,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "heatran-mega",
+    effects: [],
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1611,6 +1785,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "latias-mega",
+    effects: [],
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1620,6 +1795,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "latios-mega",
+    effects: [],
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1629,6 +1805,7 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: true,
     isBerry: false,
     megaFormId: "tatsugiri-mega",
+    effects: [],
     provenance: SUPPLEMENTAL_SOURCE,
   },
 ];

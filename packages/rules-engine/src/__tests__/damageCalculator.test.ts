@@ -1,5 +1,5 @@
 import { TYPE_CHART } from "@pokemon-champions/data";
-import type { Ability, Move } from "@pokemon-champions/schemas";
+import type { Ability, Item, Move } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import { calculateDamage, type DamageCombatant } from "../damageCalculator.js";
 
@@ -120,6 +120,56 @@ const NEUTRAL_SPECIAL_MOVE: Move = {
   provenance: PROVENANCE,
 };
 
+const ITEM_BASE = { isMegaStone: false, isBerry: false, megaFormId: null, provenance: PROVENANCE };
+
+const CHOICE_BAND: Item = {
+  id: "choice-band",
+  name: "Choice Band",
+  effectText: "Boosts Attack by 50%.",
+  effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 1.5 }],
+  ...ITEM_BASE,
+};
+
+const CHOICE_SPECS: Item = {
+  id: "choice-specs",
+  name: "Choice Specs",
+  effectText: "Boosts Sp. Atk by 50%.",
+  effects: [{ kind: "stat-multiplier", stat: "specialAttack", multiplier: 1.5 }],
+  ...ITEM_BASE,
+};
+
+const ASSAULT_VEST: Item = {
+  id: "assault-vest",
+  name: "Assault Vest",
+  effectText: "Boosts Sp. Def by 50%.",
+  effects: [{ kind: "stat-multiplier", stat: "specialDefense", multiplier: 1.5 }],
+  ...ITEM_BASE,
+};
+
+const CHARCOAL: Item = {
+  id: "charcoal",
+  name: "Charcoal",
+  effectText: "Boosts Fire-type move power by 20%.",
+  effects: [{ kind: "move-type-power-boost", moveTypes: ["fire"], multiplier: 1.2 }],
+  ...ITEM_BASE,
+};
+
+const LIFE_ORB: Item = {
+  id: "life-orb",
+  name: "Life Orb",
+  effectText: "Boosts move power by 30%.",
+  effects: [{ kind: "all-moves-power-boost", multiplier: 1.3 }],
+  ...ITEM_BASE,
+};
+
+const EXPERT_BELT: Item = {
+  id: "expert-belt",
+  name: "Expert Belt",
+  effectText: "Boosts supereffective move power by 20%.",
+  effects: [{ kind: "super-effective-power-boost", multiplier: 1.2 }],
+  ...ITEM_BASE,
+};
+
 describe("calculateDamage", () => {
   it("returns null for status moves and null-power moves", () => {
     expect(calculateDamage(STATUS_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART)).toBeNull();
@@ -200,5 +250,89 @@ describe("calculateDamage", () => {
     const result = calculateDamage(weakMove, tinyAttacker, hugeDefender, TYPE_CHART);
     expect(result?.minDamage).toBeGreaterThanOrEqual(1);
     expect(result?.maxDamage).toBeGreaterThanOrEqual(1);
+  });
+
+  it("boosts a physical attacker's Attack by 50% with Choice Band", () => {
+    const bandedAttacker: DamageCombatant = { types: ["normal"], item: CHOICE_BAND, stats: STATS };
+    const result = calculateDamage(NORMAL_MOVE, bandedAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 86, maxDamage: 102, minPercent: 43, maxPercent: 51, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("boosts a special attacker's Sp. Atk by 50% with Choice Specs", () => {
+    const specsAttacker: DamageCombatant = { types: ["normal"], item: CHOICE_SPECS, stats: STATS };
+    const result = calculateDamage(NEUTRAL_SPECIAL_MOVE, specsAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 57, maxDamage: 68, minPercent: 28.5, maxPercent: 34, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("boosts a defender's Sp. Def by 50% with Assault Vest", () => {
+    const vestedDefender: DamageCombatant = { types: ["normal"], item: ASSAULT_VEST, stats: STATS };
+    const result = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, vestedDefender, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 26, maxDamage: 31, minPercent: 13, maxPercent: 15.5, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("boosts a matching move type's power with a type-boosting item (Charcoal)", () => {
+    const charcoalAttacker: DamageCombatant = { types: ["fire"], item: CHARCOAL, stats: STATS };
+    const result = calculateDamage(PHYSICAL_FIRE_MOVE, charcoalAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 68, maxDamage: 81, minPercent: 34, maxPercent: 40.5, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("doesn't boost a type-boosting item's power for a non-matching move type", () => {
+    const charcoalAttacker: DamageCombatant = { types: ["fire"], item: CHARCOAL, stats: STATS };
+    const withItem = calculateDamage(WATER_MOVE, charcoalAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const withoutItem = calculateDamage(WATER_MOVE, { types: ["fire"], stats: STATS }, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withItem).toEqual(withoutItem);
+  });
+
+  it("boosts all move power by 30% with Life Orb", () => {
+    const orbAttacker: DamageCombatant = { types: ["fire"], item: LIFE_ORB, stats: STATS };
+    const result = calculateDamage(PHYSICAL_FIRE_MOVE, orbAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 75, maxDamage: 88, minPercent: 37.5, maxPercent: 44, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("boosts a supereffective move's power by 20% with Expert Belt", () => {
+    const beltAttacker: DamageCombatant = { types: ["normal"], item: EXPERT_BELT, stats: STATS };
+    const result = calculateDamage(PHYSICAL_FIRE_MOVE, beltAttacker, GRASS_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 93, maxDamage: 110, minPercent: 46.5, maxPercent: 55, typeEffectivenessMultiplier: 2 });
+  });
+
+  it("doesn't boost Expert Belt's power for a neutral (non-supereffective) move", () => {
+    const beltAttacker: DamageCombatant = { types: ["normal"], item: EXPERT_BELT, stats: STATS };
+    const withItem = calculateDamage(PHYSICAL_FIRE_MOVE, beltAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const withoutItem = calculateDamage(PHYSICAL_FIRE_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withItem).toEqual(withoutItem);
+  });
+
+  it("doubles the attacker's effective Attack at +2 stages", () => {
+    const boostedAttacker: DamageCombatant = { types: ["normal"], statStages: { attack: 2 }, stats: STATS };
+    const result = calculateDamage(NORMAL_MOVE, boostedAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 114, maxDamage: 135, minPercent: 57, maxPercent: 67.5, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("halves the attacker's effective Attack at -2 stages", () => {
+    const loweredAttacker: DamageCombatant = { types: ["normal"], statStages: { attack: -2 }, stats: STATS };
+    const result = calculateDamage(NORMAL_MOVE, loweredAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 30, maxDamage: 36, minPercent: 15, maxPercent: 18, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("raises the defender's effective Defense at +1 stage", () => {
+    const boostedDefender: DamageCombatant = { types: ["normal"], statStages: { defense: 1 }, stats: STATS };
+    const result = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, boostedDefender, TYPE_CHART);
+    expect(result).toEqual({ minDamage: 39, maxDamage: 46, minPercent: 19.5, maxPercent: 23, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("applies a stat stage and an item's stat multiplier as two separate floored stages, not one combined fraction", () => {
+    // Attack 101 at +1 stage floors to 151 (101 * 3/2 = 151.5), then Choice
+    // Band's 1.5x floors that to 226 (151 * 1.5 = 226.5) - a single combined
+    // multiply (101 * 1.5 * 1.5 = 227.25 -> 227) would be off by 1.
+    const attacker: DamageCombatant = {
+      types: ["water"],
+      item: CHOICE_BAND,
+      statStages: { attack: 1 },
+      stats: { ...STATS, attack: 101 },
+    };
+    const neutralMove: Move = { ...NORMAL_MOVE, type: "normal" };
+    const result = calculateDamage(neutralMove, attacker, NORMAL_DEFENDER, TYPE_CHART);
+    expect(result?.minDamage).toBe(85);
+    expect(result?.maxDamage).toBe(101);
   });
 });

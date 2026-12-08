@@ -1562,18 +1562,147 @@ from 58-69 with no weather to 75-88 with Sandstorm toggled on - the
 expected ~1.3x Sand Force boost (floor-rounding accounts for the
 non-exact ratio).
 
-## 32. Immediate next step
+## 32. Damage calculator: held items + stat stages
+
+Closed the two highest-value gaps versus a Showdown-style damage calc
+(user asked "what would it take to match Showdown's calculator?" then
+picked these two to start): held-item power/stat modifiers, and
+in-battle stat-stage boosts (+2 Atk from a setup move, etc.) - both
+previously named in the Calculator's own caveat as unmodeled.
+
+**Schema**: new `ItemEffectSchema` discriminated union in
+`packages/schemas/src/item.ts`, same spirit/provenance convention as
+§25/§31's `AbilityEffectSchema` ("empty `effects` means not modeled yet,
+not verified to have no effect"): `stat-multiplier` (Choice Band/Specs/
+Scarf, Assault Vest), `move-type-power-boost` (the ~18 type-boosting
+items - Charcoal, Black Belt, etc.), `move-category-power-boost`
+(Muscle Band, Wise Glasses), `all-moves-power-boost` (Life Orb, recoil
+not modeled - no post-hit state here), and `super-effective-power-boost`
+(Expert Belt). `ItemSchema` gained `effects` the same way `AbilitySchema`
+already had it.
+
+**Fixture data**: all 177 entries in `items.ts` needed an explicit
+`effects` field (now required on the inferred `Item` type, same as
+`Ability.effects`) - bulk-scripted to `[]`, then 26 items got real
+arrays, each derived directly from that item's own already-scraped
+`effectText` with no new sourcing needed (e.g. Black Belt's "Boosts the
+power of the holder's Fighting-type moves by 20%" -> `{ kind:
+"move-type-power-boost", moveTypes: ["fighting"], multiplier: 1.2 }`).
+Left unmodeled on purpose: `light-ball` (species-gated to Pikachu - no
+such concept in the schema), single-use consumables (Gems, Berries,
+Weakness Policy, seeds), and `metronome` (streak-dependent scaling) -
+all need a battle-state or species-gating concept this single-hit
+calculator doesn't have.
+
+**Rules-engine wiring** (`damageCalculator.ts`): added the real in-game
+stat-stage table (`stage >= 0 ? [2+stage, 2] : [2, 2-stage]`, clamped to
+±6) applied via integer floor division before any item stat multiplier,
+matching cartridge order; `itemStatMultiplier`/`itemPowerMultiplier`/
+`itemSuperEffectiveMultiplier` helpers mirror the existing
+`abilityWeatherPowerMultiplier` shape. `DamageCombatant` gained `item?`
+and `statStages?` (typed to just `attack`/`defense`/`specialAttack`/
+`specialDefense` - HP/Speed stages don't feed this formula, so they're
+excluded the same way the ability-effects work stays scoped to what's
+needed). Extended the file's existing simplification comment with two
+more disclosed (not hidden) gaps: a crit here doesn't ignore stat-stage
+changes unfavorable to the attacker (the real in-game crit rule), and
+item/stage effects floor in the same single-combined-multiplier
+simplification already disclosed for weather/terrain/STAB/type/crit.
+
+**UI** (`calculator.tsx`): attacker already had `itemId` on its member
+record (used since §29's Mega-stone auto-switch) so no new attacker-item
+UI was needed, just threading it through; manual-build defender gained
+a Held Item `Dropdown` (same pattern as the member editor's). Both sides
+gained ± stage steppers (Atk/SpA on the attacker, Def/SpDef on the
+defender) reusing the existing stat-point stepper's visual style,
+clamped to -6..+6 instead of 0..32. No Mega-stone auto-switch wired into
+the manual item picker - that logic already lives in the member editor,
+and the manual defender's Form dropdown already lets the user pick a
+Mega form directly, so duplicating it here would be redundant. Caveat
+text rewritten to describe what's now modeled and list the newer set of
+gaps (auto-weather abilities, redirection, most Mega abilities, status
+conditions, screens, spread-move reduction, Tera/Z-moves, species-gated/
+single-use items, crit-stage nuance).
+
+**Verified**: `pnpm -r run build/typecheck/test` green, 95 tests (up
+from 80 - 3 new `ItemSchema` cases in `packages/schemas`, 12 new
+`damageCalculator` cases including a hand-computed check that a stat
+stage and an item multiplier floor as two separate stages rather than
+one combined fraction, e.g. Attack 101 at +1 stage with Choice Band
+gives 226 not 227). Also click-tested end-to-end in headless Chromium:
+confirmed the fixture team's Garchomp (already holding Choice Band)
+hits for 408-480 against Heatran, that bumping its Atk stage to +2 raises
+that to 810-954, and that giving a manual Abomasnow defender an Assault
+Vest cuts Latios's Choice-Specs-boosted special damage from 158-186
+down to 105-124 - all three isolating a different piece of the new wiring
+(attacker item, stat stage, defender item) against the real screen.
+
+## 33. Calculator: standalone screen + navigation entry points
+
+Two gaps surfaced right after §32 shipped: the Calculator was only
+reachable from the team detail screen, and only usable against a team's
+own roster. Fixed both without duplicating the "manual build" UI a
+second time.
+
+**Extraction** (no behavior change to the existing team-scoped screen -
+verified by re-running §32's exact click-test numbers post-refactor:
+Garchomp/Choice Band vs Heatran still 408-480, +2 Atk stage still
+810-954): pulled five pieces out of `team/[teamId]/calculator.tsx` into
+`apps/mobile/src/components/` (flat, matching the existing convention) -
+`ManualPokemonFields` (the Pokémon/Form/Ability/Held Item/Stat
+Alignment/Stat Points block, now `value`/`onChange`-driven over a single
+`ManualPokemonBuild` object instead of five separate `useState` calls),
+`StatStageControls` (the stage-stepper pair plus `ATTACKER_STAGE_FIELDS`/
+`DEFENDER_STAGE_FIELDS`), `FieldConditionsCard`, `DamageResultCard`, and
+`CalculatorCaveat`. The team-scoped screen's own state collapsed from 5
+`manual*` fields + 4 stage numbers down to one `manualBuild` object and
+two `Partial<Record<DamageRelevantStatKey, number>>` objects.
+
+**New screen**: `apps/mobile/app/calculator.tsx`, registered in
+`_layout.tsx` as a top-level `calculator` route (no `teamId`). Both
+Attacker and Defender are always `ManualPokemonFields` builds - there's
+no roster to toggle to, so the team-scoped screen's "Another team
+member" vs. "Manual build" source chip doesn't apply here. The attacker
+side additionally needs a Move picker that a from-scratch build doesn't
+get for free (no `member.moveIds` to read): filters `MOVES` by the
+selected form's `LEARNSETS_BY_FORM_ID` entry, same pattern the Pokémon
+editor already uses for its own move slots
+(`member/[memberIndex].tsx:129-130`), and resets to that learnset's first
+move whenever the attacker's form changes.
+
+**Navigation**: home screen (`app/index.tsx`) gained a second button next
+to Pokédex - `Calculator` -> `/calculator`. The Pokémon editor
+(`member/[memberIndex].tsx`) gained an "Open Calculator" button at the
+top of both its empty-slot and filled-slot layouts, linking to that
+team's existing `/team/[teamId]/calculator` - a plain nav shortcut, not a
+deep link that pre-selects the Pokémon being edited as the attacker (the
+team-scoped calculator's attacker picker already lists every roster
+member with moves, same as before).
+
+**Verified**: `pnpm -r run build/typecheck/test` green, same 95 tests (no
+rules-engine/schema changes in this task). Click-tested end-to-end in
+headless Chromium: the team-scoped screen's regression numbers above,
+the home screen's new Calculator button landing on `/calculator`, a
+from-scratch Dragapult (Acrobatics) vs. a from-scratch Dondozo on the
+standalone screen producing a real 22-27 damage result, and the Pokémon
+editor's "Open Calculator" button landing on
+`/team/example-team-1/calculator`.
+
+## 34. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added in §28's session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(meta-usage snapshot, further ability-effects - stat-stage changes,
-auto-weather-setting, redirection, and most Mega abilities remain
-unmodeled per §31 - team import/export, the guided EV-spread deduction
-tool, and the still-open decisions: the AI assistant's SDK shape /
-`apps/server` HTTP framework - provider itself is now decided, per below
-- Species/Item Clause scope, and egg-move scraping, blocked per §30).
+(meta-usage snapshot, further ability-effects and now further item-
+effects too - stat-stage changes and held items are modeled per §32, but
+auto-weather-setting, redirection, most Mega abilities, status
+conditions, screens, spread-move reduction, Tera/Z-moves, and species-
+gated/single-use items all remain unmodeled - team import/export, the
+guided EV-spread deduction tool, and the still-open decisions: the AI
+assistant's SDK shape / `apps/server` HTTP framework - provider itself is
+now decided, per below - Species/Item Clause scope, and egg-move
+scraping, blocked per §30).
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and

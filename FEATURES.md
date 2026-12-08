@@ -34,10 +34,18 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   Ghost-immunity bypass) and Sand Force (Sandstorm move-power boost) now
   modeled (§31), on top of the 16 defensive abilities from §25. Water
   Compaction turned out not to fit (a post-hit stat-stage change, not a
-  type-chart/damage-formula mechanic). Still unmodeled: stat-stage changes
-  generally, auto-weather-setting (Drought/Drizzle/Sand Stream/Snow
-  Warning), redirection, and most other Mega abilities — add one only
-  once a concrete need arises, verified against a primary source.
+  type-chart/damage-formula mechanic). Still unmodeled: auto-weather-
+  setting (Drought/Drizzle/Sand Stream/Snow Warning), redirection, and
+  most other Mega abilities — add one only once a concrete need arises,
+  verified against a primary source.
+- `[~]` **Extend item-effects model further** — Choice Band/Specs/Scarf,
+  Assault Vest, Life Orb, Expert Belt, Muscle Band/Wise Glasses, and the
+  18 type-boosting items (Charcoal, Black Belt, etc.) now modeled (§32).
+  Still unmodeled: species-gated items (Light Ball), single-use
+  consumables (Gems, Berries, Weakness Policy, seeds), and Metronome's
+  streak-dependent scaling — all need a battle-state or species-gating
+  concept the calculator doesn't have yet; add one only once a concrete
+  need arises.
 - `[ ]` **Team import/export** — brief-required JSON + copy/paste text
   export/import, with explicit EV-to-Stat-Point conversion. The one
   unfinished Phase 2 item.
@@ -50,6 +58,16 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   matching Mega (and back to base on unequip); the item picker highlights
   that Pokémon's own stone with a "This Pokémon's Stone" badge. See
   `ARCHITECTURE.md` §29.
+- `[x]` **Damage calculator: held items + stat stages** — new
+  `ItemEffectSchema` (stat multipliers, type/category/all-move power
+  boosts, Expert Belt's supereffective boost), 26 items given real
+  effects, and in-battle stat-stage boosts (±6, real cartridge formula)
+  wired into `calculateDamage`. See `ARCHITECTURE.md` §32.
+- `[x]` **Standalone Calculator + navigation entry points** — a new
+  `/calculator` screen usable without picking a team first (both sides
+  fully manual builds), reachable from the home screen; the Pokémon
+  editor also gained an "Open Calculator" shortcut to its own team's
+  calculator. See `ARCHITECTURE.md` §33.
 
 ## Done (this session)
 

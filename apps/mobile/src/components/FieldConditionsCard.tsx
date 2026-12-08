@@ -1,0 +1,89 @@
+import type { Terrain, Weather } from "@pokemon-champions/rules-engine";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChipRow } from "./ChipRow";
+import { colors, radius } from "../constants/theme";
+
+const WEATHER_OPTIONS: Array<{ id: Weather; label: string }> = [
+  { id: "none", label: "None" },
+  { id: "sun", label: "Sun" },
+  { id: "rain", label: "Rain" },
+  { id: "sand", label: "Sandstorm" },
+  { id: "snow", label: "Snow" },
+];
+
+const TERRAIN_OPTIONS: Array<{ id: Terrain; label: string }> = [
+  { id: "none", label: "None" },
+  { id: "electric", label: "Electric" },
+  { id: "grass", label: "Grassy" },
+  { id: "psychic", label: "Psychic" },
+  { id: "misty", label: "Misty" },
+];
+
+interface FieldConditionsCardProps {
+  weather: Weather;
+  onWeatherChange: (weather: Weather) => void;
+  terrain: Terrain;
+  onTerrainChange: (terrain: Terrain) => void;
+  isCriticalHit: boolean;
+  onCriticalHitChange: (isCriticalHit: boolean) => void;
+}
+
+export function FieldConditionsCard({
+  weather,
+  onWeatherChange,
+  terrain,
+  onTerrainChange,
+  isCriticalHit,
+  onCriticalHitChange,
+}: FieldConditionsCardProps) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Field conditions</Text>
+      <ChipRow
+        label="Weather"
+        options={WEATHER_OPTIONS}
+        selectedId={weather}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => onWeatherChange((id as Weather) ?? "none")}
+      />
+      <ChipRow
+        label="Terrain"
+        options={TERRAIN_OPTIONS}
+        selectedId={terrain}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => onTerrainChange((id as Terrain) ?? "none")}
+      />
+      <Pressable
+        style={[styles.toggle, isCriticalHit && styles.toggleActive]}
+        onPress={() => onCriticalHitChange(!isCriticalHit)}
+      >
+        <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    marginBottom: 16,
+  },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  toggle: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    marginBottom: 8,
+  },
+  toggleActive: { backgroundColor: colors.primary },
+  toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
+  toggleTextActive: { color: colors.onPrimary },
+});
