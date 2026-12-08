@@ -11,7 +11,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "scrape:champions-dex": "tsx scripts/scrapeChampionsDex.ts",
-    "merge:scraped-batch": "tsx scripts/mergeScrapedBatch.ts"
+    "merge:scraped-batch": "tsx scripts/mergeScrapedBatch.ts",
+    "scrape:champions-items": "tsx scripts/scrapeChampionsItems.ts",
+    "merge:scraped-items": "tsx scripts/mergeScrapedItems.ts"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"

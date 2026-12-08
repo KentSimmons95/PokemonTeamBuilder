@@ -15,9 +15,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   Vercel AI SDK, per `ARCHITECTURE.md` §2) and the HTTP framework
   (Fastify/Hono/tRPC/etc.) are both still open. Lowest priority per the
   user's own stated preference.
-- `[?]` **Mega-Stone-to-variant mapping** for the 5 two-variant species
-  (Raichu, Charizard, Garchomp, Absol, Lucario) — no source found yet states
-  which stone name maps to which variant (`ARCHITECTURE.md` §18).
 - `[?]` **Species/Item Clause scope** (roster-of-6 vs. active-4) — sources
   disagree, defaulted to "roster" (`ARCHITECTURE.md` §7).
 
@@ -37,15 +34,10 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   effects) — add an effect-description field to the `Move` schema and scrape
   Serebii's per-move effect text. Closes the §17 scope note that status
   moves show only numeric fields today.
-- `[ ]` **Full item list + effects** — only 75 Mega Stones are seeded today;
-  scrape Serebii's Champions items page for the complete item list and
-  effect text.
 - `[ ]` **Auto-enable Mega form on matching stone** — selecting a Pokémon's
   own Mega Stone as held item should auto-switch its form to the matching
-  Mega; its own stone should also be easy to spot in the item picker
-  (depends on the full item list existing first for non-Mega items, but the
-  Mega-stone-specific wiring can start now since those 75 are already
-  seeded).
+  Mega; its own stone should also be easy to spot in the item picker. The
+  full item list now exists (§23) so this is unblocked.
 - `[ ]` **Egg-move scraping** — Serebii's separate per-species Egg Moves
   sub-pages aren't scraped yet, so learnsets are movepool-only (§11 gap).
 - `[ ]` **Extend ability-effects model** — only Levitate/Flash Fire
@@ -96,3 +88,9 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   pill, separate from the existing type badge, wired into the editor's
   move picker, the move info-card, and the Pokédex learnset rows. See
   `ARCHITECTURE.md` §22.
+- `[x]` Full item list + effects — 173 items (64 hold + 81 Mega Stone + 28
+  berry) scraped from Serebii's Champions items page with real effect
+  text. Also resolved the Mega-Stone-to-variant-mapping decision item
+  above (all 85 Mega forms now have exactly one stone). Editor's item
+  picker upgraded from `ChipRow` to `Dropdown` (grouped, with effect text
+  shown). See `ARCHITECTURE.md` §23.

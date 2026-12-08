@@ -15,6 +15,7 @@ import {
   FORMS_BY_ID,
   FORMS_BY_SPECIES_ID,
   ITEMS,
+  ITEMS_BY_ID,
   LEARNSETS_BY_FORM_ID,
   MOVES,
   MOVES_BY_ID,
@@ -214,14 +215,17 @@ export default function PokemonEditorScreen() {
         }}
       />
 
-      <ChipRow
+      <Dropdown
         label="Held Item"
         options={ITEMS}
         selectedId={member.itemId}
         getId={(i) => i.id}
         getLabel={(i) => i.name}
+        groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
+        groupOrder={["Hold Item", "Mega Stone", "Berry"]}
         allowNone
         onSelect={(itemId) => updateMember(team.id, index, (prev) => ({ ...prev, itemId }))}
+        note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
       />
 
       <NatureGrid

@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 56 tests across `packages/schemas` (11),
-  `packages/data` (16), `packages/rules-engine` (29).
+- Current baseline: 63 tests across `packages/schemas` (12),
+  `packages/data` (18), `packages/rules-engine` (33).
 
 ## Working style
 
@@ -83,10 +83,10 @@ don't regress them:
 Surface these when relevant — don't silently resolve them:
 
 - Mega forms are seeded for 80 of 254 species (85 Mega forms total, 5
-  species have two variants) - see ARCHITECTURE.md §18. 75 of those 80
-  have a real Mega Stone item; the 5 two-variant species (Raichu,
-  Charizard, Garchomp, Absol, Lucario) don't yet, since no source checked
-  so far states which stone name maps to which variant.
+  species have two variants) - see ARCHITECTURE.md §18. All 85 now have a
+  real Mega Stone item (§23) - the former "which stone maps to which
+  variant" gap for the 5 two-variant species was resolved by parsing each
+  stone's own effect text, which names its target explicitly.
 - All 254 Regulation M-D-legal species are seeded (scraped from Serebii's
   Champions dex via `packages/data/scripts/scrapeChampionsDex.ts` +
   `mergeScrapedBatch.ts`; ARCHITECTURE.md §13). Each species' `Learnset` is

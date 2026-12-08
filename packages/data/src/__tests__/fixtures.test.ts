@@ -62,6 +62,21 @@ describe("referential integrity", () => {
     }
   });
 
+  it("every item's megaFormId, when set, references a form that exists", () => {
+    const formIds = new Set(POKEMON_FORM_FIXTURE.map((f) => f.id));
+    for (const item of ITEM_FIXTURE) {
+      if (item.megaFormId !== null) expect(formIds.has(item.megaFormId)).toBe(true);
+    }
+  });
+
+  it("every Mega form has exactly one Mega Stone item", () => {
+    const megaFormIds = POKEMON_FORM_FIXTURE.filter((f) => f.isMega).map((f) => f.id);
+    for (const formId of megaFormIds) {
+      const stones = ITEM_FIXTURE.filter((i) => i.isMegaStone && i.megaFormId === formId);
+      expect(stones.length).toBe(1);
+    }
+  });
+
   it("every learnset move references a move that exists", () => {
     const moveIds = new Set(MOVE_FIXTURE.map((m) => m.id));
     for (const learnset of LEARNSET_FIXTURE) {

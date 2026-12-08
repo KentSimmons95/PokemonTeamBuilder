@@ -33,7 +33,11 @@ real Mega Stone item, are now seeded (254 species, 520 moves, 223
 abilities; 56 tests still passing). Sprite/image licensing was then
 researched (§6) and, on the user's confirmation, acted on: PokeAPI/sprites
 (CC0 repo) sprites for all 254 species and all 85 Mega forms were
-downloaded and wired into the Pokédex list/detail screens (§21).
+downloaded and wired into the Pokédex list/detail screens (§21). Move
+category badges were then added (§22), followed by a full item re-seed
+(§23): 173 items scraped from Serebii's Champions items page with real
+effect text, which also resolved the long-standing Mega-Stone-to-variant
+mapping gap - all 85 Mega forms now have exactly one Mega Stone item.
 Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
 
 ## 1. Product scope (MVP)
@@ -1037,7 +1041,68 @@ Documented as a standing gotcha in `CLAUDE.md` so this doesn't silently
 pass next time. Not click-tested in a real browser (same standing
 limitation as §14/§16/§17/§18/§19/§20/§21).
 
-## 23. Immediate next step
+## 23. Full item list + effects, and the Mega-Stone-mapping decision resolved (implemented)
+
+`FEATURES.md`'s "Full item list + effects" backlog item: previously only 5
+generic hold items (hand-picked) + 75 Mega Stones (80 Mega-capable species
+minus the 5 ambiguous two-variant ones, §18) were seeded, with no effect
+text on any of them.
+
+`packages/data/scripts/scrapeChampionsItems.ts` fetches Serebii's single
+Champions items page and parses its three battle-relevant
+`<table class="dextable">` sections (Hold Items: 64, Mega Stone: 81,
+Berries: 28 - 173 total; the page's fourth section, Miscellaneous Items,
+is tickets/coupons with no in-battle held-item effect and was deliberately
+not seeded). `ItemSchema` gained `effectText: string` and `isBerry:
+boolean` fields (alongside the existing `isMegaStone`/`megaFormId`).
+`mergeScrapedItems.ts` fully regenerates `items.ts` from the reviewed
+scrape, same "full replace" pattern as the species/move scraper.
+
+**This also resolved the `FEATURES.md` "Mega-Stone-to-variant mapping"
+decision item**, previously blocked ("no source found yet states which
+stone maps to which variant"): each Mega Stone's own effect text names its
+target explicitly - plain `"...to Mega Evolve."` for single-variant
+species, or `"...to Mega Evolve into Mega <Name>."` for the 5
+two-variant species (Absol, Charizard, Garchomp, Lucario, Raichu). The
+merge script parses this directly and matches it against
+`PokemonForm.name` - not a guess, the game's own item text disambiguates
+it. One exception found and handled explicitly: Floettite's text names
+"Eternal Flower Floette" (a real, well-known cosmetic/lore variant name
+for the same species, no separate dex entry) rather than plain "Floette" -
+a documented one-entry alias, not a silent pattern mismatch.
+
+**Result: 85/85 Mega forms now have exactly one Mega Stone item** (closing
+the §18 gap from 75/80). Four of those 85 (Heatranite, Latiasite,
+Latiosite, Tatsugirinite) are carried forward from the previous
+search-corroborated sourcing rather than this scrape - re-checked directly
+and confirmed still absent from the items page as of this session, same
+gap noted in §7/§18. Their effect text is inferred from this item type's
+otherwise 100%-consistent phrasing pattern rather than independently
+observed, flagged via a separate `SUPPLEMENTAL_SOURCE` provenance
+(`verified: false`) rather than folded into the directly-scraped
+`ITEMS_SOURCE`.
+
+Two new fixture tests lock this in: every `Item.megaFormId` (when set)
+references a real `PokemonForm`, and every Mega form has *exactly* one
+Mega Stone item.
+
+`apps/mobile`'s held-item picker (the Pokémon editor) was upgraded from
+`ChipRow` (a horizontal chip scroll, fine at 5-80 items but unusable at
+173) to `Dropdown` - the same widget already used for species/form/move -
+grouped by Hold Item / Mega Stone / Berry, with the selected item's effect
+text shown via `Dropdown`'s existing `note` prop. The Ability picker
+nearby intentionally stays `ChipRow`: it's scoped to a form's own 1-3
+abilities, genuinely a short list.
+
+**Verified**: `pnpm -r build/typecheck/test` green (63 tests: +2 from the
+new fixture tests above). Standing `apps/mobile` Metro-bundle check (fresh
+`expo start --web`, `apps/mobile` confirmed as cwd this time per §22's
+gotcha, main bundle fetched directly, `UnableToResolveError`-free, new
+symbols confirmed present: `ITEMS_BY_ID`, `isMegaStone`, `isBerry`). Not
+click-tested in a real browser (same standing limitation as
+§14/§16/§17/§18/§19/§20/§21/§22).
+
+## 24. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being
