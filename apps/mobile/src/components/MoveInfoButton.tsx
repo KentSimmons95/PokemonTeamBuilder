@@ -2,6 +2,7 @@ import type { Move } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "./CategoryBadge";
+import { colors } from "../constants/theme";
 import { TYPE_COLORS } from "../constants/typeColors";
 
 function capitalize(value: string): string {
@@ -64,33 +65,39 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#f0f0f0",
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { fontSize: 16, color: "#555", fontWeight: "700" },
+  buttonText: { fontSize: 16, color: colors.textSecondary, fontWeight: "700" },
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: colors.overlay,
     alignItems: "center",
     justifyContent: "center",
   },
   card: {
     width: 260,
     borderRadius: 14,
-    backgroundColor: "#fff",
+    backgroundColor: colors.background,
     overflow: "hidden",
   },
   cardHeader: { paddingHorizontal: 16, paddingVertical: 14 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: "#fff" },
-  cardSubtitle: { fontSize: 12, color: "#fff", opacity: 0.9, marginTop: 2 },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.onPrimary },
+  cardSubtitle: { fontSize: 12, color: colors.onPrimary, opacity: 0.9, marginTop: 2 },
   cardBody: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   detailRow: { flexDirection: "row", justifyContent: "space-between" },
-  detailLabel: { fontSize: 13, color: "#777" },
-  detailValue: { fontSize: 13, fontWeight: "700", color: "#222" },
-  effectText: { paddingHorizontal: 16, paddingBottom: 12, borderTopWidth: 1, borderTopColor: "#eee", paddingTop: 10 },
-  effectTextBody: { fontSize: 13, color: "#444", lineHeight: 18 },
-  closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#eee" },
-  closeButtonText: { fontSize: 14, fontWeight: "600", color: "#1976d2" },
+  detailLabel: { fontSize: 13, color: colors.textSecondary },
+  detailValue: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  effectText: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 10,
+  },
+  effectTextBody: { fontSize: 13, color: colors.textPrimary, lineHeight: 18 },
+  closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  closeButtonText: { fontSize: 14, fontWeight: "600", color: colors.primary },
 });

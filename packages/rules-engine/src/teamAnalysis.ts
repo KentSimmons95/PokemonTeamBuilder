@@ -23,17 +23,19 @@ export interface MemberDefensiveProfile {
   formId: string | null;
   /**
    * Type-chart multiplier per attacking type, with the member's chosen
-   * ability's type-immunity effect applied if it has one (currently only
-   * Levitate/Flash Fire are modeled) - other ability/item modifiers are not.
+   * ability's modeled effects applied if it has any (16 abilities so far -
+   * see AbilityEffectSchema) - held-item modifiers are not applied.
    */
   effectivenessByAttackingType: Record<PokemonType, number>;
 }
 
 // Mostly the raw type chart (per the brief's own distinction between "raw
-// type charts" and "actual ability-dependent matchups"), except for the one
-// ability mechanic AbilityEffect currently models: full-type immunity
-// (Levitate/Ground, Flash Fire/Fire). Every other ability/item modifier is
-// still not applied - there is no broader effects model yet.
+// type charts" and "actual ability-dependent matchups"), plus whatever
+// defensive AbilityEffect mechanics are modeled for the member's chosen
+// ability (full-type immunity, a flat resistance/weakness multiplier, or a
+// Filter/Solid-Rock-style super-effective reduction - see
+// AbilityEffectSchema). Held-item modifiers are still not applied - there
+// is no item-effects model yet.
 export function analyzeTeamDefense(team: Team, context: TeamAnalysisContext): MemberDefensiveProfile[] {
   const { formsById, abilitiesById, typeChart } = context;
   return team.members.map((member, memberIndex) => {

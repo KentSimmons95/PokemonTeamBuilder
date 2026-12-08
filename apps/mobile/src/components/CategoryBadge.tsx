@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { MoveCategory } from "@pokemon-champions/schemas";
+import { colors } from "../constants/theme";
 import { MOVE_CATEGORY_ABBREVIATIONS, MOVE_CATEGORY_COLORS } from "../constants/moveCategoryColors";
 
 // Small colored pill for a move's category (Physical/Special/Status) -
@@ -17,6 +18,6 @@ export function CategoryBadge({ category, size = "md" }: { category: MoveCategor
 const styles = StyleSheet.create({
   badge: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5 },
   badgeSm: { paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
-  text: { fontSize: 10, fontWeight: "700", color: "#fff" },
+  text: { fontSize: 10, fontWeight: "700", color: colors.onPrimary },
   textSm: { fontSize: 9 },
 });

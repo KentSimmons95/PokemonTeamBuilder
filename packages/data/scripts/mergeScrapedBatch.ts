@@ -194,25 +194,96 @@ export function unverifiedBaseStatsSource(`,
   // ARCHITECTURE.md's ability-effects milestone) - every scraped ability
   // only has a name, not a mechanic. Re-apply the known effects here so a
   // full-dex re-scrape doesn't regress them.
-  const KNOWN_ABILITY_EFFECTS: Record<string, string> = {
-    levitate: `[{ kind: "type-immunity", type: "ground" }]`,
-    "flash-fire": `[{ kind: "type-immunity", type: "fire" }]`,
+  // levitate/flash-fire use the original ABILITY_EFFECT_SOURCE (the first
+  // two modeled, see ARCHITECTURE.md); the other 14 (absorb/redirect
+  // immunity family, Dry Skin, flat-resistance abilities, Filter/Solid
+  // Rock) use ABILITY_EFFECT_SOURCE_EXTENDED, added in the same session
+  // that extended AbilityEffectSchema beyond "type-immunity".
+  const KNOWN_ABILITY_EFFECTS: Record<string, { effects: string; provenance: string }> = {
+    levitate: { effects: `[{ kind: "type-immunity", type: "ground" }]`, provenance: "ABILITY_EFFECT_SOURCE" },
+    "flash-fire": { effects: `[{ kind: "type-immunity", type: "fire" }]`, provenance: "ABILITY_EFFECT_SOURCE" },
+    "volt-absorb": {
+      effects: `[{ kind: "type-immunity", type: "electric" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "water-absorb": {
+      effects: `[{ kind: "type-immunity", type: "water" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "storm-drain": {
+      effects: `[{ kind: "type-immunity", type: "water" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "lightning-rod": {
+      effects: `[{ kind: "type-immunity", type: "electric" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "sap-sipper": {
+      effects: `[{ kind: "type-immunity", type: "grass" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "earth-eater": {
+      effects: `[{ kind: "type-immunity", type: "ground" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "motor-drive": {
+      effects: `[{ kind: "type-immunity", type: "electric" }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "dry-skin": {
+      effects:
+        `[{ kind: "type-immunity", type: "water" }, ` +
+        `{ kind: "type-weakness-multiplier", type: "fire", multiplier: 1.25 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    heatproof: {
+      effects: `[{ kind: "type-resistance", type: "fire", multiplier: 0.5 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "thick-fat": {
+      effects:
+        `[{ kind: "type-resistance", type: "fire", multiplier: 0.5 }, ` +
+        `{ kind: "type-resistance", type: "ice", multiplier: 0.5 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "water-bubble": {
+      effects: `[{ kind: "type-resistance", type: "fire", multiplier: 0.5 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "purifying-salt": {
+      effects: `[{ kind: "type-resistance", type: "ghost", multiplier: 0.5 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    filter: {
+      effects: `[{ kind: "resist-super-effective", multiplier: 0.75 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
+    "solid-rock": {
+      effects: `[{ kind: "resist-super-effective", multiplier: 0.75 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_EXTENDED",
+    },
   };
   const abilityLines = [...abilitiesById.entries()]
     .map(([id, name]) => {
-      const effects = KNOWN_ABILITY_EFFECTS[id];
-      const provenance = effects ? "ABILITY_EFFECT_SOURCE" : "SCRAPE_SOURCE";
-      return `  { id: ${tsString(id)}, name: ${tsString(name)}, effects: ${effects ?? "[]"}, provenance: ${provenance} },`;
+      const known = KNOWN_ABILITY_EFFECTS[id];
+      const effects = known?.effects ?? "[]";
+      const provenance = known?.provenance ?? "SCRAPE_SOURCE";
+      return `  { id: ${tsString(id)}, name: ${tsString(name)}, effects: ${effects}, provenance: ${provenance} },`;
     })
     .join("\n");
   const abilitiesContent =
     `import type { Ability } from "@pokemon-champions/schemas";\n` +
-    `import { ABILITY_EFFECT_SOURCE, scrapedChampionsDexSource } from "./provenanceSources.js";\n\n` +
+    `import {\n` +
+    `  ABILITY_EFFECT_SOURCE,\n` +
+    `  ABILITY_EFFECT_SOURCE_EXTENDED,\n` +
+    `  scrapedChampionsDexSource,\n` +
+    `} from "./provenanceSources.js";\n\n` +
     `// Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from\n` +
     `// Serebii's Champions dex alongside the species that carry them. effects is\n` +
-    `// [] (not modeled) for everything except levitate/flash-fire - see\n` +
-    `// ARCHITECTURE.md's ability-effects milestone; KNOWN_ABILITY_EFFECTS in\n` +
-    `// scripts/mergeScrapedBatch.ts re-applies those two across re-scrapes.\n` +
+    `// [] (not modeled) for everything except the 16 abilities with a type-\n` +
+    `// chart-relevant defensive mechanic - see ARCHITECTURE.md's ability-effects\n` +
+    `// milestone; KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts\n` +
+    `// re-applies all 16 across re-scrapes.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const ABILITY_FIXTURE: Ability[] = [\n${abilityLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "abilities.ts"), abilitiesContent, "utf-8");

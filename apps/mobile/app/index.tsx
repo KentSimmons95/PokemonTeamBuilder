@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
 import { ValidityBadge } from "../src/components/ValidityBadge";
+import { colors, radius } from "../src/constants/theme";
 import { useTeams } from "../src/state/teamsContext";
 import { validate } from "../src/state/validate";
 
@@ -78,55 +79,55 @@ export default function TeamListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: colors.background },
   loadingContainer: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
     gap: 12,
   },
-  errorText: { fontSize: 16, fontWeight: "700", color: "#d32f2f" },
-  errorDetail: { fontSize: 13, color: "#666", textAlign: "center" },
+  errorText: { fontSize: 16, fontWeight: "700", color: colors.danger },
+  errorDetail: { fontSize: 13, color: colors.textSecondary, textAlign: "center" },
   retryButton: {
     marginTop: 8,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: "#1976d2",
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
   },
-  retryButtonText: { color: "#fff", fontWeight: "700" },
+  retryButtonText: { color: colors.onPrimary, fontWeight: "700" },
   pokedexButton: {
     margin: 16,
     marginBottom: 0,
     paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: "#f0f0f0",
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
     alignItems: "center",
   },
-  pokedexButtonText: { fontWeight: "700", fontSize: 14, color: "#333" },
+  pokedexButtonText: { fontWeight: "700", fontSize: 14, color: colors.textPrimary },
   listContent: { padding: 16, gap: 12 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 14,
-    borderRadius: 10,
-    backgroundColor: "#f2f2f2",
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
   },
   rowMain: { flex: 1 },
   teamName: { fontSize: 16, fontWeight: "600" },
-  teamMeta: { fontSize: 12, color: "#666", marginTop: 2 },
+  teamMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   deleteButton: { paddingHorizontal: 8, paddingVertical: 4 },
-  deleteText: { color: "#d32f2f", fontSize: 13 },
-  empty: { textAlign: "center", color: "#888", marginTop: 40 },
+  deleteText: { color: colors.danger, fontSize: 13 },
+  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
   newTeamButton: {
     margin: 16,
     padding: 14,
-    borderRadius: 10,
-    backgroundColor: "#1976d2",
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
     alignItems: "center",
   },
-  newTeamText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  newTeamText: { color: colors.onPrimary, fontWeight: "700", fontSize: 15 },
 });

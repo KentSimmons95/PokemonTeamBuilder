@@ -1,5 +1,6 @@
 import type { BoostableStatKey, StatAlignment } from "@pokemon-champions/schemas";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors } from "../constants/theme";
 
 // The 25 Stat Alignments laid out as the same 5x5 grid Champions itself
 // shows: rows = the stat it increases, columns = the stat it decreases.
@@ -97,26 +98,26 @@ export function NatureGrid({
 const styles = StyleSheet.create({
   section: { marginBottom: 16 },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  label: { fontSize: 13, fontWeight: "700", color: "#444", marginBottom: 2 },
-  selectedName: { fontSize: 13, fontWeight: "700", color: "#1976d2" },
-  axisCaption: { fontSize: 11, color: "#999", marginBottom: 6 },
-  note: { fontSize: 11, color: "#999", marginTop: 6 },
+  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 2 },
+  selectedName: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  axisCaption: { fontSize: 11, color: colors.textMuted, marginBottom: 6 },
+  note: { fontSize: 11, color: colors.textMuted, marginTop: 6 },
   grid: { gap: 3 },
   row: { flexDirection: "row", gap: 3 },
   cornerCell: { width: 32 },
   headerCell: { width: 32, alignItems: "center", justifyContent: "center" },
-  headerCellText: { fontSize: 11, fontWeight: "700", color: "#888" },
+  headerCellText: { fontSize: 11, fontWeight: "700", color: colors.textMuted },
   cell: {
     flex: 1,
     paddingVertical: 8,
     borderRadius: 6,
-    backgroundColor: "#f0f0f0",
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  cellNeutral: { backgroundColor: "#e8e8e8" },
-  cellSelected: { backgroundColor: "#1976d2" },
-  cellText: { fontSize: 10.5, color: "#333", fontWeight: "600" },
-  cellTextNeutral: { color: "#777", fontWeight: "500" },
-  cellTextSelected: { color: "#fff", fontWeight: "700" },
+  cellNeutral: { backgroundColor: colors.surfaceAlt },
+  cellSelected: { backgroundColor: colors.primary },
+  cellText: { fontSize: 10.5, color: colors.textPrimary, fontWeight: "600" },
+  cellTextNeutral: { color: colors.textSecondary, fontWeight: "500" },
+  cellTextSelected: { color: colors.onPrimary, fontWeight: "700" },
 });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from "react-native";
+import { colors, radius } from "../constants/theme";
 
 // Generic modal-backed select: a single-line trigger that opens a searchable,
 // optionally-grouped option list. Replaces ChipRow's horizontal-scroll-of-
@@ -20,6 +21,7 @@ export function Dropdown<T>({
   groupBy,
   groupOrder,
   getAccentColor,
+  getIcon,
   renderBadge,
   trailingAccessory,
 }: {
@@ -37,6 +39,11 @@ export function Dropdown<T>({
   groupBy?: (option: T) => string;
   groupOrder?: string[];
   getAccentColor?: (option: T) => string;
+  // Small sprite thumbnail shown before the accent-color swatch, in both the
+  // trigger and each option row - undefined for an option just means no
+  // sprite was seeded for it (e.g. no Mega-form-specific icon set exists
+  // yet), not an error, so it's skipped rather than showing a placeholder.
+  getIcon?: (option: T) => ImageSourcePropType | undefined;
   // Extra per-option badge (e.g. a move's category pill) shown after the
   // accent-color swatch, in both the trigger and each option row. Separate
   // from getAccentColor since an option can have both (type color + a
@@ -80,6 +87,9 @@ export function Dropdown<T>({
       <View style={styles.triggerRow}>
         <Pressable style={[styles.trigger, styles.triggerFlex]} onPress={() => setOpen(true)}>
           <View style={styles.triggerLabelRow}>
+            {selected && getIcon && getIcon(selected) && (
+              <Image source={getIcon(selected)} style={styles.icon} resizeMode="contain" />
+            )}
             {selected && getAccentColor && (
               <View style={[styles.swatch, { backgroundColor: getAccentColor(selected) }]} />
             )}
@@ -145,6 +155,9 @@ export function Dropdown<T>({
                           close();
                         }}
                       >
+                        {getIcon && getIcon(option) && (
+                          <Image source={getIcon(option)} style={styles.icon} resizeMode="contain" />
+                        )}
                         {getAccentColor && (
                           <View style={[styles.swatch, { backgroundColor: getAccentColor(option) }]} />
                         )}
@@ -171,8 +184,8 @@ export function Dropdown<T>({
 
 const styles = StyleSheet.create({
   section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", color: "#444", marginBottom: 6 },
-  note: { fontSize: 11, color: "#999", marginTop: 4 },
+  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
+  note: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
   triggerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   trigger: {
     flexDirection: "row",
@@ -180,32 +193,33 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: "#f0f0f0",
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
   },
   triggerFlex: { flex: 1 },
   triggerLabelRow: { flexDirection: "row", alignItems: "center", flex: 1 },
-  triggerText: { fontSize: 14, color: "#222", fontWeight: "600" },
+  triggerText: { fontSize: 14, color: colors.textPrimary, fontWeight: "600" },
+  icon: { width: 24, height: 24, marginRight: 6 },
   swatch: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
-  placeholder: { color: "#999", fontWeight: "400" },
-  chevron: { fontSize: 12, color: "#666" },
+  placeholder: { color: colors.textMuted, fontWeight: "400" },
+  chevron: { fontSize: 12, color: colors.textSecondary },
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: colors.overlay,
     justifyContent: "flex-end",
   },
   sheet: {
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     maxHeight: "75%",
     padding: 16,
   },
-  sheetTitle: { fontSize: 15, fontWeight: "700", marginBottom: 8, color: "#222" },
+  sheetTitle: { fontSize: 15, fontWeight: "700", marginBottom: 8, color: colors.textPrimary },
   search: {
     borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 14,
@@ -215,17 +229,17 @@ const styles = StyleSheet.create({
   groupHeader: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#888",
+    color: colors.textMuted,
     textTransform: "uppercase",
     paddingTop: 10,
     paddingBottom: 4,
   },
-  option: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8, borderRadius: 6 },
-  optionSelected: { backgroundColor: "#e3f2fd" },
-  optionText: { fontSize: 14, color: "#222" },
+  option: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm },
+  optionSelected: { backgroundColor: colors.primarySoft },
+  optionText: { fontSize: 14, color: colors.textPrimary },
   optionTextFlex: { flex: 1 },
-  optionTextSelected: { color: "#1976d2", fontWeight: "700" },
-  empty: { textAlign: "center", color: "#999", paddingVertical: 20 },
+  optionTextSelected: { color: colors.primary, fontWeight: "700" },
+  empty: { textAlign: "center", color: colors.textMuted, paddingVertical: 20 },
   closeButton: { marginTop: 10, alignItems: "center", paddingVertical: 10 },
-  closeButtonText: { fontSize: 14, fontWeight: "600", color: "#1976d2" },
+  closeButtonText: { fontSize: 14, fontWeight: "600", color: colors.primary },
 });

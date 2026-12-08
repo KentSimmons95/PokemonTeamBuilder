@@ -5,6 +5,7 @@ import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas"
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { SPECIES_ICON_SPRITES } from "../../src/constants/sprites";
+import { colors, radius } from "../../src/constants/theme";
 import { FORMS_BY_SPECIES_ID, SPECIES } from "../../src/state/lookups";
 
 function capitalize(value: string): string {
@@ -75,15 +76,16 @@ export default function PokedexListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: colors.background },
   filters: { padding: 16, paddingBottom: 4, gap: 8 },
   search: {
     borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
+    color: colors.textPrimary,
   },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
   row: {
@@ -91,11 +93,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#f2f2f2",
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
   },
   icon: { width: 32, height: 32 },
-  dexNumber: { fontSize: 12, color: "#999", width: 36 },
-  speciesName: { fontSize: 14, fontWeight: "600", flex: 1 },
-  empty: { textAlign: "center", color: "#888", marginTop: 40 },
+  dexNumber: { fontSize: 12, color: colors.textMuted, width: 36 },
+  speciesName: { fontSize: 14, fontWeight: "600", flex: 1, color: colors.textPrimary },
+  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
 });

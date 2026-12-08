@@ -1148,18 +1148,104 @@ the modal renders "Has a 10% chance of lowering the target's Sp. Def stat
 by 1 stage." - first session to close the "not click-tested" gap noted in
 §14/§16 through §23.
 
-## 25. Immediate next step
+## 25. App theme, sprites in team list/editor, and extended ability-effects (implemented)
+
+Three `FEATURES.md` backlog items shipped together this session.
+
+**App theme.** `apps/mobile/src/constants/theme.ts` is now the single
+source of truth for UI chrome color (`colors`), spacing (`spacing`), and
+corner radius (`radius`) - every screen and shared component that
+previously hardcoded its own hex literals now imports from it, including
+the dominant `#1976d2` blue accent used for every primary button/selected
+state/link, now a Poké-Ball-red brand color ("Red/White - Victory Road").
+Kept as a plain static object, not a React context/provider: nothing today
+needs runtime theme switching, and a future switcher only has to turn this
+one export into a context-provided value rather than hunt down scattered
+hex codes. `TYPE_COLORS` (typeColors.ts) and `MOVE_CATEGORY_COLORS`
+(moveCategoryColors.ts) were deliberately left untouched - they're
+Pokémon-type/move-category data visualizations (the standard Bulbapedia/
+Serebii fan-tooling convention), not app chrome. A new `effectivenessColors`
+palette in the same file consolidates what were previously two
+independently-hardcoded "weak/resist/immune" color sets (the Pokédex
+detail screen's single-column effectiveness list, and the Analysis
+screen's defensive matrix) into one shared source. The Android adaptive
+icon's background color was also changed from Expo's default light blue to
+white to match, since that needed no new image assets.
+
+**Sprites in team list/editor.** The team detail screen's roster rows now
+show each member's species icon (reusing `SPECIES_ICON_SPRITES`, same as
+the Pokédex list). The editor's Species and Form `Dropdown`s show a small
+icon per option via a new `getIcon` prop (mirroring the existing
+`getAccentColor`/`renderBadge` props), and the editor now shows a header
+artwork image for the currently-selected form (`MEGA_FORM_ARTWORK_SPRITES`
+falling back to `SPECIES_ARTWORK_SPRITES`, the same fallback logic the
+Pokédex detail screen already used). No new sprite data was needed - this
+is the §21 `sprites.ts` maps, just newly consumed in two more places.
+
+**Extended ability-effects model.** `AbilityEffectSchema` (only
+`type-immunity` since §12) gained three more discriminated-union kinds:
+`type-resistance`/`type-weakness-multiplier` (a flat multiplier against
+one attacking type) and `resist-super-effective` (a flat multiplier
+applied only when the raw chart result is already >=2x, e.g. Filter/Solid
+Rock - the one kind not tied to a specific type). `getEffectiveness`
+(rules-engine) applies immunity first (short-circuits to 0), then any
+type-resistance/type-weakness-multiplier for the attacking type, then
+resist-super-effective if the result so far is >=2x.
+
+14 abilities now carry effects, on top of Levitate/Flash Fire: the
+absorb/redirect immunity family (Volt Absorb, Water Absorb, Storm Drain,
+Lightning Rod, Sap Sipper, Earth Eater, Motor Drive - full immunity,
+mirroring Levitate), Dry Skin (Water immunity + 1.25x Fire weakness - the
+one ability needing two effect entries), four flat-resistance abilities
+(Heatproof/Water Bubble halving Fire, Thick Fat halving both Fire and Ice,
+Purifying Salt halving Ghost), and Filter/Solid Rock. All are
+long-established mainline mechanics, but - same discipline as Levitate/
+Flash Fire in §12 - each was checked against Champions' own documented
+ability-changes list (re-fetched the same pokemondb pokebase page plus a
+second, newer pokebase.app balance-patch page) for a Champions-specific
+deviation rather than assumed unchanged: none of these 14 appear on that
+list (Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only). Purifying
+Salt and Earth Eater (newer, Gen 9 abilities) were individually
+corroborated rather than assumed from memory alone. New provenance:
+`ABILITY_EFFECT_SOURCE_EXTENDED` (the original `ABILITY_EFFECT_SOURCE`
+stays attached to Levitate/Flash Fire specifically). `mergeScrapedBatch.ts`'s
+`KNOWN_ABILITY_EFFECTS` table (which re-applies hand-modeled ability
+effects across a full species re-scrape) was updated to cover all 16, not
+just the original 2.
+
+The Analysis screen's standing caveat text and `MemberDefensiveProfile`'s
+doc comment (previously "currently only Levitate/Flash Fire are modeled")
+were updated to reflect the broader model; held-item modifiers are still
+entirely unapplied, and offensive coverage still uses the raw type chart
+only (attacker-side ability overrides like Scrappy remain unmodeled - the
+existing `getEffectiveness` signature only ever took a *defender* ability).
+
+**Verified**: `pnpm -r build/typecheck/test` green (66 tests: +3 new
+`typeEffectiveness` tests covering `type-resistance`,
+`type-weakness-multiplier`, and `resist-super-effective`). `apps/mobile`
+typecheck green. Standing Metro-bundle check (fresh `expo start --web`,
+cwd confirmed, 5.78MB bundle, `UnableToResolveError`-free, new theme/
+effect-kind symbols present). Click-tested in a real browser (Playwright +
+headless Chromium, continuing from §24's setup): My Teams (red "New Team"
+button, warm-stone rows) -> Example Team (sprite icons in every roster
+row) -> Heatran's editor (artwork header, sprite icons in both Species and
+Form dropdown triggers, red selected nature cell and ability chip) ->
+opened the Species dropdown (sprite icon + type-color swatch per option)
+-> Analysis screen (Heatran's Flash Fire immunity still renders correctly
+post-refactor) -> Pokédex list (red "All" type-filter chip). No console
+errors across the whole walkthrough.
+
+## 26. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(damage calculator, meta-usage snapshot, app theme, sprites in team
-list/editor, auto-enable Mega form on matching stone, egg-move scraping,
-extending ability-effects, team import/export, and the still-open
-decisions: the AI assistant's SDK shape / `apps/server` HTTP framework -
-provider itself is now decided, per below - and Species/Item Clause
-scope).
+(damage calculator, meta-usage snapshot, auto-enable Mega form on matching
+stone, egg-move scraping, further ability-effects, team import/export, and
+the still-open decisions: the AI assistant's SDK shape / `apps/server`
+HTTP framework - provider itself is now decided, per below - and
+Species/Item Clause scope).
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and

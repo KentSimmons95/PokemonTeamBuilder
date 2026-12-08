@@ -136,6 +136,50 @@ export const ABILITY_EFFECT_SOURCE: SourceProvenance = {
 };
 
 /**
+ * 14 more abilities added to the type-chart-relevant effects model this
+ * session (2026-12-08), on top of Levitate/Flash Fire above: the
+ * absorb/redirect immunity family (Volt Absorb, Water Absorb, Storm Drain,
+ * Lightning Rod, Sap Sipper, Earth Eater, Motor Drive - full immunity to
+ * their type, mirroring Levitate/Flash Fire's existing "type-immunity"
+ * effect kind), Dry Skin (Water immunity plus a 1.25x Fire-type weakness -
+ * the one ability needing two effect entries and a new "type-weakness-
+ * multiplier" kind), four flat-resistance abilities (Heatproof/Thick Fat/
+ * Water Bubble halving Fire damage, Thick Fat also halving Ice, Purifying
+ * Salt halving Ghost - the new "type-resistance" kind), and Filter/Solid
+ * Rock (25% reduction specifically on already-super-effective hits - the
+ * new "resist-super-effective" kind, the only kind not tied to one type).
+ * All 14 are long-established mainline mechanics; checked the same way as
+ * Levitate/Flash Fire for a Champions-specific change rather than assumed
+ * unchanged - re-fetched the same pokemondb pokebase "ability changes"
+ * page plus a second, newer pokebase.app page covering the current
+ * balance patch, neither of which lists any of these 14 among Champions'
+ * documented ability changes (that list: Healer, Unseen Fist, Run Away,
+ * Flash Fire, Stalwart - see ABILITY_EFFECT_SOURCE above). Purifying Salt
+ * and Earth Eater's exact wording was individually corroborated (newer,
+ * Gen 9 abilities) rather than assumed from memory alone. Same caveat as
+ * ABILITY_EFFECT_SOURCE: neither pokebase page claims to be an exhaustive
+ * changelist, and no official champions.pokemon.com page was found, so
+ * this is corroborated-but-not-primary-sourced, not independently fetched
+ * from champdex.com.
+ */
+export const ABILITY_EFFECT_SOURCE_EXTENDED: SourceProvenance = {
+  sourceUrl: "https://pokemondb.net/pokebase/443885/what-are-all-changes-abilities-buffs-nerfs-pokemon-champions",
+  retrievedAt: "2026-12-08",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "Volt Absorb/Water Absorb/Storm Drain/Lightning Rod/Sap Sipper/Earth " +
+    "Eater/Motor Drive/Dry Skin grant full immunity (Dry Skin also adds a " +
+    "1.25x Fire weakness); Heatproof/Water Bubble halve Fire damage, " +
+    "Thick Fat halves both Fire and Ice, Purifying Salt halves Ghost; " +
+    "Filter/Solid Rock reduce any already-super-effective hit by 25%. " +
+    "None of these 14 appear on Champions' own documented ability-changes " +
+    "list (Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), " +
+    "corroborated across two independent pokebase pages. No official " +
+    "primary source located.",
+};
+
+/**
  * Stat Alignment (Champions' renamed Natures) proper names, previously left
  * as descriptive placeholders ("+Attack / -Sp. Atk") because this hadn't
  * been checked. Checked this session: searched and directly fetched four

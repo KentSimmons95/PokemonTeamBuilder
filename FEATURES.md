@@ -27,30 +27,23 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 - `[ ]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
   fixture (usage rank, common builds, sample size, dated/sourced) + a
   Competitive Meta screen. Feeds the damage calculator and Pokédex.
-- `[ ]` **App theme** — tokenized Red/White "Victory Road" color/spacing
-  theme applied across `apps/mobile`, structured so a later multi-theme
-  switcher doesn't require a rework.
 - `[ ]` **Auto-enable Mega form on matching stone** — selecting a Pokémon's
   own Mega Stone as held item should auto-switch its form to the matching
   Mega; its own stone should also be easy to spot in the item picker. The
   full item list now exists (§23) so this is unblocked.
 - `[ ]` **Egg-move scraping** — Serebii's separate per-species Egg Moves
   sub-pages aren't scraped yet, so learnsets are movepool-only (§11 gap).
-- `[ ]` **Extend ability-effects model** — only Levitate/Flash Fire
-  type-immunity is modeled; Mega abilities (Water Compaction, Drought, Sand
-  Force, ...) and everything else (stat stages, weather, redirection, ...)
-  are unmodeled ("effects: [] means not modeled", not "verified to have no
-  effect").
+- `[ ]` **Extend ability-effects model further** — 16 abilities now model a
+  type-chart-relevant defensive mechanic (§25); Mega abilities (Water
+  Compaction, Drought, Sand Force, ...), attacker-side overrides (Scrappy),
+  and non-type mechanics (stat stages, weather, redirection, ...) are still
+  unmodeled.
 - `[ ]` **Team import/export** — brief-required JSON + copy/paste text
   export/import, with explicit EV-to-Stat-Point conversion. The one
   unfinished Phase 2 item.
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
   5) — lowest priority, gated on both the damage calculator and the AI
   assistant existing first.
-- `[ ]` **Wire sprites into team list/detail + Pokémon editor** — the
-  Pokédex screens already show sprites (§21); the team roster rows and
-  the editor's species/form pickers don't yet. Same `sprites.ts` maps,
-  just not consumed there yet.
 
 ## Done (this session)
 
@@ -96,3 +89,21 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   info-card now shows it. First session to also click-test the result in a
   real (headless) browser rather than just a bundle-resolution check. See
   `ARCHITECTURE.md` §24.
+- `[x]` App theme — tokenized Red/White "Victory Road" color/spacing theme
+  (`src/constants/theme.ts`) applied across every `apps/mobile` screen and
+  component, replacing ad hoc hex literals (including the dominant blue
+  accent, now brand red). `TYPE_COLORS`/`MOVE_CATEGORY_COLORS` deliberately
+  left untouched (game-data visualization, not app chrome). See
+  `ARCHITECTURE.md` §25.
+- `[x]` Wire sprites into team list/editor — roster rows (team detail
+  screen) now show each member's species icon; the editor's Species/Form
+  `Dropdown`s show icons per option (new `getIcon` prop) and a header
+  artwork image for the current form, reusing the existing `sprites.ts`
+  maps. See `ARCHITECTURE.md` §25.
+- `[x]` Extend ability-effects model — added 14 more abilities (the
+  absorb/redirect immunity family, Dry Skin, 4 flat-resistance abilities,
+  Filter/Solid Rock) on top of Levitate/Flash Fire, and 3 new
+  `AbilityEffect` kinds (`type-resistance`, `type-weakness-multiplier`,
+  `resist-super-effective`) to support them, each checked against
+  Champions' documented ability-changes list for a deviation before being
+  modeled. See `ARCHITECTURE.md` §25.

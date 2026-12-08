@@ -1,11 +1,18 @@
 import type { Ability } from "@pokemon-champions/schemas";
-import { ABILITY_EFFECT_SOURCE, scrapedChampionsDexSource } from "./provenanceSources.js";
+import {
+  ABILITY_EFFECT_SOURCE,
+  ABILITY_EFFECT_SOURCE_EXTENDED,
+  scrapedChampionsDexSource,
+} from "./provenanceSources.js";
 
 // Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from
 // Serebii's Champions dex alongside the species that carry them. effects is
-// [] (not modeled) for everything except levitate/flash-fire - see
-// ARCHITECTURE.md's ability-effects milestone; KNOWN_ABILITY_EFFECTS in
-// scripts/mergeScrapedBatch.ts re-applies those two across re-scrapes.
+// [] (not modeled) for everything except the 16 abilities with a type-
+// chart-relevant defensive mechanic (full immunity, a flat resistance/
+// weakness multiplier, or a Filter/Solid-Rock-style super-effective
+// reduction) - see ARCHITECTURE.md's ability-effects milestone;
+// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 16
+// across re-scrapes.
 const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");
 
 export const ABILITY_FIXTURE: Ability[] = [
@@ -22,7 +29,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "tough-claws", name: "Tough Claws", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sturdy", name: "Sturdy", effects: [], provenance: SCRAPE_SOURCE },
   { id: "heavy-metal", name: "Heavy Metal", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "filter", name: "Filter", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "filter", name: "Filter", effects: [{ kind: "resist-super-effective", multiplier: 0.75 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "synchronize", name: "Synchronize", effects: [], provenance: SCRAPE_SOURCE },
   { id: "inner-focus", name: "Inner Focus", effects: [], provenance: SCRAPE_SOURCE },
   { id: "magic-guard", name: "Magic Guard", effects: [], provenance: SCRAPE_SOURCE },
@@ -39,9 +46,9 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "defiant", name: "Defiant", effects: [], provenance: SCRAPE_SOURCE },
   { id: "ripen", name: "Ripen", effects: [], provenance: SCRAPE_SOURCE },
   { id: "gluttony", name: "Gluttony", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "thick-fat", name: "Thick Fat", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "water-bubble", name: "Water Bubble", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "water-absorb", name: "Water Absorb", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "thick-fat", name: "Thick Fat", effects: [{ kind: "type-resistance", type: "fire", multiplier: 0.5 }, { kind: "type-resistance", type: "ice", multiplier: 0.5 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
+  { id: "water-bubble", name: "Water Bubble", effects: [{ kind: "type-resistance", type: "fire", multiplier: 0.5 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
+  { id: "water-absorb", name: "Water Absorb", effects: [{ kind: "type-immunity", type: "water" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "intimidate", name: "Intimidate", effects: [], provenance: SCRAPE_SOURCE },
   { id: "shed-skin", name: "Shed Skin", effects: [], provenance: SCRAPE_SOURCE },
   { id: "seed-sower", name: "Seed Sower", effects: [], provenance: SCRAPE_SOURCE },
@@ -60,7 +67,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "own-tempo", name: "Own Tempo", effects: [], provenance: SCRAPE_SOURCE },
   { id: "ice-body", name: "Ice Body", effects: [], provenance: SCRAPE_SOURCE },
   { id: "huge-power", name: "Huge Power", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "sap-sipper", name: "Sap Sipper", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "sap-sipper", name: "Sap Sipper", effects: [{ kind: "type-immunity", type: "grass" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "frisk", name: "Frisk", effects: [], provenance: SCRAPE_SOURCE },
   { id: "cursed-body", name: "Cursed Body", effects: [], provenance: SCRAPE_SOURCE },
   { id: "prankster", name: "Prankster", effects: [], provenance: SCRAPE_SOURCE },
@@ -78,7 +85,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "blaze", name: "Blaze", effects: [], provenance: SCRAPE_SOURCE },
   { id: "speed-boost", name: "Speed Boost", effects: [], provenance: SCRAPE_SOURCE },
   { id: "magma-armor", name: "Magma Armor", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "solid-rock", name: "Solid Rock", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "solid-rock", name: "Solid Rock", effects: [{ kind: "resist-super-effective", multiplier: 0.75 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "anger-point", name: "Anger Point", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sheer-force", name: "Sheer Force", effects: [], provenance: SCRAPE_SOURCE },
   { id: "forecast", name: "Forecast", effects: [], provenance: SCRAPE_SOURCE },
@@ -112,7 +119,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "berserk", name: "Berserk", effects: [], provenance: SCRAPE_SOURCE },
   { id: "eelevate", name: "Eelevate", effects: [], provenance: SCRAPE_SOURCE },
   { id: "reckless", name: "Reckless", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "motor-drive", name: "Motor Drive", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "motor-drive", name: "Motor Drive", effects: [{ kind: "type-immunity", type: "electric" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "competitive", name: "Competitive", effects: [], provenance: SCRAPE_SOURCE },
   { id: "opportunist", name: "Opportunist", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sand-rush", name: "Sand Rush", effects: [], provenance: SCRAPE_SOURCE },
@@ -138,7 +145,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "sand-veil", name: "Sand Veil", effects: [], provenance: SCRAPE_SOURCE },
   { id: "rough-skin", name: "Rough Skin", effects: [], provenance: SCRAPE_SOURCE },
   { id: "telepathy", name: "Telepathy", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "purifying-salt", name: "Purifying Salt", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "purifying-salt", name: "Purifying Salt", effects: [{ kind: "type-resistance", type: "ghost", multiplier: 0.5 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "shadow-tag", name: "Shadow Tag", effects: [], provenance: SCRAPE_SOURCE },
   { id: "good-as-gold", name: "Good as Gold", effects: [], provenance: SCRAPE_SOURCE },
   { id: "moody", name: "Moody", effects: [], provenance: SCRAPE_SOURCE },
@@ -158,7 +165,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "moxie", name: "Moxie", effects: [], provenance: SCRAPE_SOURCE },
   { id: "anticipation", name: "Anticipation", effects: [], provenance: SCRAPE_SOURCE },
   { id: "water-compaction", name: "Water Compaction", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "dry-skin", name: "Dry Skin", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "dry-skin", name: "Dry Skin", effects: [{ kind: "type-immunity", type: "water" }, { kind: "type-weakness-multiplier", type: "fire", multiplier: 1.25 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "skill-link", name: "Skill Link", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sand-stream", name: "Sand Stream", effects: [], provenance: SCRAPE_SOURCE },
   { id: "early-bird", name: "Early Bird", effects: [], provenance: SCRAPE_SOURCE },
@@ -166,7 +173,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "supersweet-syrup", name: "Supersweet Syrup", effects: [], provenance: SCRAPE_SOURCE },
   { id: "sticky-hold", name: "Sticky Hold", effects: [], provenance: SCRAPE_SOURCE },
   { id: "psychic-surge", name: "Psychic Surge", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "volt-absorb", name: "Volt Absorb", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "volt-absorb", name: "Volt Absorb", effects: [{ kind: "type-immunity", type: "electric" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "quick-feet", name: "Quick Feet", effects: [], provenance: SCRAPE_SOURCE },
   { id: "parental-bond", name: "Parental Bond", effects: [], provenance: SCRAPE_SOURCE },
   { id: "color-change", name: "Color Change", effects: [], provenance: SCRAPE_SOURCE },
@@ -179,7 +186,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "stakeout", name: "Stakeout", effects: [], provenance: SCRAPE_SOURCE },
   { id: "contrary", name: "Contrary", effects: [], provenance: SCRAPE_SOURCE },
   { id: "suction-cups", name: "Suction Cups", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "lightning-rod", name: "Lightning Rod", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "lightning-rod", name: "Lightning Rod", effects: [{ kind: "type-immunity", type: "electric" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "minus", name: "Minus", effects: [], provenance: SCRAPE_SOURCE },
   { id: "friend-guard", name: "Friend Guard", effects: [], provenance: SCRAPE_SOURCE },
   { id: "pure-power", name: "Pure Power", effects: [], provenance: SCRAPE_SOURCE },
@@ -190,7 +197,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "hunger-switch", name: "Hunger Switch", effects: [], provenance: SCRAPE_SOURCE },
   { id: "screen-cleaner", name: "Screen Cleaner", effects: [], provenance: SCRAPE_SOURCE },
   { id: "forewarn", name: "Forewarn", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "earth-eater", name: "Earth Eater", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "earth-eater", name: "Earth Eater", effects: [{ kind: "type-immunity", type: "ground" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "zero-to-hero", name: "Zero to Hero", effects: [], provenance: SCRAPE_SOURCE },
   { id: "receiver", name: "Receiver", effects: [], provenance: SCRAPE_SOURCE },
   { id: "drizzle", name: "Drizzle", effects: [], provenance: SCRAPE_SOURCE },
@@ -213,13 +220,13 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "spicy-spray", name: "Spicy Spray", effects: [], provenance: SCRAPE_SOURCE },
   { id: "strong-jaw", name: "Strong Jaw", effects: [], provenance: SCRAPE_SOURCE },
   { id: "hospitality", name: "Hospitality", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "heatproof", name: "Heatproof", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "heatproof", name: "Heatproof", effects: [{ kind: "type-resistance", type: "fire", multiplier: 0.5 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "immunity", name: "Immunity", effects: [], provenance: SCRAPE_SOURCE },
   { id: "illuminate", name: "Illuminate", effects: [], provenance: SCRAPE_SOURCE },
   { id: "liquid-ooze", name: "Liquid Ooze", effects: [], provenance: SCRAPE_SOURCE },
   { id: "gale-wings", name: "Gale Wings", effects: [], provenance: SCRAPE_SOURCE },
   { id: "commander", name: "Commander", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "storm-drain", name: "Storm Drain", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "storm-drain", name: "Storm Drain", effects: [{ kind: "type-immunity", type: "water" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "special-order", name: "Special Order", effects: [], provenance: SCRAPE_SOURCE },
   { id: "run-away", name: "Run Away", effects: [], provenance: SCRAPE_SOURCE },
   { id: "white-smoke", name: "White Smoke", effects: [], provenance: SCRAPE_SOURCE },

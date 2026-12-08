@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { colors } from "../constants/theme";
 import { Chip } from "./Chip";
 
 export function ChipRow<T>({
@@ -43,7 +44,7 @@ export function ChipRow<T>({
 
 const styles = StyleSheet.create({
   section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", color: "#444", marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
   row: { flexDirection: "row" },
-  note: { fontSize: 11, color: "#999", marginTop: 4 },
+  note: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
 });

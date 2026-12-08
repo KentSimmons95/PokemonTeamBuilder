@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import type { PokemonType } from "@pokemon-champions/schemas";
+import { colors } from "../constants/theme";
 import { TYPE_COLORS } from "../constants/typeColors";
 
 function capitalize(value: string): string {
@@ -33,6 +34,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 6 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   badgeSm: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9 },
-  badgeText: { fontSize: 12, fontWeight: "700", color: "#fff" },
+  badgeText: { fontSize: 12, fontWeight: "700", color: colors.onPrimary },
   badgeTextSm: { fontSize: 10 },
 });

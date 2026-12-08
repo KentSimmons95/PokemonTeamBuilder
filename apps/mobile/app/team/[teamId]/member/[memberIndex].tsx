@@ -2,13 +2,15 @@ import { useLocalSearchParams } from "expo-router";
 import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
 import Slider from "@react-native-community/slider";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
+import { colors, radius } from "../../../../src/constants/theme";
+import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES, SPECIES_ICON_SPRITES } from "../../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
@@ -99,6 +101,7 @@ export default function PokemonEditorScreen() {
           getId={(s) => s.id}
           getLabel={(s) => s.name}
           getAccentColor={(s) => TYPE_COLORS[FORMS_BY_SPECIES_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+          getIcon={(s) => SPECIES_ICON_SPRITES[s.id]}
           allowNone
           noneLabel="Empty slot"
           onSelect={selectSpecies}
@@ -166,6 +169,14 @@ export default function PokemonEditorScreen() {
         </View>
       )}
 
+      {(MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[form.speciesId]) && (
+        <Image
+          source={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? SPECIES_ARTWORK_SPRITES[form.speciesId]}
+          style={styles.artwork}
+          resizeMode="contain"
+        />
+      )}
+
       <Dropdown
         label="Species"
         options={SPECIES}
@@ -173,6 +184,7 @@ export default function PokemonEditorScreen() {
         getId={(s) => s.id}
         getLabel={(s) => s.name}
         getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_SPECIES_ID[s.id]?.[0] ?? form).types[0]]}
+        getIcon={(s) => SPECIES_ICON_SPRITES[s.id]}
         onSelect={selectSpecies}
         note="Changing species resets ability and moves to the new species' defaults."
       />
@@ -187,6 +199,7 @@ export default function PokemonEditorScreen() {
           getId={(f) => f.id}
           getLabel={(f) => f.name}
           getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
+          getIcon={(f) => SPECIES_ICON_SPRITES[f.speciesId]}
           searchable={false}
           onSelect={(formId) => {
             if (!formId) return;
@@ -263,7 +276,7 @@ export default function PokemonEditorScreen() {
               step={1}
               value={member.statAllocation[key]}
               onValueChange={(value) => setStat(key, value)}
-              minimumTrackTintColor="#1976d2"
+              minimumTrackTintColor={colors.primary}
             />
           </View>
         ))}
@@ -298,18 +311,19 @@ export default function PokemonEditorScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: "#888", marginTop: 40 },
-  issuesBox: { padding: 12, borderRadius: 8, backgroundColor: "#fdecea", marginBottom: 16, gap: 4 },
-  issueText: { fontSize: 13, color: "#d32f2f" },
+  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  artwork: { width: 140, height: 140, alignSelf: "center", marginBottom: 8 },
+  issuesBox: { padding: 12, borderRadius: radius.sm, backgroundColor: colors.dangerSoft, marginBottom: 16, gap: 4 },
+  issueText: { fontSize: 13, color: colors.danger },
   section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", color: "#444", marginBottom: 6 },
-  note: { fontSize: 11, color: "#999", marginBottom: 8 },
+  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
+  note: { fontSize: 11, color: colors.textMuted, marginBottom: 8 },
   typeBadgeRow: { marginBottom: 16 },
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statTotal: { fontSize: 13, fontWeight: "700", color: "#2e7d32" },
-  statTotalOver: { color: "#d32f2f" },
+  statTotal: { fontSize: 13, fontWeight: "700", color: colors.success },
+  statTotalOver: { color: colors.danger },
   statBlock: { paddingVertical: 2 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
@@ -318,11 +332,11 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#f0f0f0",
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
   statButtonText: { fontSize: 16, fontWeight: "700" },
   statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600" },
-  computedValue: { marginLeft: 8, fontSize: 13, color: "#666" },
+  computedValue: { marginLeft: 8, fontSize: 13, color: colors.textSecondary },
 });

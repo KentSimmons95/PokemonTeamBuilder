@@ -7,6 +7,7 @@ import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { MEGA_FORM_ARTWORK_SPRITES, SPECIES_ARTWORK_SPRITES } from "../../src/constants/sprites";
+import { colors, effectivenessColors, radius } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
@@ -168,21 +169,21 @@ export default function PokedexDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: "#888", marginTop: 40 },
+  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
   artwork: { width: 180, height: 180, alignSelf: "center" },
-  dexNumber: { fontSize: 12, color: "#999" },
-  name: { fontSize: 22, fontWeight: "700" },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: "#444", marginTop: 20, marginBottom: 8 },
-  note: { fontSize: 11, color: "#999", marginBottom: 8 },
+  dexNumber: { fontSize: 12, color: colors.textMuted },
+  name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
+  sectionTitle: { fontSize: 14, fontWeight: "700", color: colors.textPrimary, marginTop: 20, marginBottom: 8 },
+  note: { fontSize: 11, color: colors.textMuted, marginBottom: 8 },
   statsBlock: { gap: 8 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   statLabel: { width: 60, fontSize: 13 },
   statValue: { width: 32, fontSize: 13, fontWeight: "600", textAlign: "right" },
-  statBarTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "#eee", overflow: "hidden" },
-  statBarFill: { height: 8, borderRadius: 4, backgroundColor: "#1976d2" },
+  statBarTrack: { flex: 1, height: 8, borderRadius: radius.sm, backgroundColor: colors.border, overflow: "hidden" },
+  statBarFill: { height: 8, borderRadius: radius.sm, backgroundColor: colors.primary },
   chipsList: { gap: 4 },
   abilityText: { fontSize: 14 },
   effectivenessList: { gap: 4 },
@@ -190,13 +191,13 @@ const styles = StyleSheet.create({
   effectivenessSwatch: { width: 10, height: 10, borderRadius: 5 },
   effectivenessType: { fontSize: 13, flex: 1 },
   effectivenessMultiplier: { fontSize: 13, fontWeight: "700", width: 40, textAlign: "right" },
-  multiplierWeak: { color: "#d32f2f" },
-  multiplierResist: { color: "#2e7d32" },
-  multiplierImmune: { color: "#666" },
+  multiplierWeak: { color: effectivenessColors.weak },
+  multiplierResist: { color: effectivenessColors.resist },
+  multiplierImmune: { color: colors.textSecondary },
   moveGroup: { marginBottom: 10 },
   moveGroupHeader: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", marginBottom: 4 },
   moveRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   moveSwatch: { width: 8, height: 8, borderRadius: 4 },
   moveName: { fontSize: 13, flex: 1 },
-  moveMeta: { fontSize: 11, color: "#999" },
+  moveMeta: { fontSize: 11, color: colors.textMuted },
 });

@@ -2,6 +2,7 @@ import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas"
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { colors, effectivenessColors, radius } from "../../../src/constants/theme";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -148,8 +149,8 @@ export default function AnalysisScreen() {
       </View>
 
       <Text style={styles.caveat}>
-        Defensive matrix applies Levitate/Flash Fire-style type immunities for the member's chosen ability, but no
-        other ability or item modifiers yet. Offensive coverage is evaluated per single defending type, not every
+        Defensive matrix applies the member's chosen ability's modeled type-immunity/resistance/weakness effects (16
+        abilities so far), but no held-item modifiers yet. Offensive coverage is evaluated per single defending type, not every
         dual-type combination.
       </Text>
     </ScrollView>
@@ -159,52 +160,52 @@ export default function AnalysisScreen() {
 const CELL_SIZE = 40;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 8 },
-  empty: { textAlign: "center", color: "#888", marginTop: 40 },
+  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
   sectionTitle: { fontSize: 15, fontWeight: "700", marginTop: 16, marginBottom: 8 },
   row: { flexDirection: "row" },
   labelCell: { width: 90, padding: 6, justifyContent: "center" },
   labelCellText: { fontSize: 11, fontWeight: "600" },
-  headerCell: { backgroundColor: "#fafafa" },
-  headerCellText: { fontSize: 10, fontWeight: "700", color: "#666", textAlign: "center" },
+  headerCell: { backgroundColor: colors.surfaceSubtle },
+  headerCellText: { fontSize: 10, fontWeight: "700", color: colors.textSecondary, textAlign: "center" },
   cell: {
     width: CELL_SIZE,
     height: CELL_SIZE,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 0.5,
-    borderColor: "#eee",
+    borderColor: colors.border,
   },
   cellText: { fontSize: 11, fontWeight: "600" },
-  cellNeutral: { backgroundColor: "#fff" },
-  cell2x: { backgroundColor: "#ef9a9a" },
-  cell4x: { backgroundColor: "#b71c1c" },
-  cell05x: { backgroundColor: "#a5d6a7" },
-  cell025x: { backgroundColor: "#2e7d32" },
-  cellImmune: { backgroundColor: "#bdbdbd" },
-  summaryText: { fontSize: 12, color: "#d32f2f", marginTop: 8 },
+  cellNeutral: { backgroundColor: colors.background },
+  cell2x: { backgroundColor: effectivenessColors.weak2x },
+  cell4x: { backgroundColor: effectivenessColors.weak4x },
+  cell05x: { backgroundColor: effectivenessColors.resist05x },
+  cell025x: { backgroundColor: effectivenessColors.resist025x },
+  cellImmune: { backgroundColor: effectivenessColors.immune },
+  summaryText: { fontSize: 12, color: colors.danger, marginTop: 8 },
   coverageList: { gap: 4 },
   coverageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  coverageType: { width: 32, fontSize: 11, fontWeight: "700", color: "#666" },
+  coverageType: { width: 32, fontSize: 11, fontWeight: "700", color: colors.textSecondary },
   coverageMultiplier: { width: 32, fontSize: 12, fontWeight: "700", textAlign: "center", borderRadius: 6 },
-  coverageSources: { flex: 1, fontSize: 11, color: "#666" },
+  coverageSources: { flex: 1, fontSize: 11, color: colors.textSecondary },
   toggleRow: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  toggle: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: "#f0f0f0" },
-  toggleActive: { backgroundColor: "#1976d2" },
-  toggleText: { fontSize: 13, fontWeight: "600", color: "#333" },
-  toggleTextActive: { color: "#fff" },
+  toggle: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md, backgroundColor: colors.surface },
+  toggleActive: { backgroundColor: colors.primary },
+  toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
+  toggleTextActive: { color: colors.onPrimary },
   speedList: { gap: 6 },
   speedRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     padding: 10,
-    borderRadius: 10,
-    backgroundColor: "#f2f2f2",
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
   },
-  speedRank: { width: 20, fontSize: 13, fontWeight: "700", color: "#666" },
+  speedRank: { width: 20, fontSize: 13, fontWeight: "700", color: colors.textSecondary },
   speedName: { flex: 1, fontSize: 14, fontWeight: "600" },
-  speedValue: { fontSize: 14, fontWeight: "700", color: "#1976d2" },
-  caveat: { fontSize: 11, color: "#999", marginTop: 20, marginBottom: 20 },
+  speedValue: { fontSize: 14, fontWeight: "700", color: colors.primary },
+  caveat: { fontSize: 11, color: colors.textMuted, marginTop: 20, marginBottom: 20 },
 });

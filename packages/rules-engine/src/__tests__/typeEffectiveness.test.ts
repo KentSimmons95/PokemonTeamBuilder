@@ -17,6 +17,33 @@ const LEVITATE: Ability = {
   provenance: PROVENANCE,
 };
 
+const THICK_FAT: Ability = {
+  id: "thick-fat",
+  name: "Thick Fat",
+  effects: [
+    { kind: "type-resistance", type: "fire", multiplier: 0.5 },
+    { kind: "type-resistance", type: "ice", multiplier: 0.5 },
+  ],
+  provenance: PROVENANCE,
+};
+
+const DRY_SKIN: Ability = {
+  id: "dry-skin",
+  name: "Dry Skin",
+  effects: [
+    { kind: "type-immunity", type: "water" },
+    { kind: "type-weakness-multiplier", type: "fire", multiplier: 1.25 },
+  ],
+  provenance: PROVENANCE,
+};
+
+const FILTER: Ability = {
+  id: "filter",
+  name: "Filter",
+  effects: [{ kind: "resist-super-effective", multiplier: 0.75 }],
+  provenance: PROVENANCE,
+};
+
 describe("getEffectiveness", () => {
   it("returns the single-type multiplier unchanged", () => {
     expect(getEffectiveness("water", ["fire"], TYPE_CHART)).toBe(2);
@@ -44,5 +71,24 @@ describe("getEffectiveness", () => {
 
   it("leaves the chart multiplier unchanged for a non-matching ability effect", () => {
     expect(getEffectiveness("water", ["fire", "steel"], TYPE_CHART, LEVITATE)).toBe(2);
+  });
+
+  it("applies a type-resistance multiplier on top of the chart result", () => {
+    // Fire vs pure Ice is already 2x from the chart; Thick Fat halves it back to neutral.
+    expect(getEffectiveness("fire", ["ice"], TYPE_CHART, THICK_FAT)).toBe(1);
+  });
+
+  it("combines type-immunity and type-weakness-multiplier on the same ability", () => {
+    expect(getEffectiveness("water", ["normal"], TYPE_CHART, DRY_SKIN)).toBe(0);
+    expect(getEffectiveness("fire", ["normal"], TYPE_CHART, DRY_SKIN)).toBe(1.25);
+  });
+
+  it("applies resist-super-effective only when the raw matchup is already 2x+", () => {
+    // Ground vs Fire/Steel (Heatran) is 4x from the chart; Filter reduces it by 25%.
+    expect(getEffectiveness("ground", ["fire", "steel"], TYPE_CHART, FILTER)).toBe(3);
+    // Water vs Fire/Steel is only 2x; still reduced, since 2x already qualifies.
+    expect(getEffectiveness("water", ["fire", "steel"], TYPE_CHART, FILTER)).toBe(1.5);
+    // A neutral (1x) matchup is untouched.
+    expect(getEffectiveness("normal", ["normal"], TYPE_CHART, FILTER)).toBe(1);
   });
 });
