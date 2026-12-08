@@ -10,6 +10,7 @@ import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { colors, radius } from "../../../../src/constants/theme";
+import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import {
@@ -234,6 +235,7 @@ export default function PokemonEditorScreen() {
         selectedId={member.itemId}
         getId={(i) => i.id}
         getLabel={(i) => i.name}
+        getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
         groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
         groupOrder={["Hold Item", "Mega Stone", "Berry"]}
         allowNone

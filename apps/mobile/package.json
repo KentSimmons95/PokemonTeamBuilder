@@ -31,7 +31,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "download:sprites": "tsx scripts/downloadSprites.ts"
+    "download:sprites": "tsx scripts/downloadSprites.ts",
+    "download:item-sprites": "tsx scripts/downloadItemSprites.ts"
   },
   "private": true
 }

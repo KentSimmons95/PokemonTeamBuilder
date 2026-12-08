@@ -1355,7 +1355,40 @@ per §21/§22's baseline; zero `UnableToResolveError`; confirmed
 symbols present in the served bundle) since this touched a dynamic route
 filename and several screens' imports, not just types.
 
-## 28. Immediate next step
+## 28. Item icons (implemented)
+
+Seeded icon art for all 177 items (`ITEM_FIXTURE`: hold items, Mega
+Stones, berries) the same way §21 seeded Pokemon sprites: a new
+`apps/mobile/scripts/downloadItemSprites.ts` downloads PNGs from the same
+PokeAPI/sprites CC0 repo (`sprites/items/<slug>.png`) into
+`assets/sprites/items/`, then regenerates `src/constants/itemSprites.ts`
+(`ITEM_ICON_SPRITES`, same AUTO-GENERATED require()-per-file pattern
+`sprites.ts` uses, for the same Metro static-require reason).
+
+Icon slugs matched this project's item ids directly for 176/177 items,
+including every Champions-only multi-variant Mega Stone id
+(`absolite-z`, `garchompite-z`, `lucarionite-z`, `raichunite-x`,
+`raichunite-y`) - that repo already carries Champions-specific stone
+art, so no fallback-to-base-stone logic was needed (confirmed by probing
+all 177 ids directly before writing the script, not assumed from the
+Mega-form-art experience in §21, which did need a fallback). The one
+exception: "Leek" (id `leek`, Farfetch'd/Sirfetch'd's item) is sprited
+under this repo's older US localization name "Stick" - one explicit,
+confirmed alias (`ITEM_SLUG_ALIASES`), not a guess. Result: 177/177
+items got an icon, zero real gaps.
+
+Wired into the one screen with an item picker: the member editor's "Held
+Item" `Dropdown` now passes `getIcon`, same prop other pickers (Species/
+Form/move) already use. Deliberately NOT added to the team-detail list's
+one-line member-meta text (`"<item> · <alignment> · N moves"`) - that's
+a plain `Text` row, not an icon-row layout, and restructuring it was out
+of scope for "add item icons."
+
+Verified: `pnpm -r run typecheck` clean, plus an `expo start --web`
+bundle check (zero `UnableToResolveError`, confirmed `ITEM_ICON_SPRITES`
+and a sample icon key present in the served bundle).
+
+## 29. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being
