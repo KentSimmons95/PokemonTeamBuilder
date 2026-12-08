@@ -79,6 +79,9 @@ export default function TeamDetailScreen() {
           <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/analysis`)}>
             <Text style={styles.headerButtonText}>Analysis</Text>
           </Pressable>
+          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
+            <Text style={styles.headerButtonText}>Calculator</Text>
+          </Pressable>
           <Pressable style={styles.headerButton} onPress={handleDuplicate}>
             <Text style={styles.headerButtonText}>Duplicate</Text>
           </Pressable>

@@ -20,10 +20,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Backlog (not started)
 
-- `[ ]` **Damage calculator** (`ARCHITECTURE.md` §15 item 1) — min-max damage
-  range + %HP between any saved team member and another member or manual
-  build. New rules-engine module (STAB, type chart, crit range, existing
-  ability-immunity model, manual weather/Tailwind-style toggles).
 - `[ ]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
   fixture (usage rank, common builds, sample size, dated/sourced) + a
   Competitive Meta screen. Feeds the damage calculator and Pokédex.
@@ -107,3 +103,12 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   `resist-super-effective`) to support them, each checked against
   Champions' documented ability-changes list for a deviation before being
   modeled. See `ARCHITECTURE.md` §25.
+- `[x]` Damage calculator (§15 item 1) — new `calculateDamage` rules-engine
+  module (STAB, the existing type chart + extended ability-effects model,
+  crit toggle, manual weather/terrain toggles) and a new per-team
+  Calculator screen: pick an attacker (one of the team's own built
+  members + one of its equipped moves) and a defender (another team
+  member, or a fully manual species/form/ability/alignment/stat-points
+  build), see a min-max damage range, %HP, and the type-effectiveness
+  verdict. Held-item modifiers and stat-stage changes still unmodeled
+  (noted on-screen). See `ARCHITECTURE.md` §26.

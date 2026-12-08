@@ -1235,17 +1235,87 @@ opened the Species dropdown (sprite icon + type-color swatch per option)
 post-refactor) -> Pokédex list (red "All" type-filter chip). No console
 errors across the whole walkthrough.
 
-## 26. Immediate next step
+## 26. Damage calculator (implemented)
+
+`FEATURES.md`'s "Damage calculator" backlog item (§15 item 1) - a manual-
+only (no AI) min-max damage range + %HP tool.
+
+`packages/rules-engine/src/damageCalculator.ts` adds `calculateDamage(move,
+attacker, defender, typeChart, options)`. It's deliberately decoupled from
+`StatAllocation`/`StatAlignment`/base-stats: `attacker`/`defender` are a
+`DamageCombatant` shape (`types`, optional `ability`, already-computed
+`stats` - i.e. the output of `calculateStats`), so the module's own job is
+narrowly "given two statted combatants and a move, compute damage," the
+same abstraction level as `typeEffectiveness.ts`. It applies, in order:
+immunity short-circuit (reuses `getEffectiveness`, so every ability effect
+from §25 - type-immunity/resistance/weakness/resist-super-effective - is
+already included for free), STAB (1.5x), the standard Level-50 damage
+formula, a critical-hit toggle (1.5x), and manual Weather (`sun`/`rain`/
+`sand`/`snow`) and Terrain (`electric`/`grass`/`psychic`/`misty`) toggles -
+matching the brief's "manual weather/terrain/Tailwind-style toggles"
+scope note, i.e. the same lightweight toggle-button UX the Analysis
+screen's Trick Room/Tailwind toggles already established, not that
+Tailwind itself affects damage (it doesn't - only mentioned as the UI
+pattern to copy). Weather/terrain modifiers cover: Sun/Rain boosting or
+nerfing Fire/Water move power; Sandstorm/Snow boosting a Rock/Ice
+defender's relevant defense stat by 1.5x; Electric/Grassy/Psychic Terrain
+boosting a *grounded* attacker's matching-type move by 1.3x; Misty Terrain
+halving Dragon-type damage against a *grounded* defender. "Grounded" is
+Flying-type or Levitate-specifically (not the broader Earth-Eater-style
+Ground-type-immunity effect - confirmed via Bulbapedia that Earth Eater,
+unlike Levitate, doesn't exempt its holder from Spikes/terrain/other
+grounded-only effects, so it's deliberately not treated as "ungrounded"
+here). One flagged simplification: modifiers are combined into one
+multiplier and floored once at the end, rather than floored after each
+individual stage the way the exact cartridge algorithm does - can differ
+from a bit-for-bit-accurate calculator by about 1 HP in rare cases, noted
+both in code and on-screen rather than silently approximated.
+
+New Calculator screen (`app/team/[teamId]/calculator.tsx`, linked from a
+new header button next to Analysis/Duplicate/Delete on the team detail
+screen): pick an **attacker** from the current team's own built members
+(species/form + one of that member's *actual equipped* moves, not its
+full learnset - deliberately "use the real build," matching the brief's
+"full build" wording) and a **defender**, either another team member or a
+**fully manual build** (Species/Form/Ability `Dropdown`s, a `ChipRow`
+ability picker, the existing `NatureGrid`, and a compact +/- stat-point
+stepper reusing the editor's styling conventions but without Slider, held
+item, or moves - a defender only needs types/ability/stats to be hit).
+Deliberately not sharing a component with the Pokémon editor's own build
+form: the editor's version is bound to a persisted `TeamMember` via
+`updateMember`, this one is ephemeral local `useState` with a different
+(no-item, no-moves) shape - the overlap was judged too small and the
+state-binding too different to justify a shared abstraction over just
+duplicating the handful of pickers involved.
+
+**Verified**: `pnpm -r build/typecheck/test` green (74 tests: +8 new
+`damageCalculator` rules-engine tests, each hand-computed and cross-
+checked via a scratch Node script before being hardcoded, covering STAB,
+crit stacking, Sun's power boost, Sandstorm's Rock-type Sp. Def boost, the
+raw chart multiplier with no ability modifier, an immunity short-circuit,
+and the damage-floor-of-1 rule). `apps/mobile` typecheck green. Standing
+Metro-bundle check (fresh `expo start --web`, cwd confirmed, 5.81MB
+bundle, `UnableToResolveError`-free, `DamageCalculatorScreen`/
+`calculateDamage` symbols present). Click-tested in a real browser
+(Playwright + headless Chromium): opened the Calculator from Example
+Team, confirmed the Heatran-vs-Garchomp default (Flash Cannon, 66-78
+damage, 36.1%-42.6% HP, "Steel-type: 1x (neutral)") renders correctly out
+of the box; switched the defender to a manual Blastoise build and
+confirmed the Steel-resists-Water matchup computed correctly (28-33,
+0.5x resisted); toggled Critical Hit and confirmed the result updated
+(42-49, exactly 1.5x the non-crit range). No console errors.
+
+## 27. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(damage calculator, meta-usage snapshot, auto-enable Mega form on matching
-stone, egg-move scraping, further ability-effects, team import/export, and
-the still-open decisions: the AI assistant's SDK shape / `apps/server`
-HTTP framework - provider itself is now decided, per below - and
-Species/Item Clause scope).
+(meta-usage snapshot, auto-enable Mega form on matching stone, egg-move
+scraping, further ability-effects, team import/export, the guided
+EV-spread deduction tool, and the still-open decisions: the AI
+assistant's SDK shape / `apps/server` HTTP framework - provider itself is
+now decided, per below - and Species/Item Clause scope).
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and
