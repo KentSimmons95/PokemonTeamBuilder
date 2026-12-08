@@ -10,8 +10,7 @@ function capitalize(value: string): string {
 
 // A small (i) button next to a move slot's dropdown trigger, shown only once
 // a move is picked. Opens a focused card with that move's full known detail
-// (type/category/power/accuracy/pp) - no effect-description text yet, since
-// the Move schema/data don't carry one (see ARCHITECTURE.md).
+// (type/category/power/accuracy/pp/effect text).
 export function MoveInfoButton({ move }: { move: Move | undefined }) {
   const [open, setOpen] = useState(false);
   if (!move) return null;
@@ -37,6 +36,9 @@ export function MoveInfoButton({ move }: { move: Move | undefined }) {
               <DetailRow label="Power" value={move.power === null ? "—" : String(move.power)} />
               <DetailRow label="Accuracy" value={move.accuracy === null ? "—" : `${move.accuracy}%`} />
               <DetailRow label="PP" value={String(move.pp)} />
+            </View>
+            <View style={styles.effectText}>
+              <Text style={styles.effectTextBody}>{move.effectText}</Text>
             </View>
             <Pressable style={styles.closeButton} onPress={() => setOpen(false)}>
               <Text style={styles.closeButtonText}>Close</Text>
@@ -87,6 +89,8 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: "row", justifyContent: "space-between" },
   detailLabel: { fontSize: 13, color: "#777" },
   detailValue: { fontSize: 13, fontWeight: "700", color: "#222" },
+  effectText: { paddingHorizontal: 16, paddingBottom: 12, borderTopWidth: 1, borderTopColor: "#eee", paddingTop: 10 },
+  effectTextBody: { fontSize: 13, color: "#444", lineHeight: 18 },
   closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#eee" },
   closeButtonText: { fontSize: 14, fontWeight: "600", color: "#1976d2" },
 });

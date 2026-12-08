@@ -30,10 +30,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 - `[ ]` **App theme** — tokenized Red/White "Victory Road" color/spacing
   theme applied across `apps/mobile`, structured so a later multi-theme
   switcher doesn't require a rework.
-- `[ ]` **Move effect text** (e.g. Hyper Beam's recharge turn, status-move
-  effects) — add an effect-description field to the `Move` schema and scrape
-  Serebii's per-move effect text. Closes the §17 scope note that status
-  moves show only numeric fields today.
 - `[ ]` **Auto-enable Mega form on matching stone** — selecting a Pokémon's
   own Mega Stone as held item should auto-switch its form to the matching
   Mega; its own stone should also be easy to spot in the item picker. The
@@ -94,3 +90,9 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   above (all 85 Mega forms now have exactly one stone). Editor's item
   picker upgraded from `ChipRow` to `Dropdown` (grouped, with effect text
   shown). See `ARCHITECTURE.md` §23.
+- `[x]` Move effect text — scraped Serebii's "Useable Moves" page and added
+  `effectText` to all 520 `MOVE_FIXTURE` moves (matched by name, existing
+  id/type/category/power/accuracy/pp left untouched). Editor's move
+  info-card now shows it. First session to also click-test the result in a
+  real (headless) browser rather than just a bundle-resolution check. See
+  `ARCHITECTURE.md` §24.

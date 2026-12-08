@@ -13,7 +13,9 @@
     "scrape:champions-dex": "tsx scripts/scrapeChampionsDex.ts",
     "merge:scraped-batch": "tsx scripts/mergeScrapedBatch.ts",
     "scrape:champions-items": "tsx scripts/scrapeChampionsItems.ts",
-    "merge:scraped-items": "tsx scripts/mergeScrapedItems.ts"
+    "merge:scraped-items": "tsx scripts/mergeScrapedItems.ts",
+    "scrape:champions-moves": "tsx scripts/scrapeChampionsMoves.ts",
+    "merge:scraped-moves": "tsx scripts/mergeScrapedMoves.ts"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"

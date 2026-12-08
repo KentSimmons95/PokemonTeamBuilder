@@ -12,6 +12,7 @@ export const MoveSchema = z.object({
   power: z.number().int().nonnegative().nullable(),
   accuracy: z.number().int().min(1).max(100).nullable(),
   pp: z.number().int().positive(),
+  effectText: z.string().min(1),
   provenance: SourceProvenanceSchema,
 });
 

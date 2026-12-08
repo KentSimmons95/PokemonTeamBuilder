@@ -1102,18 +1102,64 @@ symbols confirmed present: `ITEMS_BY_ID`, `isMegaStone`, `isBerry`). Not
 click-tested in a real browser (same standing limitation as
 §14/§16/§17/§18/§19/§20/§21/§22).
 
-## 24. Immediate next step
+## 24. Move effect text (implemented)
+
+`FEATURES.md`'s "Move effect text" backlog item: `MoveSchema` had no
+effect-description field, so the editor's move info-card (§17) showed only
+numeric fields (power/accuracy/PP) - a status move like Leech Seed or
+Curse showed nothing about what it actually does.
+
+`packages/data/scripts/scrapeChampionsMoves.ts` fetches Serebii's single
+"Useable Moves" page (serebii.net/pokemonchampions/moves.shtml), which
+lists all usable moves in one table with an effect-text column, and parses
+522 rows (after decoding inline `<br />` tags in multi-case effect text
+like Curse's Ghost/non-Ghost split and Weather Ball's per-weather list).
+Unlike the items/species scrapers, `mergeScrapedMoves.ts` does **not**
+replace `MOVE_FIXTURE` wholesale - it only adds `effectText` to each
+existing entry, matched by exact move name, leaving the
+already-scraped-and-verified id/type/category/power/accuracy/pp/provenance
+(§11/§13) untouched. All 520 `MOVE_FIXTURE` moves matched by name with no
+gaps.
+
+**One scrape-convention call**: Serebii's table leaves a move's effect
+cell blank when it has no effect beyond dealing damage (spot-checked
+against 30 such moves - Accelerock, Pound, Hydro Pump, Quick Attack, etc. -
+all genuinely plain-damage moves). Backfilled with a literal
+`"No additional effect beyond dealing damage."` string rather than
+inventing per-move text. Struggle (whose real recoil effect this
+convention would get wrong) isn't a concern: it's the automatic no-PP
+fallback move, never a selectable learnset move, so it was never in
+`MOVE_FIXTURE` to begin with.
+
+`apps/mobile`'s `MoveInfoButton` now renders `move.effectText` below the
+existing power/accuracy/PP rows.
+
+**Verified**: `pnpm -r build/typecheck/test` green (63 tests, unchanged -
+no new fixture-shape test was needed since the existing
+`MoveSchema.parse` sanity check already covers the new required field).
+`apps/mobile` typecheck green. Standing Metro-bundle check (fresh
+`expo start --web`, `apps/mobile` confirmed as cwd, main bundle fetched
+directly: 5.76MB - within the known-good ~5.6-5.7MB range -
+`UnableToResolveError`-free, `effectText`/`MoveInfoButton` symbols
+present). **Also click-tested in a real browser this time** (Playwright +
+headless Chromium, installed for this check): navigated My Teams ->
+Example Team -> Heatran -> move info button on Flash Cannon, confirmed
+the modal renders "Has a 10% chance of lowering the target's Sp. Def stat
+by 1 stage." - first session to close the "not click-tested" gap noted in
+§14/§16 through §23.
+
+## 25. Immediate next step
 
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added this session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(damage calculator, meta-usage snapshot, app theme, sprite
-licensing, move effect text, full item list, egg-move scraping, extending
-ability-effects, team import/export, and the still-open decisions: the
-5 ambiguous Mega-Stone-to-variant mappings from §18, and the AI
-assistant's SDK shape / `apps/server` HTTP framework - provider itself is
-now decided, per below).
+(damage calculator, meta-usage snapshot, app theme, sprites in team
+list/editor, auto-enable Mega form on matching stone, egg-move scraping,
+extending ability-effects, team import/export, and the still-open
+decisions: the AI assistant's SDK shape / `apps/server` HTTP framework -
+provider itself is now decided, per below - and Species/Item Clause
+scope).
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and
