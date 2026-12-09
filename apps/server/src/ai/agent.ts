@@ -1,0 +1,102 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type { Team } from "@pokemon-champions/schemas";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { AGENT_TOOLS } from "../tools/index.js";
+
+const DEFAULT_MODEL = "claude-opus-4-8";
+const MAX_TOKENS = 8192;
+const MAX_TOOL_USE_ITERATIONS = 8;
+
+const SYSTEM_PROMPT = `You are a Pokemon Champions VGC team-building assistant.
+
+Ground every claim about a specific Pokemon's base stats, types, abilities, items, or learnset in the search_pokedex and get_learnset tools rather than your own training knowledge - this app's dex (Regulation M-D) may list different eligibility, movepools, or forms than you remember.
+
+Always call validate_team after proposing a finished team or any roster change, and report what it found, including warnings - never claim a team is legal without having called it. Use analyze_team to check defensive/offensive type coverage and speed tiers before recommending changes, and explain your reasoning in terms of what it returned.
+
+If a mechanic you'd normally reason about isn't modeled by analyze_team or validate_team (e.g. most abilities' battle effects, held-item damage modifiers beyond what's in the tools), say so explicitly rather than presenting an unverified guess as fact.`;
+
+// AGENT_TOOLS is an array of heterogeneously-typed tools (AgentTool<any>) -
+// Anthropic only ever sees the derived JSON Schema, never the Zod types
+// directly, so the schemas' differing TInput generics don't need to unify.
+const ANTHROPIC_TOOLS: Anthropic.Tool[] = AGENT_TOOLS.map((tool) => {
+  const schema = zodToJsonSchema(tool.inputSchema) as Record<string, unknown>;
+  delete schema.$schema;
+  return {
+    name: tool.name,
+    description: tool.description,
+    input_schema: schema as Anthropic.Tool.InputSchema,
+  };
+});
+
+function executeTool(name: string, input: unknown): unknown {
+  const tool = AGENT_TOOLS.find((candidate) => candidate.name === name);
+  if (!tool) return { error: `Unknown tool "${name}"` };
+  return tool.handler(input);
+}
+
+export interface AgentToolCallRecord {
+  name: string;
+  input: unknown;
+}
+
+export interface AgentTurnResult {
+  reply: string;
+  toolCalls: AgentToolCallRecord[];
+}
+
+export async function runAgentTurn(
+  client: Anthropic,
+  team: Team,
+  message: string,
+): Promise<AgentTurnResult> {
+  const toolCalls: AgentToolCallRecord[] = [];
+  const messages: Anthropic.MessageParam[] = [
+    {
+      role: "user",
+      content: `Current team (JSON):\n${JSON.stringify(team)}\n\nUser message: ${message}`,
+    },
+  ];
+
+  for (let iteration = 0; iteration < MAX_TOOL_USE_ITERATIONS; iteration += 1) {
+    const response = await client.messages.create({
+      model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      max_tokens: MAX_TOKENS,
+      system: SYSTEM_PROMPT,
+      tools: ANTHROPIC_TOOLS,
+      messages,
+    });
+
+    messages.push({ role: "assistant", content: response.content });
+
+    if (response.stop_reason !== "tool_use") {
+      const reply = response.content
+        .filter((block): block is Anthropic.TextBlock => block.type === "text")
+        .map((block) => block.text)
+        .join("\n");
+      return { reply, toolCalls };
+    }
+
+    const toolResults: Anthropic.ToolResultBlockParam[] = [];
+    for (const block of response.content) {
+      if (block.type !== "tool_use") continue;
+      toolCalls.push({ name: block.name, input: block.input });
+      try {
+        const result = executeTool(block.name, block.input);
+        toolResults.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(result) });
+      } catch (error) {
+        toolResults.push({
+          type: "tool_result",
+          tool_use_id: block.id,
+          content: error instanceof Error ? error.message : "Unknown error",
+          is_error: true,
+        });
+      }
+    }
+    messages.push({ role: "user", content: toolResults });
+  }
+
+  return {
+    reply: "I wasn't able to finish reasoning about this within the tool-call budget for one turn - try breaking your request into smaller steps.",
+    toolCalls,
+  };
+}

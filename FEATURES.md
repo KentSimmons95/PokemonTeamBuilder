@@ -10,11 +10,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Needs a decision before starting
 
-- `[?]` **AI assistant SDK shape & HTTP framework for `apps/server`** — provider
-  is now decided (OpenAI/ChatGPT), but the provider-agnostic SDK layer (e.g.
-  Vercel AI SDK, per `ARCHITECTURE.md` §2) and the HTTP framework
-  (Fastify/Hono/tRPC/etc.) are both still open. Lowest priority per the
-  user's own stated preference.
 - `[?]` **Species/Item Clause scope** (roster-of-6 vs. active-4) — sources
   disagree, defaulted to "roster" (`ARCHITECTURE.md` §7).
 - `[?]` **Egg-move scraping** — blocked on the source, not on effort: every
@@ -31,8 +26,22 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   export/import, with explicit EV-to-Stat-Point conversion. The one
   unfinished Phase 2 item.
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
-  5) — lowest priority, gated on both the damage calculator and the AI
-  assistant existing first.
+  5) — gated on both the damage calculator (done) and the AI assistant
+  (foundations now done, §40) having real conversational UI first.
+- `[ ]` **`calculate_damage` AI tool** — the one rules-engine capability the
+  §40 tool set doesn't expose yet; needs computed stats threaded through
+  (stat allocation + alignment), more involved than the other four tools.
+- `[ ]` **Mobile chat screen + network client for the AI assistant** —
+  `apps/server`'s `/api/chat` has nothing in `apps/mobile` calling it yet;
+  no chat UI, no multi-turn history (today's endpoint is single-turn).
+
+- `[x]` **AI assistant foundations** — provider switched from OpenAI to
+  Claude (direct `@anthropic-ai/sdk`, no abstraction layer), HTTP
+  framework decided (Fastify + `fastify-type-provider-zod`), and
+  `apps/server` built out: `GET /health`, `POST /api/chat` with a
+  hand-written tool-use loop over four tools (`validate_team`,
+  `analyze_team`, `search_pokedex`, `get_learnset`). See `ARCHITECTURE.md`
+  §40.
 
 - `[x]` **Extend ability-effects model further (auto-weather, Mega
   abilities)** — auto-weather abilities (Drought/Drizzle/Sand Stream/Snow

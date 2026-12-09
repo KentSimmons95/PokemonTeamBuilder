@@ -1,35 +1,21 @@
-import { createServer } from "node:http";
-import { POKEMON_FIXTURE, REGULATION_FIXTURE } from "@pokemon-champions/data";
-import { validateStatAllocation } from "@pokemon-champions/rules-engine";
+import Anthropic from "@anthropic-ai/sdk";
+import "dotenv/config";
+import { buildApp } from "./app.js";
 
-// Placeholder entrypoint only. The real server will expose typed AI
-// tool-calling handlers (GetTeam, ValidateTeam, CalculateDamage, ...) backed
-// by @pokemon-champions/rules-engine and @pokemon-champions/data. HTTP
-// framework and AI provider wiring are deliberately not chosen yet.
-
-const port = process.env.PORT ?? 3000;
-
-const server = createServer((_req, res) => {
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(
-    JSON.stringify({
-      status: "ok",
-      // Proves the server can resolve and call into the shared workspace
-      // packages, not just typecheck against them.
-      loadedPokemonCount: POKEMON_FIXTURE.length,
-      loadedRegulations: REGULATION_FIXTURE.map((r) => r.id),
-      sampleStatAllocationCheck: validateStatAllocation({
-        hp: 32,
-        attack: 32,
-        defense: 2,
-        specialAttack: 0,
-        specialDefense: 0,
-        speed: 0,
-      }),
-    }),
+if (!process.env.ANTHROPIC_API_KEY) {
+  console.error(
+    "ANTHROPIC_API_KEY is not set. Copy .env.example to .env and fill in a key from https://console.anthropic.com/.",
   );
-});
+  process.exit(1);
+}
 
-server.listen(port, () => {
-  console.log(`server placeholder listening on port ${port}`);
+const port = Number(process.env.PORT ?? 3000);
+
+const app = buildApp({ anthropicClient: new Anthropic() });
+
+app.listen({ port }, (err) => {
+  if (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
 });

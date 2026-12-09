@@ -1,0 +1,60 @@
+{
+  "team": {
+    "id": "team-1",
+    "name": "Fixture team",
+    "regulationId": "regulation-m-d",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "members": [
+      {
+        "formId": "heatran-base",
+        "itemId": "leftovers",
+        "abilityId": "flash-fire",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["protect", "earth-power", "flash-cannon", "earthquake"]
+      },
+      {
+        "formId": "garchomp-base",
+        "itemId": "choice-band",
+        "abilityId": "rough-skin",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["earthquake", "dragon-pulse"]
+      },
+      {
+        "formId": "latias-base",
+        "itemId": "assault-vest",
+        "abilityId": "levitate",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["dragon-pulse", "icy-wind"]
+      },
+      {
+        "formId": "latios-base",
+        "itemId": "choice-specs",
+        "abilityId": "levitate",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["draco-meteor", "tailwind"]
+      },
+      {
+        "formId": "dondozo-base",
+        "itemId": "focus-sash",
+        "abilityId": "unaware",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["liquidation", "heavy-slam"]
+      },
+      {
+        "formId": "tatsugiri-base",
+        "itemId": null,
+        "abilityId": "commander",
+        "statAlignmentId": "neutral",
+        "statAllocation": { "hp": 4, "attack": 32, "defense": 0, "specialAttack": 0, "specialDefense": 0, "speed": 30 },
+        "moveIds": ["helping-hand", "taunt"]
+      }
+    ]
+  },
+  "message": "Is this team legal, and what's its biggest defensive weakness?"
+}

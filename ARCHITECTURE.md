@@ -121,11 +121,9 @@ monorepo of this size.
 
 ## 5. Not yet decided (explicitly deferred, not forgotten)
 
-- HTTP/tool-calling framework for `apps/server` (Fastify/Hono/tRPC/etc.) —
-  the placeholder entrypoint uses plain `node:http` on purpose so this isn't
-  accidentally locked in.
-- AI provider is decided (OpenAI/ChatGPT, §20) — the SDK/abstraction-layer
-  shape (e.g. Vercel AI SDK per §2) is not.
+- HTTP framework, AI provider, and SDK shape for `apps/server` are all now
+  decided (Fastify + `fastify-type-provider-zod`; Anthropic/Claude via
+  direct `@anthropic-ai/sdk`, no abstraction layer) — see §40.
 - State management library for the mobile app.
 - Whether the backend exposes a typed REST contract (OpenAPI) or something
   like tRPC — moot while both ends are TypeScript, but affects how strict
@@ -1720,13 +1718,11 @@ one refresh. User explicitly deferred this ("not right now") rather than
 declining it outright - revisit if a future session wants per-team
 build detail in the Full Teams view.
 
-One decision did land this session: the AI provider is **OpenAI/ChatGPT**
+One decision landed this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and
-SDK" bullet. The SDK/abstraction-layer shape (§2 proposed something
-provider-agnostic like the Vercel AI SDK, specifically so the provider
-stays swappable) and the HTTP framework for `apps/server` are both still
-open - neither blocks anything else, and the user has independently
-ranked the AI assistant lowest priority.
+SDK" bullet. That choice was later revisited and replaced - see §40, which
+also resolves the remaining SDK-shape and HTTP-framework decisions and
+ships the first `apps/server` foundation.
 
 ## 35. Meta-usage snapshot + Competitive Meta screen (implemented)
 
@@ -2174,3 +2170,87 @@ built Mega Charizard Y, confirmed the "Drought would set this on
 switch-in" hint appeared and tapping it switched the Weather toggle to
 Sun. Confirmed the Metronome selector appears when Metronome is
 equipped. Zero browser console errors across every interaction.
+
+## 40. AI assistant foundations: provider switched to Claude, `apps/server` built out (implemented)
+
+§34 recorded the AI provider as OpenAI/ChatGPT. This session the user
+reconsidered and switched it to **Anthropic/Claude** (the user already
+holds API credits on another project) - the brief's own requirement is
+just "keep provider integration replaceable," not a specific vendor, and
+nothing provider-specific had been built yet, so the swap cost nothing.
+The two decisions §34 left open are now resolved too:
+
+- **HTTP framework**: Fastify, using `fastify-type-provider-zod` so route
+  request/response validation reuses `@pokemon-champions/schemas`'
+  existing Zod schemas directly instead of hand-written JSON Schema. Note
+  the *scoped* `@fastify/type-provider-zod` package requires Zod v4 and
+  was the wrong pick - this repo is on Zod v3 (`packages/schemas`), so the
+  unscoped `fastify-type-provider-zod@4.0.2` (last major still declaring
+  `zod: ^3.14.2` as a peer) is what's actually installed. Don't blind-
+  upgrade this package without also upgrading `zod` repo-wide.
+- **AI SDK shape**: direct `@anthropic-ai/sdk`, no Vercel-AI-SDK-style
+  abstraction layer - the user's own call, on the reasoning that
+  `apps/server` is the only thing that will ever talk to a provider, so a
+  swap later touches one module either way.
+
+**What shipped**: `apps/server`'s placeholder `src/index.ts` is now a real
+Fastify app (`src/app.ts`) with two routes - `GET /health` (same
+sanity-check payload the placeholder returned) and `POST /api/chat`
+(`{ team, message }` in, `{ reply, toolCalls }` out). The AI half of the
+brief's "AI recommends, rules engine verifies" model is wired via a
+hand-written tool-use loop (`src/ai/agent.ts`) against the plain Messages
+API, not the SDK's beta `betaZodTool`/`toolRunner` helper - that helper's
+types are written against Zod v4's internal shape and fail to compile
+against this repo's Zod v3 (`ZodType<any, ZodTypeDef, any>` is missing
+properties the helper expects), even though `@anthropic-ai/sdk`'s own
+peerDependencies claim `zod: ^3.25.0 || ^4.0.0` support. The manual loop
+sidesteps this entirely: each tool's Zod input schema is converted to
+plain JSON Schema once via `zod-to-json-schema` for the `tools` param, so
+no Zod type ever crosses into the SDK's own type system. Revisit the beta
+helper if a future SDK release fixes the Zod v3 typing.
+
+Four tools are exposed, each a thin wrapper over an already-tested
+rules-engine/data function so the model is grounded in real data instead
+of its own training-time Pokemon knowledge (which predates and may
+disagree with this project's Regulation M-D dex):
+
+- `validate_team` - wraps `validateTeam`.
+- `analyze_team` - wraps `analyzeTeamDefense`/`analyzeTeamOffense`/
+  `rankTeamSpeed` (with optional Trick Room/Tailwind).
+- `search_pokedex` - name search over `POKEMON_FIXTURE`, returning each
+  match's real forms/types/base stats/ability ids.
+- `get_learnset` - a form's full Regulation M-D learnset by id, so the
+  model never has to guess which moves are legal for a given Pokemon.
+
+Deliberately out of scope for this pass (next steps, not gaps left
+silently): a `calculate_damage` tool (needs computed stats, i.e. threading
+stat allocation/alignment into the tool input - more involved than the
+other four); multi-turn conversation memory (`/api/chat` is single-turn
+today - the client resends the team each call but there's no persisted
+message history across calls, since there's no mobile chat UI yet to
+need it); and the mobile app's own chat screen/network client (nothing in
+`apps/mobile` calls this endpoint yet).
+
+**Testing**: 13 new tests in `apps/server` (lookups indexing, each tool's
+pure handler against real fixture data reusing the same known-good
+6-member legal team `teamValidation.test.ts` already builds, and Fastify
+route wiring via `app.inject()` - `/health`, and `/api/chat`'s request
+validation on bad bodies). The tool-use loop itself needs a live
+`ANTHROPIC_API_KEY` and isn't covered by this offline suite. Manually
+verified instead: `npx tsx src/index.ts` with no key set exits 1 with a
+clear message pointing at `.env.example`; with a (fake, well-formed) key
+set it boots and `GET /health` returns `loadedPokemonCount: 254` -
+confirms the server actually resolves and serves from the shared
+packages, same proof-of-life bar the original placeholder set for itself.
+Did not exercise `/api/chat` end-to-end against the real API (needs the
+user's own key) - that's the user's own next manual step once a key is in
+`apps/server/.env`.
+
+Lower-priority encountered-but-unrelated issue, fixed in passing: `pnpm
+install`/`pnpm add` in this environment repeatedly failed with Windows
+`EPERM` rename errors inside `node_modules/metro-*` subpackages. Root
+cause was several orphaned `node.exe` processes (leftover `expo start`
+dev servers from earlier sessions, per §8/§21's own cwd gotchas) holding
+file handles open under those paths; killing them let the install
+complete cleanly. If this recurs, check for lingering `node` processes
+before assuming a registry/network issue.
