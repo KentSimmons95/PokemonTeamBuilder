@@ -1703,7 +1703,23 @@ guided EV-spread deduction tool, and the still-open decisions: the AI
 assistant's SDK shape / `apps/server` HTTP framework - provider itself is
 now decided, per below - Species/Item Clause scope, and egg-move
 scraping, blocked per §30). The meta-usage snapshot shipped this session,
-see §35, followed by a ladder-usage companion snapshot in §36.
+see §35, followed by a ladder-usage companion snapshot in §36, daily/
+weekly auto-refresh in §37, and a ladder-size bump + Pikalytics-sourced
+tournament usage/full-teams in §38.
+
+**Parked, not forgotten**: per-team-member full builds (exact move/item/
+ability/nature, not just aggregate %) for every published team in the
+tracked tournament - possible in principle (Limitless's own per-player
+teamlist pages have this, same source §35's original hand-sample used),
+but not pursued yet because (a) it's Limitless-only - Pikalytics' API
+doesn't expose per-team-member detail, only aggregate stats + bare
+rosters, confirmed directly; (b) Limitless has no CORS header, so unlike
+everything else in §35-§38 this could only ever be a dev-time periodic
+pull, never an in-app auto-refresh; (c) it'd mean one HTTP request per
+published team (50-152 for the currently-tracked tournament) just for
+one refresh. User explicitly deferred this ("not right now") rather than
+declining it outright - revisit if a future session wants per-team
+build detail in the Full Teams view.
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and
