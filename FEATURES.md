@@ -27,9 +27,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Backlog (not started)
 
-- `[ ]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
-  fixture (usage rank, common builds, sample size, dated/sourced) + a
-  Competitive Meta screen. Feeds the damage calculator and Pokédex.
 - `[~]` **Extend ability-effects model further** — Scrappy (attacker-side
   Ghost-immunity bypass) and Sand Force (Sandstorm move-power boost) now
   modeled (§31), on top of the 16 defensive abilities from §25. Water
@@ -53,6 +50,33 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   5) — lowest priority, gated on both the damage calculator and the AI
   assistant existing first.
 
+- `[x]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
+  fixture (26 Pokémon-form entries, usage sample count, common item/
+  ability/nature/move builds with per-build source attribution, sample
+  size, format, date, source) hand-sampled from 8 top-cut teams across
+  two completed Limitless VGC tournaments + a new Competitive Meta
+  screen (`/meta/tournaments`, `/meta/tournaments/[pokemonFormId]`). See
+  `ARCHITECTURE.md` §35.
+- `[x]` **Ladder usage snapshot** — real ranked-ladder usage % (move/item/
+  ability/nature/Stat-Point-spread/teammate shares, 37 Pokémon) pulled
+  from championsbattledata.com via a fetch+merge script pair, now the
+  default `/meta` view (with a Ladder/Tournaments tab toggle) per the
+  user's own ladder-climbing focus. See `ARCHITECTURE.md` §36.
+- `[x]` **Daily auto-refresh + last-updated indicator** — the ladder
+  snapshot now auto-refreshes once per device-local calendar day on app
+  launch (background, non-blocking, skipped entirely if already
+  refreshed today), cached in SQLite, with a "last updated" indicator on
+  both ladder screens. The app's first runtime network dependency —
+  everything else stays fully offline. See `ARCHITECTURE.md` §37.
+- `[x]` **Ladder bumped to 100 (paginated) + Tournament usage/full-teams
+  via Pikalytics** — `/meta` ladder list now covers 100 ranked Pokémon,
+  paginated 50/page. `/meta/tournaments` gained a "By Pokémon" (real
+  overall usage %, auto-refreshed weekly) / "Full Teams" (every real
+  published team roster for the current largest tournament, tappable
+  into per-Pokémon detail) toggle, replacing the old small hand-sampled
+  set — sourced from Pikalytics' tournament API (same underlying
+  Limitless data, pre-aggregated). No nature/Stat Point data from this
+  source. See `ARCHITECTURE.md` §38.
 - `[x]` **Auto-enable Mega form on matching stone** — equipping a
   Pokémon's own Mega Stone as held item auto-switches its form to the
   matching Mega (and back to base on unequip); the item picker highlights

@@ -1694,7 +1694,7 @@ The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added in §28's session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
 shipped and why" record. See `FEATURES.md` for the current punch list
-(meta-usage snapshot, further ability-effects and now further item-
+(further ability-effects and now further item-
 effects too - stat-stage changes and held items are modeled per §32, but
 auto-weather-setting, redirection, most Mega abilities, status
 conditions, screens, spread-move reduction, Tera/Z-moves, and species-
@@ -1702,7 +1702,8 @@ gated/single-use items all remain unmodeled - team import/export, the
 guided EV-spread deduction tool, and the still-open decisions: the AI
 assistant's SDK shape / `apps/server` HTTP framework - provider itself is
 now decided, per below - Species/Item Clause scope, and egg-move
-scraping, blocked per §30).
+scraping, blocked per §30). The meta-usage snapshot shipped this session,
+see §35, followed by a ladder-usage companion snapshot in §36.
 
 One decision did land this session: the AI provider is **OpenAI/ChatGPT**
 (user's explicit choice), resolving half of §5's "AI model provider and
@@ -1711,3 +1712,316 @@ provider-agnostic like the Vercel AI SDK, specifically so the provider
 stays swappable) and the HTTP framework for `apps/server` are both still
 open - neither blocks anything else, and the user has independently
 ranked the AI assistant lowest priority.
+
+## 35. Meta-usage snapshot + Competitive Meta screen (implemented)
+
+§15 item 3, picked up after the user chose a source. ARCHITECTURE.md §6
+already flagged that Pikalytics has no published rate-limit/commercial-
+use terms ("contact them directly before relying on it at any real
+volume"), so the user was asked and picked **Limitless VGC tournament
+results** instead - no API, but a clean licensing footing (published
+standings/team-list pages, same manual-curation-with-provenance framing
+as the rest of `packages/data`).
+
+**Data**: new `MetaSnapshotSchema` (`packages/schemas/src/metaSnapshot.ts`)
+- a top-level snapshot (`format`, `sampleSize`, `generatedAt`,
+`provenance`) holding per-`PokemonForm` entries, each an array of
+observed `MetaSnapshotBuild`s (item/ability/nature/4 moves) tagged with
+which sampled team(s) ran that exact build (`seenIn`). Usage rank is
+deliberately not stored - it's derived from `sampleAppearances` at render
+time so it can't drift from the data it's computed from. EV spreads are
+deliberately absent entirely (not even an optional field): neither
+sampled source published them, and this project doesn't add a field for
+data it can't verify.
+
+**Fixture** (`packages/data/src/fixtures/metaSnapshot.ts`,
+`CURRENT_META_SNAPSHOT`): hand-sampled from two completed
+Limitless-hosted tournaments' public standings + per-player team-list
+pages, fetched directly rather than taken from an aggregator's prose
+summary - "Beans VGC! #7 M-D" (117 entrants, top 4 sampled) and "Tartan
+Takedown 46 - [Champions - Reg M-D]" (47 entrants, top 4 sampled), 8
+teams total, 26 distinct `PokemonForm` entries. Every Pokemon/item/
+ability/move name was cross-checked against this project's own
+(independently Serebii-sourced) fixtures before being mapped to an id -
+a new `fixtures.test.ts` case (`"every meta snapshot entry/build
+references ids that exist"`) asserts every single one of those ~130
+cross-references resolves, which also serves as a correctness check on
+the hand-typed fixture itself. Two sampled teams held Hisuian Arcanine /
+Alolan Ninetales - this project's dex has no distinct regional-form
+entries, so those two team slots were dropped from the sample rather
+than silently mapped to the wrong (base-form) Pokemon. Note: holding a
+Pokemon's own Mega Stone (e.g. qwertzu7002's Heatran/Heatranite) was
+mapped to the `-mega` form per this project's own §29 auto-switch
+mechanic, not the base form the player's team page literally lists it
+under.
+
+**Screen**: new `/meta` (list, ranked by `sampleAppearances` desc, icon +
+type badges + "N/8 sampled" count) and `/meta/[pokemonFormId]` (detail:
+artwork, every observed build's item/ability/nature/moves + which
+sampled team(s) ran it, and the full source/methodology note) in
+`apps/mobile`, reachable from a new home-screen "Meta" button alongside
+the existing Pokédex/Calculator ones. Both screens show the sample size
+and source inline (never framed as a win-rate/usage-percentage stat),
+per the brief's "never present ratings as measured win probabilities"
+rule - this is a small, dated, hand-curated sample, not a comprehensive
+usage statistic, and is captioned as such on both screens.
+
+**Verified**: `pnpm -r run build/typecheck/test` green (97 tests, up from
+95 - the one new referential-integrity test). Click-tested end-to-end in
+headless Chromium: home screen's new Meta button, the ranked list
+(Sneasler 5/8 top, through to the eighteen 1/8 entries), and Sneasler's
+detail page rendering all 5 observed builds with correct item/ability/
+nature/move names and source attribution.
+
+## 36. Ladder (ranked-queue) usage snapshot (implemented)
+
+Follow-up to §35, picked up once the user said their own focus is ladder-
+climbing rather than tournaments, but wanted tournament data to stay
+available too. §35's tournament sample's core limitation: "N/8 sampled
+teams" only measures what wins a top-cut, not what's actually played -
+and there was no ladder-scale source identified yet. Researched this
+session and found **championsbattledata.com**, a fan-made site/API
+rebuilt daily from Pokemon Champions ranked-ladder snapshots (VGC Doubles
++ Singles, per-Pokemon move/item/ability/nature/Stat-Point/teammate usage
+shares). Checked its actual terms directly (license.html, /api-rules/,
+not just its homepage copy) before using it: personal/competitive-
+analysis use is unrestricted; commercial use is permitted with
+attribution; reselling the API/data as a standalone product is not
+permitted; reasonable caching is fine; no fixed rate limit but no
+license to hammer it either - better-documented footing than Pikalytics
+(§6's existing "no published terms, contact them directly" flag).
+
+**Schema** (`packages/schemas/src/ladderUsageSnapshot.ts`): a new,
+deliberately distinct shape from §35's `MetaSnapshot` - ladder data is
+*conditional percentage distributions* per category (e.g. "of teams
+running Rillaboom, 98.6% gave it Grassy Glide"), not discrete per-team
+builds, so it doesn't fit MetaSnapshotBuild's fixed-4-moves shape.
+`LadderUsageEntry` is keyed by `pokemonId` (species), not `PokemonForm`
+id - the source's held-item breakdown already shows how often a
+species' own Mega Stone was held (usually a minority share), which is a
+more honest signal than forcing every entry into a binary base/Mega
+split the source doesn't actually assert. `usageRank` comes directly
+from the source's own ranking order - there is no raw battle-count
+exposed to derive a count-based rank from. Every category has its own
+array of `{ id, percent }` shares except `statPointsUsage` (adds the
+actual 6-stat point allocation alongside its share - genuinely new data
+this project didn't have anywhere before, since §35's tournament sources
+published no stat spreads at all) and `teammatePokemonIds` (ranked, but
+the source publishes no percentage for teammates).
+
+**Pipeline** (two-phase, same deliberate split as `scrapeChampionsDex.ts`/
+`mergeScrapedBatch.ts` - automated parsing can misread a response the
+same way manual transcription can misread a page): `scripts/
+fetchLadderUsage.ts` pulls the top 40 ranked Doubles Pokemon (VGC is
+always Doubles) for the "Current" season from the API and writes raw
+JSON to `scripts/output/` for review; `scripts/mergeLadderUsage.ts` then
+cross-references every Pokemon/move/item/ability/nature name against
+this project's own existing fixtures (not a re-derived slug - this
+project's ids don't always follow a mechanical `slugify(name)` rule,
+e.g. "Dragon's Maw" → `dragons-maw`) and writes the generated fixture.
+37/40 Pokemon mapped cleanly; the 3 drops were exactly the expected kind
+- Ninetales-Alola, Indeedee-F, Floette-Eternal - regional/gender-form
+variants this project's dex doesn't model as distinct from their base
+species, same policy as §35's Hisuian Arcanine/Alolan Ninetales gap. One
+item row (Adrenaline Orb, not yet in `ITEM_FIXTURE`) was dropped
+independently of its Pokemon. A new `fixtures.test.ts` case asserts
+every id across all 37 entries resolves against the real fixtures.
+
+**Screens**: restructured `/meta` into a tab pair - `/meta` is now the
+Ladder list (default, matching the user's own stated priority) +
+`/meta/[pokemonId]` detail (percentage bars per category, Stat Point
+spreads, teammates, source link); the previous tournament screens moved
+to `/meta/tournaments` + `/meta/tournaments/[pokemonFormId]` unchanged
+in content. Both list screens carry a Ladder/Tournaments tab toggle.
+License-required attribution ("Pokemon Champions Battle Data") appears
+as a tappable source link on both the ladder list footer and detail
+screen.
+
+**Verified**: `pnpm -r run build/typecheck/test` green (99 tests, up
+from 97). Click-tested end-to-end in headless Chromium: the ladder list
+(Rillaboom #1 at 80.2% Assault Vest through Incineroar #11), Rillaboom's
+detail page rendering all 6 usage sections (moves/items/abilities/
+natures/Stat Point spreads/teammates) with correct percentages, and the
+Ladder ⇄ Tournaments tab toggle in both directions.
+
+## 37. Daily auto-refresh + last-updated indicator for ladder usage (implemented)
+
+Follow-up to §36: the user wanted a visible "last updated" indicator and
+a daily auto-refresh on launch (pull fresh ladder data once per new
+calendar day, skip entirely if already refreshed today) rather than the
+purely manual `pnpm run fetch:ladder-usage`/`merge:ladder-usage` cycle.
+This is the app's **first runtime network dependency** - everything else
+(sprites, all other fixtures) is bundled and fully offline, per the
+project's local-first stance (§1/§6). Deliberately scoped to the ladder
+snapshot only - the tournament snapshot (§35) has no live source to pull
+from; it stays a manually-curated, hand-refreshed fixture.
+
+**Shared fetch/mapping logic** (`packages/data/src/ladderUsageLive.ts`,
+new): `fetchRawLadderUsageData()` and `buildLadderUsageSnapshotFromRaw()`
+extracted out of §36's dev-only scripts into `packages/data/src` proper
+(no `node:fs`/`node:path` - this file ships to `apps/mobile`, not just
+`scripts/`) so the *exact same* mapping logic that produced the committed
+fixture also runs at runtime - one implementation instead of a second
+copy that could quietly drift. `scripts/fetchLadderUsage.ts` and
+`scripts/mergeLadderUsage.ts` were rewritten to call into this shared
+module (verified to still produce an identical 37/40 mapping after the
+refactor); a new `ladderUsageLive.test.ts` (5 cases) covers the mapping
+function directly, since it's now live production logic exercised on
+user devices, not just a one-off dev tool.
+
+**Persistence** (`apps/mobile/src/state/storage.ts`): a new
+`ladder_usage_cache` single-row table (`id` fixed to 1 via `CHECK`)
+alongside the existing `teams` table in the same SQLite DB/`execAsync`
+DDL block - `snapshot_json` (the validated `LadderUsageSnapshot`,
+JSON-serialized) + `refreshed_at` (a local-calendar-day `YYYY-MM-DD`
+string). `loadCachedLadderUsage`/`saveCachedLadderUsage` added, same
+async-only API as the existing team rows (`getFirstAsync`/`runAsync` -
+see CLAUDE.md's expo-sqlite gotcha).
+
+**`LadderUsageProvider`** (`apps/mobile/src/state/ladderUsageContext.tsx`,
+new, mirrors `teamsContext.tsx`'s shape): on mount, loads any cached
+snapshot (falling back to the bundled `CURRENT_LADDER_USAGE_SNAPSHOT`
+fixture if none exists yet), then compares the effective last-updated
+date against today's *device-local* calendar day (not UTC, not "24 hours
+elapsed" - a fixed `todayLocalDateString()` helper). If today's date is
+later, it kicks off `fetchRawLadderUsageData` +
+`buildLadderUsageSnapshotFromRaw` in the background (non-blocking - the
+UI shows existing cached/bundled data immediately and swaps in the fresh
+result once it resolves) and persists the result with today's date on
+success. On any failure (offline, API error, zero mappable entries), it
+leaves the existing snapshot and last-updated date untouched entirely -
+a failed attempt is retried on the *next* launch rather than being
+wrongly marked "done for today." Exposes `{ snapshot, lastUpdatedAt,
+isRefreshing, refreshError }` via `useLadderUsage()`; wired into
+`app/_layout.tsx` alongside the existing `TeamsProvider`.
+
+**UI**: both `/meta` (ladder list) and `/meta/[pokemonId]` (detail) now
+read from `useLadderUsage()` instead of the static fixture import
+directly, and show "last updated `<date>`" (plus a small inline spinner
+on the list screen while a background refresh is in flight - never a
+blocking spinner, since cached/bundled data is already on screen).
+
+**Verified**: `pnpm -r run build/typecheck/test` green (104 tests, up
+from 99 - the 5 new `ladderUsageLive.test.ts` cases). Click-tested the
+full daily-refresh cycle end-to-end in headless Chromium against the
+real championsbattledata.com API: (1) temporarily back-dated the bundled
+fixture's `generatedAt` to simulate a stale "yesterday" state - confirmed
+a real background fetch triggered, completed, and updated both the
+on-screen date and the underlying data with no console errors; (2) a
+same-session full reload of `/meta` afterward loaded instantly from the
+SQLite cache with **zero** new network requests; (3) after restoring the
+fixture to today's actual date (by re-running `merge:ladder-usage` off
+the already-fetched raw JSON, not a hand-edit), a fresh launch also made
+zero network requests, confirming the "already refreshed today, skip
+entirely" path.
+
+## 38. Ladder pagination + tournament usage/full-teams via Pikalytics (implemented)
+
+Two follow-up requests after §37: (1) bump `LADDER_TOP_N` from 40 to 100
+with the list screen paginated (50 per page, Prev/Next) rather than one
+long scroll; (2) bring the Tournament section up to the same kind of
+functionality as Ladder - real usage %, auto-refresh, and (new) full
+real team rosters, not just a small hand-sampled set.
+
+**Ladder bump**: `LADDER_TOP_N` is now 100 (`packages/data/src/
+ladderUsageLive.ts`) - 88/100 Pokemon mapped (12 drops, all the same
+regional/gender/cosmetic-form kind as before: Basculegion-F, Tatsugiri-
+Droopy/Stretchy, Arcanine-Hisui, etc.). `/meta`'s list screen now paginates
+(`PAGE_SIZE = 50`, Prev/Next buttons showing "X-Y of Z") instead of one
+long `FlatList`.
+
+**Investigated before building Option A (weekly Limitless scraping at
+runtime)**: confirmed via a direct CORS preflight check that
+`play.limitlesstcg.com` sends no `Access-Control-Allow-Origin` header -
+the web build would be flatly blocked from fetching it client-side.
+Native builds aren't subject to browser CORS, but would still mean
+shipping fragile HTML-regex parsing (the kind `scrapeChampionsDex.ts`
+needed real page-structure review to get right) onto every user's
+device with no review step, hitting arbitrary live tournament pages
+weekly. Not pursued.
+
+**Option B instead, at the user's explicit direction despite the open
+licensing flag**: **Pikalytics**, which turns out to aggregate
+Limitless's own tournament team sheets into clean, well-structured "/ai/"
+markdown endpoints - confirmed this is the *same* underlying data as
+§35's hand-sampled `CURRENT_META_SNAPSHOT`, just pre-aggregated by
+Pikalytics instead of hand-collected. One tournament-level fetch
+returns: real overall usage % per Pokemon (an actual team-inclusion
+rate - "60.7% of all 117 teams ran Rillaboom" - unlike the ladder
+source's conditional-only %), a full published-teams table (every
+player, record, and their complete roster), and per-Pokemon move/
+ability/item/**teammate** percentages (teammate % is something the
+ladder source doesn't even publish). The one real gap: no nature or
+Stat Point spread data at all from this source - left unmodeled rather
+than guessed, same as every other sourcing gap this project tracks.
+Pikalytics' terms are unchanged from §6's original flag (still nothing
+published on rate limits or commercial use) - used anyway here because
+the user explicitly chose to proceed knowing that, not because the
+ambiguity was newly resolved.
+
+**Schema** (`packages/schemas/src/tournamentUsageSnapshot.ts`):
+`TournamentUsageSnapshot` holds `entries` (per-Pokemon aggregate -
+`usagePercent`, move/item/ability/teammate shares, reusing
+`LadderUsageShareSchema`) plus a new `publishedTeams` array
+(`TournamentTeamSchema`: player, record, and an ordered list of mapped
+`pokemonIds`) - the first place in this project's data model that
+represents a real individual team roster as actually submitted, rather
+than an aggregate or a hand-picked sample. `entries[].pokemonId` can be
+either a species id or a Mega `PokemonForm` id (Pikalytics names Megas
+as a suffix - "Golisopod-Mega", "Raichu-Mega-Y" - which this project's
+own form ids already encode the same way, just checked against the real
+fixture rather than re-derived); `resolvePokemonOrFormDisplay`
+(`apps/mobile/src/state/lookups.ts`) resolves either shape uniformly for
+display.
+
+**Pipeline** (`packages/data/src/tournamentUsageLive.ts`, mirroring
+§37's `ladderUsageLive.ts` shape exactly - fetch raw + build snapshot,
+both runtime-safe, shared between dev scripts and the app):
+`fetchTournamentIndex()` + `pickCurrentTournament()` picks the largest
+completed (non-"In progress") tournament from Pikalytics' own newest-
+first index; `fetchRawTournamentUsageData()` pulls that tournament's
+Quick Info, ranked-Pokemon table, and full Published Teams table, then
+one additional request per ranked Pokemon (move/ability/item/teammate
+detail) - narrow, confirmed-structure markdown-table/bullet-list
+parsing (`extractSection`/`extractTableRows`/`extractBulletPercents`),
+not a general markdown parser. `scripts/fetchTournamentUsage.ts` +
+`scripts/mergeTournamentUsage.ts` produce the committed fixture the same
+two-phase reviewed way as every other scraped/pulled dataset in this
+project. First real pull: "[$80] Donuts Grand Championship Qualifier #1"
+(152 players, auto-selected as the largest completed entry on the
+index), 47/50 Pokemon mapped (3 drops, same kind as ladder's), 50 full
+published team rosters.
+
+**Runtime**: same architecture as §37's `LadderUsageProvider`, new
+`TournamentUsageProvider` (`apps/mobile/src/state/
+tournamentUsageContext.tsx`) and a `tournament_usage_cache` SQLite table
+- but refreshed **weekly** (7 elapsed days, not a calendar-day boundary)
+rather than daily, matching how much less often tournaments actually
+complete versus the continuously-updating ladder.
+
+**Screens**: `/meta/tournaments` now has a second-level "By Pokémon" /
+"Full Teams" toggle alongside the existing Ladder/Tournaments tab row -
+By Pokémon mirrors the Ladder list (ranked, real usage %); Full Teams
+shows every published team as a card (player, record, tappable Pokemon
+chips navigating to that Pokemon's own detail page).
+`/meta/tournaments/[pokemonId]` (renamed from `[pokemonFormId]` since
+tournament entries can be keyed either way) shows moves/items/
+abilities/teammates as percentage bars, same visual style as the Ladder
+detail screen, with the nature/Stat-Point gap simply absent rather than
+faked.
+
+**Verified**: `pnpm -r run build/typecheck/test` green (115 tests, up
+from 104 - 9 new `tournamentUsageLive.test.ts` cases covering the Mega-
+suffix name mapper, tournament-selection logic, and drop/keep behavior).
+Click-tested end-to-end in headless Chromium against the real
+championsbattledata.com and Pikalytics APIs: Ladder pagination ("1-50 of
+88" ⇄ "51-88 of 88" with correct Prev/Next disabling), the Tournaments
+By-Pokémon list (real 70.395% Rillaboom usage), Full Teams view
+rendering real player rosters with working chip-to-detail navigation,
+and a Rillaboom tournament-detail page showing all 4 usage sections
+including real teammate percentages. Also re-ran the same stale-fixture-
+then-live-refresh check as §37, this time against the weekly gate:
+back-dated the bundled tournament fixture 19 days, confirmed a real
+background refresh fired and updated the UI with no errors, then
+restored the fixture via `merge:tournament-usage` off the real fetched
+data (not a hand-edit).

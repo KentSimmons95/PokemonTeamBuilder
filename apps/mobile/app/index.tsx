@@ -51,6 +51,9 @@ export default function TeamListScreen() {
         <Pressable style={[styles.pokedexButton, styles.topButton]} onPress={() => router.push("/calculator")}>
           <Text style={styles.pokedexButtonText}>Calculator</Text>
         </Pressable>
+        <Pressable style={[styles.pokedexButton, styles.topButton]} onPress={() => router.push("/meta")}>
+          <Text style={styles.pokedexButtonText}>Meta</Text>
+        </Pressable>
       </View>
       <FlatList
         data={teams}

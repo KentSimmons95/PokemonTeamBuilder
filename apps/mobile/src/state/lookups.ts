@@ -1,5 +1,7 @@
 import {
   ABILITY_FIXTURE,
+  CURRENT_LADDER_USAGE_SNAPSHOT,
+  CURRENT_META_SNAPSHOT,
   ITEM_FIXTURE,
   LEARNSET_FIXTURE,
   MOVE_FIXTURE,
@@ -17,6 +19,7 @@ import type {
   Move,
   Pokemon,
   PokemonForm,
+  PokemonType,
   RegulationEligibility,
   StatAlignment,
 } from "@pokemon-champions/schemas";
@@ -68,3 +71,27 @@ export const LEARNSETS_BY_FORM_ID: Record<string, Learnset> = indexBy(
   LEARNSET_FIXTURE,
   (entry) => entry.formId,
 );
+
+export { CURRENT_META_SNAPSHOT, CURRENT_LADDER_USAGE_SNAPSHOT };
+
+export interface PokemonOrFormDisplay {
+  name: string;
+  types: readonly PokemonType[];
+  iconId: string;
+}
+
+// Tournament usage data (unlike ladder/meta) keys some entries by a plain
+// Pokemon id and others by a Mega PokemonForm id (see
+// tournamentUsageLive.ts's name mapper) - this resolves either shape to
+// what a list/detail row needs to render (name, types, sprite lookup id).
+export function resolvePokemonOrFormDisplay(pokemonOrFormId: string): PokemonOrFormDisplay | null {
+  const form = FORMS_BY_ID[pokemonOrFormId];
+  if (form) {
+    const species = POKEMON_BY_ID[form.pokemonId];
+    return species ? { name: form.name, types: form.types, iconId: species.id } : null;
+  }
+  const species = POKEMON_BY_ID[pokemonOrFormId];
+  if (!species) return null;
+  const baseForm = FORMS_BY_POKEMON_ID[species.id]?.[0];
+  return baseForm ? { name: species.name, types: baseForm.types, iconId: species.id } : null;
+}

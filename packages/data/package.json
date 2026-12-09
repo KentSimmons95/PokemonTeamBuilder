@@ -15,7 +15,11 @@
     "scrape:champions-items": "tsx scripts/scrapeChampionsItems.ts",
     "merge:scraped-items": "tsx scripts/mergeScrapedItems.ts",
     "scrape:champions-moves": "tsx scripts/scrapeChampionsMoves.ts",
-    "merge:scraped-moves": "tsx scripts/mergeScrapedMoves.ts"
+    "merge:scraped-moves": "tsx scripts/mergeScrapedMoves.ts",
+    "fetch:ladder-usage": "tsx scripts/fetchLadderUsage.ts",
+    "merge:ladder-usage": "tsx scripts/mergeLadderUsage.ts",
+    "fetch:tournament-usage": "tsx scripts/fetchTournamentUsage.ts",
+    "merge:tournament-usage": "tsx scripts/mergeTournamentUsage.ts"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"

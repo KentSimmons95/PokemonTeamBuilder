@@ -3,16 +3,22 @@ import {
   AbilitySchema,
   ALL_POKEMON_TYPES,
   ItemSchema,
+  LadderUsageSnapshotSchema,
   LearnsetSchema,
+  MetaSnapshotSchema,
   MoveSchema,
   PokemonFormSchema,
   PokemonSchema,
   RegulationEligibilitySchema,
   RegulationSchema,
   StatAlignmentSchema,
+  TournamentUsageSnapshotSchema,
 } from "@pokemon-champions/schemas";
 import {
   ABILITY_FIXTURE,
+  CURRENT_LADDER_USAGE_SNAPSHOT,
+  CURRENT_META_SNAPSHOT,
+  CURRENT_TOURNAMENT_USAGE_SNAPSHOT,
   ITEM_FIXTURE,
   LEARNSET_FIXTURE,
   MOVE_FIXTURE,
@@ -38,6 +44,11 @@ describe("seed data conforms to its schemas", () => {
   it("regulation eligibility", () =>
     REGULATION_ELIGIBILITY_FIXTURE.forEach((e) => expect(() => RegulationEligibilitySchema.parse(e)).not.toThrow()));
   it("learnsets", () => LEARNSET_FIXTURE.forEach((l) => expect(() => LearnsetSchema.parse(l)).not.toThrow()));
+  it("current meta snapshot", () => expect(() => MetaSnapshotSchema.parse(CURRENT_META_SNAPSHOT)).not.toThrow());
+  it("current ladder usage snapshot", () =>
+    expect(() => LadderUsageSnapshotSchema.parse(CURRENT_LADDER_USAGE_SNAPSHOT)).not.toThrow());
+  it("current tournament usage snapshot", () =>
+    expect(() => TournamentUsageSnapshotSchema.parse(CURRENT_TOURNAMENT_USAGE_SNAPSHOT)).not.toThrow());
 });
 
 describe("referential integrity", () => {
@@ -83,6 +94,63 @@ describe("referential integrity", () => {
       for (const moveId of learnset.moveIds) {
         expect(moveIds.has(moveId)).toBe(true);
       }
+    }
+  });
+
+  it("every meta snapshot entry/build references ids that exist", () => {
+    const formIds = new Set(POKEMON_FORM_FIXTURE.map((f) => f.id));
+    const itemIds = new Set(ITEM_FIXTURE.map((i) => i.id));
+    const abilityIds = new Set(ABILITY_FIXTURE.map((a) => a.id));
+    const moveIds = new Set(MOVE_FIXTURE.map((m) => m.id));
+    const statAlignmentIds = new Set(STAT_ALIGNMENT_FIXTURE.map((a) => a.id));
+    for (const entry of CURRENT_META_SNAPSHOT.entries) {
+      expect(formIds.has(entry.pokemonFormId)).toBe(true);
+      for (const build of entry.builds) {
+        expect(itemIds.has(build.itemId)).toBe(true);
+        expect(abilityIds.has(build.abilityId)).toBe(true);
+        expect(statAlignmentIds.has(build.statAlignmentId)).toBe(true);
+        for (const moveId of build.moveIds) {
+          expect(moveIds.has(moveId)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("every ladder usage entry references ids that exist", () => {
+    const pokemonIds = new Set(POKEMON_FIXTURE.map((p) => p.id));
+    const itemIds = new Set(ITEM_FIXTURE.map((i) => i.id));
+    const abilityIds = new Set(ABILITY_FIXTURE.map((a) => a.id));
+    const moveIds = new Set(MOVE_FIXTURE.map((m) => m.id));
+    const statAlignmentIds = new Set(STAT_ALIGNMENT_FIXTURE.map((a) => a.id));
+    for (const entry of CURRENT_LADDER_USAGE_SNAPSHOT.entries) {
+      expect(pokemonIds.has(entry.pokemonId)).toBe(true);
+      for (const share of entry.moveUsage) expect(moveIds.has(share.id)).toBe(true);
+      for (const share of entry.itemUsage) expect(itemIds.has(share.id)).toBe(true);
+      for (const share of entry.abilityUsage) expect(abilityIds.has(share.id)).toBe(true);
+      for (const share of entry.statAlignmentUsage) expect(statAlignmentIds.has(share.id)).toBe(true);
+      for (const teammateId of entry.teammatePokemonIds) expect(pokemonIds.has(teammateId)).toBe(true);
+    }
+  });
+
+  it("every tournament usage entry/team references ids that exist", () => {
+    // pokemonId here may be a species id OR a Mega PokemonForm id (see
+    // tournamentUsageLive.ts's name mapper) - valid ids span both sets.
+    const pokemonOrFormIds = new Set([
+      ...POKEMON_FIXTURE.map((p) => p.id),
+      ...POKEMON_FORM_FIXTURE.map((f) => f.id),
+    ]);
+    const itemIds = new Set(ITEM_FIXTURE.map((i) => i.id));
+    const abilityIds = new Set(ABILITY_FIXTURE.map((a) => a.id));
+    const moveIds = new Set(MOVE_FIXTURE.map((m) => m.id));
+    for (const entry of CURRENT_TOURNAMENT_USAGE_SNAPSHOT.entries) {
+      expect(pokemonOrFormIds.has(entry.pokemonId)).toBe(true);
+      for (const share of entry.moveUsage) expect(moveIds.has(share.id)).toBe(true);
+      for (const share of entry.itemUsage) expect(itemIds.has(share.id)).toBe(true);
+      for (const share of entry.abilityUsage) expect(abilityIds.has(share.id)).toBe(true);
+      for (const share of entry.teammateUsage) expect(pokemonOrFormIds.has(share.id)).toBe(true);
+    }
+    for (const team of CURRENT_TOURNAMENT_USAGE_SNAPSHOT.publishedTeams) {
+      for (const pokemonId of team.pokemonIds) expect(pokemonOrFormIds.has(pokemonId)).toBe(true);
     }
   });
 });

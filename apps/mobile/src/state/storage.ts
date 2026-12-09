@@ -1,4 +1,11 @@
-import { TeamSchema, type Team } from "@pokemon-champions/schemas";
+import {
+  LadderUsageSnapshotSchema,
+  TeamSchema,
+  TournamentUsageSnapshotSchema,
+  type LadderUsageSnapshot,
+  type Team,
+  type TournamentUsageSnapshot,
+} from "@pokemon-champions/schemas";
 import * as SQLite from "expo-sqlite";
 import { STAT_ALIGNMENTS_BY_ID } from "./lookups";
 
@@ -49,6 +56,16 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS ladder_usage_cache (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          snapshot_json TEXT NOT NULL,
+          refreshed_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS tournament_usage_cache (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          snapshot_json TEXT NOT NULL,
+          refreshed_at TEXT NOT NULL
+        );
       `);
       return database;
     });
@@ -84,4 +101,66 @@ export async function saveTeam(team: Team): Promise<void> {
 export async function deleteTeamRow(teamId: string): Promise<void> {
   const db = await getDb();
   await db.runAsync("DELETE FROM teams WHERE id = ?", [teamId]);
+}
+
+interface LadderUsageCacheRow {
+  snapshot_json: string;
+  refreshed_at: string;
+}
+
+// Single-row cache (id is always 1) of the most recently live-refreshed
+// ladder snapshot - see ladderUsageContext.tsx for the daily-refresh
+// policy that writes it. Absent until the first successful refresh; the
+// app falls back to the bundled CURRENT_LADDER_USAGE_SNAPSHOT fixture
+// until then.
+export async function loadCachedLadderUsage(): Promise<{ snapshot: LadderUsageSnapshot; refreshedAt: string } | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<LadderUsageCacheRow>("SELECT snapshot_json, refreshed_at FROM ladder_usage_cache WHERE id = 1");
+  if (!row) return null;
+  const parsed = LadderUsageSnapshotSchema.safeParse(JSON.parse(row.snapshot_json));
+  if (!parsed.success) {
+    console.warn("Discarding cached ladder usage snapshot: failed schema validation", parsed.error.message);
+    return null;
+  }
+  return { snapshot: parsed.data, refreshedAt: row.refreshed_at };
+}
+
+export async function saveCachedLadderUsage(snapshot: LadderUsageSnapshot, refreshedAt: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO ladder_usage_cache (id, snapshot_json, refreshed_at) VALUES (1, ?, ?)`,
+    [JSON.stringify(snapshot), refreshedAt],
+  );
+}
+
+interface TournamentUsageCacheRow {
+  snapshot_json: string;
+  refreshed_at: string;
+}
+
+// Same single-row cache pattern as ladder_usage_cache above, but refreshed
+// weekly rather than daily - see tournamentUsageContext.tsx.
+export async function loadCachedTournamentUsage(): Promise<{
+  snapshot: TournamentUsageSnapshot;
+  refreshedAt: string;
+} | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<TournamentUsageCacheRow>(
+    "SELECT snapshot_json, refreshed_at FROM tournament_usage_cache WHERE id = 1",
+  );
+  if (!row) return null;
+  const parsed = TournamentUsageSnapshotSchema.safeParse(JSON.parse(row.snapshot_json));
+  if (!parsed.success) {
+    console.warn("Discarding cached tournament usage snapshot: failed schema validation", parsed.error.message);
+    return null;
+  }
+  return { snapshot: parsed.data, refreshedAt: row.refreshed_at };
+}
+
+export async function saveCachedTournamentUsage(snapshot: TournamentUsageSnapshot, refreshedAt: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO tournament_usage_cache (id, snapshot_json, refreshed_at) VALUES (1, ?, ?)`,
+    [JSON.stringify(snapshot), refreshedAt],
+  );
 }
