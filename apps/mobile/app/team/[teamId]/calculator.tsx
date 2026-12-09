@@ -1,4 +1,4 @@
-import type { DamageRelevantStatKey, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import { getAutoWeather, type DamageRelevantStatKey, type Terrain, type Weather } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -20,6 +20,15 @@ import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { buildCombatant, getDamage } from "../../../src/state/damageCalculator";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
+
+const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
+  { id: 1, label: "1st (none)" },
+  { id: 2, label: "2nd (+20%)" },
+  { id: 3, label: "3rd (+40%)" },
+  { id: 4, label: "4th (+60%)" },
+  { id: 5, label: "5th (+80%)" },
+  { id: 6, label: "6th+ (+100%)" },
+];
 
 export default function DamageCalculatorScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
@@ -56,6 +65,7 @@ export default function DamageCalculatorScreen() {
 
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
+  const [metronomeUses, setMetronomeUses] = useState(1);
 
   if (!team) {
     return (
@@ -106,10 +116,19 @@ export default function DamageCalculatorScreen() {
         : null;
 
   const move = attackerMoveId ? MOVES_BY_ID[attackerMoveId] : undefined;
+  const isMetronomeHeld = attackerCombatant?.item?.id === "metronome";
+  const metronomeBoostMultiplier = isMetronomeHeld ? 1 + Math.min(metronomeUses - 1, 5) * 0.2 : 1;
   const result =
     move && attackerCombatant && defenderCombatant
-      ? getDamage(move, attackerCombatant, defenderCombatant, { weather, terrain, isCriticalHit })
+      ? getDamage(move, attackerCombatant, defenderCombatant, { weather, terrain, isCriticalHit, metronomeBoostMultiplier })
       : null;
+
+  const weatherSuggestion =
+    attackerCombatant?.ability && getAutoWeather(attackerCombatant.ability)
+      ? { weather: getAutoWeather(attackerCombatant.ability)!, label: attackerCombatant.ability.name }
+      : defenderCombatant?.ability && getAutoWeather(defenderCombatant.ability)
+        ? { weather: getAutoWeather(defenderCombatant.ability)!, label: defenderCombatant.ability.name }
+        : null;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -150,6 +169,16 @@ export default function DamageCalculatorScreen() {
           stages={attackerStages}
           onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
         />
+        {isMetronomeHeld && (
+          <ChipRow
+            label="Metronome: times used in a row"
+            options={METRONOME_USE_OPTIONS}
+            selectedId={String(metronomeUses)}
+            getId={(o) => String(o.id)}
+            getLabel={(o) => o.label}
+            onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+          />
+        )}
       </View>
 
       <View style={styles.card}>
@@ -196,6 +225,7 @@ export default function DamageCalculatorScreen() {
         onTerrainChange={setTerrain}
         isCriticalHit={isCriticalHit}
         onCriticalHitChange={setIsCriticalHit}
+        weatherSuggestion={weatherSuggestion}
       />
 
       <DamageResultCard move={move} defenderReady={!!defenderCombatant} result={result} />

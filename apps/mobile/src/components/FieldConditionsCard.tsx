@@ -19,6 +19,11 @@ const TERRAIN_OPTIONS: Array<{ id: Terrain; label: string }> = [
   { id: "misty", label: "Misty" },
 ];
 
+interface WeatherSuggestion {
+  weather: Weather;
+  label: string;
+}
+
 interface FieldConditionsCardProps {
   weather: Weather;
   onWeatherChange: (weather: Weather) => void;
@@ -26,6 +31,7 @@ interface FieldConditionsCardProps {
   onTerrainChange: (terrain: Terrain) => void;
   isCriticalHit: boolean;
   onCriticalHitChange: (isCriticalHit: boolean) => void;
+  weatherSuggestion?: WeatherSuggestion | null;
 }
 
 export function FieldConditionsCard({
@@ -35,6 +41,7 @@ export function FieldConditionsCard({
   onTerrainChange,
   isCriticalHit,
   onCriticalHitChange,
+  weatherSuggestion,
 }: FieldConditionsCardProps) {
   return (
     <View style={styles.card}>
@@ -47,6 +54,13 @@ export function FieldConditionsCard({
         getLabel={(o) => o.label}
         onSelect={(id) => onWeatherChange((id as Weather) ?? "none")}
       />
+      {weatherSuggestion && weatherSuggestion.weather !== weather && (
+        <Pressable style={styles.suggestion} onPress={() => onWeatherChange(weatherSuggestion.weather)}>
+          <Text style={styles.suggestionText}>
+            {weatherSuggestion.label} would set this on switch-in - tap to apply
+          </Text>
+        </Pressable>
+      )}
       <ChipRow
         label="Terrain"
         options={TERRAIN_OPTIONS}
@@ -86,4 +100,6 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: colors.primary },
   toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
   toggleTextActive: { color: colors.onPrimary },
+  suggestion: { paddingVertical: 6, marginBottom: 8 },
+  suggestionText: { fontSize: 12, color: colors.primary, fontWeight: "600" },
 });

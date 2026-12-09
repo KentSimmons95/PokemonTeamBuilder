@@ -1693,19 +1693,18 @@ editor's "Open Calculator" button landing on
 The flat, up-to-date backlog now lives in `FEATURES.md` at the repo root
 (added in §28's session, status-tagged, user-editable) rather than being
 re-listed and re-synced here on every change - this doc stays the "what
-shipped and why" record. See `FEATURES.md` for the current punch list
-(further ability-effects and now further item-
-effects too - stat-stage changes and held items are modeled per §32, but
-auto-weather-setting, redirection, most Mega abilities, status
-conditions, screens, spread-move reduction, Tera/Z-moves, and species-
-gated/single-use items all remain unmodeled - team import/export, the
-guided EV-spread deduction tool, and the still-open decisions: the AI
-assistant's SDK shape / `apps/server` HTTP framework - provider itself is
-now decided, per below - Species/Item Clause scope, and egg-move
-scraping, blocked per §30). The meta-usage snapshot shipped this session,
-see §35, followed by a ladder-usage companion snapshot in §36, daily/
-weekly auto-refresh in §37, and a ladder-size bump + Pikalytics-sourced
-tournament usage/full-teams in §38.
+shipped and why" record. See `FEATURES.md` for the current punch list:
+team import/export, the guided EV-spread deduction tool, and the still-
+open decisions (AI assistant SDK shape / `apps/server` HTTP framework -
+provider itself is now decided, per below - Species/Item Clause scope,
+and egg-move scraping, blocked per §30). The meta-usage snapshot shipped
+in §35, a ladder-usage companion snapshot in §36, daily/weekly
+auto-refresh in §37, a ladder-size bump + Pikalytics-sourced tournament
+usage/full-teams in §38, and a further ability-/item-effects extension
+(auto-weather, Mega abilities, species-gated/consumable items) in §39 -
+still unmodeled after §39: move redirection and most other Mega
+abilities (both explicitly scoped out, see §39), status conditions,
+screens, spread-move reduction, and Tera/Z-moves.
 
 **Parked, not forgotten**: per-team-member full builds (exact move/item/
 ability/nature, not just aggregate %) for every published team in the
@@ -2041,3 +2040,137 @@ back-dated the bundled tournament fixture 19 days, confirmed a real
 background refresh fired and updated the UI with no errors, then
 restored the fixture via `merge:tournament-usage` off the real fetched
 data (not a hand-edit).
+
+## 39. Extend ability- and item-effects model: auto-weather, Mega abilities, species-gated/consumable items (implemented)
+
+Picked up both of `FEATURES.md`'s remaining "extend further" backlog
+items in one session, at the user's explicit full scope (offered a
+cheaper Huge Power/Pure Power-only option for the Mega-ability slice;
+user chose to also do Tough Claws and the Aerilate family).
+
+**Investigated, turned out not to be a bug**: before touching anything,
+checked whether Lightning Rod/Storm Drain's existing `type-immunity`
+modeling (§25) was wrong, since neither ability blocks damage by *just*
+redirecting+boosting in old generations. Directly fetched Bulbapedia's
+per-ability pages: both abilities gained a full type-immunity in
+addition to the redirect+boost as of Gen IV (Storm Drain)/Gen V+
+(Lightning Rod) - the existing fixture was already correct. Left as-is;
+redirection itself remains unmodeled (genuinely a doubles-only
+targeting mechanic this single-defender calculator can't represent).
+
+**New `AbilityEffect` kinds** (`packages/schemas/src/ability.ts`):
+`auto-weather` (names the weather a switch-in would set - Drought/sun,
+Drizzle/rain, Sand Stream/sand, Snow Warning/snow; UI-advisory only,
+since there's no turn-counter to actually apply/expire weather),
+`stat-multiplier` (mirrors the item kind of the same name; Huge Power/
+Pure Power: Attack x2), `contact-move-power-boost` (Tough Claws: x1.3,
+gated on the new `Move.makesContact`), `normal-type-override`
+(Aerilate/Pixilate/Refrigerate: Normal moves become Flying/Fairy/Ice and
+get x1.2 power - Galvanize skipped, no species in this 254-Pokémon
+Champions dex carries it). All 11 fetched directly from Serebii's
+AbilityDex (new `ABILITY_EFFECT_SOURCE_MEGA`), cross-checked against the
+same pokemondb Champions ability-changes list used for §25/§31 - none
+of the 11 appear on it, so the mainline mechanic/values carry over
+unchanged.
+
+**`Move.makesContact`** (`packages/schemas/src/move.ts`): required
+boolean, needed for Tough Claws. Populated for all 520 moves via a new
+one-off script (`packages/data/scripts/addMoveContactFlag.ts`): default
+by category (Physical -> contact, Special/Status -> no contact), with
+two exception lists sourced from Bulbapedia's "Contact" article (which
+confirms Champions keeps the same mechanic/terminology) - 83 Physical
+moves that don't make contact (Earthquake, Explosion, Rock Slide, etc.)
+and 7 Special moves that do (Petal Dance, Draining Kiss, Electro Drift,
+etc.), both Bulbapedia's own stated exhaustive lists, not a curated
+subset. Spot-checked 6 of these against Serebii's Champions-specific
+per-move AttackDex "Physical Contact" field (a real primary source,
+confirmed to exist and to match Bulbapedia in every case checked), not
+assumed from memory alone. Because `mergeScrapedBatch.ts`'s full-rescrape
+path doesn't know about either `effectText` or `makesContact`, both
+scripts' header comments now cross-reference the required re-run order
+(`merge:scraped-batch` -> `merge:scraped-moves` -> `add:move-contact-
+flag`), and `mergeScrapedMoves.ts`'s own output template was fixed to
+also preserve `makesContact` (it would otherwise silently drop it again
+on a re-run, a latent bug caught before it could ship).
+
+**New `ItemEffect` kind + `Item.requiresPokemonId`**
+(`packages/schemas/src/item.ts`): `type-resist-berry` (type + multiplier
++ a `requiresSuperEffective` flag) for the 18 type-resist Berries -
+Occa, Passho, etc. all gate on an already-super-effective hit, but
+**Chilan Berry doesn't**: its own effect text halves *any* Normal-type
+hit unconditionally, which makes sense since Normal is never
+super-effective against anything on the standard chart (a
+supereffective-only gate would make it a silent no-op) - caught by
+reading each berry's actual effect text rather than assuming they're
+all identical. `requiresPokemonId` (nullable, defaults to `null`)
+restricts an item's effects to one specific `PokemonForm.pokemonId`
+(Light Ball: `"pikachu"`); all 177 existing `ITEM_FIXTURE` entries
+needed the field added explicitly (zod's `.default()` only fills gaps
+at `.parse()` time, not in the fixture's own TS literal types - same
+lesson `effects`/`megaFormId` already taught, re-learned here with a
+scripted bulk-insert rather than 176 manual edits). Gems (Normal Gem
+only - no other Gem is seeded) needed no new kind at all: a single-hit
+calculator doesn't distinguish "single-use" from "permanent," so the
+existing `move-type-power-boost` kind already covers it exactly.
+Weakness Policy and Metronome stay unmodeled as fixture `effects` on
+purpose - Weakness Policy changes stats on the *next* hit (the
+existing manual Stat Stages input already lets a user simulate that by
+hand) and Metronome's boost depends on turn history, handled as a
+Calculator-screen UI control instead (see below), not fixture data.
+
+**Rules-engine wiring** (`damageCalculator.ts`): `DamageCombatant`
+gained an optional `pokemonId` (threaded from `PokemonForm.pokemonId` in
+both Calculator screens) so `activeItem()` can resolve
+`requiresPokemonId` gating before any item effect is read. `calculateDamage`
+now computes an `effectiveMoveType` up front (`abilityTypeOverride`
+against the attacker's ability) and uses it everywhere `move.type`
+previously was - type effectiveness, STAB, weather/terrain multipliers,
+item type-matching - so Aerilate's Normal->Flying conversion correctly
+flips a would-be Ghost-immunity into a neutral hit, not just a power
+number. New exported `getAutoWeather(ability)` is a pure, UI-only
+helper (not applied inside `calculateDamage` itself - weather stays a
+manual, explicit toggle). New `DamageCalculatorOptions.metronomeBoostMultiplier`
+(default 1) is the same kind of manual, stateless-calculator-friendly
+escape hatch as the existing weather/terrain/crit options.
+
+**UI** (`apps/mobile/app/team/[teamId]/calculator.tsx` **and**
+`apps/mobile/app/calculator.tsx` - there are two separate Calculator
+screens, team-scoped and standalone, that duplicate most of their
+logic; the first implementation pass only updated the team-scoped one,
+caught via the click-test below and fixed in both): `FieldConditionsCard`
+gained an optional `weatherSuggestion` prop - when the attacker or
+defender's ability has an `auto-weather` effect and the current Weather
+toggle doesn't already match, a small "`<Ability>` would set this on
+switch-in - tap to apply" hint appears below the Weather chip row,
+applying on tap rather than silently auto-mutating state (keeping the
+calculator's existing "manual-only" framing honest). A new "Metronome:
+times used in a row" `ChipRow` (1st through 6th+, computing the
+matching 0%-100% boost) appears only when the attacker's item is
+Metronome. `CalculatorCaveat.tsx`'s text was rewritten to move every
+newly-modeled mechanic out of the "not yet" list and keep the genuinely
+still-unmodeled ones (redirection, most other Mega abilities, status
+conditions, screens, Weakness Policy's follow-up stat change, spread-
+move reduction, Tera/Z-moves, the crit/stat-stage interaction nuance).
+
+**Verified**: `pnpm -r run build/typecheck/test` green (135 tests, up
+from 115 - 9 new `schemas.test.ts` cases covering every new effect kind
+plus `makesContact`/`requiresPokemonId`, 11 new `damageCalculator.test.ts`
+cases covering every new mechanic including the Chilan Berry
+unconditional-gate distinction). `apps/mobile` typecheck green. Metro
+bundle check (fresh `expo start --web`, cwd confirmed, alternate port
+since a stale process already held 8081): 6.55MB, `UnableToResolveError`-
+free, all new symbols present (`DamageCalculatorScreen`,
+`metronomeBoostMultiplier`/`requiresPokemonId`/`makesContact`, the new
+Mega ability names, the weather-suggestion copy) - note the bundle is
+meaningfully larger than §25's "~5.6-5.7MB" baseline simply because
+several feature-sized sessions (Calculator, items, Mega stones,
+Competitive Meta) have shipped since that number was recorded, not a
+regression. Click-tested end-to-end in headless Chromium against the
+real standalone Calculator screen: built Azumarill with Huge Power and
+Play Rough, got 85-100 damage against Snorlax; switched only the
+ability to Thick Fat and got 43-51 - confirms the ~2x Attack multiplier
+actually reaches the damage formula, not just the schema. Separately
+built Mega Charizard Y, confirmed the "Drought would set this on
+switch-in" hint appeared and tapping it switched the Weather toggle to
+Sun. Confirmed the Metronome selector appears when Metronome is
+equipped. Zero browser console errors across every interaction.

@@ -272,6 +272,34 @@ export function unverifiedBaseStatsSource(`,
         `moveTypes: ["ground", "rock", "steel"], multiplier: 1.3 }]`,
       provenance: "ABILITY_EFFECT_SOURCE_ATTACKER",
     },
+    drought: { effects: `[{ kind: "auto-weather", weather: "sun" }]`, provenance: "ABILITY_EFFECT_SOURCE_MEGA" },
+    drizzle: { effects: `[{ kind: "auto-weather", weather: "rain" }]`, provenance: "ABILITY_EFFECT_SOURCE_MEGA" },
+    "sand-stream": { effects: `[{ kind: "auto-weather", weather: "sand" }]`, provenance: "ABILITY_EFFECT_SOURCE_MEGA" },
+    "snow-warning": { effects: `[{ kind: "auto-weather", weather: "snow" }]`, provenance: "ABILITY_EFFECT_SOURCE_MEGA" },
+    "huge-power": {
+      effects: `[{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
+    "pure-power": {
+      effects: `[{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
+    "tough-claws": {
+      effects: `[{ kind: "contact-move-power-boost", multiplier: 1.3 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
+    aerilate: {
+      effects: `[{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
+    pixilate: {
+      effects: `[{ kind: "normal-type-override", toType: "fairy", multiplier: 1.2 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
+    refrigerate: {
+      effects: `[{ kind: "normal-type-override", toType: "ice", multiplier: 1.2 }]`,
+      provenance: "ABILITY_EFFECT_SOURCE_MEGA",
+    },
   };
   const abilityLines = [...abilitiesById.entries()]
     .map(([id, name]) => {
@@ -287,20 +315,24 @@ export function unverifiedBaseStatsSource(`,
     `  ABILITY_EFFECT_SOURCE,\n` +
     `  ABILITY_EFFECT_SOURCE_ATTACKER,\n` +
     `  ABILITY_EFFECT_SOURCE_EXTENDED,\n` +
+    `  ABILITY_EFFECT_SOURCE_MEGA,\n` +
     `  scrapedChampionsDexSource,\n` +
     `} from "./provenanceSources.js";\n\n` +
     `// Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from\n` +
     `// Serebii's Champions dex alongside the species that carry them. effects is\n` +
-    `// [] (not modeled) for everything except the 18 abilities with a modeled\n` +
-    `// mechanic (16 type-chart-relevant defensive ones, plus Scrappy/Sand\n` +
-    `// Force's attacker-side ones) - see ARCHITECTURE.md's ability-effects\n` +
-    `// milestones; KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts\n` +
-    `// re-applies all 18 across re-scrapes.\n` +
+    `// [] (not modeled) for everything except the 29 abilities with a modeled\n` +
+    `// mechanic (16 type-chart-relevant defensive ones, Scrappy/Sand Force's\n` +
+    `// attacker-side ones, and 11 more Mega-ability/auto-weather ones) - see\n` +
+    `// ARCHITECTURE.md's ability-effects milestones; KNOWN_ABILITY_EFFECTS in\n` +
+    `// scripts/mergeScrapedBatch.ts re-applies all 29 across re-scrapes.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const ABILITY_FIXTURE: Ability[] = [\n${abilityLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "abilities.ts"), abilitiesContent, "utf-8");
 
   // --- moves.ts ---
+  // NOTE: this doesn't set effectText or makesContact - those are both
+  // separate post-steps (merge:scraped-moves, add:move-contact-flag) that
+  // MUST be rerun after this script, or every move loses both fields.
   const moveLines = [...movesById.values()]
     .map(
       (m) =>
@@ -320,6 +352,9 @@ export function unverifiedBaseStatsSource(`,
     `// Earthquake/Earth Power/Flash Cannon are 12, not 10) - Champions appears to\n` +
     `// have reworked the PP pool system the same way it reworked EVs/Natures.\n` +
     `// Type/power/accuracy/category matched mainline exactly wherever checked.\n` +
+    `// effectText and makesContact are missing here on purpose - see\n` +
+    `// merge:scraped-moves and add:move-contact-flag, both of which MUST be\n` +
+    `// rerun after this script to restore them.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const MOVE_FIXTURE: Move[] = [\n${moveLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "moves.ts"), movesContent, "utf-8");

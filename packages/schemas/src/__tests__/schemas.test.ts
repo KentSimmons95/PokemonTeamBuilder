@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AbilitySchema } from "../ability.js";
 import { ItemSchema } from "../item.js";
+import { MoveSchema } from "../move.js";
 import { StatAlignmentSchema } from "../statAlignment.js";
 import { StatAllocationSchema } from "../statAllocation.js";
 import { TeamSchema } from "../team.js";
@@ -38,6 +39,46 @@ describe("AbilitySchema", () => {
       }),
     ).toThrow();
   });
+
+  it("accepts an auto-weather effect", () => {
+    const ability = AbilitySchema.parse({
+      id: "drought",
+      name: "Drought",
+      effects: [{ kind: "auto-weather", weather: "sun" }],
+      provenance: PROVENANCE,
+    });
+    expect(ability.effects).toEqual([{ kind: "auto-weather", weather: "sun" }]);
+  });
+
+  it("accepts a stat-multiplier effect", () => {
+    const ability = AbilitySchema.parse({
+      id: "huge-power",
+      name: "Huge Power",
+      effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }],
+      provenance: PROVENANCE,
+    });
+    expect(ability.effects).toEqual([{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }]);
+  });
+
+  it("accepts a contact-move-power-boost effect", () => {
+    const ability = AbilitySchema.parse({
+      id: "tough-claws",
+      name: "Tough Claws",
+      effects: [{ kind: "contact-move-power-boost", multiplier: 1.3 }],
+      provenance: PROVENANCE,
+    });
+    expect(ability.effects).toEqual([{ kind: "contact-move-power-boost", multiplier: 1.3 }]);
+  });
+
+  it("accepts a normal-type-override effect", () => {
+    const ability = AbilitySchema.parse({
+      id: "aerilate",
+      name: "Aerilate",
+      effects: [{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }],
+      provenance: PROVENANCE,
+    });
+    expect(ability.effects).toEqual([{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }]);
+  });
 });
 
 const ITEM_BASE = {
@@ -72,6 +113,46 @@ describe("ItemSchema", () => {
         effects: [{ kind: "not-a-real-effect" }],
       }),
     ).toThrow();
+  });
+
+  it("accepts a type-resist-berry effect", () => {
+    const item = ItemSchema.parse({
+      id: "occa-berry",
+      ...ITEM_BASE,
+      effects: [{ kind: "type-resist-berry", type: "fire", multiplier: 0.5, requiresSuperEffective: true }],
+    });
+    expect(item.effects).toEqual([{ kind: "type-resist-berry", type: "fire", multiplier: 0.5, requiresSuperEffective: true }]);
+  });
+
+  it("defaults requiresPokemonId to null when omitted", () => {
+    const item = ItemSchema.parse({ id: "test-item", ...ITEM_BASE });
+    expect(item.requiresPokemonId).toBeNull();
+  });
+
+  it("accepts an explicit requiresPokemonId", () => {
+    const item = ItemSchema.parse({ id: "light-ball", ...ITEM_BASE, requiresPokemonId: "pikachu" });
+    expect(item.requiresPokemonId).toBe("pikachu");
+  });
+});
+
+describe("MoveSchema", () => {
+  const MOVE_BASE = {
+    name: "Test Move",
+    type: "normal" as const,
+    power: 40,
+    accuracy: 100,
+    pp: 20,
+    effectText: "No additional effect.",
+    provenance: PROVENANCE,
+  };
+
+  it("requires makesContact", () => {
+    expect(() => MoveSchema.parse({ id: "test-move", ...MOVE_BASE, category: "physical" })).toThrow();
+  });
+
+  it("accepts a move with makesContact set", () => {
+    const move = MoveSchema.parse({ id: "tackle", ...MOVE_BASE, category: "physical", makesContact: true });
+    expect(move.makesContact).toBe(true);
   });
 });
 

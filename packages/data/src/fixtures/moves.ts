@@ -18,6 +18,11 @@ import { scrapedChampionsDexSource } from "./provenanceSources.js";
 // convention would get wrong) isn't a concern here - it's the automatic no-
 // PP fallback move, never a selectable learnset move, so it was never in
 // this fixture to begin with.
+//
+// makesContact was added separately via scripts/addMoveContactFlag.ts -
+// see that file's header comment for sourcing (Bulbapedia's "Contact"
+// article, cross-checked against Serebii's Champions-specific per-move
+// AttackDex pages).
 const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");
 
 export const MOVE_FIXTURE: Move[] = [
@@ -30,6 +35,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the user's side the Aurora Veil status for 5 turns. This move can be used only in snow.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -41,6 +47,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the target has already dealt damage to the user with a move in the same turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -52,6 +59,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 70,
     pp: 8,
     effectText: "Has a 10% chance of freezing targets. This move never misses in snow.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -63,6 +71,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The damage dealt by this move is calculated using the user's Defense stat instead of its Attack stat.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -74,6 +83,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of paralyzing the target. If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -85,6 +95,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Removes the Light Screen Reflect and Aurora Veil statuses on the target's side.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -96,6 +107,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers targets' Speed stats by 1 stage. When Grassy Terrain is active this move's power is halved.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -107,6 +119,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -118,6 +131,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -129,6 +143,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Ghost-type: The user loses 1/2 of its max HP to give the target the Cursed status. Non-Ghost-type: Lowers the user's Speed stat by 1 stage and boosts its Attack and Defense stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -140,6 +155,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The user takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -151,6 +167,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -162,6 +179,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled against targets that have the Underground status. When Grassy Terrain is active this move's power is halved.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -173,6 +191,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "During the turn this move is used if the user takes damage from a move that would knock it out it will endure the hit with 1 HP. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -184,6 +203,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -195,6 +215,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move's power is doubled if the user is poisoned badly poisoned burned or paralyzed. Although this move is a physical move the damage it deals is not halved when the user is burned.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -206,6 +227,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power and effects depend on the user's held item. The held item is lost after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -217,6 +239,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 70,
     pp: 8,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -228,6 +251,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move fails if the user has already taken damage from a move in the same turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -239,6 +263,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Always a critical hit.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -250,6 +275,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -261,6 +287,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -272,6 +299,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The heavier the target the greater this move's power (ranging between 20 and 120).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -283,6 +311,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "If the user is under the effect of Grassy Terrain this move's priority becomes +1.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -294,6 +323,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Attack and Sp. Atk stats by 1 stage. In harsh sunlight these stats will be boosted by 2 stages instead.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -305,6 +335,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The more HP the target has left the greater this move's power (ranging between 1 and 100).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -316,6 +347,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the power of an ally's move by 50% during the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -327,6 +359,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -338,6 +371,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of freezing the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -349,6 +383,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Lowers the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -360,6 +395,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of freezing the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -371,6 +407,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -382,6 +419,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Removes any terrain.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -393,6 +431,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -404,6 +443,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Lowers targets' Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -415,6 +455,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user gains the Ingrained status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -426,6 +467,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 16,
     effectText: "Has a 30% chance of lowering the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -437,6 +479,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "Lowers the user's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -448,6 +491,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Gives the target the Leech Seeded status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -459,6 +503,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The heavier the target the greater this move's power (ranging between 20 and 120).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -470,6 +515,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 8,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -481,6 +527,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's accuracy by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -492,6 +539,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Rampaging status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -503,6 +551,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user protects itself from incoming moves for the turn. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -514,6 +563,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Summons rain for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -525,6 +575,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Fully restores the user's HP and cures any status conditions. The user falls asleep for 2 turns. This move fails if the user's HP is full.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -536,6 +587,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "Has a 20% chance of making targets flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -547,6 +599,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Lowers the target's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -558,6 +611,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "If multiple Pokémon use this move in the same turn the second user onward will act immediately after the first and the power of the second Round onward will be doubled.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -569,6 +623,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Speed stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -580,6 +635,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -591,6 +647,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 20% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -602,6 +659,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 30,
     pp: 8,
     effectText: "Knocks out the target. This move does not affect Ice types. The accuracy of this move is fixed at 30%. If used by Pokémon other than Ice types the accuracy of this move is 20%.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -613,6 +671,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Can be used only if the user is asleep. The user uses one of the other moves it knows at random.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -624,6 +683,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Can be used only if the user is asleep. Has a 30% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -635,6 +695,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Summons snow for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -646,6 +707,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Charging status on the turn this move is used then attacks on the following turn. In harsh sunlight the user does not gain the Charging status and can attack immediately. This move's power is halved in any other weather condition.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -657,6 +719,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the user couldn't act or its move missed or failed on the previous turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -668,6 +731,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user loses 1/4 of its max HP to create a substitute. The substitute will be hit by moves instead of the user and it will vanish when it takes damage equal to 1/4 of the user's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -679,6 +743,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 16,
     effectText: "Boosts the target's Attack stat by 2 stages and confuses it.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -690,6 +755,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Attack stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -701,6 +767,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Boosts the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -712,6 +779,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 20% chance of confusing the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -723,6 +791,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "When a weather condition is present this move's power is doubled and its type changes. Harsh sunlight Fire type. Rain Water type. Snow Ice type. Sandstorm Rock type.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -734,6 +803,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The user takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -745,6 +815,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "This move never misses.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -756,6 +827,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Has a 30% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -767,6 +839,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the target has already taken damage during the turn this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -778,6 +851,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Infatuated status. This move will fail against a target that is the same gender as the user or whose gender is unknown.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -789,6 +863,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user switches out of battle to be replaced by another party Pokémon. If the user had any stat changes a substitute or other such effects they will be passed on to the Pokémon switching in.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -800,6 +875,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 30% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -811,6 +887,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 8,
     effectText: "The user gains the Sky-High status on the turn this move is used then attacks on the following turn. This move has a 30% chance of paralyzing the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -822,6 +899,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -833,6 +911,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Sp. Atk and Sp. Def stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -844,6 +923,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Lowers the user's Defense and Sp. Def stats by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -855,6 +935,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Confuses the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -866,6 +947,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 20% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -877,6 +959,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user protects itself from incoming moves for the turn. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -888,6 +971,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Boosts the user's evasiveness by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -899,6 +983,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move can hit a target using a move such as Protect or Detect and removes the effects of those moves.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -910,6 +995,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 8,
     effectText: "Has a 10% chance of burning the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -921,6 +1007,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of burning the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -932,6 +1019,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user gains a 2-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -943,6 +1031,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The damage dealt by this move is calculated using the target's Attack stat instead of the user's Attack stat.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -954,6 +1043,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Gives the target's spot the Future Attack status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -965,6 +1055,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the target has a status condition.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -976,6 +1067,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move's power is boosted by 50% if the target is holding an item. Causes the target to lose its held item.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -987,6 +1079,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives the target the Can't Escape status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -998,6 +1091,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1009,6 +1103,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1020,6 +1115,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the user attacks after the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1031,6 +1127,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives all Pokémon on the field the Perishing status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1042,6 +1139,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Concealed status on the turn this move is used then attacks on the following turn. This move can hit a target using a move such as Protect or Detect and removes the effects of those moves.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1053,6 +1151,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Attack stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1064,6 +1163,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user copies the target's stat changes.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1075,6 +1175,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1086,6 +1187,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1097,6 +1199,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Summons a sandstorm for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1108,6 +1211,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1119,6 +1223,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1130,6 +1235,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1141,6 +1247,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Lowers targets' Sp. Atk stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1152,6 +1259,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 80,
     pp: 8,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1163,6 +1271,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "This move fails unless the target has chosen an attack and has not yet attacked during the turn this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1174,6 +1283,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Summons harsh sunlight for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1185,6 +1295,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Lowers the user's Attack and Defense stats by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1196,6 +1307,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Gives the target the Taunted status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1207,6 +1319,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "If the user is not already holding an item it steals the target's held item.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1218,6 +1331,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Throat Chopped status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1229,6 +1343,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 70,
     pp: 12,
     effectText: "Has a 30% chance of paralyzing the target. This move never misses in rain and can hit a target that has the Sky-High status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1240,6 +1355,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 20,
     effectText: "Paralyzes the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1251,6 +1367,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of paralyzing the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1262,6 +1379,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 16,
     effectText: "Burns the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1273,6 +1391,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1284,6 +1403,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 16,
     effectText: "Has a 20% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1295,6 +1415,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives the target the Can't Escape status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1306,6 +1427,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user gains the Destiny Bound status. This move fails if used in succession.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1317,6 +1439,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks twice in a row.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1328,6 +1451,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1339,6 +1463,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The lower the user's Speed stat compared to the target's the greater this move's power (ranging between 1 and 150).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1350,6 +1475,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 80,
     pp: 8,
     effectText: "The user takes 1/2 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1361,6 +1487,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Boosts the user's Defense stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1372,6 +1499,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 20% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1383,6 +1511,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user protects itself from incoming attacks for the turn and changes into its Shield Forme. Any attackers that use contact moves against the user during this turn will have their Attack stats lowered by 1 stage. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1394,6 +1523,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Sp. Def stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1405,6 +1535,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "This move fails if the target isn't holding an item.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1416,6 +1547,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user gains the Atk/Def Swapped status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1427,6 +1559,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the user's side the Reflect status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1438,6 +1571,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The less HP the user has left the greater this move's power (ranging between 20 and 200).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1449,6 +1583,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move ignores the target's stat changes when dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1460,6 +1595,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Defense stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1471,6 +1607,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Charging status on the turn this move is used then attacks on the following turn. In harsh sunlight the user does not gain the Charging status and can attack immediately. This move's power is halved in any other weather condition.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1482,6 +1619,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 8,
     effectText: "After attacking the user takes damage equal to 1/2 of its max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1493,6 +1631,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "During the turn this move is used the user protects its side from moves that target all allies.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1504,6 +1643,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Speed stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1515,6 +1655,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Has a 10% chance of boosting the user's Attack Defense Sp. Atk Sp. Def and Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1526,6 +1667,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 20% chance of lowering the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1537,6 +1679,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1548,6 +1691,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Attack and Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1559,6 +1703,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1570,6 +1715,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks twice in a row.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1581,6 +1727,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Has a 10% chance of burning the target and a 10% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1592,6 +1739,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "The user gains the Sky-High status on the turn this move is used then attacks on the following turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1603,6 +1751,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 10% chance of burning targets.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1614,6 +1763,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 70,
     pp: 12,
     effectText: "Has a 30% chance of confusing the target. This move never misses in rain and can hit a target that has the Sky-High status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1625,6 +1775,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Has a 10% chance of freezing the target and a 10% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1636,6 +1787,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user gains the Charging status on the turn this move is used then attacks on the following turn. The user's Sp. Atk stat is boosted by 1 stage on the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1647,6 +1799,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Removes the Light Screen Reflect and Aurora Veil statuses on the target's side.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1658,6 +1811,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "If there are other Pokémon in the target's party that can switch into battle the target is forced to switch out of battle and is replaced by one of those Pokémon at random.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1669,6 +1823,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1680,6 +1835,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP. If the user is a Flying type it will lose the Flying type for the turn.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1691,6 +1847,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Charging status on the turn this move is used then attacks on the following turn. This move has a 30% chance of making the target flinch and it has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1702,6 +1859,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the opponent's side the Stealth Rock status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1713,6 +1871,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 10% chance of boosting the user's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1724,6 +1883,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Gives the user's side the Tailwind status for 4 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1735,6 +1895,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Has a 10% chance of paralyzing the target and a 10% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1746,6 +1907,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "If there are other Pokémon in the target's party that can switch into battle the target is forced to switch out of battle and is replaced by one of those Pokémon at random.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1757,6 +1919,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Underground status on the turn this move is used then attacks on the following turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1768,6 +1931,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 12,
     effectText: "Has a 20% chance of making the target flinch. If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1779,6 +1943,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Deals damage to the target equal to its remaining HP minus the user's remaining HP. This move fails if the target's HP is the same as or lower than the user's.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1790,6 +1955,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of burning the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1801,6 +1967,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The more the user outweighs the target the greater this move's power (ranging between 40 and 120). If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1812,6 +1979,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1823,6 +1991,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 80,
     pp: 8,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1834,6 +2003,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user retaliates to deal 150% of the damage it took from an opponent's move during the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1845,6 +2015,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 16,
     effectText: "Gives the target the Bound status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1856,6 +2027,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "This move never misses.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1867,6 +2039,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Removes any terrain. This move fails if there is no terrain on the field.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1878,6 +2051,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move's power is doubled against targets that have the Submerged status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1889,6 +2063,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of paralyzing the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1900,6 +2075,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Uproar status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1911,6 +2087,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 16,
     effectText: "Gives the target the Bound status. This move's power is doubled if the target has the Submerged status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1922,6 +2099,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "The user switches spots with one of its allies. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1933,6 +2111,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1944,6 +2123,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Gives the target the Move Disabled status for 4 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1955,6 +2135,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1966,6 +2147,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Gives the target the Encore status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1977,6 +2159,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "If the user is under the effect of Psychic Terrain this move's power is boosted by 50% and its range extends to all opponents.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1988,6 +2171,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user adds its Defense stat to the target's Defense stat then splits the total in half for them to share. It does the same with each of their Sp. Def stats.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -1999,6 +2183,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user swaps the changes to its Defense and Sp. Def stats with the changes to the target's Defense and Sp. Def stats.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2010,6 +2195,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user gains the Sealing Off status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2021,6 +2207,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the user's side the Light Screen status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2032,6 +2219,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Gives the entire field the Magic Room status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2043,6 +2231,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2054,6 +2243,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user swaps the changes to its Attack and Sp. Atk stats with the changes to the target's Attack and Sp. Atk stats.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2065,6 +2255,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2076,6 +2267,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Turns the entire field into Psychic Terrain for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2087,6 +2279,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This is a special move but the damage it deals is calculated using the target's Defense stat.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2098,6 +2291,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2109,6 +2303,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Changes the user's Ability to be the same as the target's.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2120,6 +2315,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the user's side the Safeguard status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2131,6 +2327,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user and the target swap their Abilities.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2142,6 +2339,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user and the target swap their Speed stats.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2153,6 +2351,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is increased by 20 for each stage that the user's stats have been boosted.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2164,6 +2363,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 20% chance of leaving the target burned frozen or paralyzed.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2175,6 +2375,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user and the target swap their held items.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2186,6 +2387,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives the entire field the Trick Room status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2197,6 +2399,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Gives the entire field the Wonder Room status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2208,6 +2411,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Defense stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2219,6 +2423,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Confuses the target if its stats were boosted during the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2230,6 +2435,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts an ally's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2241,6 +2447,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2252,6 +2459,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2263,6 +2471,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Boosts the target's Attack and Sp. Atk stats by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2274,6 +2483,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 3/4 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2285,6 +2495,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Changes the target's Ability to be the same as the user's.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2296,6 +2507,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Sp. Def stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2307,6 +2519,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "This move fails unless the user has already used all the other moves it knows.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2318,6 +2531,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "If the user is under the effect of Misty Terrain this move's power is boosted by 50%. The user faints upon using this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2329,6 +2543,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Turns the entire field into Misty Terrain for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2340,6 +2555,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2351,6 +2567,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user adds its remaining HP to the target's remaining HP then splits the total in half for them to share.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2362,6 +2579,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 12,
     effectText: "Confuses the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2373,6 +2591,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers targets' evasiveness by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2384,6 +2603,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move's power is doubled if the user isn't holding an item.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2395,6 +2615,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The user takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2406,6 +2627,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers targets' Attack stats by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2417,6 +2639,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Boosts the user's Defense stat by 3 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2428,6 +2651,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Lowers the target's evasiveness by 1 stage. Removes statuses such as Reflect Spikes and Safeguard as well as any terrain.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2439,6 +2663,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "Lowers the user's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2450,6 +2675,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Gives allies a Critical-Hit Ratio Boost. Dragon types receive a 2-stage boost. All other types receive a 1-stage boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2461,6 +2687,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Attack stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2472,6 +2699,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 16,
     effectText: "Gives the target the Bound status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2483,6 +2711,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Eliminates every stat change on the entire field.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2494,6 +2723,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2505,6 +2735,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of lowering the target's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2516,6 +2747,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "If the target is holding a Berry the user eats that Berry and gains its effect.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2527,6 +2759,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 55,
     pp: 16,
     effectText: "Puts the target to sleep.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2538,6 +2771,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Makes the target move immediately after the user.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2549,6 +2783,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Sp. Def stat by 1 stage. The user gains the Electric Boost status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2560,6 +2795,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 70% chance of boosting the user's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2571,6 +2807,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers targets' Speed stats by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2582,6 +2819,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of paralyzing targets.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2593,6 +2831,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "If there are other Pokémon in the target's party that can switch into battle the target is forced to switch out of battle and is replaced by one of those Pokémon at random.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2604,6 +2843,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2615,6 +2855,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Turns the entire field into Electric Terrain for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2626,6 +2867,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The higher the user's Speed stat compared to the target's the greater this move's power (ranging between 40 and 150).",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2637,6 +2879,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Lowers targets' Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2648,6 +2891,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Boosts the target's Sp. Atk stat by 1 stage and confuses it.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2659,6 +2903,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "If the user or its allies have the Plus Ability or the Minus Ability their Defense and Sp. Def stats are boosted by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2670,6 +2915,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2681,6 +2927,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2692,6 +2939,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move's power is doubled if the target is under the effect of Electric Terrain.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2703,6 +2951,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "If this move misses or fails the user takes damage equal to 1/2 of its max HP. If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2714,6 +2963,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "After attacking the user switches out of battle to be replaced by another party Pokémon.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2725,6 +2975,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The user takes 1/4 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2736,6 +2987,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 50,
     pp: 8,
     effectText: "Paralyzes the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2747,6 +2999,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The target is attacked as many times as the number of Pokémon in the user's party. Pokémon that have fainted or have a status condition are not counted. This move's power is calculated based on the Attack stats of the party Pokémon.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2758,6 +3011,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Attack and Defense stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2769,6 +3023,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Boosts allies' Attack and Defense stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2780,6 +3035,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user retaliates to deal double the damage it took from an opponent's physical move during the turn this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2791,6 +3047,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 80,
     pp: 8,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2802,6 +3059,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 50,
     pp: 8,
     effectText: "Confuses the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2813,6 +3071,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 80,
     pp: 8,
     effectText: "Has a 30% chance of poisoning the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2824,6 +3083,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "This move's power is doubled if the user's stats were lowered during the turn this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2835,6 +3095,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2846,6 +3107,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Deals 50 HP of damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2857,6 +3119,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "Lowers the user's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2868,6 +3131,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 30% chance of poisoning the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2879,6 +3143,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is increased by 50 each time the user takes damage from a move, up to a maximum power of 350. If the user switches out of battle, the move's power returns to its usual value.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2890,6 +3155,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Deals 50 HP of damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2901,6 +3167,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "This move never misses.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2912,6 +3179,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "If the target is off the ground it gains the Landed status. This move can hit a target that has the Sky-High status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2923,6 +3191,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Removes 4 PP from the move last used by the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2934,6 +3203,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Always a critical hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2945,6 +3215,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Rampaging status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2956,6 +3227,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Unable to Repeat status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2967,6 +3239,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "After attacking the user switches out of battle to be replaced by another party Pokémon.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2978,6 +3251,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -2989,6 +3263,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Sp. Def stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3000,6 +3275,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3011,6 +3287,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Turns the entire field into Grassy Terrain for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3022,6 +3299,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3033,6 +3311,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Regenerates the last held item that the user consumed. The user then holds this item once more.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3044,6 +3323,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user gains the Aqua Ring status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3055,6 +3335,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "If the target is holding a Berry the user eats that Berry and gains its effect.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3066,6 +3347,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3077,6 +3359,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Submerged status on the turn this move is used then attacks on the following turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3088,6 +3371,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Gives the target the Bound status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3099,6 +3383,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3110,6 +3395,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 20% chance of lowering the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3121,6 +3407,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Attack stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3132,6 +3419,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user retaliates to deal double the damage it took from an opponent's special move during the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3143,6 +3431,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user adds its Attack stat to the target's Attack stat then splits the total in half for them to share. It does the same with each of their Sp. Atk stats.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3154,6 +3443,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Lowers the target's Sp. Atk stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3165,6 +3455,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Changes the target's type to Water.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3176,6 +3467,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The higher the user's Stockpiling level the greater this move's power (ranging between 100 and 300). This move fails unless the user has the Stockpiling status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3187,6 +3479,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the opponent's side the Sticky Web status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3198,6 +3491,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Defense and Sp. Def stats by 1 stage. Raises the user's Stockpiling level by 1. Can be used up to 3 times.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3209,6 +3503,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 20% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3220,6 +3515,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Sp. Def stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3231,6 +3527,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "This move fails unless the user has eaten a Berry during the battle.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3242,6 +3539,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Attack and Defense stats as well as its accuracy by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3253,6 +3551,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Gives the target the No Ability status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3264,6 +3563,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Paralyzes the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3275,6 +3575,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 16,
     effectText: "Lowers the target's Speed stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3286,6 +3587,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 50% chance of badly poisoning the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3297,6 +3599,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 20,
     effectText: "The user attacks 2 to 5 times in a row. This move lowers the user's Defense stat by 1 stage and boosts its Speed stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3308,6 +3611,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 30% chance of poisoning the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3319,6 +3623,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 10% chance of poisoning targets.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3330,6 +3635,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The higher the user's Stockpiling level the more HP the user restores. Level 1 1/4 of the user's max HP is restored. Level 2 1/2 of the user's max HP is restored. Level 3 The user's HP is fully restored. This move fails unless the user has the Stockpiling status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3341,6 +3647,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user and the target swap their held items.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3352,6 +3659,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Badly poisons the target. If the user is a Poison type this move will never miss.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3363,6 +3671,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the opponent's side the Toxic Spikes status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3374,6 +3683,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the target is poisoned or badly poisoned.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3385,6 +3695,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 20,
     effectText: "Gives the target the Bound status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3396,6 +3707,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "The less HP the user has left the greater this move's power (ranging between 20 and 200).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3407,6 +3719,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Attack and Sp. Atk stats by 2 stages. The user faints upon using this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3418,6 +3731,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3429,6 +3743,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Rampaging status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3440,6 +3755,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "When used on an ally this move restores 1/2 of its max HP instead of dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3451,6 +3767,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Restores the user's HP by an amount equal to the target's Attack stat. Lowers the target's Attack stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3462,6 +3779,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP. In harsh sunlight 2/3 of its max HP will be restored instead. In all other weather conditions 1/4 of its max HP will be restored instead.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3473,6 +3791,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the user is under the effect of a terrain. This move's type depends on the terrain.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3484,6 +3803,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user loses the Fire type. Cures the user of being frozen. This move fails unless it is used by a Fire type.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3495,6 +3815,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "If the user is not already holding an item it steals the target's held item.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3506,6 +3827,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3517,6 +3839,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Boosts the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3528,6 +3851,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of burning the target. Cures the user of being frozen. The user also takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3539,6 +3863,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The more the user outweighs the target the greater this move's power (ranging between 40 and 120). If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3550,6 +3875,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the Attack stats of the user and its allies by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3561,6 +3887,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP. In harsh sunlight 2/3 of its max HP will be restored instead. In all other weather conditions 1/4 of its max HP will be restored instead.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3572,6 +3899,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Rampaging status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3583,6 +3911,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 30% chance of burning the target. Cures the user and target of being frozen.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3594,6 +3923,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is doubled if the user couldn't act or its move missed or failed on the previous turn.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3605,6 +3935,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "This move never misses.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3616,6 +3947,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user gains the Charging status on the turn this move is used then attacks on the following turn. In rain the user does not gain the Charging status and can attack immediately. The user's Sp. Atk stat is boosted by 1 stage on the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3627,6 +3959,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 10% chance of poisoning the target. This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3638,6 +3971,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Boosts the user's Attack stat by 3 stages if this move knocks out the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3649,6 +3983,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move fails unless it is the first move used by the user after it enters a battle.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3660,6 +3995,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 20,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3671,6 +4007,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user redirects opponents' moves toward itself. This effect works only on single-target moves.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3682,6 +4019,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 20,
     effectText: "Lowers targets' Speed stats by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3693,6 +4031,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers targets' Sp. Atk stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3704,6 +4043,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Speed stat by 2 stages and poisons it.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3715,6 +4055,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Lowers the user's Defense and Sp. Def stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3726,6 +4067,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Removes all stat changes from the target. This move never misses.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3737,6 +4079,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of burning targets.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3748,6 +4091,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Restores 1/2 of the target's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3759,6 +4103,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 60,
     pp: 20,
     effectText: "Puts the target to sleep.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3770,6 +4115,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives the user's spot the Wish status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3781,6 +4127,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user faints. The Pokémon taking its place will have its HP fully restored and its status conditions cured.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3792,6 +4139,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Restores 1/4 of the max HP of the user and its allies.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3803,6 +4151,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Changes the target's Ability to Simple.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3814,6 +4163,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Makes the target drowsy. This move never misses.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3825,6 +4175,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move is also super effective against Water-type Pokémon.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3836,6 +4187,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 30% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3847,6 +4199,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Removes the Bound and Leech Seeded statuses from the user and removes the Sticky Web Stealth Rock Spikes and Toxic Spikes statuses from the user's side. Boosts the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3858,6 +4211,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 12,
     effectText: "Has a 30% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3869,6 +4223,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3880,6 +4235,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3891,6 +4247,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user loses 1/2 of its max HP to boost its Attack stat to its sixth stage. This move fails if the user doesn't have enough remaining HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3902,6 +4259,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user mimics the move that was last used. This move fails if no other move has been used yet.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3913,6 +4271,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 12,
     effectText: "Has a 30% chance of lowering targets' accuracy by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3924,6 +4283,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack and Defense stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3935,6 +4295,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Burns targets if their stats were boosted during the turn this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3946,6 +4307,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3957,6 +4319,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "Has a 50% chance of lowering the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3968,6 +4331,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Speed stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3979,6 +4343,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of burning the target. Cures the user and target of being frozen.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -3990,6 +4355,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Lowers the user's Defense and Sp. Def stats by 1 stage and boosts its Attack Sp. Atk and Speed stats by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4001,6 +4367,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "After attacking the user switches out of battle to be replaced by another party Pokémon.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4012,6 +4379,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is increased by 50 for each time that a Pokémon in the user's party has fainted.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4023,6 +4391,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4034,6 +4403,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 30,
     pp: 8,
     effectText: "Knocks out the target. The accuracy of this move is fixed at 30%.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4045,6 +4415,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user gains the Wide Open status until the next time it takes an action.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4056,6 +4427,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 20,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4067,6 +4439,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4078,6 +4451,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4089,6 +4463,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Makes the target flinch. This move fails unless it is the first move used by the user after it enters a battle.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4100,6 +4475,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4111,6 +4487,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The less HP the user has left the lower this move's power (ranging between 1 and 150).",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4122,6 +4499,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4133,6 +4511,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 10% chance of burning the target. This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4144,6 +4523,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "Has a 50% chance of lowering the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4155,6 +4535,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "If this move misses or fails the user takes damage equal to 1/2 of its max HP.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4166,6 +4547,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Makes the target flinch. This move fails if the target isn't about to use a priority move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4177,6 +4559,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The less HP the user has left the lower this move's power (ranging between 1 and 150).",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4188,6 +4571,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user faints upon using this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4199,6 +4583,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Defense and Sp. Def stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4210,6 +4595,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4221,6 +4607,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "The user protects itself and its allies from priority moves for the turn.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4232,6 +4619,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 50,
     pp: 8,
     effectText: "Burns the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4243,6 +4631,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Boosts the user's evasiveness by 2 stages. The user gains the Minimized status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4254,6 +4643,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4265,6 +4655,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Lowers the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4276,6 +4667,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Gives the opponent's side the Spikes status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4287,6 +4679,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user protects itself from incoming moves for the turn. Any attackers that use contact moves against the user during this turn take damage equal to 1/8 of their max HP. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4298,6 +4691,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Deals damage to the target equal to 1/2 of its remaining HP. Deals 1 HP of damage to a target that has only 1 HP left.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4309,6 +4703,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4320,6 +4715,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Has a 10% chance of making the target flinch.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4331,6 +4727,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Gives the entire field the Gravity status for 5 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4342,6 +4739,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user cures the status conditions of all the Pokémon in its party including itself as well as its allies.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4353,6 +4751,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Gives the target the Healing Prevented status for 2 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4364,6 +4763,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Swaps the statuses affecting the user's side of the field with the statuses affecting the opponent's side of the field.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4375,6 +4775,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "Has a 10% chance of burning the target. Cures the user of being frozen.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4386,6 +4787,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4397,6 +4799,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user redirects opponents' moves toward itself. This effect works only on single-target moves.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4408,6 +4811,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 20% chance of boosting the user's Attack stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4419,6 +4823,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the user's max HP. In harsh sunlight 2/3 of its max HP will be restored instead. In all other weather conditions 1/4 of its max HP will be restored instead.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4430,6 +4835,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4441,6 +4847,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4452,6 +4859,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move's power is increased by 20 for each stage that the user's stats have been boosted.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4463,6 +4871,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 20,
     effectText: "Gives the target the Bound status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4474,6 +4883,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user faints upon using this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4485,6 +4895,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks 3 times in a rowâ€”first with a power of 20 then with a power of 40 then with a power of 60. The attack ends if the user misses.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4496,6 +4907,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4507,6 +4919,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Gives the target the Can't Escape status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4518,6 +4931,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 50% chance of lowering the target's Defense stat by 1 stage and has a 30% chance of making the target flinch. This move has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4529,6 +4943,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user gains the Magnet Rise status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4540,6 +4955,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Paralyzes the target.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4551,6 +4967,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Lowers the target's Attack and Sp. Atk stats by 1 stage. This move ignores the target's evasiveness and can hit a target using a move such as Protect.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4562,6 +4979,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user transforms into a copy of the target. It also copies all of the target's stats apart from its HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4573,6 +4991,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack and Sp. Atk stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4584,6 +5003,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Boosts the user's Attack, Defense, or Speed stat by 1 stage. Which stat is boosted depends on the form of the Tatsugiri in the user's mouth.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4595,6 +5015,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user attacks twice in a row. If there are 2 opposing Pokémon each of them is attacked once.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4606,6 +5027,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user gains the Locked On status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4617,6 +5039,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Sp. Def stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4628,6 +5051,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 30,
     pp: 8,
     effectText: "Knocks out the target. The accuracy of this move is fixed at 30%.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4639,6 +5063,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Boosts the user's Attack, Defense, Sp. Atk, Sp. Def, and Speed stats by 1 stage. The user gains the Can't Escape status. This move can only be used once per time the user enters battle— otherwise it will fail.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4650,6 +5075,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user faints. This move deals damage to the target equal to the user's remaining HP at the time this move was used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4661,6 +5087,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user attacks twice in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4672,6 +5099,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Defense stat by 1 stage. This move's power is boosted by 50% when the Gravity status is active.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4683,6 +5111,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user takes 1/2 of the damage dealt by this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4694,6 +5123,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Causes all other Pokémon on the field to lose their held items.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4705,6 +5135,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Salt Cured status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4716,6 +5147,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "The user becomes the same type or types as the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4727,6 +5159,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 8,
     effectText: "Lowers the user's Sp. Atk stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4738,6 +5171,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Removes the Bound and Leech Seeded statuses from the user and removes the Sticky Web Stealth Rock Spikes and Toxic Spikes statuses from the user's side. Poisons targets.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4749,6 +5183,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4760,6 +5195,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4771,6 +5207,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "Restores 1/2 of the max HP of the user or an ally.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4782,6 +5219,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Changes the target's Ability to Insomnia.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4793,6 +5231,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Lowers the user's Defense and Sp. Def stats by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4804,6 +5243,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Boosts the user's Defense stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4815,6 +5255,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Gives the target the Trick-or-Treating status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4826,6 +5267,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The Abilities of the user and its ally become the same as the target's.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4837,6 +5279,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Lowers the target's Attack and Sp. Atk stats by 1 stage. The user then switches out of battle to be replaced by another party Pokémon.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4848,6 +5291,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "If there are other Pokémon in the target's party that can switch into battle the target is forced to switch out of battle and is replaced by one of those Pokémon at random.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4859,6 +5303,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Octolocked and Can't Escape statuses.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4870,6 +5315,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Inverts all stat changes affecting the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4881,6 +5327,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4892,6 +5339,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Sp. Atk stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4903,6 +5351,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Confuses all other Pokémon on the field.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4914,6 +5363,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Changes the target's type to Psychic.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4925,6 +5375,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Causes the target to move last in the turn.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4936,6 +5387,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "The damage dealt by this move is calculated by combining the effectiveness of the move's own type with that of the Flying type. If the target has the Minimized status this move's power is doubled and it will be sure to hit.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4947,6 +5399,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 8,
     effectText: "Gives the target the Bound status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4958,6 +5411,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "If this move hits the target before it uses a move its move becomes Electric type for that turn.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4969,6 +5423,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user loses 1/2 of its max HP to create a substitute then switches out of battle to be replaced by another party Pokémon. The substitute will be hit by moves instead of that Pokémon and it will vanish when it takes damage equal to 1/4 of the user's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4980,6 +5435,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user retaliates to deal 150% of the damage it took from an opponent's move during the turn this move is used.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -4991,6 +5447,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "This move has a 30% chance of its power being doubled.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5002,6 +5459,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Gives the target the Syrupy status for 3 turns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5013,6 +5471,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "This move ignores the target's stat changes when dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5024,6 +5483,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "This move ignores the effects of Abilities and moves that draw in moves. It has a 1-stage Critical-Hit Ratio Boost.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5035,6 +5495,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 30,
     pp: 8,
     effectText: "Knocks out the target. The accuracy of this move is fixed at 30%.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5046,6 +5507,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "This move never misses.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5057,6 +5519,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 16,
     effectText: "Gives the opponent's side the Stealth Rock status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5068,6 +5531,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Gives all Pokémon on the field the Fairy Locked status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5079,6 +5543,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Lowers the user's Defense stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5090,6 +5555,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user loses 1/3 of its max HP to boost its Attack Defense Sp. Atk Sp. Def and Speed stats by 1 stage. This move fails if the user doesn't have enough remaining HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5101,6 +5567,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Has a 50% chance of lowering the target's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5112,6 +5579,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Has a 50% chance of lowering the target's Sp. Def stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5123,6 +5591,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5134,6 +5603,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5145,6 +5615,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5156,6 +5627,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 85,
     pp: 12,
     effectText: "The user attacks 2 to 5 times in a row.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5167,6 +5639,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "The user and target gain the Jaw Locked status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5178,6 +5651,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the Attack Defense Sp. Atk Sp. Def Speed accuracy or evasiveness of the user or an ally by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5189,6 +5663,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "The user attacks 1 to 10 times in a row. The attack ends if the user misses.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5200,6 +5675,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Removes the Sticky Web Stealth Rock Substitute Spikes and Toxic Spikes statuses from the entire field. Boosts the user's Attack and Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5211,6 +5687,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Has a 30% chance of confusing the target. If this move misses or fails the user takes damage equal to 1/2 of its max HP.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5222,6 +5699,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 20,
     effectText: "Poisons the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5233,6 +5711,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "This move never misses and is always a critical hit.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5244,6 +5723,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Boosts the user's Speed stat by 1 stage. This move's type depends on Morpeko's form.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5255,6 +5735,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "The user makes the target reuse the last move it used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5266,6 +5747,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 50% chance of poisoning the target. This move's power is doubled if the target is poisoned or badly poisoned.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5277,6 +5759,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5288,6 +5771,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user loses the Electric type. This move fails unless it is used by an Electric type.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5299,6 +5783,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 1,
     effectText: "Revives a Pokémon in the user's party that has fainted and restores 1/2 of that Pokémon's max HP.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5310,6 +5795,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 10% chance of paralyzing the target. The user also takes 1/3 of the damage dealt by this move.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5321,6 +5807,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 30% chance of making the target flinch.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5332,6 +5819,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Causes all Pokémon on the field to eat their held Berries.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5343,6 +5831,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "The user becomes the same type as the move at the top of the list of moves it knows.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5354,6 +5843,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Changes the user's type so that the type of move last used by the target will either be not very effective or have no effect on the user.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5365,6 +5855,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Cures targets of their burns.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5376,6 +5867,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Boosts the user's Speed stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5387,6 +5879,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The less HP the user has left, the lower this move's power (ranging between 1 and 150).",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5398,6 +5891,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 16,
     effectText: "Gives the target the Bound status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5409,6 +5903,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The more HP the target has left, the greater this move's power (ranging between 1 and 120).",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5420,6 +5915,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5431,6 +5927,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Speed stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5442,6 +5939,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 16,
     effectText: "Puts the target to sleep.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5453,6 +5951,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 75,
     pp: 20,
     effectText: "Paralyzes the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5464,6 +5963,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5475,6 +5975,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 16,
     effectText: "Gives the opponent's side the Spikes status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5486,6 +5987,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 16,
     effectText: "Lowers the target's Defense stat by 2 stages and boosts its Attack stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5497,6 +5999,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "The user eats its held Berry and boosts its Defense stat by 2 stages. This move can't be used if the user is not holding a Berry.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5508,6 +6011,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 16,
     effectText: "Has a 20% chance of burning targets. The user's HP is restored by 1/2 of the damage dealt by this move.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5519,6 +6023,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "The user gains the Recharging status on the turn after this move is used.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5530,6 +6035,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Boosts the user's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5541,6 +6047,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 20% chance of poisoning the target. Becomes a physical move if that will deal more damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5552,6 +6059,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Summons snow for 5 turns. The user switches out of battle to be replaced by another party Pokémon.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5563,6 +6071,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "Removes 3 PP from the move last used by the target.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5574,6 +6083,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of leaving the target poisoned paralyzed or asleep.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5585,6 +6095,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Gives the target the Bound status.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5596,6 +6107,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Removes the Light Screen Reflect and Aurora Veil statuses on the target's side. This move's type depends on the user's form.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5607,6 +6119,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "This move can't be used twice in a row.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5618,6 +6131,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 8,
     effectText: "If the user is hit by a contact move before it uses this move the attacker will be burned.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5629,6 +6143,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 8,
     effectText: "The user protects itself from incoming moves for the turn. Any attackers that use contact moves against the user during this turn become poisoned. With each consecutive use this move's chance of success becomes 1/3 of what it was before.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5640,6 +6155,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "No additional effect beyond dealing damage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5651,6 +6167,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 12,
     effectText: "Boosts the user's Attack stat by 1 stage and Speed stat by 2 stages.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5662,6 +6179,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 20,
     effectText: "Gives the target the Forest Cursed status.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5673,6 +6191,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Lowers the target's Attack stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5684,6 +6203,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 16,
     effectText: "Has a 30% chance of burning the target. This move's power is doubled if the target has a status condition.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5695,6 +6215,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: null,
     pp: 20,
     effectText: "Boosts the user's Sp. Atk Sp. Def and Speed stats by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5706,6 +6227,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Has a 50% chance of boosting the user's Sp. Atk stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5717,6 +6239,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 90,
     pp: 12,
     effectText: "Boosts the user's Defense stat by 1 stage.",
+    makesContact: true,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5728,6 +6251,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 95,
     pp: 12,
     effectText: "Has a 40% chance of lowering the target's accuracy by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
   {
@@ -5739,6 +6263,7 @@ export const MOVE_FIXTURE: Move[] = [
     accuracy: 100,
     pp: 12,
     effectText: "Lowers the target's Attack stat by 1 stage.",
+    makesContact: false,
     provenance: SCRAPE_SOURCE,
   },
 ];

@@ -10,7 +10,9 @@
 // each move are left exactly as they already are (already verified via
 // scrapeChampionsDex.ts); only the new field is added. If
 // merge:scraped-batch is ever rerun from a fresh dex scrape, this script
-// needs to be rerun afterward to restore effectText.
+// needs to be rerun afterward to restore effectText, AND
+// add:move-contact-flag (scripts/addMoveContactFlag.ts) needs to be rerun
+// after that to restore makesContact.
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +65,7 @@ async function main() {
       `    accuracy: ${move.accuracy === null ? "null" : move.accuracy},\n` +
       `    pp: ${move.pp},\n` +
       `    effectText: ${tsString(effectText)},\n` +
+      `    makesContact: ${move.makesContact},\n` +
       `    provenance: SCRAPE_SOURCE,\n` +
       `  },`
     );

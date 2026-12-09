@@ -207,6 +207,42 @@ export const ABILITY_EFFECT_SOURCE_ATTACKER: SourceProvenance = {
 };
 
 /**
+ * 10 more abilities, directly fetched from Serebii's AbilityDex (same
+ * primary-source pattern as ABILITY_EFFECT_SOURCE_ATTACKER): the 4
+ * auto-weather abilities (Drought/Drizzle/Sand Stream/Snow Warning -
+ * modeled here only as a UI-advisory "weather this switch-in would set,"
+ * since this calculator has no turn-counter to actually apply/expire
+ * weather itself), Huge Power/Pure Power (flat Attack x2), Tough Claws
+ * (contact moves x1.3), and the Aerilate family minus Galvanize - Aerilate/
+ * Pixilate/Refrigerate (Normal-type moves become Flying/Fairy/Ice
+ * respectively, x1.2 power). Galvanize is skipped: it isn't carried by any
+ * PokemonForm in this project's 254-species Champions roster, so there's
+ * nothing in ABILITY_FIXTURE to attach it to. None of these 11 appear on
+ * Champions' own documented ability-changes list (re-checked against the
+ * same pokemondb pokebase page as ABILITY_EFFECT_SOURCE_EXTENDED -
+ * Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), so the mainline
+ * mechanic and values are assumed to carry over unchanged.
+ */
+export const ABILITY_EFFECT_SOURCE_MEGA: SourceProvenance = {
+  sourceUrl: "https://www.serebii.net/abilitydex/toughclaws.shtml",
+  retrievedAt: "2026-12-09",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "Drought/Drizzle/Sand Stream/Snow Warning: 'Weather changes to [Intense " +
+    "Sunshine/Heavy Rain/Sandstorm/Snowstorm] when the Pokemon enters the " +
+    "battle' (serebii.net/abilitydex/{drought,drizzle,sandstream," +
+    "snowwarning}.shtml). Huge Power/Pure Power: 'The Pokemon's Attack " +
+    "stat is doubled while it has this ability' (serebii.net/abilitydex/" +
+    "{hugepower,purepower}.shtml). Tough Claws: 'Increases the power of " +
+    "moves that make physical contact by 30%.' Aerilate/Pixilate/" +
+    "Refrigerate: 'Increases the power of Normal-type moves by 20%. It " +
+    "then changes those moves to [Flying/Fairy/Ice]-type' (serebii.net/" +
+    "abilitydex/{aerilate,pixilate,refrigerate}.shtml). All fetched " +
+    "directly, not assumed from memory.",
+};
+
+/**
  * Stat Alignment (Champions' renamed Natures) proper names, previously left
  * as descriptive placeholders ("+Attack / -Sp. Atk") because this hadn't
  * been checked. Checked this session: searched and directly fetched four

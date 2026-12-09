@@ -1,12 +1,13 @@
-import type { DamageRelevantStatKey, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import { getAutoWeather, type DamageRelevantStatKey, type Terrain, type Weather } from "@pokemon-champions/rules-engine";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { CalculatorCaveat } from "../src/components/CalculatorCaveat";
 import { CategoryBadge } from "../src/components/CategoryBadge";
+import { ChipRow } from "../src/components/ChipRow";
 import { DamageResultCard } from "../src/components/DamageResultCard";
 import { Dropdown } from "../src/components/Dropdown";
 import { FieldConditionsCard } from "../src/components/FieldConditionsCard";
-import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
+import { ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
 import {
   ATTACKER_STAGE_FIELDS,
   DEFENDER_STAGE_FIELDS,
@@ -17,10 +18,42 @@ import { TYPE_COLORS } from "../src/constants/typeColors";
 import { buildCombatant, getDamage } from "../src/state/damageCalculator";
 import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../src/state/lookups";
 
+const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
+  { id: 1, label: "1st (none)" },
+  { id: 2, label: "2nd (+20%)" },
+  { id: 3, label: "3rd (+40%)" },
+  { id: 4, label: "4th (+60%)" },
+  { id: 5, label: "5th (+80%)" },
+  { id: 6, label: "6th+ (+100%)" },
+];
+
+// TEMPORARY DEV DEFAULT - remove once manual testing of this screen is
+// done. Pre-populates the screen with a real matchup (Azumarill/Huge
+// Power vs Snorlax) instead of blank fields, so there's something to
+// look at on open without picking a Pokémon on each reload. Not meant to
+// ship as the real first-open experience.
+const DEV_DEFAULT_ATTACKER: ManualPokemonBuild = {
+  pokemonId: "azumarill",
+  formId: "azumarill-base",
+  abilityId: "huge-power",
+  itemId: null,
+  alignmentId: "hardy",
+  statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+};
+const DEV_DEFAULT_ATTACKER_MOVE_ID = "play-rough";
+const DEV_DEFAULT_DEFENDER: ManualPokemonBuild = {
+  pokemonId: "snorlax",
+  formId: "snorlax-base",
+  abilityId: "thick-fat",
+  itemId: null,
+  alignmentId: "hardy",
+  statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+};
+
 export default function StandaloneCalculatorScreen() {
-  const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(EMPTY_MANUAL_POKEMON_BUILD);
-  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(null);
-  const [defenderBuild, setDefenderBuild] = useState<ManualPokemonBuild>(EMPTY_MANUAL_POKEMON_BUILD);
+  const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(DEV_DEFAULT_ATTACKER);
+  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(DEV_DEFAULT_ATTACKER_MOVE_ID);
+  const [defenderBuild, setDefenderBuild] = useState<ManualPokemonBuild>(DEV_DEFAULT_DEFENDER);
 
   const [weather, setWeather] = useState<Weather>("none");
   const [terrain, setTerrain] = useState<Terrain>("none");
@@ -28,6 +61,7 @@ export default function StandaloneCalculatorScreen() {
 
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
+  const [metronomeUses, setMetronomeUses] = useState(1);
 
   const handleAttackerBuildChange = (next: ManualPokemonBuild) => {
     const formChanged = next.formId !== attackerBuild.formId;
@@ -67,10 +101,19 @@ export default function StandaloneCalculatorScreen() {
     : null;
 
   const move = attackerMoveId ? MOVES_BY_ID[attackerMoveId] : undefined;
+  const isMetronomeHeld = attackerCombatant?.item?.id === "metronome";
+  const metronomeBoostMultiplier = isMetronomeHeld ? 1 + Math.min(metronomeUses - 1, 5) * 0.2 : 1;
   const result =
     move && attackerCombatant && defenderCombatant
-      ? getDamage(move, attackerCombatant, defenderCombatant, { weather, terrain, isCriticalHit })
+      ? getDamage(move, attackerCombatant, defenderCombatant, { weather, terrain, isCriticalHit, metronomeBoostMultiplier })
       : null;
+
+  const weatherSuggestion =
+    attackerCombatant?.ability && getAutoWeather(attackerCombatant.ability)
+      ? { weather: getAutoWeather(attackerCombatant.ability)!, label: attackerCombatant.ability.name }
+      : defenderCombatant?.ability && getAutoWeather(defenderCombatant.ability)
+        ? { weather: getAutoWeather(defenderCombatant.ability)!, label: defenderCombatant.ability.name }
+        : null;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -95,6 +138,16 @@ export default function StandaloneCalculatorScreen() {
           stages={attackerStages}
           onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
         />
+        {isMetronomeHeld && (
+          <ChipRow
+            label="Metronome: times used in a row"
+            options={METRONOME_USE_OPTIONS}
+            selectedId={String(metronomeUses)}
+            getId={(o) => String(o.id)}
+            getLabel={(o) => o.label}
+            onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+          />
+        )}
       </View>
 
       <View style={styles.card}>
@@ -115,6 +168,7 @@ export default function StandaloneCalculatorScreen() {
         onTerrainChange={setTerrain}
         isCriticalHit={isCriticalHit}
         onCriticalHitChange={setIsCriticalHit}
+        weatherSuggestion={weatherSuggestion}
       />
 
       <DamageResultCard move={move} defenderReady={!!defenderCombatant} result={result} />

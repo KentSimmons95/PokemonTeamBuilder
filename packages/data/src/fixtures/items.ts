@@ -46,6 +46,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -56,6 +57,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "stat-multiplier", stat: "specialDefense", multiplier: 1.5 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -66,6 +68,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -76,6 +79,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -86,6 +90,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["fighting"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -96,6 +101,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["dark"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -106,6 +112,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -116,6 +123,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["fire"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -126,6 +134,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 1.5 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -136,6 +145,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "stat-multiplier", stat: "speed", multiplier: 1.5 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -146,6 +156,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "stat-multiplier", stat: "specialAttack", multiplier: 1.5 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -156,6 +167,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -166,6 +178,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["dragon"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -176,6 +189,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -186,6 +200,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -196,6 +211,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "super-effective-power-boost", multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -206,6 +222,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["fairy"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -216,6 +233,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -226,6 +244,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -236,6 +255,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -246,6 +266,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -256,6 +277,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["rock"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -266,6 +288,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -276,6 +299,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -286,6 +310,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -296,6 +321,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -306,6 +332,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -316,6 +343,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -326,6 +354,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "all-moves-power-boost", multiplier: 1.3 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -335,7 +364,11 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
-    effects: [],
+    effects: [
+      { kind: "stat-multiplier", stat: "attack", multiplier: 2 },
+      { kind: "stat-multiplier", stat: "specialAttack", multiplier: 2 },
+    ],
+    requiresPokemonId: "pikachu",
     provenance: ITEMS_SOURCE,
   },
   {
@@ -346,6 +379,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -356,6 +390,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["electric"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -366,6 +401,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -376,6 +412,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["steel"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -386,6 +423,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -396,6 +434,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["grass"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -406,6 +445,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -416,6 +456,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -426,6 +467,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-category-power-boost", category: "physical", multiplier: 1.1 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -436,6 +478,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["water"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -446,6 +489,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["ice"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -455,7 +499,11 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: false,
     megaFormId: null,
-    effects: [],
+    // "Disappears after a single use" doesn't change anything here - this
+    // calculator only ever computes one hit, so a single-use boost applies
+    // the same as a permanent one would for that one hit.
+    effects: [{ kind: "move-type-power-boost", moveTypes: ["normal"], multiplier: 1.3 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -466,6 +514,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["poison"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -476,6 +525,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -486,6 +536,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -496,6 +547,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -506,6 +558,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -516,6 +569,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -526,6 +580,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["flying"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -536,6 +591,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -546,6 +602,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -556,6 +613,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["normal"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -566,6 +624,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["bug"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -576,6 +635,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -586,6 +646,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["ground"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -596,6 +657,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["ghost"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -606,6 +668,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -616,6 +679,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -626,6 +690,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-type-power-boost", moveTypes: ["psychic"], multiplier: 1.2 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -636,6 +701,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -646,6 +712,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -656,6 +723,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -666,6 +734,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [{ kind: "move-category-power-boost", category: "special", multiplier: 1.1 }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -676,6 +745,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -686,6 +756,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "abomasnow-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -696,6 +767,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "absol-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -706,6 +778,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "absol-mega-z",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -716,6 +789,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "aerodactyl-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -726,6 +800,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "aggron-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -736,6 +811,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "alakazam-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -746,6 +822,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "altaria-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -756,6 +833,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "ampharos-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -766,6 +844,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "audino-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -776,6 +855,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "banette-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -786,6 +866,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "barbaracle-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -796,6 +877,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "baxcalibur-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -806,6 +888,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "beedrill-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -816,6 +899,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "blastoise-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -826,6 +910,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "blaziken-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -836,6 +921,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "camerupt-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -846,6 +932,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "chandelure-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -856,6 +943,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "charizard-mega-x",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -866,6 +954,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "charizard-mega-y",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -876,6 +965,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "chesnaught-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -886,6 +976,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "chimecho-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -896,6 +987,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "clefable-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -906,6 +998,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "crabominable-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -916,6 +1009,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "delphox-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -926,6 +1020,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "dragalge-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -936,6 +1031,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "dragonite-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -946,6 +1042,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "drampa-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -956,6 +1053,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "eelektross-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -966,6 +1064,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "emboar-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -976,6 +1075,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "excadrill-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -986,6 +1086,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "falinks-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -996,6 +1097,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "feraligatr-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1006,6 +1108,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "floette-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1016,6 +1119,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "froslass-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1026,6 +1130,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "gallade-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1036,6 +1141,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "garchomp-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1046,6 +1152,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "garchomp-mega-z",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1056,6 +1163,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "gardevoir-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1066,6 +1174,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "gengar-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1076,6 +1185,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "glalie-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1086,6 +1196,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "glimmora-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1096,6 +1207,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "golisopod-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1106,6 +1218,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "golurk-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1116,6 +1229,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "greninja-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1126,6 +1240,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "gyarados-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1136,6 +1251,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "hawlucha-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1146,6 +1262,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "heracross-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1156,6 +1273,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "houndoom-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1166,6 +1284,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "kangaskhan-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1176,6 +1295,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "lopunny-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1186,6 +1306,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "lucario-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1196,6 +1317,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "lucario-mega-z",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1206,6 +1328,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "malamar-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1216,6 +1339,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "manectric-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1226,6 +1350,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "mawile-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1236,6 +1361,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "medicham-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1246,6 +1372,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "meganium-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1256,6 +1383,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "meowstic-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1266,6 +1394,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "metagross-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1276,6 +1405,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "pidgeot-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1286,6 +1416,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "pinsir-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1296,6 +1427,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "pyroar-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1306,6 +1438,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "raichu-mega-x",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1316,6 +1449,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "raichu-mega-y",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1326,6 +1460,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "sableye-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1336,6 +1471,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "salamence-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1346,6 +1482,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "sceptile-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1356,6 +1493,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "scizor-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1366,6 +1504,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "scolipede-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1376,6 +1515,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "scovillain-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1386,6 +1526,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "scrafty-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1396,6 +1537,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "sharpedo-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1406,6 +1548,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "skarmory-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1416,6 +1559,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "slowbro-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1426,6 +1570,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "staraptor-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1436,6 +1581,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "starmie-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1446,6 +1592,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "steelix-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1456,6 +1603,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "swampert-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1466,6 +1614,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "tyranitar-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1476,6 +1625,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "venusaur-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1486,6 +1636,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "victreebel-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1496,6 +1647,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1505,7 +1657,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "steel", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1515,7 +1668,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "rock", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1526,6 +1680,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1536,6 +1691,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1545,7 +1701,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "normal", multiplier: 0.5, requiresSuperEffective: false }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1555,7 +1712,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "fighting", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1565,7 +1723,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "flying", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1575,7 +1734,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "dark", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1585,7 +1745,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "dragon", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1595,7 +1756,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "ghost", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1605,7 +1767,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "poison", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1616,6 +1779,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1626,6 +1790,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1635,7 +1800,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "fire", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1646,6 +1812,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1655,7 +1822,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "water", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1665,7 +1833,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "psychic", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1676,6 +1845,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1686,6 +1856,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1696,6 +1867,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1705,7 +1877,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "grass", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1715,7 +1888,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "fairy", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1725,7 +1899,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "ground", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1736,6 +1911,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: true,
     megaFormId: null,
     effects: [],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1745,7 +1921,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "bug", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1755,7 +1932,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "electric", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1765,7 +1943,8 @@ export const ITEM_FIXTURE: Item[] = [
     isMegaStone: false,
     isBerry: true,
     megaFormId: null,
-    effects: [],
+    effects: [{ kind: "type-resist-berry", type: "ice", multiplier: 0.5, requiresSuperEffective: true }],
+    requiresPokemonId: null,
     provenance: ITEMS_SOURCE,
   },
   {
@@ -1776,6 +1955,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "heatran-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1786,6 +1966,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "latias-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1796,6 +1977,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "latios-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: SUPPLEMENTAL_SOURCE,
   },
   {
@@ -1806,6 +1988,7 @@ export const ITEM_FIXTURE: Item[] = [
     isBerry: false,
     megaFormId: "tatsugiri-mega",
     effects: [],
+    requiresPokemonId: null,
     provenance: SUPPLEMENTAL_SOURCE,
   },
 ];

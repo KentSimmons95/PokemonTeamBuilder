@@ -19,6 +19,10 @@ export interface DamageCombatant {
   types: readonly PokemonType[];
   ability?: Ability;
   item?: Item;
+  // Which PokemonForm.pokemonId this combatant is - only needed to resolve
+  // a species-gated item effect (Item.requiresPokemonId, e.g. Light Ball).
+  // Combatants built without it simply never qualify for such an effect.
+  pokemonId?: string;
   stats: ComputedStats;
   statStages?: Partial<Record<DamageRelevantStatKey, number>>;
 }
@@ -27,6 +31,11 @@ export interface DamageCalculatorOptions {
   weather?: Weather;
   terrain?: Terrain;
   isCriticalHit?: boolean;
+  // Manual UI input for Metronome's streak-dependent power scaling (20% per
+  // consecutive use, capping at 100% i.e. 2x) - this calculator has no
+  // turn-history state to derive a streak automatically, so the Calculator
+  // screen asks the user directly instead. Defaults to 1 (no boost).
+  metronomeBoostMultiplier?: number;
 }
 
 export interface DamageResult {
@@ -59,6 +68,49 @@ function abilityWeatherPowerMultiplier(ability: Ability | undefined, weather: We
     (e) => e.kind === "weather-move-power-boost" && e.weather === weather && e.moveTypes.includes(moveType),
   );
   return effect?.kind === "weather-move-power-boost" ? effect.multiplier : 1;
+}
+
+// UI-advisory only (see AbilityEffectSchema's "auto-weather" doc comment):
+// names the weather a switch-in with this ability would set, for a
+// Calculator screen to suggest as a toggle default. Not applied anywhere
+// in calculateDamage itself - weather stays a manual, explicit option.
+export function getAutoWeather(ability: Ability | undefined): Weather | null {
+  const effect = ability?.effects.find((e) => e.kind === "auto-weather");
+  return effect?.kind === "auto-weather" ? effect.weather : null;
+}
+
+// Huge Power/Pure Power: a flat multiplier on the holder's own stat,
+// independent of any held item.
+function abilityStatMultiplier(ability: Ability | undefined, stat: DamageRelevantStatKey): number {
+  const effect = ability?.effects.find((e) => e.kind === "stat-multiplier" && e.stat === stat);
+  return effect?.kind === "stat-multiplier" ? effect.multiplier : 1;
+}
+
+// Tough Claws: a flat power boost for moves that make physical contact.
+function abilityContactPowerMultiplier(ability: Ability | undefined, makesContact: boolean): number {
+  const effect = ability?.effects.find((e) => e.kind === "contact-move-power-boost");
+  return effect?.kind === "contact-move-power-boost" && makesContact ? effect.multiplier : 1;
+}
+
+// Aerilate/Pixilate/Refrigerate: Normal-type moves become the named type
+// and get a power boost. Only triggers when the move's own type is Normal
+// (a Pokémon with Aerilate using a non-Normal move is unaffected).
+function abilityTypeOverride(
+  ability: Ability | undefined,
+  moveType: PokemonType,
+): { type: PokemonType; multiplier: number } | null {
+  if (moveType !== "normal") return null;
+  const effect = ability?.effects.find((e) => e.kind === "normal-type-override");
+  return effect?.kind === "normal-type-override" ? { type: effect.toType, multiplier: effect.multiplier } : null;
+}
+
+// Light Ball and similar: an item's effects only apply while the holder is
+// the one specific PokemonForm.pokemonId it names (null means
+// unrestricted). Combatants built without a pokemonId simply never
+// qualify for a species-gated item.
+function activeItem(item: Item | undefined, pokemonId: string | undefined): Item | undefined {
+  if (!item || item.requiresPokemonId === null) return item;
+  return item.requiresPokemonId === pokemonId ? item : undefined;
 }
 
 function weatherPowerMultiplier(weather: Weather, moveType: PokemonType): number {
@@ -146,15 +198,30 @@ function itemSuperEffectiveMultiplier(item: Item | undefined, typeEffectivenessM
   return effect?.kind === "super-effective-power-boost" && typeEffectivenessMultiplier > 1 ? effect.multiplier : 1;
 }
 
+// Type-resist Berries: defender-side damage reduction against one specific
+// incoming move type, gated on super-effectiveness for all but Chilan
+// Berry (see ItemEffectSchema's "type-resist-berry" doc comment).
+function itemTypeResistMultiplier(
+  item: Item | undefined,
+  moveType: PokemonType,
+  typeEffectivenessMultiplier: number,
+): number {
+  const effect = item?.effects.find((e) => e.kind === "type-resist-berry" && e.type === moveType);
+  if (effect?.kind !== "type-resist-berry") return 1;
+  if (effect.requiresSuperEffective && typeEffectivenessMultiplier <= 1) return 1;
+  return effect.multiplier;
+}
+
 // Simplification, flagged rather than hidden: the real cartridge algorithm
 // floors after each individual modifier stage (targets, weather, crit,
 // random, STAB, type, burn, other, applied separately). This combines
-// STAB/type/crit/terrain/item-super-effective into one multiplier and
-// floors once at the end, which can differ from the exact in-game value by
-// at most ~1 HP in rare cases - acceptable for a planning tool, not meant
-// to replace an exact cartridge-accurate calculator. Also not modeled: the
-// real crit rule that ignores stat-stage drops/boosts unfavorable to the
-// attacker - a crit here still uses whatever stages were entered.
+// STAB/type/crit/terrain/item-super-effective/type-resist-berry/Metronome
+// into one multiplier and floors once at the end, which can differ from
+// the exact in-game value by at most ~1 HP in rare cases - acceptable for
+// a planning tool, not meant to replace an exact cartridge-accurate
+// calculator. Also not modeled: the real crit rule that ignores stat-stage
+// drops/boosts unfavorable to the attacker - a crit here still uses
+// whatever stages were entered.
 export function calculateDamage(
   move: Move,
   attacker: DamageCombatant,
@@ -164,10 +231,19 @@ export function calculateDamage(
 ): DamageResult | null {
   if (move.power === null || move.category === "status") return null;
 
-  const { weather = "none", terrain = "none", isCriticalHit = false } = options;
+  const { weather = "none", terrain = "none", isCriticalHit = false, metronomeBoostMultiplier = 1 } = options;
+
+  const attackerItem = activeItem(attacker.item, attacker.pokemonId);
+  const defenderItem = activeItem(defender.item, defender.pokemonId);
+
+  // Aerilate/Pixilate/Refrigerate: a Normal-type move becomes the named
+  // type for every purpose below (type effectiveness, STAB, weather/
+  // terrain/item type-matching), not just its own power boost.
+  const typeOverride = abilityTypeOverride(attacker.ability, move.type);
+  const effectiveMoveType = typeOverride?.type ?? move.type;
 
   const typeEffectivenessMultiplier = getEffectiveness(
-    move.type,
+    effectiveMoveType,
     defender.types,
     typeChart,
     defender.ability,
@@ -181,30 +257,42 @@ export function calculateDamage(
   const defenseStatKey: DamageRelevantStatKey = move.category === "physical" ? "defense" : "specialDefense";
 
   const attackStatStaged = statWithStage(attacker.stats[attackStatKey], attacker.statStages?.[attackStatKey] ?? 0);
-  const attackStat = Math.floor(attackStatStaged * itemStatMultiplier(attacker.item, attackStatKey));
+  const attackStat = Math.floor(
+    attackStatStaged *
+      itemStatMultiplier(attackerItem, attackStatKey) *
+      abilityStatMultiplier(attacker.ability, attackStatKey),
+  );
 
   const defenseStatStaged = statWithStage(defender.stats[defenseStatKey], defender.statStages?.[defenseStatKey] ?? 0);
-  const defenseStatWithItem = Math.floor(defenseStatStaged * itemStatMultiplier(defender.item, defenseStatKey));
+  const defenseStatWithItem = Math.floor(
+    defenseStatStaged *
+      itemStatMultiplier(defenderItem, defenseStatKey) *
+      abilityStatMultiplier(defender.ability, defenseStatKey),
+  );
   const defenseStat = defenseStatWithWeatherBoost(weather, defender.types, move.category, defenseStatWithItem);
 
   const power =
     move.power *
-    weatherPowerMultiplier(weather, move.type) *
-    terrainAttackerPowerMultiplier(terrain, move.type, isGrounded(attacker)) *
-    abilityWeatherPowerMultiplier(attacker.ability, weather, move.type) *
-    itemPowerMultiplier(attacker.item, move.type, move.category);
+    weatherPowerMultiplier(weather, effectiveMoveType) *
+    terrainAttackerPowerMultiplier(terrain, effectiveMoveType, isGrounded(attacker)) *
+    abilityWeatherPowerMultiplier(attacker.ability, weather, effectiveMoveType) *
+    abilityContactPowerMultiplier(attacker.ability, move.makesContact) *
+    (typeOverride?.multiplier ?? 1) *
+    itemPowerMultiplier(attackerItem, effectiveMoveType, move.category) *
+    metronomeBoostMultiplier;
 
   const rawBase = Math.floor(Math.floor((LEVEL_FACTOR * power * attackStat) / defenseStat) / 50) + 2;
 
-  const stab = attacker.types.includes(move.type) ? 1.5 : 1;
+  const stab = attacker.types.includes(effectiveMoveType) ? 1.5 : 1;
   const critMultiplier = isCriticalHit ? 1.5 : 1;
-  const terrainDefMultiplier = terrainDefenderMultiplier(terrain, move.type, isGrounded(defender));
+  const terrainDefMultiplier = terrainDefenderMultiplier(terrain, effectiveMoveType, isGrounded(defender));
   const modifier =
     stab *
     typeEffectivenessMultiplier *
     critMultiplier *
     terrainDefMultiplier *
-    itemSuperEffectiveMultiplier(attacker.item, typeEffectivenessMultiplier);
+    itemSuperEffectiveMultiplier(attackerItem, typeEffectivenessMultiplier) *
+    itemTypeResistMultiplier(defenderItem, effectiveMoveType, typeEffectivenessMultiplier);
 
   const minDamage = Math.max(1, Math.floor(rawBase * modifier * 0.85));
   const maxDamage = Math.max(1, Math.floor(rawBase * modifier * 1.0));

@@ -22,6 +22,7 @@ export function buildCombatant(
     types: form.types,
     ability: abilityId ? ABILITIES_BY_ID[abilityId] : undefined,
     item: itemId ? ITEMS_BY_ID[itemId] : undefined,
+    pokemonId: form.pokemonId,
     stats: calculateStats(form.baseStats, statAllocation, alignment),
     statStages,
   };

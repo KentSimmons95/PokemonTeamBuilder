@@ -3,6 +3,7 @@ import {
   ABILITY_EFFECT_SOURCE,
   ABILITY_EFFECT_SOURCE_ATTACKER,
   ABILITY_EFFECT_SOURCE_EXTENDED,
+  ABILITY_EFFECT_SOURCE_MEGA,
   scrapedChampionsDexSource,
 } from "./provenanceSources.js";
 
@@ -10,17 +11,21 @@ import {
 // Serebii's Champions dex alongside the species that carry them. effects is
 // [] (not modeled) for everything except: 16 abilities with a type-chart-
 // relevant defensive mechanic (full immunity, a flat resistance/weakness
-// multiplier, or a Filter/Solid-Rock-style super-effective reduction), plus
-// Scrappy (bypasses the chart's own Ghost immunity for Normal/Fighting
-// moves) and Sand Force (a Sandstorm-conditional move-power boost) - the
-// two attacker-side mechanics added alongside the Mega-stone auto-form-
-// switch session. See ARCHITECTURE.md's ability-effects milestones;
-// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 18
+// multiplier, or a Filter/Solid-Rock-style super-effective reduction),
+// Scrappy and Sand Force (attacker-side, added alongside the Mega-stone
+// auto-form-switch session), and 11 more added for Mega-ability/auto-
+// weather coverage: the 4 auto-weather abilities (Drought/Drizzle/Sand
+// Stream/Snow Warning - UI-advisory only, see AbilityEffectSchema's doc
+// comment), Huge Power/Pure Power (flat Attack x2), Tough Claws (contact-
+// move power boost), and Aerilate/Pixilate/Refrigerate (Normal-type move
+// conversion + power boost; Galvanize isn't carried by any species in this
+// dex, so it's skipped). See ARCHITECTURE.md's ability-effects milestones;
+// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 29
 // across re-scrapes.
 const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");
 
 export const ABILITY_FIXTURE: Ability[] = [
-  { id: "snow-warning", name: "Snow Warning", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "snow-warning", name: "Snow Warning", effects: [{ kind: "auto-weather", weather: "snow" }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "soundproof", name: "Soundproof", effects: [], provenance: SCRAPE_SOURCE },
   { id: "pressure", name: "Pressure", effects: [], provenance: SCRAPE_SOURCE },
   { id: "super-luck", name: "Super Luck", effects: [], provenance: SCRAPE_SOURCE },
@@ -30,7 +35,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "stance-change", name: "Stance Change", effects: [], provenance: SCRAPE_SOURCE },
   { id: "rock-head", name: "Rock Head", effects: [], provenance: SCRAPE_SOURCE },
   { id: "unnerve", name: "Unnerve", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "tough-claws", name: "Tough Claws", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "tough-claws", name: "Tough Claws", effects: [{ kind: "contact-move-power-boost", multiplier: 1.3 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "sturdy", name: "Sturdy", effects: [], provenance: SCRAPE_SOURCE },
   { id: "heavy-metal", name: "Heavy Metal", effects: [], provenance: SCRAPE_SOURCE },
   { id: "filter", name: "Filter", effects: [{ kind: "resist-super-effective", multiplier: 0.75 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
@@ -42,7 +47,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "aroma-veil", name: "Aroma Veil", effects: [], provenance: SCRAPE_SOURCE },
   { id: "natural-cure", name: "Natural Cure", effects: [], provenance: SCRAPE_SOURCE },
   { id: "cloud-nine", name: "Cloud Nine", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "pixilate", name: "Pixilate", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "pixilate", name: "Pixilate", effects: [{ kind: "normal-type-override", toType: "fairy", multiplier: 1.2 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "static", name: "Static", effects: [], provenance: SCRAPE_SOURCE },
   { id: "plus", name: "Plus", effects: [], provenance: SCRAPE_SOURCE },
   { id: "mold-breaker", name: "Mold Breaker", effects: [], provenance: SCRAPE_SOURCE },
@@ -67,10 +72,10 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "healer", name: "Healer", effects: [], provenance: SCRAPE_SOURCE },
   { id: "regenerator", name: "Regenerator", effects: [], provenance: SCRAPE_SOURCE },
   { id: "klutz", name: "Klutz", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "refrigerate", name: "Refrigerate", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "refrigerate", name: "Refrigerate", effects: [{ kind: "normal-type-override", toType: "ice", multiplier: 1.2 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "own-tempo", name: "Own Tempo", effects: [], provenance: SCRAPE_SOURCE },
   { id: "ice-body", name: "Ice Body", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "huge-power", name: "Huge Power", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "huge-power", name: "Huge Power", effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "sap-sipper", name: "Sap Sipper", effects: [{ kind: "type-immunity", type: "grass" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "frisk", name: "Frisk", effects: [], provenance: SCRAPE_SOURCE },
   { id: "cursed-body", name: "Cursed Body", effects: [], provenance: SCRAPE_SOURCE },
@@ -96,7 +101,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "flame-body", name: "Flame Body", effects: [], provenance: SCRAPE_SOURCE },
   { id: "infiltrator", name: "Infiltrator", effects: [], provenance: SCRAPE_SOURCE },
   { id: "solar-power", name: "Solar Power", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "drought", name: "Drought", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "drought", name: "Drought", effects: [{ kind: "auto-weather", weather: "sun" }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "overgrow", name: "Overgrow", effects: [], provenance: SCRAPE_SOURCE },
   { id: "bulletproof", name: "Bulletproof", effects: [], provenance: SCRAPE_SOURCE },
   { id: "levitate", name: "Levitate", effects: [{ kind: "type-immunity", type: "ground" }], provenance: ABILITY_EFFECT_SOURCE },
@@ -171,7 +176,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "water-compaction", name: "Water Compaction", effects: [], provenance: SCRAPE_SOURCE },
   { id: "dry-skin", name: "Dry Skin", effects: [{ kind: "type-immunity", type: "water" }, { kind: "type-weakness-multiplier", type: "fire", multiplier: 1.25 }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "skill-link", name: "Skill Link", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "sand-stream", name: "Sand Stream", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "sand-stream", name: "Sand Stream", effects: [{ kind: "auto-weather", weather: "sand" }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "early-bird", name: "Early Bird", effects: [], provenance: SCRAPE_SOURCE },
   { id: "fluffy", name: "Fluffy", effects: [], provenance: SCRAPE_SOURCE },
   { id: "supersweet-syrup", name: "Supersweet Syrup", effects: [], provenance: SCRAPE_SOURCE },
@@ -193,7 +198,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "lightning-rod", name: "Lightning Rod", effects: [{ kind: "type-immunity", type: "electric" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "minus", name: "Minus", effects: [], provenance: SCRAPE_SOURCE },
   { id: "friend-guard", name: "Friend Guard", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "pure-power", name: "Pure Power", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "pure-power", name: "Pure Power", effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "mega-sol", name: "Mega Sol", effects: [], provenance: SCRAPE_SOURCE },
   { id: "light-metal", name: "Light Metal", effects: [], provenance: SCRAPE_SOURCE },
   { id: "marvel-scale", name: "Marvel Scale", effects: [], provenance: SCRAPE_SOURCE },
@@ -204,11 +209,11 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "earth-eater", name: "Earth Eater", effects: [{ kind: "type-immunity", type: "ground" }], provenance: ABILITY_EFFECT_SOURCE_EXTENDED },
   { id: "zero-to-hero", name: "Zero to Hero", effects: [], provenance: SCRAPE_SOURCE },
   { id: "receiver", name: "Receiver", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "drizzle", name: "Drizzle", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "drizzle", name: "Drizzle", effects: [{ kind: "auto-weather", weather: "rain" }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "steely-spirit", name: "Steely Spirit", effects: [], provenance: SCRAPE_SOURCE },
   { id: "big-pecks", name: "Big Pecks", effects: [], provenance: SCRAPE_SOURCE },
   { id: "electric-surge", name: "Electric Surge", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "aerilate", name: "Aerilate", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "aerilate", name: "Aerilate", effects: [{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }], provenance: ABILITY_EFFECT_SOURCE_MEGA },
   { id: "download", name: "Download", effects: [], provenance: SCRAPE_SOURCE },
   { id: "analytic", name: "Analytic", effects: [], provenance: SCRAPE_SOURCE },
   { id: "liquid-voice", name: "Liquid Voice", effects: [], provenance: SCRAPE_SOURCE },

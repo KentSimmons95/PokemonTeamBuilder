@@ -27,28 +27,36 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Backlog (not started)
 
-- `[~]` **Extend ability-effects model further** — Scrappy (attacker-side
-  Ghost-immunity bypass) and Sand Force (Sandstorm move-power boost) now
-  modeled (§31), on top of the 16 defensive abilities from §25. Water
-  Compaction turned out not to fit (a post-hit stat-stage change, not a
-  type-chart/damage-formula mechanic). Still unmodeled: auto-weather-
-  setting (Drought/Drizzle/Sand Stream/Snow Warning), redirection, and
-  most other Mega abilities — add one only once a concrete need arises,
-  verified against a primary source.
-- `[~]` **Extend item-effects model further** — Choice Band/Specs/Scarf,
-  Assault Vest, Life Orb, Expert Belt, Muscle Band/Wise Glasses, and the
-  18 type-boosting items (Charcoal, Black Belt, etc.) now modeled (§32).
-  Still unmodeled: species-gated items (Light Ball), single-use
-  consumables (Gems, Berries, Weakness Policy, seeds), and Metronome's
-  streak-dependent scaling — all need a battle-state or species-gating
-  concept the calculator doesn't have yet; add one only once a concrete
-  need arises.
 - `[ ]` **Team import/export** — brief-required JSON + copy/paste text
   export/import, with explicit EV-to-Stat-Point conversion. The one
   unfinished Phase 2 item.
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
   5) — lowest priority, gated on both the damage calculator and the AI
   assistant existing first.
+
+- `[x]` **Extend ability-effects model further (auto-weather, Mega
+  abilities)** — auto-weather abilities (Drought/Drizzle/Sand Stream/Snow
+  Warning, UI-advisory weather-toggle suggestion only), Huge Power/Pure
+  Power (flat Attack x2), Tough Claws (contact-move power boost, needed a
+  new `Move.makesContact` field populated for all 520 moves), and the
+  Aerilate/Pixilate/Refrigerate family (Normal-type move conversion +
+  boost; Galvanize skipped — not carried by any species in this dex). Also
+  investigated and ruled out a suspected Lightning Rod/Storm Drain
+  mismodeling (both really do grant full type immunity in current
+  mainline, confirmed via Bulbapedia — no fix needed). Still unmodeled:
+  move redirection (genuinely a doubles-targeting mechanic) and most other
+  Mega abilities. See `ARCHITECTURE.md` §39.
+- `[x]` **Extend item-effects model further (species-gated items,
+  consumables, Metronome)** — Light Ball (new `Item.requiresPokemonId`
+  species-gating field), Normal Gem (fits the existing power-boost kind
+  unchanged), the 18 type-resist Berries (new `type-resist-berry` kind,
+  with a `requiresSuperEffective` flag since Chilan Berry's own effect
+  text halves Normal damage unconditionally, unlike the other 17).
+  Weakness Policy stays unmodeled as fixture data (simulate its stat
+  change by hand via the existing Stat Stages input); Metronome's streak
+  boost is a new manual Calculator-screen selector instead of fixture
+  data, since it depends on turn history the fixture can't express. See
+  `ARCHITECTURE.md` §39.
 
 - `[x]` **Meta-usage snapshot** (§15 item 3) — manually-curated `MetaSnapshot`
   fixture (26 Pokémon-form entries, usage sample count, common item/

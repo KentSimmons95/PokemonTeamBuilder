@@ -1,7 +1,7 @@
 import { TYPE_CHART } from "@pokemon-champions/data";
 import type { Ability, Item, Move } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
-import { calculateDamage, type DamageCombatant } from "../damageCalculator.js";
+import { calculateDamage, getAutoWeather, type DamageCombatant } from "../damageCalculator.js";
 
 const PROVENANCE = {
   sourceUrl: "https://example.com",
@@ -25,6 +25,7 @@ const PHYSICAL_FIRE_MOVE: Move = {
   accuracy: 100,
   pp: 16,
   effectText: "No additional effect beyond dealing damage.",
+  makesContact: true,
   provenance: PROVENANCE,
 };
 
@@ -37,6 +38,7 @@ const STATUS_MOVE: Move = {
   accuracy: 100,
   pp: 20,
   effectText: "Lowers the target's Attack stat by 1 stage.",
+  makesContact: false,
   provenance: PROVENANCE,
 };
 
@@ -76,6 +78,7 @@ const ROCK_MOVE: Move = {
   accuracy: 90,
   pp: 16,
   effectText: "No additional effect beyond dealing damage.",
+  makesContact: true,
   provenance: PROVENANCE,
 };
 
@@ -88,6 +91,7 @@ const NORMAL_MOVE: Move = {
   accuracy: 100,
   pp: 20,
   effectText: "No additional effect beyond dealing damage.",
+  makesContact: true,
   provenance: PROVENANCE,
 };
 
@@ -102,6 +106,7 @@ const WATER_MOVE: Move = {
   accuracy: 100,
   pp: 20,
   effectText: "No additional effect beyond dealing damage.",
+  makesContact: false,
   provenance: PROVENANCE,
 };
 
@@ -117,10 +122,11 @@ const NEUTRAL_SPECIAL_MOVE: Move = {
   accuracy: 100,
   pp: 16,
   effectText: "No additional effect beyond dealing damage.",
+  makesContact: false,
   provenance: PROVENANCE,
 };
 
-const ITEM_BASE = { isMegaStone: false, isBerry: false, megaFormId: null, provenance: PROVENANCE };
+const ITEM_BASE = { isMegaStone: false, isBerry: false, megaFormId: null, requiresPokemonId: null, provenance: PROVENANCE };
 
 const CHOICE_BAND: Item = {
   id: "choice-band",
@@ -169,6 +175,64 @@ const EXPERT_BELT: Item = {
   effects: [{ kind: "super-effective-power-boost", multiplier: 1.2 }],
   ...ITEM_BASE,
 };
+
+const DROUGHT: Ability = {
+  id: "drought",
+  name: "Drought",
+  effects: [{ kind: "auto-weather", weather: "sun" }],
+  provenance: PROVENANCE,
+};
+
+const HUGE_POWER: Ability = {
+  id: "huge-power",
+  name: "Huge Power",
+  effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }],
+  provenance: PROVENANCE,
+};
+
+const TOUGH_CLAWS: Ability = {
+  id: "tough-claws",
+  name: "Tough Claws",
+  effects: [{ kind: "contact-move-power-boost", multiplier: 1.3 }],
+  provenance: PROVENANCE,
+};
+
+const AERILATE: Ability = {
+  id: "aerilate",
+  name: "Aerilate",
+  effects: [{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }],
+  provenance: PROVENANCE,
+};
+
+const LIGHT_BALL: Item = {
+  id: "light-ball",
+  name: "Light Ball",
+  effectText: "Doubles Attack and Sp. Atk when held by Pikachu.",
+  effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }],
+  isMegaStone: false,
+  isBerry: false,
+  megaFormId: null,
+  requiresPokemonId: "pikachu",
+  provenance: PROVENANCE,
+};
+
+const OCCA_BERRY: Item = {
+  id: "occa-berry",
+  name: "Occa Berry",
+  effectText: "Halves damage from a supereffective Fire-type move.",
+  effects: [{ kind: "type-resist-berry", type: "fire", multiplier: 0.5, requiresSuperEffective: true }],
+  ...ITEM_BASE,
+};
+
+const CHILAN_BERRY: Item = {
+  id: "chilan-berry",
+  name: "Chilan Berry",
+  effectText: "Halves damage from any Normal-type move.",
+  effects: [{ kind: "type-resist-berry", type: "normal", multiplier: 0.5, requiresSuperEffective: false }],
+  ...ITEM_BASE,
+};
+
+const UNCONTACT_NORMAL_MOVE: Move = { ...NORMAL_MOVE, id: "test-earthquake-like", makesContact: false };
 
 describe("calculateDamage", () => {
   it("returns null for status moves and null-power moves", () => {
@@ -334,5 +398,98 @@ describe("calculateDamage", () => {
     const result = calculateDamage(neutralMove, attacker, NORMAL_DEFENDER, TYPE_CHART);
     expect(result?.minDamage).toBe(85);
     expect(result?.maxDamage).toBe(101);
+  });
+
+  it("doubles a Huge Power attacker's effective Attack", () => {
+    const hugePowerAttacker: DamageCombatant = { types: ["normal"], ability: HUGE_POWER, stats: STATS };
+    const withAbility = calculateDamage(NORMAL_MOVE, hugePowerAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withAbility!.minDamage).toBeGreaterThan(without!.minDamage * 1.5);
+  });
+
+  it("boosts a contact move's power by 30% with Tough Claws", () => {
+    const toughClawsAttacker: DamageCombatant = { types: ["normal"], ability: TOUGH_CLAWS, stats: STATS };
+    const withAbility = calculateDamage(NORMAL_MOVE, toughClawsAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withAbility!.minDamage).toBeGreaterThan(without!.minDamage);
+  });
+
+  it("doesn't boost Tough Claws' power for a non-contact move", () => {
+    const toughClawsAttacker: DamageCombatant = { types: ["normal"], ability: TOUGH_CLAWS, stats: STATS };
+    const withAbility = calculateDamage(UNCONTACT_NORMAL_MOVE, toughClawsAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const without = calculateDamage(UNCONTACT_NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withAbility).toEqual(without);
+  });
+
+  it("converts a Normal move to Flying (and boosts its power) with Aerilate", () => {
+    // Normal vs Ghost is a raw 0x immunity; Aerilate makes this a Flying
+    // move instead, which is neutral (1x) vs Ghost - proves the type
+    // conversion applies to type effectiveness, not just power.
+    const aerilateAttacker: DamageCombatant = { types: ["dragon", "flying"], ability: AERILATE, stats: STATS };
+    const result = calculateDamage(NORMAL_MOVE, aerilateAttacker, GHOST_DEFENDER, TYPE_CHART);
+    expect(result?.typeEffectivenessMultiplier).toBe(1);
+    expect(result!.minDamage).toBeGreaterThan(0);
+
+    const withoutAerilate: DamageCombatant = { types: ["dragon", "flying"], stats: STATS };
+    const blocked = calculateDamage(NORMAL_MOVE, withoutAerilate, GHOST_DEFENDER, TYPE_CHART);
+    expect(blocked!.typeEffectivenessMultiplier).toBe(0);
+  });
+
+  it("doesn't apply Aerilate's conversion to a non-Normal move", () => {
+    const aerilateAttacker: DamageCombatant = { types: ["fire"], ability: AERILATE, stats: STATS };
+    const withAbility = calculateDamage(PHYSICAL_FIRE_MOVE, aerilateAttacker, NORMAL_DEFENDER, TYPE_CHART);
+    const without = calculateDamage(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withAbility).toEqual(without);
+  });
+
+  it("reports an ability's auto-set weather via getAutoWeather", () => {
+    expect(getAutoWeather(DROUGHT)).toBe("sun");
+    expect(getAutoWeather(HUGE_POWER)).toBeNull();
+    expect(getAutoWeather(undefined)).toBeNull();
+  });
+
+  it("boosts a move's power with Metronome's manual streak multiplier", () => {
+    const withBoost = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      metronomeBoostMultiplier: 2,
+    });
+    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withBoost!.minDamage).toBeGreaterThan(without!.minDamage);
+  });
+
+  it("applies Light Ball's stat boost only when the holder's pokemonId matches", () => {
+    const pikachu: DamageCombatant = { types: ["electric"], item: LIGHT_BALL, pokemonId: "pikachu", stats: STATS };
+    const notPikachu: DamageCombatant = { types: ["electric"], item: LIGHT_BALL, pokemonId: "raichu", stats: STATS };
+    const noPokemonId: DamageCombatant = { types: ["electric"], item: LIGHT_BALL, stats: STATS };
+    const withBoost = calculateDamage(NORMAL_MOVE, pikachu, NORMAL_DEFENDER, TYPE_CHART);
+    const withoutBoost = calculateDamage(NORMAL_MOVE, notPikachu, NORMAL_DEFENDER, TYPE_CHART);
+    const withoutPokemonId = calculateDamage(NORMAL_MOVE, noPokemonId, NORMAL_DEFENDER, TYPE_CHART);
+    const baseline = calculateDamage(NORMAL_MOVE, { types: ["electric"], stats: STATS }, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withBoost!.minDamage).toBeGreaterThan(withoutBoost!.minDamage);
+    expect(withoutBoost).toEqual(baseline);
+    expect(withoutPokemonId).toEqual(baseline);
+  });
+
+  it("halves damage from a supereffective Fire move with Occa Berry", () => {
+    const berryDefender: DamageCombatant = { types: ["grass"], item: OCCA_BERRY, stats: STATS };
+    const withBerry = calculateDamage(PHYSICAL_FIRE_MOVE, NORMAL_ATTACKER, berryDefender, TYPE_CHART);
+    const without = calculateDamage(PHYSICAL_FIRE_MOVE, NORMAL_ATTACKER, GRASS_DEFENDER, TYPE_CHART);
+    expect(withBerry!.minDamage).toBeLessThan(without!.minDamage);
+  });
+
+  it("doesn't apply Occa Berry's reduction to a non-supereffective Fire move", () => {
+    const berryDefender: DamageCombatant = { types: ["normal"], item: OCCA_BERRY, stats: STATS };
+    const withBerry = calculateDamage(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, berryDefender, TYPE_CHART);
+    const without = calculateDamage(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withBerry).toEqual(without);
+  });
+
+  it("halves damage from any Normal-type move with Chilan Berry, unconditional on super-effectiveness", () => {
+    // Normal is never super-effective against anything on the standard
+    // chart, so Chilan Berry must not be gated on requiresSuperEffective
+    // the way the other 17 type-resist Berries are.
+    const berryDefender: DamageCombatant = { types: ["normal"], item: CHILAN_BERRY, stats: STATS };
+    const withBerry = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, berryDefender, TYPE_CHART);
+    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withBerry!.minDamage).toBeLessThan(without!.minDamage);
   });
 });
