@@ -38,7 +38,15 @@ category badges were then added (§22), followed by a full item re-seed
 (§23): 173 items scraped from Serebii's Champions items page with real
 effect text, which also resolved the long-standing Mega-Stone-to-variant
 mapping gap - all 85 Mega forms now have exactly one Mega Stone item.
-Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`.
+A Claude-backed AI assistant backend (`apps/server`, Fastify + direct
+Anthropic SDK, four read-only tools) was then added, followed by held-item/
+stat-stage modeling in the damage calculator (§32). The user's own
+consolidated functional specification was then reviewed against all of the
+above (§33), producing a gap analysis and an 8-phase roadmap (A-H); work is
+now starting on Phase A/B (navigation, Pokédex/Calculator enrichment from
+existing meta data).
+Source of requirements: `Pokemon_Champions_App_Project_Brief.txt`, extended
+by `Pokemon_Champions_App_Functional_Specification.pdf` (§33).
 
 ## 1. Product scope (MVP)
 
@@ -1591,6 +1599,92 @@ such concept in the schema), single-use consumables (Gems, Berries,
 Weakness Policy, seeds), and `metronome` (streak-dependent scaling) -
 all need a battle-state or species-gating concept this single-hit
 calculator doesn't have.
+
+## 33. Functional-spec review and roadmap (implemented: the review; roadmap not yet built)
+
+The user supplied a consolidated product spec (`Pokemon_Champions_App_
+Functional_Specification.pdf`, dated 10 December 2026) describing intended
+functionality, visual direction, and technical asks across five primary
+destinations: My Teams, Pokédex, Damage Calculator, AI Assistant, Meta
+Analysis. The PDF's own first line asks to treat it as direction, not a
+one-shot build list, matching this project's existing incremental style.
+Reviewed against the live code (not just prior ARCHITECTURE.md entries) -
+`packages/schemas`/`rules-engine`/`data`, `apps/mobile`'s screens, and
+`apps/server`'s AI agent - before writing any gap analysis.
+
+**Read method note**: the PDF-page-image renderer (`pdftoppm`) isn't
+installed in this environment; the spec's text content was extracted
+directly via `pdftotext -layout` instead (available at
+`/mingw64/bin/pdftotext`), which is complete for every bullet/heading but
+does not carry the embedded mockup images - consistent with the PDF's own
+"illustrative, not exact layouts" framing, so this doesn't lose anything
+load-bearing.
+
+**Headline finding**: most of the spec's "new" functionality is presentation
+over data that already exists (type chart, ability/item effects, meta
+snapshots, learnsets) rather than new engines - the main net-new pieces are
+(a) a persistent-tab/responsive nav shell, (b) wiring the already-built
+Meta screens' data into Pokédex/Calculator, (c) an AI-to-mobile bridge for
+the already-built read-only agent tools, and (d) version history + an
+AI write/propose-edit tool, which is the one piece requiring a real schema
+migration (team storage is currently one mutable JSON blob per team,
+`apps/mobile/src/state/storage.ts` - no version/parent/diff concept exists).
+Battle records/notes and a formal data-update/audit pipeline are also
+entirely new, lower-priority pieces. Full gap table and reuse-opportunity
+list were presented to the user in-chat rather than duplicated here
+verbatim; this entry records the resulting decisions.
+
+**Flagged for a decision before building** (not resolved by this review,
+per the standing "ask before big architecture changes" rule):
+- Where `apps/server` runs for phone/real testing (LAN IP vs. an actual
+  Azure deployment, still undecided per §2's hosting row) and how
+  `ANTHROPIC_API_KEY` reaches it - blocks Phase C.
+- The version-history/diff schema shape (an immutable-version log replacing
+  the current single-blob-per-team storage) - blocks Phase D, the first
+  AI-write-capable phase.
+- Whether damage-roll distributions/KO% and residual (Leftovers/berry/
+  recoil) damage are worth the lightweight battle-state concept they'd
+  need, given this project has deliberately avoided one so far (Phase F).
+
+**Roadmap agreed with the user** (phases A/B starting now; later phases
+unordered-within-phase but sequenced A→H where C blocks D blocks E):
+
+- **A - Navigation + presentation**: real 5-destination nav (bottom tabs on
+  mobile, sidebar on desktop, one shared layout component - no framework
+  change), richer My Teams cards, a graphical sprite-labeled speed-tier
+  chart (replacing/augmenting the Analysis screen's current list-style
+  speed tiers), and a new searchable Mechanics Reference screen sourced
+  from existing `AbilityEffectSchema`/`ItemEffectSchema`/`TYPE_CHART` data.
+- **B - Cross-linking existing data**: wire `MetaSnapshot`/
+  `LadderUsageSnapshot`/`TournamentUsageSnapshot` into Pokédex detail
+  ("common builds") and the Calculator (defender presets); Pokédex action
+  shortcuts (add to team / open calculator); Pokédex sort/filter by base
+  stat/total/Speed/usage and ability/eligibility/Mega-availability.
+- **C - AI assistant, mobile-integrated, read-only first**: a real mobile
+  AI screen calling the four existing read-only tools, proving out
+  network/hosting/error-handling before any write capability.
+- **D - Version history + AI propose-edit**, built together since a
+  reviewable AI diff requires something to diff against.
+- **E - Battle records + notes**, including an AI notes-review tool
+  (reuses C/D's plumbing).
+- **F - Calculator depth**: roll distributions/KO%, dual HP-bar
+  visualization, residual damage - gated on the battle-state scoping
+  decision above.
+- **G - Data pipeline hardening**: formalize the existing dev-time scrapers
+  into a detect→diff→report→apply workflow plus a manually-triggered
+  accuracy audit (per the spec's own "developer/admin can manually
+  trigger" wording) - no scheduler, consistent with this project's
+  standing bias against infrastructure the backlog doesn't yet need.
+- **H - Responsive desktop layout**, and revisiting the §6
+  trademark/licensing gate before any distribution beyond personal use.
+
+**Also surfaced, not yet acted on**: the test-count baseline cited in
+`CLAUDE.md` (80 tests) was stale - re-running `pnpm -r build/typecheck/test`
+this session found 148 passing (24 schemas, 38 data, 73 rules-engine, 13
+server; the server package and its tests weren't part of the original 80-
+test count at all, and `packages/data` gained live-usage-fetch test suites
+since). `CLAUDE.md`'s baseline note was corrected to match in the same
+session this entry was written.
 
 **Rules-engine wiring** (`damageCalculator.ts`): added the real in-game
 stat-stage table (`stage >= 0 ? [2+stage, 2] : [2, 2-stage]`, clamped to
