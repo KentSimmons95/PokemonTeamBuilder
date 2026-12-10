@@ -22,6 +22,7 @@ apps/mobile/web-build/
 .env
 .env.*
 !.env.example
+apps/mobile/src/constants/backendConfig.ts
 
 # Logs
 *.log

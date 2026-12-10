@@ -9,9 +9,16 @@ if (!process.env.ANTHROPIC_API_KEY) {
   process.exit(1);
 }
 
+if (!process.env.ASSISTANT_SHARED_SECRET) {
+  console.error(
+    "ASSISTANT_SHARED_SECRET is not set. This gates POST /api/chat - required since this server is reachable over a public tunnel. Generate one (e.g. `node -e \"console.log(require('crypto').randomBytes(24).toString('base64url'))\"`) and set it in .env and in apps/mobile/src/constants/backendConfig.ts.",
+  );
+  process.exit(1);
+}
+
 const port = Number(process.env.PORT ?? 3000);
 
-const app = buildApp({ anthropicClient: new Anthropic() });
+const app = buildApp({ anthropicClient: new Anthropic(), sharedSecret: process.env.ASSISTANT_SHARED_SECRET });
 
 app.listen({ port }, (err) => {
   if (err) {

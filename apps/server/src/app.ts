@@ -1,4 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
+import cors from "@fastify/cors";
 import { POKEMON_FIXTURE, REGULATION_FIXTURE } from "@pokemon-champions/data";
 import { TeamSchema } from "@pokemon-champions/schemas";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -13,13 +14,37 @@ import { runAgentTurn } from "./ai/agent.js";
 export interface BuildAppOptions {
   anthropicClient: Anthropic;
   logger?: boolean;
+  // Gates POST /api/chat behind a static bearer token the mobile client
+  // also hardcodes (apps/mobile/src/constants/backendConfig.ts). Undefined
+  // leaves the route open - used by existing tests that don't exercise
+  // auth at all, and matches the app's pre-auth behavior. This is not real
+  // user authentication (no accounts, nothing per-user) - it just raises
+  // the bar above "anyone who has the public tunnel URL" while the Claude
+  // API usage it gates is a single developer's own credits.
+  sharedSecret?: string;
 }
 
-export function buildApp({ anthropicClient, logger = true }: BuildAppOptions): FastifyInstance {
+export function buildApp({ anthropicClient, logger = true, sharedSecret }: BuildAppOptions): FastifyInstance {
   const app = Fastify({ logger }).withTypeProvider<ZodTypeProvider>();
+
+  // Reflects any request origin - the mobile client's web build runs from
+  // whatever port Expo's dev server picks, and this is a single-developer
+  // POC tunnel with no cookie/credential-based auth to protect, so there's
+  // no fixed origin list to allowlist against.
+  app.register(cors, { origin: true });
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+
+  if (sharedSecret) {
+    app.addHook("onRequest", async (request, reply) => {
+      if (request.routeOptions.url !== "/api/chat") return;
+      const header = request.headers.authorization;
+      if (header !== `Bearer ${sharedSecret}`) {
+        reply.code(401).send({ error: "Unauthorized" });
+      }
+    });
+  }
 
   app.get(
     "/health",

@@ -2504,3 +2504,83 @@ install instructions haven't been confirmed followed yet) behaves as
 expected too - low risk since that path is just the original, previously-
 reviewed `Alert.alert` call shape, untouched by this fix other than being
 moved behind a `Platform.OS` branch.
+
+## 44. Roadmap Phase C: AI assistant, mobile-integrated, read-only first (implemented)
+
+§41's hosting blocker resolved as a POC, not a final answer: **Cloudflare
+Tunnel quick-tunnel mode in front of a locally-run `apps/server` process**,
+chosen over Fly.io/Azure Container Apps for a first pass because it needed
+zero code changes to the already-working Fastify app and zero cloud
+signup - `cloudflared tunnel --url http://localhost:3000` gives a public
+HTTPS URL in seconds. Tradeoff accepted knowingly: the URL is random and
+changes every time that `cloudflared` process restarts, and the server
+is only reachable while both the local dev process and the tunnel are
+running - not a real always-on deployment. Migrating to Fly.io/Azure/a
+named tunnel later needs no app-code changes, just a new URL, since
+Tunnel sits entirely outside the app.
+
+**Built:**
+
+- `apps/mobile/app/assistant.tsx`: replaces the §42 placeholder with a
+  real chat screen - a "Discussing" team picker (reusing `Dropdown`,
+  defaulting to the first saved team, since `POST /api/chat` discusses
+  one team at a time), a message list, and a text input + Send button
+  with loading/error states. Tool-call transparency: each assistant
+  reply shows a small "Used: validate_team, ..." note under it rather
+  than hiding which tools ran.
+- `apps/mobile/src/state/assistantClient.ts`: `sendAssistantMessage(team,
+  message)`, a thin `fetch` wrapper (AbortController + 60s timeout,
+  matching `packages/data`'s live-usage-fetch convention) around
+  `POST {BACKEND_URL}/api/chat`.
+- `apps/mobile/src/constants/backendConfig.ts` (gitignored - see below):
+  `BACKEND_URL` and `ASSISTANT_SHARED_SECRET`, the two values that need
+  updating by hand each dev session until a longer-lived hosting choice
+  replaces the quick tunnel. A committed `backendConfig.example.ts`
+  template documents the shape.
+
+**Two real bugs found by actually click-testing through the tunnel, not
+just by code review (same discipline as §43):**
+
+- **No CORS on `apps/server`**: the web build's `fetch` was silently
+  blocked by the browser's CORS preflight check (`No
+  'Access-Control-Allow-Origin' header`) - would have broken the feature
+  for anyone testing via `expo start --web`, this project's only verified
+  platform so far, while working fine on native (no browser-enforced CORS
+  there). Fixed with `@fastify/cors` (`origin: true` - a single-developer
+  POC tunnel with no cookie/credential auth to protect, so there's no
+  fixed origin list worth allowlisting against).
+- **Secret pushed to a public repo almost shipped**: `backendConfig.ts`
+  originally held its values as plain committed source. Before pushing,
+  checked `github.com/KentSimmons95/PokemonTeamBuilder` directly and
+  confirmed it's public - meaning the shared secret below would have been
+  readable by anyone, no app-bundle decompiling needed, immediately
+  defeating its own purpose. Fixed by gitignoring `backendConfig.ts` and
+  committing `backendConfig.example.ts` instead, the same split already
+  used for `apps/server/.env`/`.env.example`.
+
+**Added after the fact, since the open endpoint was now proven reachable
+from a real client**: a shared-secret gate on `POST /api/chat` -
+`ASSISTANT_SHARED_SECRET`, required at `apps/server` startup (same
+required-env-var pattern as `ANTHROPIC_API_KEY`), checked via a Fastify
+`onRequest` hook as `Authorization: Bearer <secret>`, scoped to only
+`/api/chat` (`/health` stays open). Explicitly not real user
+authentication - no accounts, nothing per-user - just raising the bar
+above "anyone who has the public tunnel URL," since the Claude API usage
+it gates is a single developer's own credits. 4 new tests cover missing
+header, wrong token, correct token reaching validation, and `/health`
+staying ungated.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 152 tests (148 + 4
+new auth tests). Click-tested end-to-end through the real tunnel via the
+project's Playwright recipe (`apps/mobile/.claude/skills/verify/
+SKILL.md`) - both the CORS failure and its fix, and the auth gate's 401/
+200 behavior, were caught this way rather than by code reading alone.
+
+**Not yet done**: markdown in assistant replies (`**bold**`, bullet
+lists) renders as literal asterisks in the chat bubble (plain `Text`,
+no Markdown renderer) - cosmetic, not blocking. Only one saved team
+existed during testing, so the "Discussing" dropdown's team-switching
+behavior itself wasn't exercised. Phase D (version history + AI
+propose-edit) still needs its own schema design conversation before
+building, per §41 - team storage is still one mutable JSON blob per
+team.

@@ -41,3 +41,46 @@ describe("POST /api/chat", () => {
     expect(response.statusCode).toBe(400);
   });
 });
+
+describe("POST /api/chat with sharedSecret configured", () => {
+  const sharedSecret = "test-secret";
+
+  it("rejects a request with no Authorization header", async () => {
+    const app = buildApp({ anthropicClient: unusedAnthropicClient, logger: false, sharedSecret });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/chat",
+      payload: { message: "hello", team: { members: [] } },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("rejects a request with the wrong bearer token", async () => {
+    const app = buildApp({ anthropicClient: unusedAnthropicClient, logger: false, sharedSecret });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/chat",
+      headers: { authorization: "Bearer wrong-value" },
+      payload: { message: "hello", team: { members: [] } },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("passes auth and reaches body validation with the correct bearer token", async () => {
+    const app = buildApp({ anthropicClient: unusedAnthropicClient, logger: false, sharedSecret });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/chat",
+      headers: { authorization: `Bearer ${sharedSecret}` },
+      payload: { message: "", team: { members: [] } },
+    });
+    // 400 (not 401) proves the auth hook let it through to schema validation.
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("does not gate GET /health", async () => {
+    const app = buildApp({ anthropicClient: unusedAnthropicClient, logger: false, sharedSecret });
+    const response = await app.inject({ method: "GET", url: "/health" });
+    expect(response.statusCode).toBe(200);
+  });
+});
