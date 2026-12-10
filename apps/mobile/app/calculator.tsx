@@ -1,6 +1,8 @@
 import { getAutoWeather, type DamageRelevantStatKey, type Terrain, type Weather } from "@pokemon-champions/rules-engine";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppShell } from "../src/components/AppShell";
 import { CalculatorCaveat } from "../src/components/CalculatorCaveat";
 import { CategoryBadge } from "../src/components/CategoryBadge";
 import { ChipRow } from "../src/components/ChipRow";
@@ -15,8 +17,81 @@ import {
 } from "../src/components/StatStageControls";
 import { colors, radius } from "../src/constants/theme";
 import { TYPE_COLORS } from "../src/constants/typeColors";
+import { useLadderUsage } from "../src/state/ladderUsageContext";
 import { buildCombatant, getDamage } from "../src/state/damageCalculator";
-import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../src/state/lookups";
+import { FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../src/state/lookups";
+import { useTournamentUsage } from "../src/state/tournamentUsageContext";
+
+const EMPTY_STAT_ALLOCATION = { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 };
+
+interface MetaPreset {
+  id: string;
+  group: "Ladder" | "Tournament";
+  label: string;
+  build: ManualPokemonBuild;
+  moveId: string | null;
+}
+
+function topShareId(shares: ReadonlyArray<{ id: string; percent: number }>): string | undefined {
+  return [...shares].sort((a, b) => b.percent - a.percent)[0]?.id;
+}
+
+// Top N by rank per source, not every entry - keeps the "Load popular
+// build" picker a quick-pick list of what real players actually run,
+// not a full re-listing of the Meta screens' entire snapshot.
+const PRESET_COUNT_PER_SOURCE = 20;
+
+function useMetaPresets(): MetaPreset[] {
+  const { snapshot: ladderSnapshot } = useLadderUsage();
+  const { snapshot: tournamentSnapshot } = useTournamentUsage();
+
+  const ladderPresets: MetaPreset[] = [...ladderSnapshot.entries]
+    .sort((a, b) => a.usageRank - b.usageRank)
+    .slice(0, PRESET_COUNT_PER_SOURCE)
+    .map((entry) => {
+      const pokemonName = POKEMON_BY_ID[entry.pokemonId]?.name ?? entry.pokemonId;
+      const firstForm = FORMS_BY_POKEMON_ID[entry.pokemonId]?.[0];
+      const topPoints = [...entry.statPointsUsage].sort((a, b) => b.percent - a.percent)[0]?.points;
+      return {
+        id: `ladder:${entry.pokemonId}`,
+        group: "Ladder" as const,
+        label: `#${entry.usageRank} ${pokemonName}`,
+        moveId: topShareId(entry.moveUsage) ?? null,
+        build: {
+          pokemonId: entry.pokemonId,
+          formId: firstForm?.id ?? null,
+          abilityId: topShareId(entry.abilityUsage) ?? firstForm?.abilityIds[0] ?? null,
+          itemId: topShareId(entry.itemUsage) ?? null,
+          alignmentId: topShareId(entry.statAlignmentUsage) ?? "hardy",
+          statAllocation: topPoints ?? EMPTY_STAT_ALLOCATION,
+        },
+      };
+    });
+
+  const tournamentPresets: MetaPreset[] = [...tournamentSnapshot.entries]
+    .sort((a, b) => a.usageRank - b.usageRank)
+    .slice(0, PRESET_COUNT_PER_SOURCE)
+    .map((entry) => {
+      const pokemonName = POKEMON_BY_ID[entry.pokemonId]?.name ?? entry.pokemonId;
+      const firstForm = FORMS_BY_POKEMON_ID[entry.pokemonId]?.[0];
+      return {
+        id: `tournament:${entry.pokemonId}`,
+        group: "Tournament" as const,
+        label: `#${entry.usageRank} ${pokemonName}`,
+        moveId: topShareId(entry.moveUsage) ?? null,
+        build: {
+          pokemonId: entry.pokemonId,
+          formId: firstForm?.id ?? null,
+          abilityId: topShareId(entry.abilityUsage) ?? firstForm?.abilityIds[0] ?? null,
+          itemId: topShareId(entry.itemUsage) ?? null,
+          alignmentId: "hardy",
+          statAllocation: EMPTY_STAT_ALLOCATION,
+        },
+      };
+    });
+
+  return [...ladderPresets, ...tournamentPresets];
+}
 
 const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
   { id: 1, label: "1st (none)" },
@@ -50,9 +125,34 @@ const DEV_DEFAULT_DEFENDER: ManualPokemonBuild = {
   statAllocation: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
 };
 
+// Builds a fresh, zeroed-out manual build for a Pokémon reached via the
+// Pokédex's "Open Calculator" shortcut (?presetPokemonId=...) - deliberately
+// not a meta preset (no usage data implied), just "start from this species."
+function buildFromPokemonId(pokemonId: string): ManualPokemonBuild | null {
+  const firstForm = FORMS_BY_POKEMON_ID[pokemonId]?.[0];
+  if (!firstForm) return null;
+  return {
+    pokemonId,
+    formId: firstForm.id,
+    abilityId: firstForm.abilityIds[0] ?? null,
+    itemId: null,
+    alignmentId: "hardy",
+    statAllocation: EMPTY_STAT_ALLOCATION,
+  };
+}
+
 export default function StandaloneCalculatorScreen() {
-  const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(DEV_DEFAULT_ATTACKER);
-  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(DEV_DEFAULT_ATTACKER_MOVE_ID);
+  const router = useRouter();
+  const { presetPokemonId } = useLocalSearchParams<{ presetPokemonId?: string }>();
+  const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(
+    () => (presetPokemonId && buildFromPokemonId(presetPokemonId)) || DEV_DEFAULT_ATTACKER,
+  );
+  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(() => {
+    if (!presetPokemonId) return DEV_DEFAULT_ATTACKER_MOVE_ID;
+    const form = FORMS_BY_POKEMON_ID[presetPokemonId]?.[0];
+    const learnset = form ? LEARNSETS_BY_FORM_ID[form.id] : undefined;
+    return learnset?.moveIds[0] ?? null;
+  });
   const [defenderBuild, setDefenderBuild] = useState<ManualPokemonBuild>(DEV_DEFAULT_DEFENDER);
 
   const [weather, setWeather] = useState<Weather>("none");
@@ -62,6 +162,10 @@ export default function StandaloneCalculatorScreen() {
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [metronomeUses, setMetronomeUses] = useState(1);
+  const [attackerPresetId, setAttackerPresetId] = useState<string | null>(null);
+  const [defenderPresetId, setDefenderPresetId] = useState<string | null>(null);
+
+  const metaPresets = useMetaPresets();
 
   const handleAttackerBuildChange = (next: ManualPokemonBuild) => {
     const formChanged = next.formId !== attackerBuild.formId;
@@ -70,6 +174,21 @@ export default function StandaloneCalculatorScreen() {
       const newLearnset = next.formId ? LEARNSETS_BY_FORM_ID[next.formId] : undefined;
       setAttackerMoveId(newLearnset?.moveIds[0] ?? null);
     }
+  };
+
+  const applyAttackerPreset = (presetId: string | null) => {
+    setAttackerPresetId(presetId);
+    const preset = metaPresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    setAttackerBuild(preset.build);
+    const learnset = preset.build.formId ? LEARNSETS_BY_FORM_ID[preset.build.formId] : undefined;
+    setAttackerMoveId(preset.moveId && learnset?.moveIds.includes(preset.moveId) ? preset.moveId : learnset?.moveIds[0] ?? null);
+  };
+
+  const applyDefenderPreset = (presetId: string | null) => {
+    setDefenderPresetId(presetId);
+    const preset = metaPresets.find((p) => p.id === presetId);
+    if (preset) setDefenderBuild(preset.build);
   };
 
   const attackerForm = attackerBuild.formId ? FORMS_BY_ID[attackerBuild.formId] : undefined;
@@ -116,9 +235,22 @@ export default function StandaloneCalculatorScreen() {
         : null;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <AppShell active="calculator">
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Attacker</Text>
+        <Dropdown
+          label="Load popular build"
+          options={metaPresets}
+          selectedId={attackerPresetId}
+          getId={(p) => p.id}
+          getLabel={(p) => p.label}
+          groupBy={(p) => p.group}
+          groupOrder={["Ladder", "Tournament"]}
+          allowNone
+          noneLabel="Manual build"
+          onSelect={applyAttackerPreset}
+        />
         <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
         {attackerForm && (
           <Dropdown
@@ -152,6 +284,18 @@ export default function StandaloneCalculatorScreen() {
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Defender</Text>
+        <Dropdown
+          label="Load popular build"
+          options={metaPresets}
+          selectedId={defenderPresetId}
+          getId={(p) => p.id}
+          getLabel={(p) => p.label}
+          groupBy={(p) => p.group}
+          groupOrder={["Ladder", "Tournament"]}
+          allowNone
+          noneLabel="Manual build"
+          onSelect={applyDefenderPreset}
+        />
         <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
         <StatStageControls
           title="Stat Stages"
@@ -173,8 +317,13 @@ export default function StandaloneCalculatorScreen() {
 
       <DamageResultCard move={move} defenderReady={!!defenderCombatant} result={result} />
 
+      <Pressable style={styles.mechanicsLink} onPress={() => router.push("/mechanics")}>
+        <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
+      </Pressable>
+
       <CalculatorCaveat />
-    </ScrollView>
+      </ScrollView>
+    </AppShell>
   );
 }
 
@@ -190,4 +339,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
+  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: colors.primary },
 });

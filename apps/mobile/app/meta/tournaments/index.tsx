@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppShell } from "../../../src/components/AppShell";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { colors, radius } from "../../../src/constants/theme";
@@ -17,7 +18,8 @@ export default function TournamentMetaListScreen() {
   const ranked = useMemo(() => [...snapshot.entries].sort((a, b) => a.usageRank - b.usageRank), [snapshot]);
 
   return (
-    <View style={styles.container}>
+    <AppShell active="meta">
+      <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.tabRow}>
           <Pressable style={styles.tab} onPress={() => router.replace("/meta")}>
@@ -120,7 +122,8 @@ export default function TournamentMetaListScreen() {
           ListFooterComponent={<AttributionFooter sourceUrl={snapshot.provenance.sourceUrl} />}
         />
       )}
-    </View>
+      </View>
+    </AppShell>
   );
 }
 

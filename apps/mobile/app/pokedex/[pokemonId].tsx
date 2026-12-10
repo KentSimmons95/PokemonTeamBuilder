@@ -1,13 +1,15 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
+import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
+import { Dropdown } from "../../src/components/Dropdown";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
-import { colors, effectivenessColors, radius } from "../../src/constants/theme";
+import { colors, effectivenessColors, radius, spacing } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import {
   ABILITIES_BY_ID,
@@ -18,6 +20,7 @@ import {
   POKEMON_BY_ID,
   TYPE_CHART,
 } from "../../src/state/lookups";
+import { useTeams } from "../../src/state/teamsContext";
 
 const STAT_FIELDS: Array<{ key: StatKey; label: string }> = [
   { key: "hp", label: "HP" },
@@ -42,6 +45,8 @@ const TYPE_ABBREVIATION: Record<PokemonType, string> = Object.fromEntries(
 
 export default function PokedexDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
+  const router = useRouter();
+  const { teams, updateMember } = useTeams();
   const pokemon = POKEMON_BY_ID[pokemonId];
   const forms = FORMS_BY_POKEMON_ID[pokemonId] ?? [];
   const [selectedFormId, setSelectedFormId] = useState<string | undefined>(forms[0]?.id);
@@ -54,6 +59,26 @@ export default function PokedexDetailScreen() {
       </View>
     );
   }
+
+  const handleAddToTeam = (teamId: string | null) => {
+    if (!teamId) return;
+    const team = teams.find((t) => t.id === teamId);
+    if (!team) return;
+    const blankIndex = team.members.findIndex((member) => !member.formId);
+    if (blankIndex === -1) {
+      Alert.alert("Team is full", `"${team.name}" has no empty roster slot. Remove a Pokémon first.`);
+      return;
+    }
+    const learnset = LEARNSETS_BY_FORM_ID[form.id];
+    updateMember(team.id, blankIndex, (prev) => ({
+      ...prev,
+      formId: form.id,
+      abilityId: form.abilityIds[0] ?? null,
+      statAlignmentId: prev.statAlignmentId ?? "hardy",
+      moveIds: learnset ? [learnset.moveIds[0]] : prev.moveIds,
+    }));
+    router.push(`/team/${team.id}/member/${blankIndex}`);
+  };
 
   const artwork = MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[pokemon.id];
   const artworkIsFallback = form.isMega && !MEGA_FORM_ARTWORK_SPRITES[form.id];
@@ -78,6 +103,27 @@ export default function PokedexDetailScreen() {
         {artworkIsFallback && (
           <Text style={styles.note}>No distinct art found for this Mega form - showing the base Pokémon artwork instead.</Text>
         )}
+      </View>
+
+      <View style={styles.actionRow}>
+        <View style={styles.actionDropdown}>
+          <Dropdown
+            label="Add to Team"
+            options={teams}
+            selectedId={null}
+            getId={(t) => t.id}
+            getLabel={(t) => t.name}
+            placeholder="Choose a team…"
+            searchable={false}
+            onSelect={handleAddToTeam}
+          />
+        </View>
+        <Pressable
+          style={styles.calculatorButton}
+          onPress={() => router.push({ pathname: "/calculator", params: { presetPokemonId: pokemon.id } })}
+        >
+          <Text style={styles.calculatorButtonText}>Open Calculator</Text>
+        </Pressable>
       </View>
 
       {forms.length > 1 && (
@@ -117,6 +163,8 @@ export default function PokedexDetailScreen() {
           </Text>
         ))}
       </View>
+
+      <CommonBuildsCard pokemonId={pokemon.id} />
 
       <Text style={styles.sectionTitle}>Type effectiveness (typing only, no ability modifiers)</Text>
       <View style={styles.effectivenessList}>
@@ -173,6 +221,15 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
+  actionRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, marginBottom: 8 },
+  actionDropdown: { flex: 1 },
+  calculatorButton: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+  },
+  calculatorButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 13 },
   artwork: { width: 180, height: 180, alignSelf: "center" },
   dexNumber: { fontSize: 12, color: colors.textMuted },
   name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },

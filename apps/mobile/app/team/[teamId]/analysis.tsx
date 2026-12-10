@@ -1,7 +1,8 @@
 import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SpeedTierChart } from "../../../src/components/SpeedTierChart";
 import { colors, effectivenessColors, radius } from "../../../src/constants/theme";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
@@ -45,6 +46,7 @@ function cellLabel(multiplier: number) {
 
 export default function AnalysisScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
+  const router = useRouter();
   const { getTeam } = useTeams();
   const team = getTeam(teamId);
   const [trickRoom, setTrickRoom] = useState(false);
@@ -138,15 +140,11 @@ export default function AnalysisScreen() {
           <Text style={[styles.toggleText, tailwind && styles.toggleTextActive]}>Tailwind</Text>
         </Pressable>
       </View>
-      <View style={styles.speedList}>
-        {speedTiers.map((entry, rank) => (
-          <View key={entry.memberIndex} style={styles.speedRow}>
-            <Text style={styles.speedRank}>{rank + 1}</Text>
-            <Text style={styles.speedName}>{(entry.formId && FORMS_BY_ID[entry.formId]?.name) || "Empty slot"}</Text>
-            <Text style={styles.speedValue}>{entry.speed}</Text>
-          </View>
-        ))}
-      </View>
+      <SpeedTierChart entries={speedTiers} />
+
+      <Pressable style={styles.mechanicsLink} onPress={() => router.push("/mechanics")}>
+        <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
+      </Pressable>
 
       <Text style={styles.caveat}>
         Defensive matrix applies the member's chosen ability's modeled type-immunity/resistance/weakness effects (16
@@ -196,17 +194,7 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: colors.primary },
   toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
   toggleTextActive: { color: colors.onPrimary },
-  speedList: { gap: 6 },
-  speedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 10,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  speedRank: { width: 20, fontSize: 13, fontWeight: "700", color: colors.textSecondary },
-  speedName: { flex: 1, fontSize: 14, fontWeight: "600" },
-  speedValue: { fontSize: 14, fontWeight: "700", color: colors.primary },
-  caveat: { fontSize: 11, color: colors.textMuted, marginTop: 20, marginBottom: 20 },
+  mechanicsLink: { alignSelf: "flex-start", marginTop: 16 },
+  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  caveat: { fontSize: 11, color: colors.textMuted, marginTop: 8, marginBottom: 20 },
 });

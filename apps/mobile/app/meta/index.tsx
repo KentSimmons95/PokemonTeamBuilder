@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppShell } from "../../src/components/AppShell";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { colors, radius } from "../../src/constants/theme";
@@ -20,7 +21,8 @@ export default function LadderMetaListScreen() {
   const pageItems = ranked.slice(clampedPage * PAGE_SIZE, clampedPage * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <View style={styles.container}>
+    <AppShell active="meta">
+      <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.tabRow}>
           <View style={[styles.tab, styles.tabActive]}>
@@ -98,7 +100,8 @@ export default function LadderMetaListScreen() {
           </Pressable>
         }
       />
-    </View>
+      </View>
+    </AppShell>
   );
 }
 
