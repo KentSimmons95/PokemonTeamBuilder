@@ -4,7 +4,9 @@ import { DEFAULT_REGULATION, FORMS, FORMS_BY_ID } from "./lookups";
 // Arbitrary flavor picks, not a claimed-legal or optimized build: each
 // member gets items/moves roughly matching its typing just so the editor
 // screens have something non-trivial to display. Stat allocation starts at
-// all zeros rather than a guessed spread.
+// all zeros rather than a guessed spread. Used only for the one-time
+// "Example Team" seeded on first launch (createSeedTeam) - a real
+// "+ New Team" starts blank (createTeam, below).
 const DEMO_MEMBER_OVERRIDES: Record<string, { itemId: string | null; moveIds: string[] }> = {
   "heatran-base": { itemId: "leftovers", moveIds: ["flash-cannon", "protect"] },
   "garchomp-base": { itemId: "choice-band", moveIds: ["earthquake", "protect"] },
@@ -14,12 +16,12 @@ const DEMO_MEMBER_OVERRIDES: Record<string, { itemId: string | null; moveIds: st
   "tatsugiri-base": { itemId: "focus-sash", moveIds: ["icy-wind", "helping-hand"] },
 };
 
-// A new team must have exactly the regulation's roster size, not one member
-// per seeded species - this broke silently once the dex grew past 6 species
+// Must be exactly the regulation's roster size, not one member per seeded
+// species - this broke silently once the dex grew past 6 species
 // (ARCHITECTURE.md §13), since this used to just happen to equal 6. Prefers
 // the curated demo species above (filled out from FORMS if a future
 // regulation ever needs a larger roster than there are overrides for).
-function buildDefaultMembers(): TeamMember[] {
+function buildDemoMembers(): TeamMember[] {
   const rosterSize = DEFAULT_REGULATION.rosterSize;
   const curatedFormIds = Object.keys(DEMO_MEMBER_OVERRIDES);
   const fallbackFormIds = FORMS.map((form) => form.id).filter((id) => !curatedFormIds.includes(id));
@@ -70,6 +72,11 @@ export function createBlankMember(): TeamMember {
 
 let teamCounter = 0;
 
+// A real new team starts blank (every roster slot unset, same as a
+// manually-cleared slot) rather than the "Example Team" demo roster -
+// previously this built via buildDemoMembers() by mistake, so every
+// "+ New Team" came out as an identical copy of Example Team (reported by
+// the user; fixed here).
 export function createTeam(name: string): Team {
   teamCounter += 1;
   const now = new Date().toISOString();
@@ -77,13 +84,20 @@ export function createTeam(name: string): Team {
     id: `team-${Date.now()}-${teamCounter}`,
     name,
     regulationId: DEFAULT_REGULATION.id,
-    members: buildDefaultMembers(),
+    members: Array.from({ length: DEFAULT_REGULATION.rosterSize }, () => createBlankMember()),
     createdAt: now,
     updatedAt: now,
   };
 }
 
 export function createSeedTeam(): Team {
-  const team = createTeam("Example Team");
-  return { ...team, id: "example-team-1" };
+  const now = new Date().toISOString();
+  return {
+    id: "example-team-1",
+    name: "Example Team",
+    regulationId: DEFAULT_REGULATION.id,
+    members: buildDemoMembers(),
+    createdAt: now,
+    updatedAt: now,
+  };
 }

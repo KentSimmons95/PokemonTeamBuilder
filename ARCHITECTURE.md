@@ -2644,3 +2644,32 @@ explicitly left open.
 
 **Verified**: `pnpm -r build/typecheck/test` green, 152 tests unchanged
 (UI-only changes, no schema/rules-engine/test-relevant code touched).
+
+## 46. Fix: "+ New Team" produced a copy of Example Team, not a blank roster (resolved)
+
+User-reported, caught by actually using the app rather than code review:
+every new team came out with the exact same 6-member demo roster
+(Heatran/Garchomp/Latias/Latios/Dondozo/Tatsugiri, full items/moves) as
+the seeded "Example Team" - noticed independently during §45's multi-team
+dropdown test too (the second test team had an identical roster), but not
+flagged as a bug at the time.
+
+**Root cause**: `apps/mobile/src/state/seedData.ts`'s `createTeam(name)` -
+used by both `createSeedTeam()` (the real, intentional demo team) and
+`addTeam()`'s "+ New Team" flow - built its roster via the same
+`buildDefaultMembers()` (now `buildDemoMembers()`) demo-species function
+either way. A blank-slot concept already existed and was already used
+elsewhere (`createBlankMember()`, used when a user taps "Remove" on a
+roster member) - it just wasn't wired into team creation itself.
+
+**Fix**: split the two call sites. `createSeedTeam()` keeps
+`buildDemoMembers()` (unchanged - the onboarding example should still be
+populated). `createTeam(name)` now builds `DEFAULT_REGULATION.rosterSize`
+blank members via `createBlankMember()` instead.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 152 tests unchanged
+(seedData.ts has no dedicated test file - apps/mobile has no vitest
+suite at all, consistent with its existing Playwright-click-test-only
+convention). Click-tested directly: created a new team via Playwright,
+confirmed all 6 roster slots render "Empty slot - tap to add a Pokémon"
+rather than the demo roster.
