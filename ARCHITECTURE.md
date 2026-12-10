@@ -2450,3 +2450,57 @@ symbol - `AppShell`, `TeamCard`, `SpeedTierChart`,
 always-loaded screens, ruling out a misrooted-shell false negative). Not
 click-tested in a real browser this session (same standing limitation as
 most entries since §14, except §24-§26/§29's Playwright sessions).
+
+## 43. Root cause found for the recurring "delete doesn't work" report (resolved)
+
+The user reported "I still can't delete a team" after §42's My Teams card
+rework. §14 had investigated a similarly-worded report once before and
+only ever "verified by code reading" (its own words) - never an actual
+click-test of the confirm step - and concluded no logic defect existed.
+That earlier conclusion was wrong, or at least incomplete.
+
+**Root cause, found this time by actually click-testing it** (Playwright,
+the cached-Chromium recipe `apps/mobile/.claude/skills/verify/SKILL.md`
+already documents): `node_modules/react-native-web/src/exports/Alert/
+index.js` is a deliberate no-op -`class Alert { static alert() {} }`.
+Every `Alert.alert(...)` call in this app - team delete (`app/index.tsx`,
+`app/team/[teamId]/index.tsx`), roster-member remove
+(`team/[teamId]/index.tsx`), and the Pokédex "team is full" notice
+(`pokedex/[pokemonId].tsx`) - silently did nothing on the web build:
+confirmed via a Playwright `page.on("dialog", ...)` listener that never
+fired, no console error, no navigation, nothing. Since this project's
+*entire* verification history has been web-only (every prior session's
+"click-tested in headless Chromium" note, and Android was never tested
+until §41 gave install instructions - still not confirmed done), this bug
+has been live and silently breaking every destructive-action confirmation
+since whichever session first used `Alert.alert` (§14/§19), and simply
+never surfaced because no click-test ever drove the confirm step
+specifically - every prior Playwright session exercised other flows
+(pickers, calculator, Mega auto-switch, ...), not this one. On an actual
+Android device this bug would **not** reproduce (native `Alert.alert`
+works there) - this was purely a web-build gap, but web is the only
+platform this project has ever actually verified against, so it mattered.
+
+**Fix**: new `apps/mobile/src/state/confirm.ts` -
+`confirmDestructiveAction(title, message, confirmLabel, onConfirm)` and
+`showAlert(title, message)`, both branching on `Platform.OS === "web"` to
+use `window.confirm`/`window.alert` there and the real `Alert.alert` on
+native. All four call sites switched to these helpers instead of calling
+`Alert.alert` directly.
+
+**Verified**: re-ran the Playwright delete-flow test after the fix -
+`window.confirm`'s dialog event now fires with the expected message,
+accepting it actually removes the team from both the rendered list and
+(via the existing `deleteTeam` → `deleteTeamRow` path) SQLite; a fresh
+reload no longer shows the deleted team. `pnpm -r build/typecheck/test`
+green, 148 tests unchanged (no schema/rules-engine/test-relevant change -
+this is UI-layer only). Only the three destructive-confirm call sites and
+the one info-alert call site were touched; nothing else in the app calls
+`Alert.alert`.
+
+**Not yet done**: an actual on-device Android click-test, to confirm the
+native `Alert.alert` path (never exercised by this project, since §41's
+install instructions haven't been confirmed followed yet) behaves as
+expected too - low risk since that path is just the original, previously-
+reviewed `Alert.alert` call shape, untouched by this fix other than being
+moved behind a `Platform.OS` branch.

@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
@@ -11,6 +11,7 @@ import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { colors, effectivenessColors, radius, spacing } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
+import { showAlert } from "../../src/state/confirm";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
@@ -66,7 +67,7 @@ export default function PokedexDetailScreen() {
     if (!team) return;
     const blankIndex = team.members.findIndex((member) => !member.formId);
     if (blankIndex === -1) {
-      Alert.alert("Team is full", `"${team.name}" has no empty roster slot. Remove a Pokémon first.`);
+      showAlert("Team is full", `"${team.name}" has no empty roster slot. Remove a Pokémon first.`);
       return;
     }
     const learnset = LEARNSETS_BY_FORM_ID[form.id];

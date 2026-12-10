@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { colors, radius } from "../../../src/constants/theme";
+import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
 import { createBlankMember } from "../../../src/state/seedData";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -34,17 +35,10 @@ export default function TeamDetailScreen() {
   const result = validate(team);
 
   const handleDelete = () => {
-    Alert.alert("Delete team?", `"${team.name}" will be removed.`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => {
-          deleteTeam(team.id);
-          router.back();
-        },
-      },
-    ]);
+    confirmDestructiveAction("Delete team?", `"${team.name}" will be removed.`, "Delete", () => {
+      deleteTeam(team.id);
+      router.back();
+    });
   };
 
   const handleDuplicate = () => {
@@ -53,14 +47,12 @@ export default function TeamDetailScreen() {
   };
 
   const handleRemoveMember = (index: number, name: string) => {
-    Alert.alert("Remove Pokémon?", `"${name}" will be cleared from this slot. You can pick a new one afterward.`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: () => updateMember(team.id, index, () => createBlankMember()),
-      },
-    ]);
+    confirmDestructiveAction(
+      "Remove Pokémon?",
+      `"${name}" will be cleared from this slot. You can pick a new one afterward.`,
+      "Remove",
+      () => updateMember(team.id, index, () => createBlankMember()),
+    );
   };
 
   return (

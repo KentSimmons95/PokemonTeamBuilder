@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
 import { TeamCard } from "../src/components/TeamCard";
 import { colors, radius } from "../src/constants/theme";
+import { confirmDestructiveAction } from "../src/state/confirm";
 import { useTeams } from "../src/state/teamsContext";
 
 export default function TeamListScreen() {
@@ -40,10 +41,7 @@ export default function TeamListScreen() {
   };
 
   const handleDelete = (team: Team) => {
-    Alert.alert("Delete team?", `"${team.name}" will be removed.`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => deleteTeam(team.id) },
-    ]);
+    confirmDestructiveAction("Delete team?", `"${team.name}" will be removed.`, "Delete", () => deleteTeam(team.id));
   };
 
   return (
