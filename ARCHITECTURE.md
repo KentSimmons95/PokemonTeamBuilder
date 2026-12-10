@@ -2673,3 +2673,36 @@ suite at all, consistent with its existing Playwright-click-test-only
 convention). Click-tested directly: created a new team via Playwright,
 confirmed all 6 roster slots render "Empty slot - tap to add a Pokémon"
 rather than the demo roster.
+
+## 47. Fix: AI Assistant chat cleared on every tab switch (resolved)
+
+User-reported. Root cause: `app/assistant.tsx` held `messages`/`input`/
+`selectedTeamId` in local `useState`. `AppShell` (§42) navigates via
+`router.push`, a real Expo Router route push, not a hidden-tab switch
+(deliberately not a Tabs group, to keep that diff small) - so switching
+away from the Assistant tab fully unmounts the screen, and switching back
+remounts it fresh, discarding all local state.
+
+**Fix**: new `apps/mobile/src/state/assistantContext.tsx` -
+`AssistantProvider`/`useAssistant()`, same pattern as the existing
+`TeamsProvider`/`LadderUsageProvider`/`TournamentUsageProvider`. Wired
+into `app/_layout.tsx` above the `Stack`, so it survives screen mounts/
+unmounts the same way those do. `assistant.tsx` now just consumes
+`useAssistant()` instead of local `useState` - `sendMessage()` (the
+fetch-and-append logic) moved into the provider too, not just the state.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 152 tests unchanged.
+Click-tested end-to-end: sent a message on the Assistant tab, got a real
+reply, switched to Pokédex, switched back - the full conversation
+(question + reply + its "Used: validate_team" note) was still there,
+confirmed both in the DOM text dump and a screenshot.
+
+**Incidental finding while re-verifying this**: the Cloudflare quick
+tunnel from §44/§45 (`alerts-fabrics-duties-feedback.trycloudflare.com`)
+had died server-side ("Unauthorized: Tunnel not found") after sitting
+idle - quick tunnels aren't meant to be long-lived, consistent with the
+POC caveat already on record. Restarted `cloudflared`, got a new URL
+(`heated-proposals-appear-environment.trycloudflare.com`), updated the
+gitignored `backendConfig.ts` locally. Nothing to fix in the app itself;
+this is exactly the "URL needs updating by hand each dev session" cost
+§44 already named as the accepted tradeoff of the quick-tunnel POC.

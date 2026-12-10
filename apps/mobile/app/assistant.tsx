@@ -5,7 +5,6 @@
 // back to it; that's Phase D (version history + propose-edit), which
 // needs its own schema work first.
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -22,22 +21,13 @@ import { AppShell } from "../src/components/AppShell";
 import { Dropdown } from "../src/components/Dropdown";
 import { MarkdownText } from "../src/components/MarkdownText";
 import { colors, radius, spacing } from "../src/constants/theme";
-import { sendAssistantMessage, type AssistantToolCall } from "../src/state/assistantClient";
+import { useAssistant } from "../src/state/assistantContext";
 import { useTeams } from "../src/state/teamsContext";
-
-interface ChatMessage {
-  role: "user" | "assistant" | "error";
-  text: string;
-  toolCalls?: AssistantToolCall[];
-}
 
 export default function AssistantScreen() {
   const router = useRouter();
   const { teams, isLoading } = useTeams();
-  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [isSending, setIsSending] = useState(false);
+  const { selectedTeamId, setSelectedTeamId, messages, input, setInput, isSending, sendMessage } = useAssistant();
 
   const selectedTeam: Team | undefined = teams.find((team) => team.id === selectedTeamId) ?? teams[0];
 
@@ -68,17 +58,7 @@ export default function AssistantScreen() {
     const message = input.trim();
     if (!message || isSending) return;
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", text: message }]);
-    setIsSending(true);
-    try {
-      const result = await sendAssistantMessage(selectedTeam, message);
-      setMessages((prev) => [...prev, { role: "assistant", text: result.reply, toolCalls: result.toolCalls }]);
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : "Unknown error";
-      setMessages((prev) => [...prev, { role: "error", text: `Couldn't reach the assistant: ${detail}` }]);
-    } finally {
-      setIsSending(false);
-    }
+    await sendMessage(selectedTeam, message);
   };
 
   return (
