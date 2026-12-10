@@ -20,6 +20,7 @@ import {
 import type { Team } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
 import { Dropdown } from "../src/components/Dropdown";
+import { MarkdownText } from "../src/components/MarkdownText";
 import { colors, radius, spacing } from "../src/constants/theme";
 import { sendAssistantMessage, type AssistantToolCall } from "../src/state/assistantClient";
 import { useTeams } from "../src/state/teamsContext";
@@ -113,9 +114,10 @@ export default function AssistantScreen() {
                 message.role === "error" && styles.bubbleError,
               ]}
             >
-              <Text style={[styles.bubbleText, message.role === "user" && styles.bubbleTextUser]}>
-                {message.text}
-              </Text>
+              <MarkdownText
+                text={message.text}
+                style={[styles.bubbleText, message.role === "user" && styles.bubbleTextUser]}
+              />
               {message.toolCalls && message.toolCalls.length > 0 && (
                 <Text style={styles.toolCallsNote}>
                   Used: {message.toolCalls.map((call) => call.name).join(", ")}

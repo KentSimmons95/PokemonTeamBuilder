@@ -2584,3 +2584,63 @@ behavior itself wasn't exercised. Phase D (version history + AI
 propose-edit) still needs its own schema design conversation before
 building, per §41 - team storage is still one mutable JSON blob per
 team.
+
+## 45. Phase C polish: Markdown rendering, multi-team test, first real on-device Android click-test (implemented)
+
+Closed out the three items §44 left open, same session.
+
+**Markdown rendering**: `apps/mobile/src/components/MarkdownText.tsx` -
+deliberately not a general Markdown library (matches this app's "no UI
+library" convention), just `**bold**` spans and `-`/`1.` list lines,
+since that's all the assistant's replies actually use. Wired into
+`assistant.tsx`'s message bubble in place of a plain `Text`.
+
+**Multi-team dropdown**: verified, not just assumed, by actually creating
+a second team via Playwright, renaming it, switching the "Discussing"
+dropdown to it, and asking the assistant to name the currently-selected
+team - the reply correctly identified the newly-selected team, not stale
+data from the first one, confirming the right `Team` object is sent per
+selection.
+
+**First real on-device Android click-test since this project began**
+(every prior session's verification, including §44's, was `expo start
+--web` + headless Chromium - this is the gap §41/§43 kept flagging and
+never closed). An Android emulator (`Medium_Phone`, already configured on
+this machine) failed to boot - "Android Emulator hypervisor driver is not
+installed," a Windows Hypervisor Platform / WHPX gap, not a project bug -
+so this used the user's actual physical phone instead, connected over USB
+with `adb`. cloudflared and `apps/server` both already running from §44;
+Metro started fresh in native mode (`npx expo start`, no `--web`), paired
+to the device via `adb reverse tcp:8081 tcp:8081` plus a direct
+`am start -a android.intent.action.VIEW -d exp://127.0.0.1:8081` intent -
+launched straight into Expo Go without a QR scan.
+
+Getting taps to land on the right element took real debugging, worth
+recording since it'll recur: this app's custom `Pressable`-based
+components (the `AppShell` tab bar, in particular) report `bounds="[0,0]
+[0,0]"` to Android's accessibility tree (`uiautomator dump`), unlike
+plain native views (Expo's own dev-menu buttons, this app's `TextInput`/
+`EditText`, a native `Alert.alert` dialog's buttons) which report real
+pixel bounds - a Fabric/custom-component accessibility gap, not something
+to fix here, just something to route around. The reliable method that
+emerged: toggle the dev menu's "Element Inspector," tap near a suspected
+target, and read the on-screen measurement overlay (reported in dp -
+multiply by the device's density scale, 3x at 480dpi on the test device,
+to get real pixel coordinates) - this caught a tap that would otherwise
+have silently landed on the screen's main `ScrollView` instead of the tab
+bar, off by hundreds of pixels from a plausible-looking visual estimate.
+
+**Verified on real hardware** (screenshots captured via `adb exec-out
+screencap`, not simulated): the AI Assistant screen's full chat flow over
+the actual Cloudflare tunnel - typed a question via `adb shell input
+text`, got a real Claude reply in ~20s referencing the actual team data,
+Markdown rendering correctly (bold, bullets) on native, not just web.
+Separately, §43's native `Alert.alert` delete-confirmation path - never
+exercised on real hardware before now - renders as a proper native
+Android `AlertDialog` ("Delete team?" / CANCEL / DELETE) and both buttons
+work (cancelled rather than actually deleting, to preserve the test
+team). This closes the "native Alert.alert path unverified" gap §43
+explicitly left open.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 152 tests unchanged
+(UI-only changes, no schema/rules-engine/test-relevant code touched).
