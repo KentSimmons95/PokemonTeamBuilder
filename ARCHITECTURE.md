@@ -2706,3 +2706,96 @@ POC caveat already on record. Restarted `cloudflared`, got a new URL
 gitignored `backendConfig.ts` locally. Nothing to fix in the app itself;
 this is exactly the "URL needs updating by hand each dev session" cost
 §44 already named as the accepted tradeoff of the quick-tunnel POC.
+
+## 48. Roadmap Phase D: version history + AI propose-edit (implemented)
+
+Design agreed with the user before writing any code, per the "ask before
+architecture" rule - two decisions shape everything below:
+
+1. **Only AI-accepted edits create a version.** Manual UI edits (the
+   existing team editor) are completely untouched - no versioning, same
+   behavior as before this phase. Version history is a narrow feature
+   scoped to the AI assistant, not general undo for the app.
+2. **Propose-then-approve, never direct-write.** The assistant can never
+   touch a saved team on its own - it returns a reviewable diff; nothing
+   is applied until the user explicitly taps Accept in the chat UI. A
+   related edge case settled at the same time: reverting to an older
+   version from the history screen is a **silent restore** - it does not
+   itself create a new version entry.
+
+**Data model** (`packages/schemas`):
+- `TeamVersion` (new): `id`, `teamId`, `parentVersionId` (null for the
+  first), a full `snapshot: Team`, a one-line `summary`, `createdAt`.
+  Stores complete snapshots rather than computed diffs - these blobs are
+  small, and it avoids needing a patch-apply algorithm just to
+  reconstruct history; "what changed" is computed on the fly for display
+  by comparing two snapshots' members arrays (`apps/mobile/src/state/
+  teamMemberDiff.ts`'s `diffTeamMember`).
+- `ProposedTeamEdit` (new, shared between server and mobile): `summary` +
+  `changes: { memberIndex, newMember }[]` - whole-member replacements by
+  index, not field-level patches. Simpler to validate against the
+  existing `TeamMemberSchema` and simpler to diff for display than a
+  partial-patch format.
+
+**New agent tool**, `propose_team_edit` (`apps/server/src/tools/
+proposeTeamEdit.ts`): takes the current team + a proposed set of member
+replacements, and returns them unchanged alongside a re-run of
+`validate_team` against the *hypothetical* resulting team (so the model's
+own reply can flag new issues before the user accepts). Never saves
+anything - apps/server stays fully stateless, consistent with this
+project's local-first model. `AGENT_TOOLS' handlers are called with the
+model's raw tool-call input, never through `inputSchema.parse()` (true of
+all 4 prior tools too - see `agent.ts`'s `executeTool`), so the bounds/
+duplicate-memberIndex checks live in the handler itself, not a
+`.superRefine`, so they actually run. `SYSTEM_PROMPT` updated to tell the
+model to call this tool for concrete roster-change requests rather than
+just describing the change in prose.
+
+**Mobile UI**:
+- `ProposedEditCard` (`src/components/`): renders a proposal's summary and
+  a per-slot field diff (Pokémon/Item/Ability/Stat Alignment/Moves/Stat
+  Points), with Accept/Reject buttons - diffs against the team's *current
+  live state* each render, not a snapshot frozen at proposal time.
+- `assistantContext.tsx` extended: each assistant reply's
+  `propose_team_edit` tool calls are parsed (`ProposedTeamEditSchema`,
+  since it's still model output, not blindly trusted) into
+  `pending`/`accepted`/`rejected` proposals attached to that chat message.
+- Accept (`app/assistant.tsx`'s `handleAcceptEdit`): applies each change
+  via `TeamsContext`'s existing `updateMember`, then writes one new
+  `TeamVersion` (`parentVersionId` = the team's most recent existing
+  version, or null) via a new `saveTeamVersion`/`loadTeamVersions` pair in
+  `storage.ts` (new `team_versions` SQLite table). Reject is a pure no-op.
+- New `TeamsContext` method, `restoreTeamFromSnapshot` - overwrites a
+  team's full roster from a `TeamVersion` snapshot. Deliberately *not*
+  wired through anything that creates a new version (the silent-restore
+  decision above).
+- New screen, `app/team/[teamId]/versions.tsx` ("History" button added to
+  the team editor's header row, which also needed `flexWrap` added to fit
+  a 5th button) - lists accepted edits newest-first, each with a "Revert
+  to this version" action gated behind the existing
+  `confirmDestructiveAction` dialog.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 159 tests (152 + 3
+schema tests + 4 server tool tests for `propose_team_edit`). Click-tested
+the full loop end-to-end through the real tunnel, in one continuous
+Playwright session (a `test-script-only` gotcha surfaced along the way:
+each separate `chromium.launch()` call gets its own isolated storage, so
+checking persistence across two separate script invocations looks like a
+"the data didn't save" bug that isn't real - the fix was running the
+whole flow in one script, not a product fix): asked the assistant for a
+concrete item change, got a reviewable diff card, accepted it, confirmed
+the live team editor actually changed *and* a version was recorded;
+repeated for a second edit, then reverted to the older version from the
+history screen and confirmed both that the team correctly reverted *and*
+that the revert created no third history entry - exactly the agreed
+silent-restore behavior, not just assumed from reading the code.
+
+**Not yet done**: the only roster conflicts shown to the user are
+whatever `validate_team` already models (Species/Item Clause, move
+legality, stat budget, Mega limit) - during testing, proposing "Assault
+Vest" onto Heatran while Dondozo already held one correctly tripped the
+existing Item Clause check in the team editor's own display, but whether
+the assistant's prose reply calls this out *before* the user accepts
+(vs. the editor just flagging it after) depends on the model choosing to
+read and mention `resultingValidation` - not separately enforced. Battle
+records/notes (Phase E) and Calculator depth (Phase F) remain unbuilt.

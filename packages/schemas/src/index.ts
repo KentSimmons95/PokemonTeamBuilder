@@ -16,4 +16,6 @@ export * from "./metaSnapshot.js";
 export * from "./ladderUsageSnapshot.js";
 export * from "./tournamentUsageSnapshot.js";
 export * from "./validation.js";
+export * from "./proposedTeamEdit.js";
 export * from "./team.js";
+export * from "./teamVersion.js";

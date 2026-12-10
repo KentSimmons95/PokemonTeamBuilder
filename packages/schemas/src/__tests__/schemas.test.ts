@@ -5,6 +5,7 @@ import { MoveSchema } from "../move.js";
 import { StatAlignmentSchema } from "../statAlignment.js";
 import { StatAllocationSchema } from "../statAllocation.js";
 import { TeamSchema } from "../team.js";
+import { TeamVersionSchema } from "../teamVersion.js";
 
 const PROVENANCE = {
   sourceUrl: "https://example.com",
@@ -271,5 +272,55 @@ describe("TeamSchema", () => {
         updatedAt: new Date().toISOString(),
       }),
     ).not.toThrow();
+  });
+});
+
+const TEAM_BASE = {
+  id: "t1",
+  name: "Team",
+  regulationId: "regulation-m-d",
+  members: [],
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+describe("TeamVersionSchema", () => {
+  it("accepts a first version with a null parentVersionId", () => {
+    expect(() =>
+      TeamVersionSchema.parse({
+        id: "v1",
+        teamId: "t1",
+        parentVersionId: null,
+        snapshot: TEAM_BASE,
+        summary: "Swapped Heatran's item to Choice Scarf",
+        createdAt: new Date().toISOString(),
+      }),
+    ).not.toThrow();
+  });
+
+  it("accepts a later version pointing at its parent", () => {
+    expect(() =>
+      TeamVersionSchema.parse({
+        id: "v2",
+        teamId: "t1",
+        parentVersionId: "v1",
+        snapshot: TEAM_BASE,
+        summary: "Added Thunder Wave to Garchomp",
+        createdAt: new Date().toISOString(),
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects a snapshot that isn't a valid Team", () => {
+    expect(() =>
+      TeamVersionSchema.parse({
+        id: "v1",
+        teamId: "t1",
+        parentVersionId: null,
+        snapshot: { ...TEAM_BASE, members: "not-an-array" },
+        summary: "Bad snapshot",
+        createdAt: new Date().toISOString(),
+      }),
+    ).toThrow();
   });
 });

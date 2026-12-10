@@ -1,9 +1,11 @@
 import {
   LadderUsageSnapshotSchema,
   TeamSchema,
+  TeamVersionSchema,
   TournamentUsageSnapshotSchema,
   type LadderUsageSnapshot,
   type Team,
+  type TeamVersion,
   type TournamentUsageSnapshot,
 } from "@pokemon-champions/schemas";
 import * as SQLite from "expo-sqlite";
@@ -66,6 +68,14 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
           snapshot_json TEXT NOT NULL,
           refreshed_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS team_versions (
+          id TEXT PRIMARY KEY NOT NULL,
+          team_id TEXT NOT NULL,
+          parent_version_id TEXT,
+          snapshot_json TEXT NOT NULL,
+          summary TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
       `);
       return database;
     });
@@ -101,6 +111,58 @@ export async function saveTeam(team: Team): Promise<void> {
 export async function deleteTeamRow(teamId: string): Promise<void> {
   const db = await getDb();
   await db.runAsync("DELETE FROM teams WHERE id = ?", [teamId]);
+}
+
+interface TeamVersionRow {
+  id: string;
+  team_id: string;
+  parent_version_id: string | null;
+  snapshot_json: string;
+  summary: string;
+  created_at: string;
+}
+
+// One row per AI-accepted edit (Phase D) - never written for manual UI
+// edits, see ARCHITECTURE.md §48. Oldest-first, matching loadTeams'
+// convention; the version-history screen reverses this for "newest first".
+export async function loadTeamVersions(teamId: string): Promise<TeamVersion[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<TeamVersionRow>(
+    "SELECT * FROM team_versions WHERE team_id = ? ORDER BY created_at ASC",
+    [teamId],
+  );
+  const versions: TeamVersion[] = [];
+  for (const row of rows) {
+    const parsed = TeamVersionSchema.safeParse({
+      id: row.id,
+      teamId: row.team_id,
+      parentVersionId: row.parent_version_id,
+      snapshot: JSON.parse(row.snapshot_json),
+      summary: row.summary,
+      createdAt: row.created_at,
+    });
+    if (parsed.success) {
+      versions.push(parsed.data);
+    } else {
+      console.warn(`Skipping stored team version "${row.id}": failed schema validation`, parsed.error.message);
+    }
+  }
+  return versions;
+}
+
+export async function saveTeamVersion(version: TeamVersion): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO team_versions (id, team_id, parent_version_id, snapshot_json, summary, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      version.id,
+      version.teamId,
+      version.parentVersionId,
+      JSON.stringify(version.snapshot),
+      version.summary,
+      version.createdAt,
+    ],
+  );
 }
 
 interface LadderUsageCacheRow {

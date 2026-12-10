@@ -13,7 +13,9 @@ Ground every claim about a specific Pokemon's base stats, types, abilities, item
 
 Always call validate_team after proposing a finished team or any roster change, and report what it found, including warnings - never claim a team is legal without having called it. Use analyze_team to check defensive/offensive type coverage and speed tiers before recommending changes, and explain your reasoning in terms of what it returned.
 
-If a mechanic you'd normally reason about isn't modeled by analyze_team or validate_team (e.g. most abilities' battle effects, held-item damage modifiers beyond what's in the tools), say so explicitly rather than presenting an unverified guess as fact.`;
+If a mechanic you'd normally reason about isn't modeled by analyze_team or validate_team (e.g. most abilities' battle effects, held-item damage modifiers beyond what's in the tools), say so explicitly rather than presenting an unverified guess as fact.
+
+When the user asks for an actual roster change (not just advice) - a different item, move, ability, stat spread, or Pokemon in a slot - call propose_team_edit rather than just describing the change in prose. It never saves or modifies anything itself; the app shows your proposal to the user as a reviewable diff, and only applies it if they explicitly accept. Build each newMember from the team JSON you were given plus whatever the user asked to change, not from a guess at their current roster.`;
 
 // AGENT_TOOLS is an array of heterogeneously-typed tools (AgentTool<any>) -
 // Anthropic only ever sees the derived JSON Schema, never the Zod types

@@ -22,6 +22,11 @@ interface TeamsContextValue {
   duplicateTeam: (teamId: string) => Team | undefined;
   renameTeam: (teamId: string, name: string) => void;
   updateMember: (teamId: string, memberIndex: number, updater: (member: TeamMember) => TeamMember) => void;
+  // Overwrites a team's full roster (and name/notes/tags) from a stored
+  // TeamVersion snapshot - used by the version-history screen's "Revert"
+  // action. Deliberately not itself versioned (a silent restore, not a new
+  // AI-accepted edit), see ARCHITECTURE.md §48.
+  restoreTeamFromSnapshot: (teamId: string, snapshot: Team) => void;
 }
 
 const TeamsContext = createContext<TeamsContextValue | undefined>(undefined);
@@ -142,6 +147,18 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const restoreTeamFromSnapshot = useCallback((teamId: string, snapshot: Team) => {
+    let updated: Team | undefined;
+    setTeams((prev) =>
+      prev.map((team) => {
+        if (team.id !== teamId) return team;
+        updated = { ...snapshot, id: team.id, updatedAt: new Date().toISOString() };
+        return updated;
+      }),
+    );
+    if (updated) persist(updated);
+  }, []);
+
   const value = useMemo<TeamsContextValue>(
     () => ({
       teams,
@@ -154,8 +171,21 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       duplicateTeam,
       renameTeam,
       updateMember,
+      restoreTeamFromSnapshot,
     }),
-    [teams, isLoading, loadError, retryLoad, getTeam, addTeam, deleteTeam, duplicateTeam, renameTeam, updateMember],
+    [
+      teams,
+      isLoading,
+      loadError,
+      retryLoad,
+      getTeam,
+      addTeam,
+      deleteTeam,
+      duplicateTeam,
+      renameTeam,
+      updateMember,
+      restoreTeamFromSnapshot,
+    ],
   );
 
   return <TeamsContext.Provider value={value}>{children}</TeamsContext.Provider>;

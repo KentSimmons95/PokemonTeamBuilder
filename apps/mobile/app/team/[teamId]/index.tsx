@@ -74,6 +74,9 @@ export default function TeamDetailScreen() {
           <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
             <Text style={styles.headerButtonText}>Calculator</Text>
           </Pressable>
+          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/versions`)}>
+            <Text style={styles.headerButtonText}>History</Text>
+          </Pressable>
           <Pressable style={styles.headerButton} onPress={handleDuplicate}>
             <Text style={styles.headerButtonText}>Duplicate</Text>
           </Pressable>
@@ -153,7 +156,7 @@ const styles = StyleSheet.create({
   empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
   header: { padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   nameInput: { fontSize: 20, fontWeight: "700", padding: 0, color: colors.textPrimary },
-  headerActions: { flexDirection: "row", gap: 10 },
+  headerActions: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   headerButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,

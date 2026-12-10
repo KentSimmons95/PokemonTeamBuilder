@@ -1,6 +1,12 @@
 import type { Team, TeamMember } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
-import { analyzeTeamTool, getLearnsetTool, searchPokedexTool, validateTeamTool } from "../tools/index.js";
+import {
+  analyzeTeamTool,
+  getLearnsetTool,
+  proposeTeamEditTool,
+  searchPokedexTool,
+  validateTeamTool,
+} from "../tools/index.js";
 import { DEFAULT_REGULATION } from "../lookups.js";
 
 function member(overrides: Partial<TeamMember>): TeamMember {
@@ -70,6 +76,66 @@ describe("search_pokedex tool", () => {
   it("returns no matches for a nonsense query", () => {
     const result = searchPokedexTool.handler({ query: "zzzznotarealname" }) as unknown[];
     expect(result).toHaveLength(0);
+  });
+});
+
+describe("propose_team_edit tool", () => {
+  it("returns the proposed changes plus the resulting validation, without mutating the input team", () => {
+    const team = buildValidTeam();
+    const originalItemId = team.members[0].itemId;
+    const newMember = member({ formId: "heatran-base", itemId: "choice-scarf" });
+
+    const result = proposeTeamEditTool.handler({
+      team,
+      summary: "Swap Heatran's item to Choice Scarf",
+      changes: [{ memberIndex: 0, newMember }],
+    }) as { summary: string; changes: unknown[]; resultingValidation: { valid: boolean } };
+
+    expect(result.summary).toBe("Swap Heatran's item to Choice Scarf");
+    expect(result.changes).toHaveLength(1);
+    expect(result.resultingValidation.valid).toBe(true);
+    // The input team itself must be untouched - propose_team_edit never saves.
+    expect(team.members[0].itemId).toBe(originalItemId);
+  });
+
+  it("surfaces the resulting validation's issues when the proposed change breaks a rule", () => {
+    const team = buildValidTeam();
+    // Duplicate species with member 1 (garchomp-base) - a Species Clause violation.
+    const newMember = member({ formId: "garchomp-base", itemId: "choice-scarf" });
+
+    const result = proposeTeamEditTool.handler({
+      team,
+      summary: "Swap Heatran for a second Garchomp",
+      changes: [{ memberIndex: 0, newMember }],
+    }) as { resultingValidation: { valid: boolean; issues: Array<{ code: string }> } };
+
+    expect(result.resultingValidation.valid).toBe(false);
+    expect(result.resultingValidation.issues.some((issue) => issue.code === "species-clause")).toBe(true);
+  });
+
+  it("throws for an out-of-range memberIndex", () => {
+    const team = buildValidTeam();
+    expect(() =>
+      proposeTeamEditTool.handler({
+        team,
+        summary: "Bad index",
+        changes: [{ memberIndex: 99, newMember: member({}) }],
+      }),
+    ).toThrow(/out of range/);
+  });
+
+  it("throws for a duplicate memberIndex within one proposal", () => {
+    const team = buildValidTeam();
+    expect(() =>
+      proposeTeamEditTool.handler({
+        team,
+        summary: "Duplicate index",
+        changes: [
+          { memberIndex: 0, newMember: member({ itemId: "choice-scarf" }) },
+          { memberIndex: 0, newMember: member({ itemId: "leftovers" }) },
+        ],
+      }),
+    ).toThrow(/Duplicate memberIndex/);
   });
 });
 

@@ -1,9 +1,9 @@
 // Phase C: a real AI Assistant screen calling apps/server's existing
 // read-only agent tools (validate_team, analyze_team, search_pokedex,
-// get_learnset) over POST /api/chat. Read-only by design - the agent can
-// reason about and critique the selected team, but nothing here writes
-// back to it; that's Phase D (version history + propose-edit), which
-// needs its own schema work first.
+// get_learnset) over POST /api/chat. Phase D added propose_team_edit: the
+// agent can suggest a roster change, rendered here as a reviewable diff
+// card (ProposedEditCard) - nothing touches the saved team until the user
+// taps Accept, see handleAcceptEdit below and ARCHITECTURE.md §48.
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -16,18 +16,21 @@ import {
   TextInput,
   View,
 } from "react-native";
-import type { Team } from "@pokemon-champions/schemas";
+import type { ProposedTeamEdit, Team, TeamVersion } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
 import { Dropdown } from "../src/components/Dropdown";
 import { MarkdownText } from "../src/components/MarkdownText";
+import { ProposedEditCard } from "../src/components/ProposedEditCard";
 import { colors, radius, spacing } from "../src/constants/theme";
 import { useAssistant } from "../src/state/assistantContext";
+import { loadTeamVersions, saveTeamVersion } from "../src/state/storage";
 import { useTeams } from "../src/state/teamsContext";
 
 export default function AssistantScreen() {
   const router = useRouter();
-  const { teams, isLoading } = useTeams();
-  const { selectedTeamId, setSelectedTeamId, messages, input, setInput, isSending, sendMessage } = useAssistant();
+  const { teams, isLoading, updateMember } = useTeams();
+  const { selectedTeamId, setSelectedTeamId, messages, input, setInput, isSending, sendMessage, resolveProposedEdit } =
+    useAssistant();
 
   const selectedTeam: Team | undefined = teams.find((team) => team.id === selectedTeamId) ?? teams[0];
 
@@ -59,6 +62,32 @@ export default function AssistantScreen() {
     if (!message || isSending) return;
     setInput("");
     await sendMessage(selectedTeam, message);
+  };
+
+  const handleAcceptEdit = async (messageIndex: number, editIndex: number, edit: ProposedTeamEdit) => {
+    for (const change of edit.changes) {
+      updateMember(selectedTeam.id, change.memberIndex, () => change.newMember);
+    }
+    const resultingMembers = selectedTeam.members.map((member, index) => {
+      const change = edit.changes.find((candidate) => candidate.memberIndex === index);
+      return change ? change.newMember : member;
+    });
+    const existingVersions = await loadTeamVersions(selectedTeam.id);
+    const parentVersionId = existingVersions.length > 0 ? existingVersions[existingVersions.length - 1].id : null;
+    const version: TeamVersion = {
+      id: `version-${Date.now()}`,
+      teamId: selectedTeam.id,
+      parentVersionId,
+      snapshot: { ...selectedTeam, members: resultingMembers, updatedAt: new Date().toISOString() },
+      summary: edit.summary,
+      createdAt: new Date().toISOString(),
+    };
+    await saveTeamVersion(version);
+    resolveProposedEdit(messageIndex, editIndex, "accepted");
+  };
+
+  const handleRejectEdit = (messageIndex: number, editIndex: number) => {
+    resolveProposedEdit(messageIndex, editIndex, "rejected");
   };
 
   return (
@@ -103,6 +132,16 @@ export default function AssistantScreen() {
                   Used: {message.toolCalls.map((call) => call.name).join(", ")}
                 </Text>
               )}
+              {message.proposedEdits?.map((proposal, editIndex) => (
+                <ProposedEditCard
+                  key={editIndex}
+                  team={selectedTeam}
+                  edit={proposal.edit}
+                  status={proposal.status}
+                  onAccept={() => handleAcceptEdit(index, editIndex, proposal.edit)}
+                  onReject={() => handleRejectEdit(index, editIndex)}
+                />
+              ))}
             </View>
           ))}
           {isSending && (
