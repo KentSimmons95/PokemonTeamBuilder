@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import cors from "@fastify/cors";
 import { POKEMON_FIXTURE, REGULATION_FIXTURE } from "@pokemon-champions/data";
-import { TeamSchema } from "@pokemon-champions/schemas";
+import { BattleRecordSchema, TeamSchema } from "@pokemon-champions/schemas";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
   type ZodTypeProvider,
@@ -73,6 +73,7 @@ export function buildApp({ anthropicClient, logger = true, sharedSecret }: Build
         body: z.object({
           team: TeamSchema,
           message: z.string().min(1),
+          battleRecords: z.array(BattleRecordSchema).default([]),
         }),
         response: {
           200: z.object({
@@ -83,8 +84,8 @@ export function buildApp({ anthropicClient, logger = true, sharedSecret }: Build
       },
     },
     async (request) => {
-      const { team, message } = request.body;
-      return runAgentTurn(anthropicClient, team, message);
+      const { team, message, battleRecords } = request.body;
+      return runAgentTurn(anthropicClient, team, message, battleRecords);
     },
   );
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AbilitySchema } from "../ability.js";
+import { BattleRecordSchema } from "../battleRecord.js";
 import { ItemSchema } from "../item.js";
 import { MoveSchema } from "../move.js";
 import { StatAlignmentSchema } from "../statAlignment.js";
@@ -319,6 +320,45 @@ describe("TeamVersionSchema", () => {
         parentVersionId: null,
         snapshot: { ...TEAM_BASE, members: "not-an-array" },
         summary: "Bad snapshot",
+        createdAt: new Date().toISOString(),
+      }),
+    ).toThrow();
+  });
+});
+
+describe("BattleRecordSchema", () => {
+  it("accepts a quick tap with no notes and no version yet", () => {
+    expect(() =>
+      BattleRecordSchema.parse({
+        id: "b1",
+        teamId: "t1",
+        versionId: null,
+        result: "win",
+        createdAt: new Date().toISOString(),
+      }),
+    ).not.toThrow();
+  });
+
+  it("accepts a detailed entry tagged to a version", () => {
+    expect(() =>
+      BattleRecordSchema.parse({
+        id: "b2",
+        teamId: "t1",
+        versionId: "v1",
+        result: "loss",
+        notes: "Opponent was Flutter Mane/Chien-Pao; my Heatran's lead got outsped.",
+        createdAt: new Date().toISOString(),
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects an unknown result", () => {
+    expect(() =>
+      BattleRecordSchema.parse({
+        id: "b1",
+        teamId: "t1",
+        versionId: null,
+        result: "forfeit",
         createdAt: new Date().toISOString(),
       }),
     ).toThrow();

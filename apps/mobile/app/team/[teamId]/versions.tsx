@@ -1,13 +1,14 @@
 // Phase D: a log of AI-accepted edits for one team (never manual edits,
 // see ARCHITECTURE.md §48). "Revert" restores the team's live state to an
 // older snapshot silently - it does not itself create a new version.
+import { summarizeBattleRecords } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import type { TeamVersion } from "@pokemon-champions/schemas";
+import type { BattleRecord, TeamVersion } from "@pokemon-champions/schemas";
 import { colors, radius, spacing } from "../../../src/constants/theme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
-import { loadTeamVersions } from "../../../src/state/storage";
+import { loadBattleRecords, loadTeamVersions } from "../../../src/state/storage";
 import { useTeams } from "../../../src/state/teamsContext";
 
 export default function TeamVersionsScreen() {
@@ -16,13 +17,16 @@ export default function TeamVersionsScreen() {
   const { getTeam, restoreTeamFromSnapshot } = useTeams();
   const team = getTeam(teamId);
   const [versions, setVersions] = useState<TeamVersion[]>([]);
+  const [battleRecords, setBattleRecords] = useState<BattleRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    loadTeamVersions(teamId)
-      .then((loaded) => {
-        if (!cancelled) setVersions(loaded.slice().reverse());
+    Promise.all([loadTeamVersions(teamId), loadBattleRecords(teamId)])
+      .then(([loadedVersions, loadedBattleRecords]) => {
+        if (cancelled) return;
+        setVersions(loadedVersions.slice().reverse());
+        setBattleRecords(loadedBattleRecords);
       })
       .catch((error) => console.error(`Failed to load versions for team "${teamId}"`, error))
       .finally(() => {
@@ -69,15 +73,26 @@ export default function TeamVersionsScreen() {
               No AI-accepted edits yet. Accepting a change the assistant proposes creates an entry here.
             </Text>
           }
-          renderItem={({ item }) => (
-            <View style={styles.row}>
-              <Text style={styles.summary}>{item.summary}</Text>
-              <Text style={styles.timestamp}>{new Date(item.createdAt).toLocaleString()}</Text>
-              <Pressable style={styles.revertButton} onPress={() => handleRevert(item)}>
-                <Text style={styles.revertButtonText}>Revert to this version</Text>
-              </Pressable>
-            </View>
-          )}
+          renderItem={({ item }) => {
+            const versionBattles = summarizeBattleRecords(
+              battleRecords.filter((record) => record.versionId === item.id),
+            );
+            return (
+              <View style={styles.row}>
+                <Text style={styles.summary}>{item.summary}</Text>
+                <Text style={styles.timestamp}>{new Date(item.createdAt).toLocaleString()}</Text>
+                {versionBattles.total > 0 && (
+                  <Text style={styles.battleBadge}>
+                    {versionBattles.wins}W-{versionBattles.losses}L-{versionBattles.draws}D ·{" "}
+                    {(versionBattles.winRate * 100).toFixed(1)}% win rate
+                  </Text>
+                )}
+                <Pressable style={styles.revertButton} onPress={() => handleRevert(item)}>
+                  <Text style={styles.revertButtonText}>Revert to this version</Text>
+                </Pressable>
+              </View>
+            );
+          }}
         />
       )}
     </View>
@@ -97,6 +112,7 @@ const styles = StyleSheet.create({
   },
   summary: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
   timestamp: { fontSize: 12, color: colors.textMuted },
+  battleBadge: { fontSize: 12, color: colors.textSecondary },
   revertButton: {
     marginTop: spacing.xs,
     paddingVertical: spacing.sm,

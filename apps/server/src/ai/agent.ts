@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { Team } from "@pokemon-champions/schemas";
+import type { BattleRecord, Team } from "@pokemon-champions/schemas";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { AGENT_TOOLS } from "../tools/index.js";
 
@@ -15,7 +15,9 @@ Always call validate_team after proposing a finished team or any roster change, 
 
 If a mechanic you'd normally reason about isn't modeled by analyze_team or validate_team (e.g. most abilities' battle effects, held-item damage modifiers beyond what's in the tools), say so explicitly rather than presenting an unverified guess as fact.
 
-When the user asks for an actual roster change (not just advice) - a different item, move, ability, stat spread, or Pokemon in a slot - call propose_team_edit rather than just describing the change in prose. It never saves or modifies anything itself; the app shows your proposal to the user as a reviewable diff, and only applies it if they explicitly accept. Build each newMember from the team JSON you were given plus whatever the user asked to change, not from a guess at their current roster.`;
+When the user asks for an actual roster change (not just advice) - a different item, move, ability, stat spread, or Pokemon in a slot - call propose_team_edit rather than just describing the change in prose. It never saves or modifies anything itself; the app shows your proposal to the user as a reviewable diff, and only applies it if they explicitly accept. Build each newMember from the team JSON you were given plus whatever the user asked to change, not from a guess at their current roster.
+
+When the user asks about performance, recurring problems, or how a past change affected results, call review_battle_notes with the battle records you were given rather than eyeballing them yourself - it returns exact win/loss/draw counts, win rate, streak, and a per-version breakdown. Treat its numbers as ground truth, but use your own judgment on the free-text notes it returns: call out a real pattern across several notes, but say explicitly when a sample is too small (a handful of games) to support a conclusion rather than speculating as if it were established.`;
 
 // AGENT_TOOLS is an array of heterogeneously-typed tools (AgentTool<any>) -
 // Anthropic only ever sees the derived JSON Schema, never the Zod types
@@ -50,12 +52,13 @@ export async function runAgentTurn(
   client: Anthropic,
   team: Team,
   message: string,
+  battleRecords: BattleRecord[] = [],
 ): Promise<AgentTurnResult> {
   const toolCalls: AgentToolCallRecord[] = [];
   const messages: Anthropic.MessageParam[] = [
     {
       role: "user",
-      content: `Current team (JSON):\n${JSON.stringify(team)}\n\nUser message: ${message}`,
+      content: `Current team (JSON):\n${JSON.stringify(team)}\n\nBattle records (JSON):\n${JSON.stringify(battleRecords)}\n\nUser message: ${message}`,
     },
   ];
 

@@ -1,9 +1,10 @@
-import type { Team, TeamMember } from "@pokemon-champions/schemas";
+import type { BattleRecord, Team, TeamMember } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import {
   analyzeTeamTool,
   getLearnsetTool,
   proposeTeamEditTool,
+  reviewBattleNotesTool,
   searchPokedexTool,
   validateTeamTool,
 } from "../tools/index.js";
@@ -136,6 +137,56 @@ describe("propose_team_edit tool", () => {
         ],
       }),
     ).toThrow(/Duplicate memberIndex/);
+  });
+});
+
+function battleRecord(overrides: Partial<BattleRecord>): BattleRecord {
+  return {
+    id: "b1",
+    teamId: "team-1",
+    versionId: null,
+    result: "win",
+    createdAt: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+describe("review_battle_notes tool", () => {
+  it("computes overall totals and a per-version breakdown", () => {
+    const records: BattleRecord[] = [
+      battleRecord({ id: "b1", versionId: "v1", result: "win", createdAt: "2026-12-01T00:00:00Z" }),
+      battleRecord({ id: "b2", versionId: "v1", result: "loss", createdAt: "2026-12-01T00:01:00Z" }),
+      battleRecord({ id: "b3", versionId: "v2", result: "win", createdAt: "2026-12-01T00:02:00Z" }),
+    ];
+
+    const result = reviewBattleNotesTool.handler({ battleRecords: records }) as {
+      overall: { total: number; wins: number; losses: number };
+      byVersion: Record<string, { total: number; wins: number }>;
+    };
+
+    expect(result.overall).toMatchObject({ total: 3, wins: 2, losses: 1 });
+    expect(result.byVersion.v1).toMatchObject({ total: 2, wins: 1 });
+    expect(result.byVersion.v2).toMatchObject({ total: 1, wins: 1 });
+  });
+
+  it("groups battles with no version under 'unversioned'", () => {
+    const records: BattleRecord[] = [battleRecord({ versionId: null })];
+    const result = reviewBattleNotesTool.handler({ battleRecords: records }) as {
+      byVersion: Record<string, unknown>;
+    };
+    expect(result.byVersion.unversioned).toBeDefined();
+  });
+
+  it("passes through only records that have notes", () => {
+    const records: BattleRecord[] = [
+      battleRecord({ id: "b1", notes: "Lost to a Flutter Mane lead" }),
+      battleRecord({ id: "b2" }),
+    ];
+    const result = reviewBattleNotesTool.handler({ battleRecords: records }) as {
+      notes: Array<{ notes?: string }>;
+    };
+    expect(result.notes).toHaveLength(1);
+    expect(result.notes[0].notes).toBe("Lost to a Flutter Mane lead");
   });
 });
 

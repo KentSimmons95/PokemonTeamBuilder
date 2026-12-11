@@ -1,8 +1,10 @@
 import {
+  BattleRecordSchema,
   LadderUsageSnapshotSchema,
   TeamSchema,
   TeamVersionSchema,
   TournamentUsageSnapshotSchema,
+  type BattleRecord,
   type LadderUsageSnapshot,
   type Team,
   type TeamVersion,
@@ -74,6 +76,14 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
           parent_version_id TEXT,
           snapshot_json TEXT NOT NULL,
           summary TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS battle_records (
+          id TEXT PRIMARY KEY NOT NULL,
+          team_id TEXT NOT NULL,
+          version_id TEXT,
+          result TEXT NOT NULL,
+          notes TEXT,
           created_at TEXT NOT NULL
         );
       `);
@@ -163,6 +173,57 @@ export async function saveTeamVersion(version: TeamVersion): Promise<void> {
       version.createdAt,
     ],
   );
+}
+
+interface BattleRecordRow {
+  id: string;
+  team_id: string;
+  version_id: string | null;
+  result: string;
+  notes: string | null;
+  created_at: string;
+}
+
+// Phase E. One row per logged battle - a quick +/- tap and a "detailed"
+// entry are the same record, just with notes filled in or not (decided with
+// the user; see ARCHITECTURE.md's Phase E entry). Oldest-first, matching
+// loadTeamVersions' convention.
+export async function loadBattleRecords(teamId: string): Promise<BattleRecord[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<BattleRecordRow>(
+    "SELECT * FROM battle_records WHERE team_id = ? ORDER BY created_at ASC",
+    [teamId],
+  );
+  const records: BattleRecord[] = [];
+  for (const row of rows) {
+    const parsed = BattleRecordSchema.safeParse({
+      id: row.id,
+      teamId: row.team_id,
+      versionId: row.version_id,
+      result: row.result,
+      notes: row.notes ?? undefined,
+      createdAt: row.created_at,
+    });
+    if (parsed.success) {
+      records.push(parsed.data);
+    } else {
+      console.warn(`Skipping stored battle record "${row.id}": failed schema validation`, parsed.error.message);
+    }
+  }
+  return records;
+}
+
+export async function saveBattleRecord(record: BattleRecord): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO battle_records (id, team_id, version_id, result, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    [record.id, record.teamId, record.versionId, record.result, record.notes ?? null, record.createdAt],
+  );
+}
+
+export async function deleteBattleRecord(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync("DELETE FROM battle_records WHERE id = ?", [id]);
 }
 
 interface LadderUsageCacheRow {

@@ -23,7 +23,7 @@ import { MarkdownText } from "../src/components/MarkdownText";
 import { ProposedEditCard } from "../src/components/ProposedEditCard";
 import { colors, radius, spacing } from "../src/constants/theme";
 import { useAssistant } from "../src/state/assistantContext";
-import { loadTeamVersions, saveTeamVersion } from "../src/state/storage";
+import { loadBattleRecords, loadTeamVersions, saveTeamVersion } from "../src/state/storage";
 import { useTeams } from "../src/state/teamsContext";
 
 export default function AssistantScreen() {
@@ -61,7 +61,8 @@ export default function AssistantScreen() {
     const message = input.trim();
     if (!message || isSending) return;
     setInput("");
-    await sendMessage(selectedTeam, message);
+    const battleRecords = await loadBattleRecords(selectedTeam.id);
+    await sendMessage(selectedTeam, message, battleRecords);
   };
 
   const handleAcceptEdit = async (messageIndex: number, editIndex: number, edit: ProposedTeamEdit) => {

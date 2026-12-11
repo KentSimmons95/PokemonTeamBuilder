@@ -4,7 +4,7 @@
 // lightweight-wrapper choice over a true Tabs group), so a screen fully
 // unmounts when you tab away. Local useState would reset on every return
 // to the tab; this context survives it.
-import { ProposedTeamEditSchema, type ProposedTeamEdit, type Team } from "@pokemon-champions/schemas";
+import { ProposedTeamEditSchema, type BattleRecord, type ProposedTeamEdit, type Team } from "@pokemon-champions/schemas";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { sendAssistantMessage, type AssistantToolCall } from "./assistantClient";
 
@@ -29,7 +29,7 @@ interface AssistantContextValue {
   input: string;
   setInput: (text: string) => void;
   isSending: boolean;
-  sendMessage: (team: Team, message: string) => Promise<void>;
+  sendMessage: (team: Team, message: string, battleRecords?: BattleRecord[]) => Promise<void>;
   resolveProposedEdit: (messageIndex: number, editIndex: number, status: "accepted" | "rejected") => void;
 }
 
@@ -41,11 +41,11 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  const sendMessage = useCallback(async (team: Team, message: string) => {
+  const sendMessage = useCallback(async (team: Team, message: string, battleRecords: BattleRecord[] = []) => {
     setMessages((prev) => [...prev, { role: "user", text: message }]);
     setIsSending(true);
     try {
-      const result = await sendAssistantMessage(team, message);
+      const result = await sendAssistantMessage(team, message, battleRecords);
       // propose_team_edit calls never save anything server-side - the tool
       // call's own recorded input (summary + changes) IS the proposal; it's
       // parsed here (not trusted blindly) since it's still model output.

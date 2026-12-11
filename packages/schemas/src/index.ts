@@ -19,3 +19,4 @@ export * from "./validation.js";
 export * from "./proposedTeamEdit.js";
 export * from "./team.js";
 export * from "./teamVersion.js";
+export * from "./battleRecord.js";

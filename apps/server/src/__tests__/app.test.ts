@@ -40,6 +40,20 @@ describe("POST /api/chat", () => {
     });
     expect(response.statusCode).toBe(400);
   });
+
+  it("rejects a battleRecords entry with an invalid result", async () => {
+    const app = buildApp({ anthropicClient: unusedAnthropicClient, logger: false });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/chat",
+      payload: {
+        message: "hello",
+        team: { members: [] },
+        battleRecords: [{ id: "b1", teamId: "t1", versionId: null, result: "forfeit", createdAt: new Date().toISOString() }],
+      },
+    });
+    expect(response.statusCode).toBe(400);
+  });
 });
 
 describe("POST /api/chat with sharedSecret configured", () => {

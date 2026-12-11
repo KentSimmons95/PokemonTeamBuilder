@@ -2799,3 +2799,114 @@ the assistant's prose reply calls this out *before* the user accepts
 (vs. the editor just flagging it after) depends on the model choosing to
 read and mention `resultingValidation` - not separately enforced. Battle
 records/notes (Phase E) and Calculator depth (Phase F) remain unbuilt.
+
+## 49. Roadmap Phase E: battle records + notes (implemented)
+
+Two design decisions agreed with the user before writing any code, per the
+"ask before architecture" rule (same pattern as §48):
+
+1. **Every tap creates a record.** A quick +1 Win/Loss/Draw tap creates a
+   `BattleRecord` with `notes` omitted; a "detailed" entry is the same
+   record with notes filled in afterward. There's no separate running
+   tally counter to keep in sync with an entry list - win rate, totals,
+   and streaks are always derived on the fly from the record list
+   (`summarizeBattleRecords`), one source of truth.
+2. **Each record is tagged to the team's current version.** `BattleRecord.
+   versionId` is nullable (a team with no AI-accepted edits yet has no
+   `TeamVersion` to tag against) but otherwise always set to whichever
+   version was most recently accepted at the time the battle was logged -
+   matches the spec's "performance by version" and version-history's own
+   "retain... associated battle records" line.
+
+**Data model** (`packages/schemas/src/battleRecord.ts`, new): `BattleRecord`
+- `id`, `teamId`, `versionId` (nullable), `result` (`win`/`loss`/`draw`),
+  `notes` (optional freeform string - deliberately one field rather than the
+  spec's six named categories - opposing roster/archetype, own bring-four,
+  leads, difficult matchups, reasons for result, unexpected interactions/
+  improvements - structuring that many narrowly-scoped fields would force a
+  multi-box form on every quick tap, contradicting the spec's own "allow
+  quick recording without required detail"; the notes field's placeholder
+  text lists the categories as a prompt instead), `createdAt`.
+
+**Pure aggregation** (`packages/rules-engine/src/battleStats.ts`, new):
+`summarizeBattleRecords(records)` - total/wins/losses/draws, `winRate`
+(wins / (wins+losses), draws excluded from both sides - matches the spec's
+own worked example, 18W/10L -> 64.3%), and `currentStreak` (longest run of
+one result at the most recent end, chronology-sorted internally so caller
+order doesn't matter).
+
+**New read-only agent tool**, `review_battle_notes` (`apps/server/src/
+tools/reviewBattleNotes.ts`): takes the battle records already in context
+(same pattern as `validate_team`/`analyze_team` taking `team` even though
+it's already in the prompt) and returns `summarizeBattleRecords`'s overall
+totals plus a per-version breakdown plus every note verbatim. Deterministic
+aggregation only, matching "AI recommends, rules engine verifies" - finding
+*patterns* across the free-text notes is left to the model's own reasoning
+over what this returns, with a `SYSTEM_PROMPT` addition telling it to flag
+small sample sizes rather than overinterpreting them (the spec's own
+"distinguish evidence from speculation" line), since that judgment call
+isn't something a pure function can enforce. `runAgentTurn` gained a
+`battleRecords` parameter folded into the same context string as the team
+JSON; `POST /api/chat`'s body schema gained a `battleRecords` field
+(defaults to `[]`, so existing callers/tests are unaffected).
+
+**Mobile storage**: new `battle_records` SQLite table + `loadBattleRecords`/
+`saveBattleRecord`/`deleteBattleRecord`, following `team_versions`' exact
+pattern (schema-validated on read, warn-and-skip a row that fails rather
+than crash the whole load).
+
+**Mobile UI**: new `app/team/[teamId]/battles.tsx` ("Battles" header button
+added next to "History", which already had `flexWrap` from §48) - a
+summary card (win rate, streak, three tally groups each with its own +/-),
+and a newest-first record list with an inline notes `TextInput` per row
+(saved `onBlur`, matching the team-name-edit pattern already used
+elsewhere) and a per-row delete for outright corrections. The "-" button
+under each tally removes that result's most recently logged record (not a
+blind decrement) and is gated behind `confirmDestructiveAction`, consistent
+with every other destructive action in this app. `versions.tsx` also gained
+a small per-version `{wins}W-{losses}L-{draws}D · {winRate}% win rate`
+badge, computed the same way, directly answering the spec's "retain...
+associated battle records" per version. The AI Assistant screen now loads
+the selected team's battle records immediately before each send and
+includes them in the request body.
+
+**Bug found by the click-test itself, not by reading the code**: the tally
+header's plural label was built by blindly appending "s" to the singular
+result label ("Loss" + "s" = "Losss"). Fixed with a dedicated plural-label
+map rather than string concatenation. Also found and fixed in the same
+pass: the new `battles` route had no entry in `_layout.tsx`'s `Stack.Screen`
+list, so its header showed the raw file-based route path
+("team/[teamId]/battles") instead of a real title - every other screen in
+this app registers one explicitly; this one was missed. Both caught via the
+`apps/mobile:verify` Playwright recipe, not code review.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 171 tests (159 + 3
+schema tests + 5 rules-engine tests + 4 server tool/app tests). Click-tested
+the Battle Log screen end-to-end in one continuous Playwright session (per
+this project's storage-isolation gotcha): logged 2 wins + 1 loss, confirmed
+66.7% win rate; added a note, navigated away and back (client-side, not a
+hard reload - Expo Router's web dev server doesn't support a direct
+deep-link refresh at a nested route, a dev-server characteristic unrelated
+to this feature) and confirmed the note round-tripped through SQLite, not
+just React state; used "-" to undo the loss, confirmed the confirmation
+dialog fired and the tally/streak updated (100% win rate, "2 wins" streak);
+deleted a record outright and confirmed it disappeared. The AI
+`review_battle_notes` path itself was verified only via `tools.test.ts`'s
+unit tests this session, not a live end-to-end chat call - the
+Cloudflare-tunnel POC infrastructure from §44/§47 was stale/dead at this
+session's start (confirmed: leftover `apps/server`/`expo start`/
+`cloudflared` processes from the prior session were still running and had
+to be killed before `pnpm install` could even complete - see the session-
+start note below) and restarting it wasn't needed to verify this phase's
+actual net-new surface, the local Battle Log screen.
+
+**Incidental, session-start**: `pnpm install` failed repeatedly with
+`ERR_PNPM_ENOENT` on a `metro-config_tmp_NNNNN` path. Root cause: a prior
+session's `pnpm install` was interrupted, leaving dozens of stray
+`*_tmp_<pid>` junction directories scattered through `node_modules` (pnpm's
+atomic-rename naming scheme on Windows) plus several leftover dev processes
+(`apps/server` dev, two `expo start` instances, `cloudflared`) still running
+and holding file locks on top of that. Fixed by stopping the stale
+processes and doing a clean `rm -rf node_modules && pnpm install` rather
+than hunting down each stray directory individually - not a code bug, but
+worth recording since it'll look identical to a real corruption next time.

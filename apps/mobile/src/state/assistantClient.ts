@@ -1,4 +1,4 @@
-import type { Team } from "@pokemon-champions/schemas";
+import type { BattleRecord, Team } from "@pokemon-champions/schemas";
 import { ASSISTANT_SHARED_SECRET, BACKEND_URL } from "../constants/backendConfig";
 
 const REQUEST_TIMEOUT_MS = 60_000;
@@ -13,7 +13,11 @@ export interface AssistantReply {
   toolCalls: AssistantToolCall[];
 }
 
-export async function sendAssistantMessage(team: Team, message: string): Promise<AssistantReply> {
+export async function sendAssistantMessage(
+  team: Team,
+  message: string,
+  battleRecords: BattleRecord[] = [],
+): Promise<AssistantReply> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -23,7 +27,7 @@ export async function sendAssistantMessage(team: Team, message: string): Promise
         "Content-Type": "application/json",
         Authorization: `Bearer ${ASSISTANT_SHARED_SECRET}`,
       },
-      body: JSON.stringify({ team, message }),
+      body: JSON.stringify({ team, message, battleRecords }),
       signal: controller.signal,
     });
     if (!response.ok) {
