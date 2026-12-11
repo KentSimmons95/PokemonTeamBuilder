@@ -23,7 +23,9 @@ import {
   StatStageControls,
 } from "../src/components/StatStageControls";
 import { colors, radius } from "../src/constants/theme";
+import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { TYPE_COLORS } from "../src/constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../src/constants/typeIcons";
 import { useLadderUsage } from "../src/state/ladderUsageContext";
 import { buildCombatant, getDamage, getRolls } from "../src/state/damageCalculator";
 import { FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../src/state/lookups";
@@ -37,6 +39,10 @@ interface MetaPreset {
   label: string;
   build: ManualPokemonBuild;
   moveId: string | null;
+}
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function topShareId(shares: ReadonlyArray<{ id: string; percent: number }>): string | undefined {
@@ -283,6 +289,9 @@ export default function StandaloneCalculatorScreen() {
             getId={(m) => m.id}
             getLabel={(m) => m.name}
             getAccentColor={(m) => TYPE_COLORS[m.type]}
+            getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+            groupBy={(m) => capitalize(m.type)}
+            groupOrder={MOVE_TYPE_GROUP_ORDER}
             renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             onSelect={setAttackerMoveId}
           />

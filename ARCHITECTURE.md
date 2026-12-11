@@ -3346,3 +3346,159 @@ list's `\n`-separated brackets render as actual line breaks, not a
 run-on paragraph), confirmed the old Mega Stone entry no longer
 appears anywhere, and confirmed the tier badges show the expected
 "Corroborated"/"Modeled in this app" labels. Zero console errors.
+
+## 57. UI batch: Pokédex filters, type icons, Calculator fixes, Nature grid, Mechanics Reference nav/pruning (implemented)
+
+Seven items from a single user request, each independently scoped and
+verified. §56's deferred judgment call on `modeled-abilities`/
+`modeled-items` is resolved here too, by the user's own stated rule
+("if it is not a direct battle mechanic in-game then prune it").
+
+**Pokédex filters** (`app/pokedex/index.tsx`): the three `ChipRow`
+sections (Type: 18 options, Mega availability, Sort by: 4 options) -
+each a horizontal scroll-of-chips - are now three `Dropdown` buttons in
+one row (`styles.filterRow`, `flexDirection: "row"`, each item
+`flex: 1`). The Type dropdown also gained `getAccentColor`/`getIcon`
+(color swatch + type icon per option, see below).
+
+**Type color-coding**: audited every screen that displays a type
+(`TYPE_COLORS` usages) - already color-coded everywhere except one
+apparent gap, `MoveInfoButton`'s subtitle. On inspection that "gap"
+is actually fine as-is: the subtitle text sits on the card header's
+own `TYPE_COLORS`-tinted background, so the type identity is already
+conveyed by color; no change made.
+
+**Type icons** (new): sourced from `github.com/partywhale/pokemon-
+type-icons` - confirmed MIT-licensed (read the LICENSE/README
+directly, no attribution required) via `gh`/`WebFetch`, 18 SVGs
+matching this project's type ids exactly, modeled on the BDSP/Legends
+Arceus/Scarlet-Violet in-game icon style. Rather than add a runtime
+SVG-rendering dependency (this app renders every other icon as a
+static `Image` require(), no SVG library in use anywhere), a new
+dev-only script (`apps/mobile/scripts/downloadTypeIcons.ts`, mirrors
+`downloadItemSprites.ts`'s pattern) downloads each SVG and rasterizes
+it to a 48×48 PNG via a new `sharp` devDependency, then generates
+`src/constants/typeIcons.ts` (`TYPE_ICON_SPRITES`, same static-
+require()-per-entry shape as `ITEM_ICON_SPRITES`/`POKEMON_ICON_SPRITES`,
+for Metro's bundler). Wired into `TypeBadgeRow` (icon + color pill
+together) and into every `Dropdown` that already showed a type via
+`getAccentColor` alone (move pickers in both Calculators and the
+Editor, the Pokédex Type filter) - species/form pickers were left
+alone since their icon slot is already occupied by the Pokémon's own
+sprite.
+
+**Calculator move list reordering**: both Calculators' move pickers
+were flat-alphabetical (`MOVE_FIXTURE`'s own order); the Editor's
+picker was already grouped by type (Normal-first, via
+`ALL_POKEMON_TYPES`). Extracted that grouping into a new shared
+constant, `src/constants/moveTypeOrder.ts` (`MOVE_TYPE_GROUP_ORDER`),
+used by all three move pickers (Editor, standalone Calculator, and the
+new manual-attacker picker below) instead of only the Editor computing
+it locally. No egg-move section was found anywhere in the UI during
+this - the "egg moves at the bottom" the user described was most
+likely just the alphabetically-last moves in the old flat sort,
+not a real separate section (confirmed: no code path builds one).
+
+**Calculator attacker selection bug, found and fixed**: the team-
+scoped Calculator (`app/team/[teamId]/calculator.tsx`) let the
+*defender* toggle between "another team member" and "manual build"
+(any of the 254 species, searchable), but the *attacker* was hard-
+restricted to the current team's own members with moves set - no
+manual option at all. This is almost certainly what the user hit
+("can't find Regigigas") if their team didn't already include it.
+Added a matching `attackerMode` team/manual toggle, a
+`manualAttackerBuild` state + `handleManualAttackerChange` (mirrors
+the standalone Calculator's move-reset-on-species-change logic), and a
+manual-mode move dropdown sourced from the chosen form's own learnset
+(grouped by type per above). Also relaxed the screen's old all-or-
+nothing guard (`membersWithMoves.length === 0` blocked the *entire*
+screen, including the defender's always-available manual mode) -
+`attackerMode` now defaults to `"manual"` when the team has no
+moveset-complete members yet, instead of showing an empty picker.
+Live-verified (Playwright): switched the attacker to manual, searched
+"Regigigas", confirmed it resolves (it was already present in
+`POKEMON_FIXTURE` and `ManualPokemonFields`' own species dropdown was
+never actually restricted - the bug was specifically the team-scoped
+screen's missing toggle, not the species data or search logic).
+
+**Calculator stat allocation parity**: `ManualPokemonFields` (shared
+by both Calculators) only had ± stepper buttons per stat; the Editor
+additionally had a `Slider` and a computed-final-stat readout
+(`calculateStats`). Ported both into `ManualPokemonFields` directly,
+so both Calculators get them for free - no screen-specific duplication
+needed since it's already the one shared component.
+
+**Nature grid stat order** (`src/components/NatureGrid.tsx`): the
+grid's per-axis stat order (Atk/Def/Spe/SpA/SpD) was implemented
+against the generic, long-established mainline nature-grid convention
+(§17), never against a screenshot of the actual Champions UI
+specifically for axis orientation/order. A first pass, based on an
+abstract multiple-choice answer, incorrectly transposed the row/column
+*meaning* (swapped to rows=decreased/columns=increased) while leaving
+the stat order unchanged - wrong on both counts, caught immediately
+when the user gave a precise concrete description of the real grid
+(top axis columns all "down", vertical axis rows all "up", ordered
+Atk/Def/SpAtk/SpDef/Speed with Speed last). Corrected to: rows =
+increased (matching the *original*, pre-this-session code - only the
+stat order was ever actually wrong), columns = decreased, axis order
+Atk/Def/SpA/SpD/Spe. `GRID_IDS` was rebuilt by hand against the real
+25-nature stat-pair table for this corrected order (not mechanically
+transposed from the wrong version) and spot-checked against several
+well-known nature identities (Adamant = +Atk/-SpA, Modest = +SpA/-Atk,
+Jolly = +Spe/-SpA, ...) before shipping. Lesson for next time: when a
+multiple-choice clarifying question is itself a guess at the shape of
+the problem, a wrong "yes" to it can be worse than not asking -
+asking for (or waiting for) a concrete, literal description of the
+real UI would have gotten this right on the first pass.
+
+**Mechanics Reference nav + pruning**: added as a 6th `AppShell`
+destination (`/mechanics`, tab bar / sidebar) instead of being
+reachable only via two in-context text links (Calculator, Analysis
+screen - both left in place, now redundant-but-harmless shortcuts).
+`mechanics.tsx` now wraps in `AppShell` instead of bare
+`ResponsiveScreen`, matching the other 5 primary screens' convention.
+Separately, resolved §56's deferred question: pruned `modeled-
+abilities`/`modeled-items` (pure app-coverage-percentage trivia, no
+game knowledge) plus two more of the same kind found during this pass
+(`stat-stages-manual`, `priority-unmodeled` - the latter fully
+redundant with the real `priority-brackets` entry anyway). Reframed
+rather than pruned the several entries that buried a real mechanic
+under "this app doesn't model X yet" framing (weather/terrain power
+boosts, the modifier-stacking-order and crit-vs-stages rules, the
+doubles roster-scope rule, spread-move damage reduction, redirection)
+- each now leads with the actual game mechanic as its title, with any
+honest "not modeled here" caveat kept as a secondary note rather than
+deleted outright, preserving the file's standing "flag what's
+unverified" discipline. Net: 21 entries → 17, all genuine battle
+mechanics.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 192 tests
+unchanged (no test coverage touches any of these screens directly).
+Full `apps/mobile:verify` Playwright pass against a real `expo start
+--web` session: Pokédex filters confirmed on one row with working
+Type-dropdown search/select; Mechanics confirmed reachable via the tab
+bar and loading the right route; standalone Calculator's move dropdown
+confirmed grouped with a "Normal" header; `ManualPokemonFields`
+sliders and computed-stat text (`sliderCount: 12`, one pair per stat
+across attacker+defender) confirmed present; team-scoped Calculator's
+Source toggle confirmed on both Attacker and Defender, and the
+Regigigas manual-search repro confirmed fixed end-to-end; the Nature
+grid confirmed rendering all 25 alignments with the new "Rows lower a
+stat 10%, columns raise a stat 10%" caption and no crash. Zero console
+errors throughout. Screenshots additionally eyeballed (not just DOM
+assertions): type icons render as real glyphs next to move names and
+Pokédex type badges, not broken-image placeholders.
+
+**Deferred, not forgotten** (raised in the same conversation, out of
+scope for this batch by explicit agreement):
+- A true "AI generates a whole team from scratch" capability. The
+  existing assistant (§48) can only propose edits to an *existing*
+  team's slots via `propose_team_edit`, which replaces members by
+  index and has no hard limit on how many slots one proposal can
+  touch - so a from-scratch 6-slot build is architecturally reachable
+  without new backend plumbing, but has never been tested and needs
+  its own prompt/testing pass, not a bolt-on to this batch.
+- Moving `apps/server` off the §44 Cloudflare quick-tunnel onto a real
+  always-on host (Azure Container Apps/Functions, per §2's tentative
+  hosting row) so the AI assistant works from a phone without the
+  dev PC running. Billable/infra work, deliberately scoped separately.

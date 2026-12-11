@@ -1,5 +1,5 @@
-// Shared responsive nav shell for the app's 5 primary destinations (My
-// Teams, Pokédex, Calculator, AI Assistant, Meta). Deliberately a plain
+// Shared responsive nav shell for the app's 6 primary destinations (My
+// Teams, Pokédex, Calculator, AI Assistant, Meta, Mechanics). Deliberately a plain
 // wrapper component, not an Expo Router Tabs group: nested routes
 // (team/[teamId]/..., pokedex/[pokemonId], meta/[pokemonId], ...) stay
 // exactly as they are today - full-screen stack pushes with no tab bar -
@@ -18,7 +18,7 @@ import { colors, radius, spacing } from "../constants/theme";
 // breakpoint to nested/detail routes this shell deliberately doesn't wrap.
 export const DESKTOP_BREAKPOINT = 768;
 
-export type AppDestinationKey = "teams" | "pokedex" | "calculator" | "assistant" | "meta";
+export type AppDestinationKey = "teams" | "pokedex" | "calculator" | "assistant" | "meta" | "mechanics";
 
 interface Destination {
   key: AppDestinationKey;
@@ -32,6 +32,7 @@ const DESTINATIONS: Destination[] = [
   { key: "calculator", label: "Calculator", path: "/calculator" },
   { key: "assistant", label: "AI Assistant", path: "/assistant" },
   { key: "meta", label: "Meta", path: "/meta" },
+  { key: "mechanics", label: "Mechanics", path: "/mechanics" },
 ];
 
 export interface AppShellProps {

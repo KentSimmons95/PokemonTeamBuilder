@@ -23,11 +23,17 @@ import {
 } from "../../../src/components/StatStageControls";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
 import { colors, radius } from "../../../src/constants/theme";
+import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
 import { buildCombatant, getDamage, getRolls } from "../../../src/state/damageCalculator";
-import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
+import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
   { id: 1, label: "1st (none)" },
@@ -51,9 +57,20 @@ export default function DamageCalculatorScreen() {
     [team],
   );
 
+  const [attackerMode, setAttackerMode] = useState<"team" | "manual">(membersWithMoves.length > 0 ? "team" : "manual");
   const [attackerIndex, setAttackerIndex] = useState<number | null>(membersWithMoves[0]?.index ?? null);
   const attackerEntry = membersWithMoves.find((entry) => entry.index === attackerIndex) ?? membersWithMoves[0];
   const [attackerMoveId, setAttackerMoveId] = useState<string | null>(attackerEntry?.member.moveIds[0] ?? null);
+  const [manualAttackerBuild, setManualAttackerBuild] = useState(EMPTY_MANUAL_POKEMON_BUILD);
+
+  const handleManualAttackerChange = (next: typeof manualAttackerBuild) => {
+    const formChanged = next.formId !== manualAttackerBuild.formId;
+    setManualAttackerBuild(next);
+    if (formChanged) {
+      const newLearnset = next.formId ? LEARNSETS_BY_FORM_ID[next.formId] : undefined;
+      setAttackerMoveId(newLearnset?.moveIds[0] ?? null);
+    }
+  };
 
   const defendableMembers = useMemo(
     () => (team?.members ?? []).map((member, index) => ({ member, index, form: member.formId ? FORMS_BY_ID[member.formId] : undefined })).filter((entry) => entry.form),
@@ -88,30 +105,35 @@ export default function DamageCalculatorScreen() {
     );
   }
 
-  if (membersWithMoves.length === 0) {
-    return (
-      <ResponsiveScreen maxWidth={760}>
-        <View style={styles.container}>
-          <Text style={styles.empty}>Add a Pokémon with at least one move before using the damage calculator.</Text>
-        </View>
-      </ResponsiveScreen>
-    );
-  }
-
   const manualForm = manualBuild.formId ? FORMS_BY_ID[manualBuild.formId] : undefined;
+  const manualAttackerForm = manualAttackerBuild.formId ? FORMS_BY_ID[manualAttackerBuild.formId] : undefined;
 
-  const attackerForm = attackerEntry?.form;
+  const attackerForm = attackerMode === "team" ? attackerEntry?.form : manualAttackerForm;
   const attackerCombatant =
-    attackerEntry && attackerForm
-      ? buildCombatant(
-          attackerForm,
-          attackerEntry.member.abilityId,
-          attackerEntry.member.statAllocation,
-          attackerEntry.member.statAlignmentId,
-          attackerEntry.member.itemId,
-          attackerStages,
-        )
-      : null;
+    attackerMode === "team"
+      ? attackerEntry && attackerForm
+        ? buildCombatant(
+            attackerForm,
+            attackerEntry.member.abilityId,
+            attackerEntry.member.statAllocation,
+            attackerEntry.member.statAlignmentId,
+            attackerEntry.member.itemId,
+            attackerStages,
+          )
+        : null
+      : manualAttackerForm
+        ? buildCombatant(
+            manualAttackerForm,
+            manualAttackerBuild.abilityId,
+            manualAttackerBuild.statAllocation,
+            manualAttackerBuild.alignmentId,
+            manualAttackerBuild.itemId,
+            attackerStages,
+          )
+        : null;
+
+  const manualAttackerLearnset = manualAttackerBuild.formId ? LEARNSETS_BY_FORM_ID[manualAttackerBuild.formId] : undefined;
+  const manualAttackerMoves = manualAttackerLearnset ? MOVES.filter((m) => manualAttackerLearnset.moveIds.includes(m.id)) : [];
 
   const teamDefenderEntry = defendableMembers.find((entry) => entry.index === defenderIndex);
   const defenderCombatant =
@@ -163,34 +185,70 @@ export default function DamageCalculatorScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Attacker</Text>
-        <Dropdown
-          label="Pokémon"
-          options={membersWithMoves}
-          selectedId={attackerIndex !== null ? String(attackerIndex) : null}
-          getId={(entry) => String(entry.index)}
-          getLabel={(entry) => entry.form!.name}
-          getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-          getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-          searchable={false}
-          onSelect={(id) => {
-            const index = id !== null ? Number(id) : null;
-            setAttackerIndex(index);
-            const entry = membersWithMoves.find((e) => e.index === index);
-            setAttackerMoveId(entry?.member.moveIds[0] ?? null);
-          }}
+        <ChipRow
+          label="Source"
+          options={[
+            { id: "team", label: "Another team member" },
+            { id: "manual", label: "Manual build" },
+          ]}
+          selectedId={attackerMode}
+          getId={(o) => o.id}
+          getLabel={(o) => o.label}
+          onSelect={(id) => setAttackerMode((id as "team" | "manual") ?? "team")}
         />
-        {attackerEntry && (
-          <Dropdown
-            label="Move"
-            options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
-            selectedId={attackerMoveId}
-            getId={(m) => m.id}
-            getLabel={(m) => m.name}
-            getAccentColor={(m) => TYPE_COLORS[m.type]}
-            renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-            searchable={false}
-            onSelect={setAttackerMoveId}
-          />
+
+        {attackerMode === "team" ? (
+          <>
+            <Dropdown
+              label="Pokémon"
+              options={membersWithMoves}
+              selectedId={attackerIndex !== null ? String(attackerIndex) : null}
+              getId={(entry) => String(entry.index)}
+              getLabel={(entry) => entry.form!.name}
+              getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
+              getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
+              searchable={false}
+              onSelect={(id) => {
+                const index = id !== null ? Number(id) : null;
+                setAttackerIndex(index);
+                const entry = membersWithMoves.find((e) => e.index === index);
+                setAttackerMoveId(entry?.member.moveIds[0] ?? null);
+              }}
+            />
+            {attackerEntry && (
+              <Dropdown
+                label="Move"
+                options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
+                selectedId={attackerMoveId}
+                getId={(m) => m.id}
+                getLabel={(m) => m.name}
+                getAccentColor={(m) => TYPE_COLORS[m.type]}
+                getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+                renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+                searchable={false}
+                onSelect={setAttackerMoveId}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <ManualPokemonFields value={manualAttackerBuild} onChange={handleManualAttackerChange} />
+            {manualAttackerForm && (
+              <Dropdown
+                label="Move"
+                options={manualAttackerMoves}
+                selectedId={attackerMoveId}
+                getId={(m) => m.id}
+                getLabel={(m) => m.name}
+                getAccentColor={(m) => TYPE_COLORS[m.type]}
+                getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+                groupBy={(m) => capitalize(m.type)}
+                groupOrder={MOVE_TYPE_GROUP_ORDER}
+                renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+                onSelect={setAttackerMoveId}
+              />
+            )}
+          </>
         )}
         <StatStageControls
           title="Stat Stages"

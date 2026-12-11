@@ -14,8 +14,6 @@
 //   Champions-specific source either confirming or changing it. Recorded
 //   as a gap, not silently resolved - same discipline as ARCHITECTURE.md
 //   §30's egg-move gap.
-import { ABILITY_FIXTURE, ITEM_FIXTURE } from "@pokemon-champions/data";
-
 export type MechanicsCategory =
   | "type-immunities"
   | "status"
@@ -55,9 +53,6 @@ export const MECHANICS_CATEGORY_LABELS: Record<MechanicsCategory, string> = {
   "damage-modifiers": "Damage modifiers",
 };
 
-const abilitiesWithEffects = ABILITY_FIXTURE.filter((ability) => ability.effects.length > 0);
-const itemsWithEffects = ITEM_FIXTURE.filter((item) => item.effects.length > 0);
-
 export const MECHANICS_FACTS: MechanicsFact[] = [
   {
     id: "ground-immune-electric",
@@ -70,7 +65,7 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     id: "grass-immune-powder",
     category: "type-immunities",
     title: "Grass-type Pokémon are immune to powder moves",
-    body: "Spore, Sleep Powder, Stun Spore, Poison Powder, Cotton Spore, and Rage Powder (even though Rage Powder's own effect is redirecting attacks, not inflicting status) all fail outright against a Grass-type target - a move-category immunity, not a type-chart multiplier, so it isn't covered by this app's TYPE_CHART and isn't currently modeled in the damage calculator. Overcoat (ability) and Safety Goggles (held item) grant the same powder immunity to any type, not just Grass. Checked against Regulation M-D's own documented move/ability changelist this session (pokemon-zone.com) - not mentioned as altered.",
+    body: "Spore, Sleep Powder, Stun Spore, Poison Powder, Cotton Spore, and Rage Powder (even though Rage Powder's own effect is redirecting attacks, not inflicting status) all fail outright against a Grass-type target - a move-category immunity, not a type-chart multiplier. Overcoat (ability) and Safety Goggles (held item) grant the same powder immunity to any type, not just Grass. Checked against Regulation M-D's own documented move/ability changelist this session (pokemon-zone.com) - not mentioned as altered.",
     tier: "corroborated",
   },
   {
@@ -105,22 +100,8 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     id: "unaware-ignores-stages",
     category: "abilities",
     title: "Unaware ignores the opponent's stat stage changes",
-    body: "The Unaware holder calculates damage as if the opposing Pokémon's Attack/Sp. Atk/Defense/Sp. Def stages (not its own) were all at zero. Not on Champions' documented ability-change list (ARCHITECTURE.md §25's ABILITY_EFFECT_SOURCE_EXTENDED: Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), so assumed unchanged - same reasoning already used for 14+ other abilities. Not yet wired into this app's own damage calculator, though.",
+    body: "The Unaware holder calculates damage as if the opposing Pokémon's Attack/Sp. Atk/Defense/Sp. Def stages (not its own) were all at zero. Not on Champions' documented ability-change list (ARCHITECTURE.md §25's ABILITY_EFFECT_SOURCE_EXTENDED: Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), so assumed unchanged - same reasoning already used for 14+ other abilities.",
     tier: "corroborated",
-  },
-  {
-    id: "modeled-abilities",
-    category: "abilities",
-    title: `${abilitiesWithEffects.length} of ${ABILITY_FIXTURE.length} abilities have a modeled battle effect`,
-    body: `Type-immunity/resistance/weakness abilities (Levitate, Flash Fire, Volt Absorb, ...), the two attacker-side abilities (Scrappy, Sand Force), every seeded Mega ability (Tough Claws, Pixilate, Huge Power, ...), and the four auto-weather setters (Drought, Drizzle, Sand Stream, Snow Warning) - applied automatically in both the Analysis screen and the Damage Calculator. The rest (${ABILITY_FIXTURE.length - abilitiesWithEffects.length}) are real, seeded abilities with no modeled battle effect yet - an empty effect list means "not modeled," not "verified to do nothing."`,
-    tier: "modeled",
-  },
-  {
-    id: "modeled-items",
-    category: "items",
-    title: `${itemsWithEffects.length} of ${ITEM_FIXTURE.length} held items have a modeled power/stat effect`,
-    body: "Choice items, type/category-boosting items (Charcoal, Black Belt, Wise Glasses, ...), Life Orb, Expert Belt, Assault Vest, and type-resist berries - all applied in the Damage Calculator. Species-gated items (Light Ball), single-use consumables, and Metronome's streak scaling have known gaps noted in ARCHITECTURE.md §32.",
-    tier: "modeled",
   },
   {
     id: "one-mega-per-battle",
@@ -132,64 +113,50 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
   {
     id: "modeled-weather",
     category: "weather",
-    title: "Sun/Rain/Sandstorm/Snow modeled in the Damage Calculator",
-    body: "Sun/Rain boost or weaken Fire/Water move power; Sandstorm/Snow boost a Rock/Ice defender's relevant defense stat by 1.5×. Auto-weather abilities (Drought, etc.) are suggested as a toggle, not auto-applied, since this calculator has no turn-counter to expire them.",
+    title: "Sun and Rain boost or weaken Fire/Water move power; Sandstorm and Snow raise Rock/Ice defense",
+    body: "Sun/Rain boost or weaken Fire/Water move power; Sandstorm/Snow boost a Rock/Ice defender's relevant defense stat by 1.5×. (Auto-weather abilities like Drought are a manual toggle in this calculator rather than auto-applied, since there's no turn-counter here to expire them.)",
     tier: "modeled",
   },
   {
     id: "modeled-terrain",
     category: "terrain",
-    title: "Electric/Grassy/Psychic/Misty Terrain modeled in the Damage Calculator",
-    body: "Electric/Grassy/Psychic Terrain boost a grounded attacker's matching-type move by 1.3×; Misty Terrain halves Dragon-type damage against a grounded defender. Grassy Terrain's own per-turn passive healing (a residual, not a damage-calculation effect) is not modeled - this calculator computes one hit at a time, with no turn-by-turn state.",
+    title: "Electric/Grassy/Psychic Terrain boost grounded same-type moves; Misty Terrain halves Dragon damage",
+    body: "Electric/Grassy/Psychic Terrain boost a grounded attacker's matching-type move by 1.3×; Misty Terrain halves Dragon-type damage against a grounded defender. (Grassy Terrain's own per-turn passive healing is a residual effect, not a damage-calculation one, so it isn't modeled here - this calculator computes one hit at a time.)",
     tier: "modeled",
   },
   {
     id: "modifier-stacking-order",
     category: "damage-modifiers",
     title: "Same-type bonus, weather, terrain, items, abilities, and crits all multiply together, in order",
-    body: "A type-chart immunity/resistance applies first (a 0× immunity ends the calculation outright). Then the 1.5× same-type bonus (STAB), then the base damage formula using stat stages. Then weather, terrain, held-item, and attacker-ability power boosts multiply in on top of that. A critical hit's 1.5× is applied last of all, alongside type effectiveness. This app's Damage Calculator implements this exact stacking order (ARCHITECTURE.md §26/§31/§32).",
+    body: "A type-chart immunity/resistance applies first (a 0× immunity ends the calculation outright). Then the 1.5× same-type bonus (STAB), then the base damage formula using stat stages. Then weather, terrain, held-item, and attacker-ability power boosts multiply in on top of that. A critical hit's 1.5× is applied last of all, alongside type effectiveness.",
     tier: "modeled",
   },
   {
     id: "crit-ignores-unfavorable-stages",
     category: "damage-modifiers",
     title: "A critical hit ignores stat changes that work against the attacker, not ones helping it",
-    body: "A critical hit always deals 1.5× damage and ignores Reflect/Light Screen/Aurora Veil entirely - but it doesn't ignore every stat stage, only unfavorable ones. A lowered Attack/Sp. Atk on the attacker is treated as unboosted (stage 0) for the crit, and a raised Defense/Sp. Def on the defender is treated as unboosted (stage 0) too. Boosts that favor the attacker (a raised attacking stat, or an already-lowered defending stat) still apply normally. This app's Damage Calculator implements this exact rule (ARCHITECTURE.md §52).",
-    tier: "modeled",
-  },
-  {
-    id: "stat-stages-manual",
-    category: "stat-changes",
-    title: "Stat stages (+6 to -6 per stat) are a manual toggle in the Calculator, not a battle simulation",
-    body: "You set a combatant's stages directly (e.g. to model a prior Swords Dance); this app doesn't simulate the setup turn itself or track how stages change move-to-move.",
+    body: "A critical hit always deals 1.5× damage and ignores Reflect/Light Screen/Aurora Veil entirely - but it doesn't ignore every stat stage, only unfavorable ones. A lowered Attack/Sp. Atk on the attacker is treated as unboosted (stage 0) for the crit, and a raised Defense/Sp. Def on the defender is treated as unboosted (stage 0) too. Boosts that favor the attacker (a raised attacking stat, or an already-lowered defending stat) still apply normally.",
     tier: "modeled",
   },
   {
     id: "doubles-roster",
     category: "doubles",
-    title: "This app targets Regulation M-D doubles: a 6-member roster, 4 brought into battle",
-    body: "Species Clause and Item Clause are enforced across the full 6-member roster (ARCHITECTURE.md §7's flagged, unconfirmed scope decision - some sources describe a 4-active scope instead).",
-    tier: "modeled",
+    title: "Regulation M-D is a doubles format: a 6-member roster, 4 brought into battle",
+    body: "Whether Species Clause and Item Clause apply across the full 6-member roster or only the 4 active members isn't confirmed against a primary source; this app enforces them across the full roster as its working assumption (ARCHITECTURE.md §7).",
+    tier: "unverified",
   },
   {
-    id: "spread-damage-unmodeled",
+    id: "spread-damage-reduction",
     category: "doubles",
-    title: "Spread-move damage reduction (Earthquake, Rock Slide, etc. hitting two targets) is not modeled",
-    body: "Mainline games reduce spread-move damage by 25% in a multi-target hit; this calculator only ever computes one attacker against one defender, so it has no second-target context to apply this to.",
+    title: "Spread moves (Earthquake, Rock Slide, etc.) deal 25% less damage when hitting multiple targets",
+    body: "Mainline doubles games reduce a spread move's damage by 25% whenever it hits more than one target. This calculator only ever computes one attacker against one defender, so it has no second-target context to apply this reduction to - not modeled here.",
     tier: "unverified",
   },
   {
-    id: "redirection-unmodeled",
+    id: "redirection",
     category: "targeting",
-    title: "Follow Me / Rage Powder / Storm Drain-style redirection is not modeled",
-    body: "This app has no targeting/turn-order concept at all yet (ARCHITECTURE.md §31's own scope note) - redirection specifically needs that before it can be represented.",
-    tier: "unverified",
-  },
-  {
-    id: "priority-unmodeled",
-    category: "priority",
-    title: "Move priority and turn order are not simulated",
-    body: "The Speed Tiers chart ranks members by raw Speed (with Tailwind/Trick Room toggles) but doesn't know about priority brackets, so it can't yet show \"this priority move still goes first despite being slower.\" Simulated turns are a later roadmap phase (ARCHITECTURE.md §33, Phase F and beyond).",
+    title: "Follow Me, Rage Powder, and Storm Drain-style abilities redirect attacks to themselves",
+    body: "This app has no targeting/turn-order concept at all yet, so redirection specifically isn't represented - that needs targeting/turn order modeled as a prerequisite first.",
     tier: "unverified",
   },
   {

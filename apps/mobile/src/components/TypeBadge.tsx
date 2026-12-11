@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import type { PokemonType } from "@pokemon-champions/schemas";
 import { colors } from "../constants/theme";
 import { TYPE_COLORS } from "../constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -23,6 +24,9 @@ export function TypeBadgeRow({
     <View style={[styles.row, style]}>
       {types.map((type) => (
         <View key={type} style={[styles.badge, size === "sm" && styles.badgeSm, { backgroundColor: TYPE_COLORS[type] }]}>
+          {TYPE_ICON_SPRITES[type] && (
+            <Image source={TYPE_ICON_SPRITES[type]} style={[styles.icon, size === "sm" && styles.iconSm]} resizeMode="contain" />
+          )}
           <Text style={[styles.badgeText, size === "sm" && styles.badgeTextSm]}>{capitalize(type)}</Text>
         </View>
       ))}
@@ -32,8 +36,10 @@ export function TypeBadgeRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 6 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   badgeSm: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9 },
   badgeText: { fontSize: 12, fontWeight: "700", color: colors.onPrimary },
   badgeTextSm: { fontSize: 10 },
+  icon: { width: 14, height: 14 },
+  iconSm: { width: 11, height: 11 },
 });

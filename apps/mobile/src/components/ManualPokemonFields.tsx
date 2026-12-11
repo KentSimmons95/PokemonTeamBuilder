@@ -1,5 +1,6 @@
-import { MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
+import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
 import type { StatAllocation, StatKey } from "@pokemon-champions/schemas";
+import Slider from "@react-native-community/slider";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { ChipRow } from "./ChipRow";
 import { Dropdown } from "./Dropdown";
@@ -9,7 +10,16 @@ import { colors } from "../constants/theme";
 import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
 import { TYPE_COLORS } from "../constants/typeColors";
-import { ABILITIES_BY_ID, FORMS_BY_ID, FORMS_BY_POKEMON_ID, ITEMS, ITEMS_BY_ID, POKEMON, STAT_ALIGNMENTS } from "../state/lookups";
+import {
+  ABILITIES_BY_ID,
+  FORMS_BY_ID,
+  FORMS_BY_POKEMON_ID,
+  ITEMS,
+  ITEMS_BY_ID,
+  POKEMON,
+  STAT_ALIGNMENTS,
+  STAT_ALIGNMENTS_BY_ID,
+} from "../state/lookups";
 
 export interface ManualPokemonBuild {
   pokemonId: string | null;
@@ -47,6 +57,8 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
   const form = value.formId ? FORMS_BY_ID[value.formId] : undefined;
   const formsForPokemon = value.pokemonId ? (FORMS_BY_POKEMON_ID[value.pokemonId] ?? []) : [];
   const artwork = form ? (MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]) : undefined;
+  const alignment = STAT_ALIGNMENTS_BY_ID[value.alignmentId];
+  const computed = form && alignment ? calculateStats(form.baseStats, value.statAllocation, alignment) : null;
   const statTotal =
     value.statAllocation.hp +
     value.statAllocation.attack +
@@ -152,15 +164,27 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
               </Text>
             </View>
             {STAT_FIELDS.map(({ key, label }) => (
-              <View key={key} style={styles.statRow}>
-                <Text style={styles.statLabel}>{label}</Text>
-                <Pressable style={styles.statButton} onPress={() => adjustStat(key, -1)}>
-                  <Text style={styles.statButtonText}>−</Text>
-                </Pressable>
-                <Text style={styles.statValue}>{value.statAllocation[key]}</Text>
-                <Pressable style={styles.statButton} onPress={() => adjustStat(key, 1)}>
-                  <Text style={styles.statButtonText}>+</Text>
-                </Pressable>
+              <View key={key} style={styles.statBlock}>
+                <View style={styles.statRow}>
+                  <Text style={styles.statLabel}>{label}</Text>
+                  <Pressable style={styles.statButton} onPress={() => adjustStat(key, -1)}>
+                    <Text style={styles.statButtonText}>−</Text>
+                  </Pressable>
+                  <Text style={styles.statValue}>{value.statAllocation[key]}</Text>
+                  <Pressable style={styles.statButton} onPress={() => adjustStat(key, 1)}>
+                    <Text style={styles.statButtonText}>+</Text>
+                  </Pressable>
+                  {computed && <Text style={styles.computedValue}>= {computed[key]}</Text>}
+                </View>
+                <Slider
+                  style={styles.statSlider}
+                  minimumValue={0}
+                  maximumValue={32}
+                  step={1}
+                  value={value.statAllocation[key]}
+                  onValueChange={(v) => adjustStat(key, v - value.statAllocation[key])}
+                  minimumTrackTintColor={colors.primary}
+                />
               </View>
             ))}
           </View>
@@ -178,8 +202,11 @@ const styles = StyleSheet.create({
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   statTotal: { fontSize: 13, fontWeight: "700", color: colors.success },
   statTotalOver: { color: colors.danger },
+  statBlock: { marginBottom: 2 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
   statLabel: { width: 70, fontSize: 13 },
+  computedValue: { marginLeft: 4, fontSize: 13, color: colors.textSecondary },
+  statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
   statButton: {
     width: 28,
     height: 28,

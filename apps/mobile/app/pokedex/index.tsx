@@ -3,9 +3,11 @@ import { useMemo, useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ALL_POKEMON_TYPES, type Pokemon, type PokemonType } from "@pokemon-champions/schemas";
 import { AppShell } from "../../src/components/AppShell";
-import { ChipRow } from "../../src/components/ChipRow";
+import { Dropdown } from "../../src/components/Dropdown";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
+import { TYPE_COLORS } from "../../src/constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
 import { colors, radius } from "../../src/constants/theme";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
@@ -85,34 +87,46 @@ export default function PokedexListScreen() {
             onChangeText={setQuery}
             autoCorrect={false}
           />
-          <ChipRow
-            label="Type"
-            options={[...ALL_POKEMON_TYPES]}
-            selectedId={typeFilter}
-            getId={(t) => t}
-            getLabel={(t) => capitalize(t)}
-            allowNone
-            noneLabel="All"
-            onSelect={(t) => setTypeFilter(t as PokemonType | null)}
-          />
-          <ChipRow
-            label="Mega availability"
-            options={[{ id: "mega", label: "Mega-capable only" }]}
-            selectedId={megaOnly ? "mega" : null}
-            getId={(o) => o.id}
-            getLabel={(o) => o.label}
-            allowNone
-            noneLabel="All"
-            onSelect={(id) => setMegaOnly(id === "mega")}
-          />
-          <ChipRow
-            label="Sort by"
-            options={SORT_OPTIONS}
-            selectedId={sortMode}
-            getId={(o) => o.id}
-            getLabel={(o) => o.label}
-            onSelect={(id) => setSortMode((id as SortMode) ?? "dex")}
-          />
+          <View style={styles.filterRow}>
+            <View style={styles.filterItem}>
+              <Dropdown
+                label="Type"
+                options={[...ALL_POKEMON_TYPES]}
+                selectedId={typeFilter}
+                getId={(t) => t}
+                getLabel={(t) => capitalize(t)}
+                getAccentColor={(t) => TYPE_COLORS[t]}
+                getIcon={(t) => TYPE_ICON_SPRITES[t]}
+                allowNone
+                noneLabel="All"
+                onSelect={(t) => setTypeFilter(t as PokemonType | null)}
+              />
+            </View>
+            <View style={styles.filterItem}>
+              <Dropdown
+                label="Mega"
+                options={[{ id: "mega", label: "Mega-capable only" }]}
+                selectedId={megaOnly ? "mega" : null}
+                getId={(o) => o.id}
+                getLabel={(o) => o.label}
+                searchable={false}
+                allowNone
+                noneLabel="All"
+                onSelect={(id) => setMegaOnly(id === "mega")}
+              />
+            </View>
+            <View style={styles.filterItem}>
+              <Dropdown
+                label="Sort by"
+                options={SORT_OPTIONS}
+                selectedId={sortMode}
+                getId={(o) => o.id}
+                getLabel={(o) => o.label}
+                searchable={false}
+                onSelect={(id) => setSortMode((id as SortMode) ?? "dex")}
+              />
+            </View>
+          </View>
         </View>
         <FlatList
           data={filtered}
@@ -145,6 +159,8 @@ export default function PokedexListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   filters: { padding: 16, paddingBottom: 4, gap: 8 },
+  filterRow: { flexDirection: "row", gap: 8 },
+  filterItem: { flex: 1 },
   search: {
     borderWidth: 1,
     borderColor: colors.border,

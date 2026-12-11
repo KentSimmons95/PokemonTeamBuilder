@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
-import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
+import type { StatKey } from "@pokemon-champions/schemas";
 import Slider from "@react-native-community/slider";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
@@ -13,8 +13,10 @@ import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { colors, radius } from "../../../../src/constants/theme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
+import { MOVE_TYPE_GROUP_ORDER } from "../../../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../../src/constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../../../../src/constants/typeIcons";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
@@ -48,8 +50,6 @@ const DEFAULT_STAT_ALIGNMENT_ID = "hardy";
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
-
-const MOVE_TYPE_GROUP_ORDER = ALL_POKEMON_TYPES.map(capitalize);
 
 export default function PokemonEditorScreen() {
   const { teamId, memberIndex } = useLocalSearchParams<{ teamId: string; memberIndex: string }>();
@@ -362,6 +362,7 @@ export default function PokemonEditorScreen() {
             groupBy={(m) => capitalize(m.type)}
             groupOrder={MOVE_TYPE_GROUP_ORDER}
             getAccentColor={(m) => TYPE_COLORS[m.type]}
+            getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
             renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             allowNone
             onSelect={(id) => setMoveSlot(slot, id)}

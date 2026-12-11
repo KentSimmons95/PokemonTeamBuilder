@@ -3,27 +3,30 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/theme";
 
 // The 25 Stat Alignments laid out as the same 5x5 grid Champions itself
-// shows: rows = the stat it increases, columns = the stat it decreases.
-// The diagonal (increase and decrease would be the same stat) is where the
-// 5 neutral alignments go instead - that positioning isn't recoverable from
-// the data alone (every neutral alignment has increasedStat/decreasedStat
-// both null), so it's fixed here to match the standard, long-established
-// nature-grid layout.
-const AXIS_STATS: BoostableStatKey[] = ["attack", "defense", "speed", "specialAttack", "specialDefense"];
+// shows: rows = the stat it increases, columns = the stat it decreases,
+// in Atk/Def/SpA/SpD/Spe order on both axes (Speed last, not third - the
+// generic mainline nature-grid convention orders it Atk/Def/Spe/SpA/SpD
+// instead, confirmed different from Champions' own layout by direct
+// user description of the real in-game grid). The diagonal (increase and
+// decrease would be the same stat) is where the 5 neutral alignments go
+// instead - that positioning isn't recoverable from the data alone (every
+// neutral alignment has increasedStat/decreasedStat both null), so it's
+// fixed here to match Champions' own layout.
+const AXIS_STATS: BoostableStatKey[] = ["attack", "defense", "specialAttack", "specialDefense", "speed"];
 const AXIS_LABELS: Record<BoostableStatKey, string> = {
   attack: "Atk",
   defense: "Def",
-  speed: "Spe",
   specialAttack: "SpA",
   specialDefense: "SpD",
+  speed: "Spe",
 };
 
 const GRID_IDS: string[][] = [
-  ["hardy", "lonely", "brave", "adamant", "naughty"],
-  ["bold", "docile", "relaxed", "impish", "lax"],
-  ["timid", "hasty", "serious", "jolly", "naive"],
-  ["modest", "mild", "quiet", "bashful", "rash"],
-  ["calm", "gentle", "sassy", "careful", "quirky"],
+  ["hardy", "lonely", "adamant", "naughty", "brave"],
+  ["bold", "docile", "impish", "lax", "relaxed"],
+  ["modest", "mild", "bashful", "rash", "quiet"],
+  ["calm", "gentle", "careful", "quirky", "sassy"],
+  ["timid", "hasty", "jolly", "naive", "serious"],
 ];
 
 export function NatureGrid({
