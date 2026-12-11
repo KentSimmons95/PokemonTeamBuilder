@@ -3,6 +3,11 @@
 // `npx pnpm --filter @pokemon-champions/data run merge:ladder-usage`
 // AFTER reviewing scripts/output/ladder-usage-raw.json by hand.
 //
+// This is the apply step of the ladder-usage pipeline's detect -> diff ->
+// report -> apply workflow (fetchLadderUsage.ts -> diffLadderUsage.ts ->
+// this file) - run `diff:ladder-usage` first and read scripts/output/
+// ladder-usage-diff-report.md before running this.
+//
 // Runs the raw pull through the same buildLadderUsageSnapshotFromRaw
 // mapping used at runtime by apps/mobile's daily auto-refresh (src/
 // ladderUsageLive.ts) and serializes the result as the committed fixture

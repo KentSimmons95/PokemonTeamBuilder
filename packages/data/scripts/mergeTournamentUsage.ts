@@ -3,6 +3,12 @@
 // `npx pnpm --filter @pokemon-champions/data run merge:tournament-usage`
 // AFTER reviewing scripts/output/tournament-usage-raw.json by hand.
 //
+// This is the apply step of the tournament-usage pipeline's detect -> diff
+// -> report -> apply workflow (fetchTournamentUsage.ts ->
+// diffTournamentUsage.ts -> this file) - run `diff:tournament-usage` first
+// and read scripts/output/tournament-usage-diff-report.md before running
+// this.
+//
 // Runs the raw pull through the same buildTournamentUsageSnapshotFromRaw
 // mapping used at runtime by apps/mobile's weekly auto-refresh (src/
 // tournamentUsageLive.ts) and serializes the result as the committed

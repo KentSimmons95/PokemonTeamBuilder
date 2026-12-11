@@ -12,6 +12,12 @@
 // scrapeChampionsDex.ts, for the same reason: automated parsing can
 // silently misread a response the same way manual transcription can get
 // a Pokemon wrong.
+//
+// This is the detect step of the ladder-usage pipeline's detect -> diff ->
+// report -> apply workflow - see diffLadderUsage.ts for diff/report (a
+// structural diff, not a percentage diff - see that file's comment for
+// why) and mergeLadderUsage.ts for apply. `audit:ladder-accuracy` chains
+// this script with diffLadderUsage.ts and stops there.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

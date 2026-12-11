@@ -9,6 +9,11 @@
 // Items excluded as not battle-usable) is a verified superset of the 80
 // hand/search-curated items this project seeded previously.
 //
+// This is the apply step of the items pipeline's detect -> diff -> report
+// -> apply workflow (scrapeChampionsItems.ts -> diffItemsScrape.ts -> this
+// file) - run `diff:items-scrape` first and read scripts/output/items-diff-
+// report.md before running this.
+//
 // Mega Stone -> PokemonForm linkage is resolved from the effect text itself
 // ("A held item that allows X to Mega Evolve[ into Mega Y]."), matched
 // against the EXISTING pokemon.ts/pokemonForms.ts fixtures by exact display

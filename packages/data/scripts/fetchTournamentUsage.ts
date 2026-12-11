@@ -8,6 +8,13 @@
 // apps/mobile's weekly auto-refresh - see ARCHITECTURE.md §38). Writes
 // the raw response to scripts/output/ as JSON for human review, same
 // deliberate separation as fetchLadderUsage.ts.
+//
+// This is the detect step of the tournament-usage pipeline's detect ->
+// diff -> report -> apply workflow - see diffTournamentUsage.ts for
+// diff/report (a structural diff, not a percentage diff - see that file's
+// comment for why) and mergeTournamentUsage.ts for apply.
+// `audit:tournament-accuracy` chains this script with
+// diffTournamentUsage.ts and stops there.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

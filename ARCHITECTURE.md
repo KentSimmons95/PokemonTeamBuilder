@@ -3144,4 +3144,79 @@ factored into a reusable generic diff engine - if/when the other three
 pipelines get migrated, decide then whether to extract one or let each
 pipeline keep its own (the fixture shapes differ enough - e.g. items have
 no per-form split - that forcing a shared engine prematurely could cost
-more than it saves).
+more than it saves). Migrated in §54, same session as this entry - that
+decision landed on "let each pipeline keep its own," not a shared engine.
+
+## 54. Roadmap Phase G (finished): items/moves/ladder/tournament pipelines migrated
+
+Follow-up to §53 the same session - migrated the remaining three
+pipelines to the same detect -> diff -> report -> apply shape, closing
+out Phase G. Each got its own diff script rather than a shared engine
+(the deferred decision from §53): the four fixture shapes differ enough
+(items have no per-form split; moves-effect-text only ever touches one
+field matched by name; ladder/tournament usage are nested per-category
+percentage structures) that a forced-common engine would have cost more
+to generalize than it saved.
+
+**New**: `diffItemsScrape.ts` (items pipeline) diffs scraped vs. committed
+`ITEM_FIXTURE` on name/effectText/section, same field-exclusion reasoning
+as the dex diff (`ItemEffect` is hand-modeled, excluded); mirrors
+`mergeScrapedItems.ts`'s own `MANUAL_SUPPLEMENT` skip-list
+(Heatranite/Latiasite/Latiosite/Tatsugirinite) so those 4 known-absent-
+from-the-page Mega Stones don't show up as spuriously "removed" every
+run. `diffMovesEffectText.ts` (moves-effect-text pipeline) diffs only the
+one field this pipeline touches, and specifically promotes "a
+`MOVE_FIXTURE` entry with no name match in the scrape" to its own flagged
+section - that's not a content diff, it's the exact condition
+`mergeScrapedMoves.ts` already hard-throws on, so the report surfaces it
+before a human runs the real apply step to find out the hard way.
+
+`diffLadderUsage.ts` and `diffTournamentUsage.ts` (ladder/tournament
+usage pipelines) deliberately do NOT diff field-by-field like the other
+three - both fixtures are intentionally-stale bundled baselines with
+their own live daily/weekly on-device refresh (§37/§38), so every
+individual usage percentage differing between pulls is the expected
+normal case, not a signal; diffing them would be pure noise on every
+single run. Instead both report structurally: season/tournament-name
+change, entry/player/team count deltas, newly-ranked and dropped-from-
+ranking Pokemon lists, and Pokemon dropped during name-mapping (the
+existing regional/gender-form gap, §36). A different tournamentName
+specifically is flagged as the *expected* outcome whenever a bigger
+tournament completes (`pickCurrentTournament`'s own selection rule), not
+treated as a regression.
+
+New `package.json` scripts, one triplet per pipeline following §53's
+naming: `diff:items-scrape`/`audit:items-accuracy`,
+`diff:moves-effect-text`/`audit:moves-accuracy`,
+`diff:ladder-usage`/`audit:ladder-accuracy`,
+`diff:tournament-usage`/`audit:tournament-accuracy`. Each pipeline's
+detect/apply scripts (`scrapeChampionsItems/Moves.ts`,
+`mergeScrapedItems/Moves.ts`, `fetchLadderUsage.ts`/`mergeLadderUsage.ts`,
+`fetchTournamentUsage.ts`/`mergeTournamentUsage.ts`) gained the same one-
+line stage-pointer comment the dex pipeline's scripts got in §53.
+
+**Verified**: all four new scripts typecheck clean (`tsc --noEmit` run
+manually against each, same as §53 - `scripts/` is excluded from the
+package's own `tsconfig.json` "include", so this isn't covered by
+`pnpm -r run typecheck`). Ran each against its existing cached scrape/
+fetch output: items (173 scraped + 4 known-supplemental = 177 committed,
+clean 0/0/0 diff), moves-effect-text (522 scraped vs 520 committed, 0
+unmatched/0 changed, 2 scraped-but-unused - informational only), ladder
+usage (88/88 entries, season/#1-most-used both unchanged, 0 structural
+drift), tournament usage (same tournament, 152/152 players, 47/47
+ranked, 0 structural drift) - all clean, as expected since nothing in
+the committed fixtures has changed since they were sourced. Confirmed
+true-positive detection too (not just a script that always reports
+clean): temporarily edited committed Leftovers `effectText` (1/16 ->
+1/8), reran `diff:items-scrape`, got back exactly the one expected
+changed-item line, then reverted and reran to confirm a clean report
+again - same temporarily-edit-revert-reverify method §53 used for the
+dex diff's Abomasnow test. `pnpm -r build/typecheck/test` still green
+(192 tests, unchanged - all of this session's work is dev-time scripts
+outside that pipeline's scope).
+
+Phase G is now complete per the original roadmap item (§41): every
+scrape pipeline has a diff/report step ahead of its apply step, and
+`audit:*-accuracy` across all four is the spec's manually-triggered
+accuracy audit - still no scheduler, per the roadmap's explicit bias
+against infrastructure the backlog doesn't need.

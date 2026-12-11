@@ -17,6 +17,11 @@
 // dealing damage", not a scrape failure; left as an empty string here and
 // given a literal fallback string in mergeScrapedMoves.ts rather than being
 // treated as missing data.
+//
+// This is the detect step of the moves-effect-text pipeline's detect ->
+// diff -> report -> apply workflow - see diffMovesEffectText.ts for
+// diff/report and mergeScrapedMoves.ts for apply. `audit:moves-accuracy`
+// chains this script with diffMovesEffectText.ts and stops there.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

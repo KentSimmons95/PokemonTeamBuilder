@@ -16,6 +16,11 @@
 // Miscellaneous Items (tickets/coupons, nothing with an in-battle held-item
 // effect) is deliberately skipped - this project only models items a
 // Pokémon can actually hold in battle.
+//
+// This is the detect step of the items pipeline's detect -> diff -> report
+// -> apply workflow - see diffItemsScrape.ts for diff/report and
+// mergeScrapedItems.ts for apply. `audit:items-accuracy` chains this script
+// with diffItemsScrape.ts and stops there (no apply).
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

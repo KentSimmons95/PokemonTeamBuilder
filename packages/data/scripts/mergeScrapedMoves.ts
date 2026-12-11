@@ -3,6 +3,12 @@
 // `npx pnpm --filter @pokemon-champions/data run merge:scraped-moves`
 // AFTER reviewing scripts/output/scraped-moves.json by hand.
 //
+// This is the apply step of the moves-effect-text pipeline's detect -> diff
+// -> report -> apply workflow (scrapeChampionsMoves.ts -> diffMovesEffectText.ts
+// -> this file) - run `diff:moves-effect-text` first and read scripts/output/
+// moves-effect-text-diff-report.md before running this; it flags up front any
+// MOVE_FIXTURE entry that would make this script throw.
+//
 // Adds `effectText` to every entry in the existing MOVE_FIXTURE (matched by
 // exact move name) and rewrites src/fixtures/moves.ts. Unlike
 // mergeScrapedBatch.ts/mergeScrapedItems.ts, this does NOT replace the
