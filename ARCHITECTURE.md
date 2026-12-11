@@ -3284,3 +3284,65 @@ mobile and desktop widths - neither is new, both predate this session's
 the §6 trademark/licensing gate before any distribution beyond personal
 use - the user scoped this session to the layout work only; that gate
 is still open.
+
+## 56. Mechanics Reference content pass: real game knowledge over app-feature restatement
+
+The user flagged a real problem with `src/state/mechanicsReference.ts`'s
+content, citing the old `modeled-megas` entry ("85 Mega Stones, each
+mapped to exactly one Mega form... equipping auto-switches form/stats/
+ability") as the example: a reference screen meant to teach the *game*
+shouldn't be restating what this *app's own UI* does, since that has
+zero standalone value once you're not looking at the app. Also asked
+for two specific pieces of real content: a move priority bracket list
+(not just "this isn't modeled"), and how critical hits interact with
+stat boosts/drops.
+
+**Removed**: `modeled-megas` (the flagged entry) and rewrote
+`modeled-damage-modifiers` (renamed `modifier-stacking-order`), which
+had the identical problem - it named `calculateDamage (packages/rules-
+engine)` and described code call order, not game knowledge, despite
+superficially being about a real mechanic (modifier stacking). Left
+`modeled-abilities`/`modeled-items` alone - judgment call, flagged to
+the user rather than silently also pruning them, since they at least
+name real abilities/items (Levitate, Choice items, ...) rather than
+being pure app-trivia like the Mega Stone entry.
+
+**Added**, each checked against a primary/semi-primary source this
+session rather than asserted from training-data memory (standing
+discipline, CLAUDE.md):
+- A full move priority bracket list (+5 down to -7, ~45 moves) - cross-
+  verified against two independent reference sites (an initial fetch
+  was missing the entire +1 bracket, the most commonly-used one in
+  doubles - caught by cross-checking a second source rather than
+  trusting the first), then checked against Regulation M-D's own
+  documented 7-move changelist (pokemon-zone.com / gamewith.ai), which
+  doesn't touch priority - tier "corroborated" on that basis, same
+  methodology this file already used for the Fire/burn and Electric/
+  paralysis status-immunity entries.
+- Expanded the existing Grass/powder-immunity entry with the full move
+  list (Spore, Sleep Powder, Stun Spore, Poison Powder, Cotton Spore,
+  Rage Powder) plus the Overcoat/Safety Goggles cross-reference,
+  upgraded from "unverified" to "corroborated" - same changelist check
+  found it unmentioned as altered.
+- A new crit-vs-stat-stages entry explaining the real rule this app's
+  own Damage Calculator already implements (§52): a crit ignores stat
+  changes working against the attacker (a lowered attacking stat, a
+  raised defending stat) but still applies ones favoring it, and also
+  bypasses screens entirely - tier "modeled" since it's literally what
+  `calculateDamage` computes, verified by reading that code directly
+  rather than assumed.
+- Replaced the removed Mega Stone entry with an actual Mega-Evolution
+  battle rule: a team may Mega Evolve only one Pokémon per battle -
+  confirmed via champteams.gg's Regulation M-D rules page, flagged as
+  single-sourced (not independently cross-corroborated against a second
+  site, unlike the priority/powder entries above).
+
+**Verified**: `pnpm -r build/typecheck/test` green (192 tests,
+unchanged). Live-verified via `apps/mobile:verify`'s Playwright recipe
+against the already-running `expo start --web` session - searched
+"priority"/"mega"/"crit"/"powder" on the Mechanics Reference screen,
+confirmed each new/changed entry renders correctly (the priority
+list's `\n`-separated brackets render as actual line breaks, not a
+run-on paragraph), confirmed the old Mega Stone entry no longer
+appears anywhere, and confirmed the tier badges show the expected
+"Corroborated"/"Modeled in this app" labels. Zero console errors.

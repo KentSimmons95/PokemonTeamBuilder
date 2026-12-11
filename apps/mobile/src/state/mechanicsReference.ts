@@ -57,7 +57,6 @@ export const MECHANICS_CATEGORY_LABELS: Record<MechanicsCategory, string> = {
 
 const abilitiesWithEffects = ABILITY_FIXTURE.filter((ability) => ability.effects.length > 0);
 const itemsWithEffects = ITEM_FIXTURE.filter((item) => item.effects.length > 0);
-const megaFormCount = ITEM_FIXTURE.filter((item) => item.isMegaStone).length;
 
 export const MECHANICS_FACTS: MechanicsFact[] = [
   {
@@ -71,8 +70,8 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     id: "grass-immune-powder",
     category: "type-immunities",
     title: "Grass-type Pokémon are immune to powder moves",
-    body: "Sleep Powder, Stun Spore, Spore, Rage Powder, and other powder-category moves fail outright against a Grass-type target - a move-category immunity, not a type-chart multiplier, so it isn't covered by this app's TYPE_CHART and isn't currently modeled in the damage calculator.",
-    tier: "unverified",
+    body: "Spore, Sleep Powder, Stun Spore, Poison Powder, Cotton Spore, and Rage Powder (even though Rage Powder's own effect is redirecting attacks, not inflicting status) all fail outright against a Grass-type target - a move-category immunity, not a type-chart multiplier, so it isn't covered by this app's TYPE_CHART and isn't currently modeled in the damage calculator. Overcoat (ability) and Safety Goggles (held item) grant the same powder immunity to any type, not just Grass. Checked against Regulation M-D's own documented move/ability changelist this session (pokemon-zone.com) - not mentioned as altered.",
+    tier: "corroborated",
   },
   {
     id: "fire-no-burn",
@@ -124,11 +123,11 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     tier: "modeled",
   },
   {
-    id: "modeled-megas",
+    id: "one-mega-per-battle",
     category: "megas",
-    title: `${megaFormCount} Mega Stones, each mapped to exactly one Mega form`,
-    body: "Equipping a Pokémon's own Mega Stone in the team editor auto-switches its form, stats, and ability. The Damage Calculator and Analysis screen both use the Mega form's real stats/ability once equipped.",
-    tier: "modeled",
+    title: "A team may Mega Evolve only one Pokémon per battle",
+    body: "Even though a 6-member roster can include several Mega-capable Pokémon, only one may actually Mega Evolve within a single battle. Confirmed directly for this format via champteams.gg's Regulation M-D rules page (checked this session) - single-sourced, not independently cross-corroborated against a second site.",
+    tier: "corroborated",
   },
   {
     id: "modeled-weather",
@@ -145,10 +144,17 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     tier: "modeled",
   },
   {
-    id: "modeled-damage-modifiers",
+    id: "modifier-stacking-order",
     category: "damage-modifiers",
-    title: "STAB, crits, stat stages, abilities, items, weather, and terrain all stack in one calculation",
-    body: "calculateDamage (packages/rules-engine) applies ability-based immunity/resistance first, then STAB, then the Level-50 formula with stat stages already applied, then weather/terrain/item/attacker-ability power multipliers, then a critical-hit multiplier - documented in ARCHITECTURE.md §26/§31/§32.",
+    title: "Same-type bonus, weather, terrain, items, abilities, and crits all multiply together, in order",
+    body: "A type-chart immunity/resistance applies first (a 0× immunity ends the calculation outright). Then the 1.5× same-type bonus (STAB), then the base damage formula using stat stages. Then weather, terrain, held-item, and attacker-ability power boosts multiply in on top of that. A critical hit's 1.5× is applied last of all, alongside type effectiveness. This app's Damage Calculator implements this exact stacking order (ARCHITECTURE.md §26/§31/§32).",
+    tier: "modeled",
+  },
+  {
+    id: "crit-ignores-unfavorable-stages",
+    category: "damage-modifiers",
+    title: "A critical hit ignores stat changes that work against the attacker, not ones helping it",
+    body: "A critical hit always deals 1.5× damage and ignores Reflect/Light Screen/Aurora Veil entirely - but it doesn't ignore every stat stage, only unfavorable ones. A lowered Attack/Sp. Atk on the attacker is treated as unboosted (stage 0) for the crit, and a raised Defense/Sp. Def on the defender is treated as unboosted (stage 0) too. Boosts that favor the attacker (a raised attacking stat, or an already-lowered defending stat) still apply normally. This app's Damage Calculator implements this exact rule (ARCHITECTURE.md §52).",
     tier: "modeled",
   },
   {
@@ -185,5 +191,24 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     title: "Move priority and turn order are not simulated",
     body: "The Speed Tiers chart ranks members by raw Speed (with Tailwind/Trick Room toggles) but doesn't know about priority brackets, so it can't yet show \"this priority move still goes first despite being slower.\" Simulated turns are a later roadmap phase (ARCHITECTURE.md §33, Phase F and beyond).",
     tier: "unverified",
+  },
+  {
+    id: "priority-brackets",
+    category: "priority",
+    title: "Move priority brackets: higher always goes first, regardless of Speed",
+    body:
+      "+5: Helping Hand\n" +
+      "+4: Protect, Detect, Endure, Spiky Shield, King's Shield, Baneful Bunker, Obstruct, Silk Trap, Burning Bulwark, Magic Coat, Snatch\n" +
+      "+3: Fake Out, Quick Guard, Wide Guard, Crafty Shield, Upper Hand, Spotlight\n" +
+      "+2: Extreme Speed, Feint, Follow Me, Rage Powder, Ally Switch, First Impression, Zippy Zap\n" +
+      "+1: Quick Attack, Mach Punch, Bullet Punch, Ice Shard, Shadow Sneak, Sucker Punch, Aqua Jet, Vacuum Wave, Water Shuriken, Accelerock, Jet Punch, Thunderclap, Grassy Glide*, Baby-Doll Eyes, Powder, Ion Deluge\n" +
+      "-1: Vital Throw\n" +
+      "-3: Focus Punch, Beak Blast, Shell Trap\n" +
+      "-4: Avalanche, Revenge\n" +
+      "-5: Counter, Mirror Coat\n" +
+      "-6: Roar, Whirlwind, Circle Throw, Dragon Tail, Teleport\n" +
+      "-7: Trick Room\n\n" +
+      "*Grassy Glide is priority 0 normally - only +1 while its user is grounded in Grassy Terrain. Within the same bracket, the faster Pokémon still acts first; Trick Room reverses that ordering, not priority itself. Cross-checked against two independent reference sites this session and against Regulation M-D's own documented move changelist (7 accuracy/power tweaks, none touching priority) - not separately re-verified against a primary Champions source beyond that changelist check.",
+    tier: "corroborated",
   },
 ];
