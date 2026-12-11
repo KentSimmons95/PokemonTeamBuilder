@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BattleRecord, TeamVersion } from "@pokemon-champions/schemas";
+import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { colors, radius, spacing } from "../../../src/constants/theme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { loadBattleRecords, loadTeamVersions } from "../../../src/state/storage";
@@ -39,9 +40,11 @@ export default function TeamVersionsScreen() {
 
   if (!team) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={720}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -58,6 +61,7 @@ export default function TeamVersionsScreen() {
   };
 
   return (
+    <ResponsiveScreen maxWidth={720}>
     <View style={styles.container}>
       {isLoading ? (
         <View style={styles.loadingContainer}>
@@ -96,6 +100,7 @@ export default function TeamVersionsScreen() {
         />
       )}
     </View>
+    </ResponsiveScreen>
   );
 }
 

@@ -15,6 +15,7 @@ import { ChipRow } from "../../../src/components/ChipRow";
 import { DamageResultCard } from "../../../src/components/DamageResultCard";
 import { Dropdown } from "../../../src/components/Dropdown";
 import { FieldConditionsCard } from "../../../src/components/FieldConditionsCard";
+import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import {
   ATTACKER_STAGE_FIELDS,
   DEFENDER_STAGE_FIELDS,
@@ -79,17 +80,21 @@ export default function DamageCalculatorScreen() {
 
   if (!team) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={760}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
   if (membersWithMoves.length === 0) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Add a Pokémon with at least one move before using the damage calculator.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={760}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Add a Pokémon with at least one move before using the damage calculator.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -154,6 +159,7 @@ export default function DamageCalculatorScreen() {
         : null;
 
   return (
+    <ResponsiveScreen maxWidth={760}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Attacker</Text>
@@ -267,6 +273,7 @@ export default function DamageCalculatorScreen() {
 
       <CalculatorCaveat />
     </ScrollView>
+    </ResponsiveScreen>
   );
 }
 

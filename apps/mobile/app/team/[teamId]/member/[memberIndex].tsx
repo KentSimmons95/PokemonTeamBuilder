@@ -2,12 +2,14 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type StatKey } from "@pokemon-champions/schemas";
 import Slider from "@react-native-community/slider";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
+import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { colors, radius } from "../../../../src/constants/theme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
@@ -56,12 +58,16 @@ export default function PokemonEditorScreen() {
   const team = getTeam(teamId);
   const index = Number(memberIndex);
   const member = team?.members[index];
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   if (!team || !member) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Pokémon not found.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={900}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Pokémon not found.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -86,6 +92,7 @@ export default function PokemonEditorScreen() {
 
   if (!member.formId) {
     return (
+      <ResponsiveScreen maxWidth={900}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
           <Text style={styles.calculatorButtonText}>Open Calculator</Text>
@@ -113,6 +120,7 @@ export default function PokemonEditorScreen() {
           note="This roster slot is empty - pick a Pokémon to fill it."
         />
       </ScrollView>
+      </ResponsiveScreen>
     );
   }
 
@@ -163,6 +171,7 @@ export default function PokemonEditorScreen() {
   };
 
   return (
+    <ResponsiveScreen maxWidth={900}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
         <Text style={styles.calculatorButtonText}>Open Calculator</Text>
@@ -308,8 +317,9 @@ export default function PokemonEditorScreen() {
             {statTotal} / {MAX_TOTAL_STAT_POINTS}
           </Text>
         </View>
+        <View style={isDesktop ? styles.statGridDesktop : undefined}>
         {STAT_FIELDS.map(({ key, label }) => (
-          <View key={key} style={styles.statBlock}>
+          <View key={key} style={[styles.statBlock, isDesktop && styles.statBlockDesktop]}>
             <View style={styles.statRow}>
               <Text style={styles.statLabel}>{label}</Text>
               <Pressable style={styles.statButton} onPress={() => adjustStat(key, -STAT_STEP)}>
@@ -332,6 +342,7 @@ export default function PokemonEditorScreen() {
             />
           </View>
         ))}
+        </View>
       </View>
 
       <View style={styles.section}>
@@ -359,6 +370,7 @@ export default function PokemonEditorScreen() {
         ))}
       </View>
     </ScrollView>
+    </ResponsiveScreen>
   );
 }
 
@@ -386,6 +398,11 @@ const styles = StyleSheet.create({
   statTotal: { fontSize: 13, fontWeight: "700", color: colors.success },
   statTotalOver: { color: colors.danger },
   statBlock: { paddingVertical: 2 },
+  // Desktop only (see isDesktop in the component) - 6 full-width stacked
+  // sliders is the right call on a phone, but wastes the extra width a
+  // desktop viewport has; 2 columns reads as a stat "grid" instead.
+  statGridDesktop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  statBlockDesktop: { width: "48%" },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
   statLabel: { width: 70, fontSize: 13 },

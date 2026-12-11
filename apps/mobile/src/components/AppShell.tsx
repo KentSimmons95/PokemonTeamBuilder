@@ -14,7 +14,9 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "../constants/theme";
 
-const DESKTOP_BREAKPOINT = 768;
+// Exported for reuse by ResponsiveScreen.tsx, which applies the same
+// breakpoint to nested/detail routes this shell deliberately doesn't wrap.
+export const DESKTOP_BREAKPOINT = 768;
 
 export type AppDestinationKey = "teams" | "pokedex" | "calculator" | "assistant" | "meta";
 

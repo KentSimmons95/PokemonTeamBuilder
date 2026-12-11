@@ -3220,3 +3220,67 @@ scrape pipeline has a diff/report step ahead of its apply step, and
 `audit:*-accuracy` across all four is the spec's manually-triggered
 accuracy audit - still no scheduler, per the roadmap's explicit bias
 against infrastructure the backlog doesn't need.
+
+## 55. Roadmap Phase H: responsive desktop layout for nested/detail routes
+
+§41/§42's Phase A built a responsive nav shell (`AppShell.tsx`: bottom
+tabs below 768px, left sidebar at/above it) but deliberately scoped it to
+only the 5 primary destinations - every nested/detail route (team sub-
+screens, Pokedex/Meta detail pages, the Calculator's team-context route)
+stayed a plain full-screen stack push with zero width-conditional logic
+at all, confirmed unchanged by a fresh survey this session (grepped for
+`useWindowDimensions`/`Dimensions.get`/`768`/`Platform.OS`/`AppShell`
+imports across every route file - 10 hits, all empty).
+
+Surfaced two real design forks before writing code, both resolved by the
+user: (1) keep these routes' existing back-arrow stack-push navigation
+exactly as-is rather than also wrapping them in `AppShell`'s sidebar -
+two navigation affordances at once (sidebar + back arrow) would be a
+bigger nav-model change than a layout phase warrants; (2) treat all 10
+flagged routes with a shared baseline fix, then spend extra polish on
+the worst 2-3 offenders rather than doing a deep rebuild of all 10.
+
+**New**: `apps/mobile/src/components/ResponsiveScreen.tsx` - a no-op
+passthrough below `AppShell.tsx`'s now-exported `DESKTOP_BREAKPOINT`
+(768), and a centered `maxWidth`-capped box at/above it. Deliberately a
+lighter-weight sibling to `AppShell`, not a reuse of it - these routes
+keep their native stack-push header exactly as before; only the screen
+body gets capped/centered. Applied to all 10 flagged routes (`team/
+[teamId]/index.tsx`, `analysis.tsx`, `battles.tsx`, `versions.tsx`,
+`calculator.tsx`, `member/[memberIndex].tsx`; `pokedex/[pokemonId].tsx`;
+`meta/[pokemonId].tsx`; `meta/tournaments/[pokemonId].tsx`;
+`mechanics.tsx`), each with its own `maxWidth` (720-900, picked per
+screen's actual content - e.g. 880 for `analysis.tsx` so its 18-column
+type matrix fits without the inner horizontal scroll it already has).
+
+**Polish tier** (the 2-3 worst offenders, beyond just width-capping):
+`member/[memberIndex].tsx`'s 6 stat-point sliders reflow into a 2-column
+grid (`isDesktop && styles.statBlockDesktop`, `width: "48%"`) instead of
+one long stacked column; `meta/[pokemonId].tsx` and `meta/tournaments/
+[pokemonId].tsx`'s 4 usage-breakdown sections (Moves/Items/Abilities/
+Natures or Teammates) reflow into a 2x2 grid the same way. Both use the
+same `width >= DESKTOP_BREAKPOINT` check as `AppShell` itself, imported
+directly rather than duplicating the constant a third time.
+
+**Verified**: `pnpm -r build/typecheck/test` green (192 tests,
+unchanged - this is all `apps/mobile` UI). Live-verified via
+`apps/mobile:verify`'s Playwright recipe against `npx expo start --web`:
+desktop (1280x800) confirmed capped/centered content with the expected
+margins on every one of the 10 routes (pixel math matched each file's
+chosen `maxWidth` almost exactly), the member editor's 2x3 stat grid,
+and both Meta pages' 2x2 usage grid; mobile (390x844) confirmed every
+route renders pixel-equivalent to its pre-change single-column full-
+width layout (the no-op case); a 767-vs-768px boundary probe showed no
+jarring jump right at the threshold; zero console errors across ~15
+page loads. Also confirmed two pre-existing, unrelated-to-this-session
+rough edges noticed along the way (not fixed, not regressions): the
+team-context Calculator's known "Select…" placeholder bug (§51) is
+still present, and `UsageRow`'s fixed-width percent column wraps 3-
+decimal tournament percentages (e.g. "36.842%") onto two lines at both
+mobile and desktop widths - neither is new, both predate this session's
+`ResponsiveScreen` wrapper.
+
+**Not done this session**: the §41 roadmap line also named revisiting
+the §6 trademark/licensing gate before any distribution beyond personal
+use - the user scoped this session to the layout work only; that gate
+is still open.

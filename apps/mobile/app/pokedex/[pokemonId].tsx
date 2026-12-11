@@ -7,6 +7,7 @@ import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
 import { Dropdown } from "../../src/components/Dropdown";
+import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { colors, effectivenessColors, radius, spacing } from "../../src/constants/theme";
@@ -55,9 +56,11 @@ export default function PokedexDetailScreen() {
 
   if (!pokemon || !form) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Pokémon not found.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={740}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Pokémon not found.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -95,6 +98,7 @@ export default function PokedexDetailScreen() {
   }
 
   return (
+    <ResponsiveScreen maxWidth={740}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
@@ -214,6 +218,7 @@ export default function PokedexDetailScreen() {
         </View>
       ))}
     </ScrollView>
+    </ResponsiveScreen>
   );
 }
 

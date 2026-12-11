@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { ChipRow } from "../src/components/ChipRow";
+import { ResponsiveScreen } from "../src/components/ResponsiveScreen";
 import { colors, radius, spacing } from "../src/constants/theme";
 import {
   MECHANICS_CATEGORY_LABELS,
@@ -37,6 +38,7 @@ export default function MechanicsReferenceScreen() {
   }, [query, category]);
 
   return (
+    <ResponsiveScreen maxWidth={760}>
     <View style={styles.container}>
       <View style={styles.filters}>
         <TextInput
@@ -76,6 +78,7 @@ export default function MechanicsReferenceScreen() {
         ListEmptyComponent={<Text style={styles.empty}>No mechanics match.</Text>}
       />
     </View>
+    </ResponsiveScreen>
   );
 }
 

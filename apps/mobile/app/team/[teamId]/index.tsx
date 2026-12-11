@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
+import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { colors, radius } from "../../../src/constants/theme";
@@ -26,9 +27,11 @@ export default function TeamDetailScreen() {
 
   if (!team) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={720}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -56,6 +59,7 @@ export default function TeamDetailScreen() {
   };
 
   return (
+    <ResponsiveScreen maxWidth={720}>
     <View style={styles.container}>
       <View style={styles.header}>
         <TextInput
@@ -151,6 +155,7 @@ export default function TeamDetailScreen() {
         }}
       />
     </View>
+    </ResponsiveScreen>
   );
 }
 

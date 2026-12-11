@@ -1,5 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { DESKTOP_BREAKPOINT } from "../../src/components/AppShell";
+import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { colors, radius } from "../../src/constants/theme";
@@ -53,18 +55,23 @@ export default function LadderMetaDetailScreen() {
   const entry = snapshot.entries.find((e) => e.pokemonId === pokemonId);
   const pokemon = POKEMON_BY_ID[pokemonId ?? ""];
   const form = FORMS_BY_POKEMON_ID[pokemonId ?? ""]?.[0];
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   if (!entry || !pokemon || !form) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>No ladder data for this Pokémon.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={820}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>No ladder data for this Pokémon.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
   const artwork = POKEMON_ARTWORK_SPRITES[pokemon.id];
 
   return (
+    <ResponsiveScreen maxWidth={820}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
@@ -73,14 +80,24 @@ export default function LadderMetaDetailScreen() {
         <Text style={styles.rankText}>Ladder rank #{entry.usageRank} · last updated {lastUpdatedAt}</Text>
       </View>
 
-      <UsageSection title="Moves" shares={entry.moveUsage} nameOf={(id) => MOVES_BY_ID[id]?.name ?? id} />
-      <UsageSection title="Held items" shares={entry.itemUsage} nameOf={(id) => ITEMS_BY_ID[id]?.name ?? id} />
-      <UsageSection title="Abilities" shares={entry.abilityUsage} nameOf={(id) => ABILITIES_BY_ID[id]?.name ?? id} />
-      <UsageSection
-        title="Natures"
-        shares={entry.statAlignmentUsage}
-        nameOf={(id) => STAT_ALIGNMENTS_BY_ID[id]?.name ?? id}
-      />
+      <View style={isDesktop ? styles.usageGridDesktop : undefined}>
+        <View style={isDesktop && styles.usageGridItemDesktop}>
+          <UsageSection title="Moves" shares={entry.moveUsage} nameOf={(id) => MOVES_BY_ID[id]?.name ?? id} />
+        </View>
+        <View style={isDesktop && styles.usageGridItemDesktop}>
+          <UsageSection title="Held items" shares={entry.itemUsage} nameOf={(id) => ITEMS_BY_ID[id]?.name ?? id} />
+        </View>
+        <View style={isDesktop && styles.usageGridItemDesktop}>
+          <UsageSection title="Abilities" shares={entry.abilityUsage} nameOf={(id) => ABILITIES_BY_ID[id]?.name ?? id} />
+        </View>
+        <View style={isDesktop && styles.usageGridItemDesktop}>
+          <UsageSection
+            title="Natures"
+            shares={entry.statAlignmentUsage}
+            nameOf={(id) => STAT_ALIGNMENTS_BY_ID[id]?.name ?? id}
+          />
+        </View>
+      </View>
 
       <Text style={styles.sectionTitle}>Stat Point spreads</Text>
       {entry.statPointsUsage.map((spread, i) => {
@@ -124,6 +141,7 @@ export default function LadderMetaDetailScreen() {
         <Text style={styles.link}>Pokemon Champions Battle Data (championsbattledata.com)</Text>
       </Pressable>
     </ScrollView>
+    </ResponsiveScreen>
   );
 }
 
@@ -136,6 +154,11 @@ const styles = StyleSheet.create({
   name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
   rankText: { fontSize: 13, color: colors.textSecondary },
   sectionTitle: { fontSize: 14, fontWeight: "700", color: colors.textPrimary, marginTop: 20, marginBottom: 8 },
+  // Desktop only (see isDesktop in the component) - 4 single-column usage
+  // breakdowns stacked top-to-bottom wastes the extra desktop width; a 2x2
+  // grid reads better and keeps each section's own bars at a readable width.
+  usageGridDesktop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  usageGridItemDesktop: { width: "48%" },
   note: { fontSize: 11, color: colors.textMuted, lineHeight: 16 },
   usageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 3 },
   usageLabel: { width: 110, fontSize: 12, color: colors.textPrimary },

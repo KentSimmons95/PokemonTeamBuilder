@@ -2,6 +2,7 @@ import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas"
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SpeedTierChart } from "../../../src/components/SpeedTierChart";
 import { colors, effectivenessColors, radius } from "../../../src/constants/theme";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
@@ -54,9 +55,11 @@ export default function AnalysisScreen() {
 
   if (!team) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
-      </View>
+      <ResponsiveScreen maxWidth={880}>
+        <View style={styles.container}>
+          <Text style={styles.empty}>Team not found. It may have been deleted.</Text>
+        </View>
+      </ResponsiveScreen>
     );
   }
 
@@ -69,6 +72,7 @@ export default function AnalysisScreen() {
   );
 
   return (
+    <ResponsiveScreen maxWidth={880}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.sectionTitle}>Defensive type matrix</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -153,6 +157,7 @@ export default function AnalysisScreen() {
         every dual-type combination.
       </Text>
     </ScrollView>
+    </ResponsiveScreen>
   );
 }
 
