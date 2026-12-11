@@ -2963,3 +2963,115 @@ exp://127.0.0.1:8081/--/assistant`) sidesteps tapping the tab bar at all.
 **Verified**: no code changes this entry, so no new `pnpm -r build/
 typecheck/test` run - baseline reconfirmed green at session start (171
 tests unchanged).
+
+## 51. Roadmap Phase F: Calculator roll distributions/KO% (implemented, scoped stateless)
+
+§49's Phase F item was gated on a never-made call: whether roll
+distributions/KO% and residual damage (Leftovers/hazards/weather chip/
+recoil) were worth adding a battle-state concept this project has
+deliberately avoided everywhere else. Surfaced to the user per CLAUDE.md's
+"ask before architecture" rule before writing any code; **decided: stateless
+only, residual damage deferred** - KO% is single-hit roll math only (matching
+how Pokémon Showdown's own damage calc scopes this, not a turn simulator).
+
+**`packages/rules-engine`**: `damageCalculator.ts`'s `calculateDamage` was
+refactored to share a new private `calculateRawDamage` helper with a new
+exported `getDamageRolls` (returns all 16 discrete 0.85-1.00 random-factor
+rolls, not just the min/max endpoints `calculateDamage` already returned -
+refactor is behavior-preserving, confirmed by the pre-existing 34 tests
+passing unchanged). New `koChance.ts` takes a roll array + defender max HP
+and computes a Showdown-style KO breakdown via distribution convolution
+(iteratively convolving the 16-roll distribution per additional hit, capped
+at `maxHits` default 4, stopping early once a hit count reaches 100%) -
+`calculateKOChances` returns per-hit-count percentages plus a
+`guaranteedAt`/`summary` convenience. +10 tests (4 `getDamageRolls`, 6
+`calculateKOChances`); baseline now 181 (was 171).
+
+**`apps/mobile`**: both calculator routes (`app/calculator.tsx`,
+`app/team/[teamId]/calculator.tsx`) now also call `getRolls` (new wrapper in
+`src/state/damageCalculator.ts`) and `calculateKOChances`, passed into
+`DamageResultCard` alongside the existing `DamageResult`. The card renders a
+KO breakdown line (e.g. "0% chance to OHKO · 0% chance to 2HKO · Guaranteed
+3HKO") and a new `src/components/HpBar.tsx`. HpBar went through one design
+iteration from user feedback after an in-browser look: the initial version
+paired a "Before" (always-full) bar with an "After" bar; the user asked to
+drop the "Before" bar as redundant and instead print the two remaining-HP%
+numbers directly above the bar (worst-case left, best-case right) for an
+at-a-glance read - implemented as-is, single bar, no "Before" row.
+`CalculatorCaveat.tsx` gained one sentence flagging that KO% excludes
+residual damage, cross-referencing this entry.
+
+**Verified**: `pnpm -r build/typecheck/test` green (181 tests). UI verified
+live via `apps/mobile/.claude/skills/verify`'s Playwright recipe against
+`npx expo start --web` - both calculator routes show the damage range, KO
+breakdown, and HP bar correctly; a status-move selection degrades
+gracefully (both sections correctly absent, no crash). Chromium wasn't
+actually cached at the version `apps/mobile:verify`'s doc expected (CLI
+reported 1.66.0, binary cache only held rev 1255/matching ~1.63); `npx
+playwright install chromium` re-downloaded the matching rev 1259 pair
+(~440MB) without issue - worth knowing the cached-version shortcut can go
+stale, not a blocker when it does.
+
+**Found, not fixed (pre-existing, unrelated to this change)**: on the
+team-context calculator route, the attacker/defender Dropdowns always show
+placeholder "Select…" on initial load even though `membersWithMoves[0]`
+should auto-populate per `useState(() => membersWithMoves[0]?.index ?? null)`
+- team member data loads asynchronously after that initial state read, and
+nothing resyncs it once the data arrives. Cosmetic only (the dropdowns do
+contain the real options once manually opened), but means that screen's own
+intended zero-click default experience silently doesn't work. Not
+addressed this session - flagged for a future pass.
+
+## 52. Calculator: screens, spread-move reduction, burn's damage halving, exact crit rule
+
+Follow-up to §51 the same session: asked which of the Calculator's
+remaining unmodeled mechanics were actually hard, having just scoped KO%
+to stateless-only. Answer split cleanly into three buckets - pure stateless
+formula additions (cheap), ongoing case-by-case ability work (Mega
+abilities, not attempted here), and genuinely blocked items needing the
+same battle-state concept §51 deferred (weather/status residual damage,
+Weakness Policy's auto-trigger). Implemented the first bucket's four items.
+Also surfaced in that discussion: Z-moves are a Gen 7-only mechanic and
+don't exist in this project's Gen 9 Regulation M-D format at all - dropped
+from the Calculator's caveat text rather than left as a phantom unmodeled
+item.
+
+**`packages/rules-engine`**: `damageCalculator.ts` gained four
+`DamageCalculatorOptions` fields - `screens` (`"none"|"reflect"|
+"light-screen"|"aurora-veil"`, mutually exclusive - a real defending side
+can't have more than one up at once), `isSpreadMove`, `isAttackerBurned` -
+plus no new option for the crit-rule fix (it changes existing stat-stage
+handling, not a new input). Screens use the doubles-format 2732/4096
+multiplier (≈0.667), not the singles-format 0.5x most calculators default
+to, matching this project's Regulation M-D doubles format (§9); critical
+hits ignore screens entirely, per the real mechanic. Spread-move reduction
+is a flat 0.75x power cut. Burn halves physical damage only (Guts'
+exception isn't modeled - no `AbilityEffectSchema` kind exists for it).
+The exact crit rule now clamps stat stages before applying them: a crit
+uses `Math.max(0, attackerStage)` and `Math.min(0, defenderStage)` -
+ignoring stage changes unfavorable to the attacker while still honoring
+ones that favor them (a boosted attacker Attack, or an already-lowered
+defender Defense, both still apply normally under a crit). +11 tests
+(screens × crit interaction, spread, burn-by-category, and all four
+crit/stat-stage interaction cases); baseline now 192 (was 181).
+
+**`apps/mobile`**: `FieldConditionsCard.tsx` gained a "Screens (defender's
+side)" `ChipRow` and two new boolean toggles ("Spread move (hit 2+
+targets)", "Attacker burned") alongside the existing Critical hit toggle -
+both calculator routes thread the new state through to `getDamage`/
+`getRolls` via a shared `damageOptions` object (replacing the inline
+options literal duplicated at each call site). `CalculatorCaveat.tsx`
+updated: moved these four out of "still unmodeled" into a new sentence
+describing them as manual toggles, and dropped Z-moves from the unmodeled
+list per the Gen 9 finding above.
+
+**Verified**: `pnpm -r build/typecheck/test` green (192 tests). UI
+click-tested live against the already-running `expo start --web` session -
+baseline (85-100 damage) → Reflect alone (56-67) → + Spread move (42-50) →
++ Burned (21-25), each toggle visibly compounding the reduction, KO
+breakdown and remaining-HP% updating correctly at each step, zero console
+errors. Confirmed the Screens `ChipRow` is select-one-of-four (clicking an
+already-selected chip again doesn't deselect it - matches the existing
+Weather/Terrain `ChipRow`s' behavior exactly, not a new inconsistency);
+return to baseline requires clicking its own "None" option, which was
+confirmed to restore the exact original 85-100 result.

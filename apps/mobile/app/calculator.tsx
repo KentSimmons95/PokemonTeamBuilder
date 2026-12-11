@@ -1,4 +1,11 @@
-import { getAutoWeather, type DamageRelevantStatKey, type Terrain, type Weather } from "@pokemon-champions/rules-engine";
+import {
+  calculateKOChances,
+  getAutoWeather,
+  type DamageRelevantStatKey,
+  type Screens,
+  type Terrain,
+  type Weather,
+} from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -18,7 +25,7 @@ import {
 import { colors, radius } from "../src/constants/theme";
 import { TYPE_COLORS } from "../src/constants/typeColors";
 import { useLadderUsage } from "../src/state/ladderUsageContext";
-import { buildCombatant, getDamage } from "../src/state/damageCalculator";
+import { buildCombatant, getDamage, getRolls } from "../src/state/damageCalculator";
 import { FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../src/state/lookups";
 import { useTournamentUsage } from "../src/state/tournamentUsageContext";
 
@@ -157,7 +164,10 @@ export default function StandaloneCalculatorScreen() {
 
   const [weather, setWeather] = useState<Weather>("none");
   const [terrain, setTerrain] = useState<Terrain>("none");
+  const [screens, setScreens] = useState<Screens>("none");
   const [isCriticalHit, setIsCriticalHit] = useState(false);
+  const [isSpreadMove, setIsSpreadMove] = useState(false);
+  const [isAttackerBurned, setIsAttackerBurned] = useState(false);
 
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
@@ -222,9 +232,22 @@ export default function StandaloneCalculatorScreen() {
   const move = attackerMoveId ? MOVES_BY_ID[attackerMoveId] : undefined;
   const isMetronomeHeld = attackerCombatant?.item?.id === "metronome";
   const metronomeBoostMultiplier = isMetronomeHeld ? 1 + Math.min(metronomeUses - 1, 5) * 0.2 : 1;
+  const damageOptions = {
+    weather,
+    terrain,
+    isCriticalHit,
+    metronomeBoostMultiplier,
+    screens,
+    isSpreadMove,
+    isAttackerBurned,
+  };
   const result =
-    move && attackerCombatant && defenderCombatant
-      ? getDamage(move, attackerCombatant, defenderCombatant, { weather, terrain, isCriticalHit, metronomeBoostMultiplier })
+    move && attackerCombatant && defenderCombatant ? getDamage(move, attackerCombatant, defenderCombatant, damageOptions) : null;
+  const rolls =
+    move && attackerCombatant && defenderCombatant ? getRolls(move, attackerCombatant, defenderCombatant, damageOptions) : null;
+  const koChance =
+    rolls && defenderCombatant && result && result.typeEffectivenessMultiplier > 0
+      ? calculateKOChances(rolls, defenderCombatant.stats.hp)
       : null;
 
   const weatherSuggestion =
@@ -310,12 +333,24 @@ export default function StandaloneCalculatorScreen() {
         onWeatherChange={setWeather}
         terrain={terrain}
         onTerrainChange={setTerrain}
+        screens={screens}
+        onScreensChange={setScreens}
         isCriticalHit={isCriticalHit}
         onCriticalHitChange={setIsCriticalHit}
+        isSpreadMove={isSpreadMove}
+        onSpreadMoveChange={setIsSpreadMove}
+        isAttackerBurned={isAttackerBurned}
+        onAttackerBurnedChange={setIsAttackerBurned}
         weatherSuggestion={weatherSuggestion}
       />
 
-      <DamageResultCard move={move} defenderReady={!!defenderCombatant} result={result} />
+      <DamageResultCard
+        move={move}
+        defenderReady={!!defenderCombatant}
+        result={result}
+        maxHp={defenderCombatant?.stats.hp}
+        koChance={koChance}
+      />
 
       <Pressable style={styles.mechanicsLink} onPress={() => router.push("/mechanics")}>
         <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>

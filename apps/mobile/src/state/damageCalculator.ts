@@ -1,6 +1,7 @@
 import {
   calculateDamage,
   calculateStats,
+  getDamageRolls,
   type DamageCalculatorOptions,
   type DamageCombatant,
   type DamageRelevantStatKey,
@@ -35,4 +36,13 @@ export function getDamage(
   options?: DamageCalculatorOptions,
 ) {
   return calculateDamage(move, attacker, defender, TYPE_CHART, options);
+}
+
+export function getRolls(
+  move: Move,
+  attacker: DamageCombatant,
+  defender: DamageCombatant,
+  options?: DamageCalculatorOptions,
+) {
+  return getDamageRolls(move, attacker, defender, TYPE_CHART, options);
 }

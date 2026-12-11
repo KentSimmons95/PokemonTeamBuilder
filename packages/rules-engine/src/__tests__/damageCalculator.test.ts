@@ -1,7 +1,7 @@
 import { TYPE_CHART } from "@pokemon-champions/data";
 import type { Ability, Item, Move } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
-import { calculateDamage, getAutoWeather, type DamageCombatant } from "../damageCalculator.js";
+import { calculateDamage, getAutoWeather, getDamageRolls, type DamageCombatant } from "../damageCalculator.js";
 
 const PROVENANCE = {
   sourceUrl: "https://example.com",
@@ -491,5 +491,125 @@ describe("calculateDamage", () => {
     const withBerry = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, berryDefender, TYPE_CHART);
     const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
     expect(withBerry!.minDamage).toBeLessThan(without!.minDamage);
+  });
+
+  it("reduces a physical move's damage with Reflect (doubles-format 2732/4096 multiplier)", () => {
+    const result = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { screens: "reflect" });
+    expect(result).toEqual({ minDamage: 39, maxDamage: 46, minPercent: 19.5, maxPercent: 23, typeEffectivenessMultiplier: 1 });
+  });
+
+  it("doesn't reduce a physical move's damage with Light Screen", () => {
+    const withScreen = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { screens: "light-screen" });
+    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withScreen).toEqual(without);
+  });
+
+  it("reduces a special move's damage with Light Screen but not Reflect", () => {
+    const withLightScreen = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      screens: "light-screen",
+    });
+    const withReflect = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      screens: "reflect",
+    });
+    const without = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(withLightScreen!.minDamage).toBeLessThan(without!.minDamage);
+    expect(withReflect).toEqual(without);
+  });
+
+  it("reduces damage of both categories with Aurora Veil", () => {
+    const physical = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { screens: "aurora-veil" });
+    const special = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      screens: "aurora-veil",
+    });
+    const physicalBaseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    const specialBaseline = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(physical!.minDamage).toBeLessThan(physicalBaseline!.minDamage);
+    expect(special!.minDamage).toBeLessThan(specialBaseline!.minDamage);
+  });
+
+  it("ignores screens on a critical hit", () => {
+    const withScreenAndCrit = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      screens: "reflect",
+      isCriticalHit: true,
+    });
+    const critOnly = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    expect(withScreenAndCrit).toEqual(critOnly);
+  });
+
+  it("cuts a spread move's power by 25%", () => {
+    const result = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isSpreadMove: true });
+    expect(result?.minDamage).toBe(44);
+    expect(result?.maxDamage).toBe(52);
+  });
+
+  it("halves a burned attacker's physical damage but not special damage", () => {
+    const physical = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isAttackerBurned: true });
+    expect(physical?.minDamage).toBe(29);
+    expect(physical?.maxDamage).toBe(34);
+
+    const special = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      isAttackerBurned: true,
+    });
+    const specialBaseline = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(special).toEqual(specialBaseline);
+  });
+
+  it("ignores a lowered attack stage on a critical hit", () => {
+    const loweredAttacker: DamageCombatant = { types: ["normal"], statStages: { attack: -2 }, stats: STATS };
+    const critWithDrop = calculateDamage(NORMAL_MOVE, loweredAttacker, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    const critBaseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    expect(critWithDrop).toEqual(critBaseline);
+  });
+
+  it("ignores a raised defense stage on a critical hit", () => {
+    const boostedDefender: DamageCombatant = { types: ["normal"], statStages: { defense: 1 }, stats: STATS };
+    const critWithBoost = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, boostedDefender, TYPE_CHART, { isCriticalHit: true });
+    const critBaseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    expect(critWithBoost).toEqual(critBaseline);
+  });
+
+  it("still applies a raised attack stage favorable to the attacker on a critical hit", () => {
+    const boostedAttacker: DamageCombatant = { types: ["normal"], statStages: { attack: 2 }, stats: STATS };
+    const critWithBoost = calculateDamage(NORMAL_MOVE, boostedAttacker, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    const critBaseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    expect(critWithBoost!.minDamage).toBeGreaterThan(critBaseline!.minDamage);
+  });
+
+  it("still applies a lowered defense stage favorable to the attacker on a critical hit", () => {
+    const loweredDefender: DamageCombatant = { types: ["normal"], statStages: { defense: -2 }, stats: STATS };
+    const critWithDrop = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, loweredDefender, TYPE_CHART, { isCriticalHit: true });
+    const critBaseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isCriticalHit: true });
+    expect(critWithDrop!.minDamage).toBeGreaterThan(critBaseline!.minDamage);
+  });
+});
+
+describe("getDamageRolls", () => {
+  it("returns null for status moves, matching calculateDamage", () => {
+    expect(getDamageRolls(STATUS_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART)).toBeNull();
+  });
+
+  it("returns 16 ascending rolls whose endpoints equal calculateDamage's min/max", () => {
+    const rolls = getDamageRolls(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    const result = calculateDamage(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(rolls).toHaveLength(16);
+    expect(rolls![0]).toBe(result!.minDamage);
+    expect(rolls![15]).toBe(result!.maxDamage);
+    for (let i = 1; i < rolls!.length; i++) {
+      expect(rolls![i]).toBeGreaterThanOrEqual(rolls![i - 1]);
+    }
+  });
+
+  it("returns 16 zeroes when the defender's ability grants immunity", () => {
+    const immuneDefender: DamageCombatant = { types: ["normal"], ability: WATER_ABSORB, stats: STATS };
+    const rolls = getDamageRolls(WATER_MOVE, NORMAL_ATTACKER, immuneDefender, TYPE_CHART);
+    expect(rolls).toEqual(new Array(16).fill(0));
+  });
+
+  it("never returns a roll below 1 for a non-immune matchup", () => {
+    const tinyAttacker: DamageCombatant = { types: ["normal"], stats: { ...STATS, attack: 1, specialAttack: 1 } };
+    const hugeDefender: DamageCombatant = { types: ["normal"], stats: { ...STATS, defense: 500, specialDefense: 500 } };
+    const weakMove: Move = { ...PHYSICAL_FIRE_MOVE, type: "normal", power: 10 };
+    const rolls = getDamageRolls(weakMove, tinyAttacker, hugeDefender, TYPE_CHART);
+    expect(rolls!.every((roll) => roll >= 1)).toBe(true);
   });
 });

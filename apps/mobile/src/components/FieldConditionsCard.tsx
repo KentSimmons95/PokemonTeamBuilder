@@ -1,4 +1,4 @@
-import type { Terrain, Weather } from "@pokemon-champions/rules-engine";
+import type { Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChipRow } from "./ChipRow";
 import { colors, radius } from "../constants/theme";
@@ -19,6 +19,13 @@ const TERRAIN_OPTIONS: Array<{ id: Terrain; label: string }> = [
   { id: "misty", label: "Misty" },
 ];
 
+const SCREENS_OPTIONS: Array<{ id: Screens; label: string }> = [
+  { id: "none", label: "None" },
+  { id: "reflect", label: "Reflect" },
+  { id: "light-screen", label: "Light Screen" },
+  { id: "aurora-veil", label: "Aurora Veil" },
+];
+
 interface WeatherSuggestion {
   weather: Weather;
   label: string;
@@ -29,8 +36,14 @@ interface FieldConditionsCardProps {
   onWeatherChange: (weather: Weather) => void;
   terrain: Terrain;
   onTerrainChange: (terrain: Terrain) => void;
+  screens: Screens;
+  onScreensChange: (screens: Screens) => void;
   isCriticalHit: boolean;
   onCriticalHitChange: (isCriticalHit: boolean) => void;
+  isSpreadMove: boolean;
+  onSpreadMoveChange: (isSpreadMove: boolean) => void;
+  isAttackerBurned: boolean;
+  onAttackerBurnedChange: (isAttackerBurned: boolean) => void;
   weatherSuggestion?: WeatherSuggestion | null;
 }
 
@@ -39,8 +52,14 @@ export function FieldConditionsCard({
   onWeatherChange,
   terrain,
   onTerrainChange,
+  screens,
+  onScreensChange,
   isCriticalHit,
   onCriticalHitChange,
+  isSpreadMove,
+  onSpreadMoveChange,
+  isAttackerBurned,
+  onAttackerBurnedChange,
   weatherSuggestion,
 }: FieldConditionsCardProps) {
   return (
@@ -69,12 +88,34 @@ export function FieldConditionsCard({
         getLabel={(o) => o.label}
         onSelect={(id) => onTerrainChange((id as Terrain) ?? "none")}
       />
-      <Pressable
-        style={[styles.toggle, isCriticalHit && styles.toggleActive]}
-        onPress={() => onCriticalHitChange(!isCriticalHit)}
-      >
-        <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
-      </Pressable>
+      <ChipRow
+        label="Screens (defender's side)"
+        options={SCREENS_OPTIONS}
+        selectedId={screens}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => onScreensChange((id as Screens) ?? "none")}
+      />
+      <View style={styles.toggleRow}>
+        <Pressable
+          style={[styles.toggle, isCriticalHit && styles.toggleActive]}
+          onPress={() => onCriticalHitChange(!isCriticalHit)}
+        >
+          <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.toggle, isSpreadMove && styles.toggleActive]}
+          onPress={() => onSpreadMoveChange(!isSpreadMove)}
+        >
+          <Text style={[styles.toggleText, isSpreadMove && styles.toggleTextActive]}>Spread move (hit 2+ targets)</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.toggle, isAttackerBurned && styles.toggleActive]}
+          onPress={() => onAttackerBurnedChange(!isAttackerBurned)}
+        >
+          <Text style={[styles.toggleText, isAttackerBurned && styles.toggleTextActive]}>Attacker burned</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -89,6 +130,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  toggleRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   toggle: {
     alignSelf: "flex-start",
     paddingHorizontal: 14,

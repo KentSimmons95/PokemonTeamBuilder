@@ -1,7 +1,8 @@
-import type { DamageResult } from "@pokemon-champions/rules-engine";
+import type { DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
 import { StyleSheet, Text, View } from "react-native";
 import { colors, effectivenessColors, radius } from "../constants/theme";
+import { HpBar } from "./HpBar";
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -21,13 +22,29 @@ function effectivenessColor(multiplier: number): string {
   return colors.textSecondary;
 }
 
+function hkoLabel(hits: number): string {
+  return hits === 1 ? "OHKO" : `${hits}HKO`;
+}
+
+// Renders koChance's own entries/guaranteedAt directly rather than just its
+// summary string, so earlier non-guaranteed hit counts stay visible too
+// (e.g. "0% chance to OHKO · Guaranteed 2HKO"), matching how Showdown/
+// Smogon-calc present a KO breakdown rather than a single headline number.
+function formatKOBreakdown(koChance: KOChanceResult): string {
+  return koChance.entries
+    .map((entry) => (koChance.guaranteedAt === entry.hits ? `Guaranteed ${hkoLabel(entry.hits)}` : `${entry.percent}% chance to ${hkoLabel(entry.hits)}`))
+    .join(" · ");
+}
+
 interface DamageResultCardProps {
   move: Move | undefined;
   defenderReady: boolean;
   result: DamageResult | null;
+  maxHp?: number;
+  koChance?: KOChanceResult | null;
 }
 
-export function DamageResultCard({ move, defenderReady, result }: DamageResultCardProps) {
+export function DamageResultCard({ move, defenderReady, result, maxHp, koChance }: DamageResultCardProps) {
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Result</Text>
@@ -47,6 +64,12 @@ export function DamageResultCard({ move, defenderReady, result }: DamageResultCa
           <Text style={[styles.resultEffectiveness, { color: effectivenessColor(result.typeEffectivenessMultiplier) }]}>
             {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
           </Text>
+          {koChance && <Text style={styles.koBreakdown}>{formatKOBreakdown(koChance)}</Text>}
+        </View>
+      )}
+      {result && maxHp !== undefined && result.typeEffectivenessMultiplier > 0 && (
+        <View style={styles.hpBarSection}>
+          <HpBar maxHp={maxHp} minDamage={result.minDamage} maxDamage={result.maxDamage} />
         </View>
       )}
     </View>
@@ -68,4 +91,6 @@ const styles = StyleSheet.create({
   resultRange: { fontSize: 18, fontWeight: "700", color: colors.textPrimary },
   resultPercent: { fontSize: 14, color: colors.textSecondary },
   resultEffectiveness: { fontSize: 13, fontWeight: "600", marginTop: 4 },
+  koBreakdown: { fontSize: 13, fontWeight: "700", color: colors.primary, marginTop: 6 },
+  hpBarSection: { marginTop: 12 },
 });

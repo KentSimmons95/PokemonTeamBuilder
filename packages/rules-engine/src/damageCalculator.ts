@@ -9,6 +9,12 @@ import { getEffectiveness, type TypeChart } from "./typeEffectiveness.js";
 // %HP. Level is always 50 (Champions' fixed level, see stats.ts).
 export type Weather = "none" | "sun" | "rain" | "sand" | "snow";
 export type Terrain = "none" | "electric" | "grass" | "psychic" | "misty";
+// Aurora Veil halves both categories at once and can't be up alongside
+// Reflect/Light Screen (it requires Hail/Snow and replaces the need for
+// either) - modeled as one mutually-exclusive selector rather than three
+// independent booleans, matching how a real defending side is actually
+// limited to at most one of these three at a time.
+export type Screens = "none" | "reflect" | "light-screen" | "aurora-veil";
 
 // The only stat stages this formula consumes - HP/Speed never feed the
 // damage formula itself, so they're deliberately excluded (same "only
@@ -36,6 +42,19 @@ export interface DamageCalculatorOptions {
   // turn-history state to derive a streak automatically, so the Calculator
   // screen asks the user directly instead. Defaults to 1 (no boost).
   metronomeBoostMultiplier?: number;
+  // Defender-side screen in effect, if any. Defaults to "none".
+  screens?: Screens;
+  // Whether this particular hit struck more than one target this turn -
+  // this project's format is Regulation M-D doubles (ARCHITECTURE.md §9),
+  // where spread moves take a flat power cut when they do. A stateless
+  // per-hit toggle, same shape as isCriticalHit - this calculator has no
+  // concept of "how many targets" a move actually has.
+  isSpreadMove?: boolean;
+  // Whether the attacker is burned - halves physical damage (not the
+  // Attack stat applied elsewhere; it's its own stage in the real formula,
+  // see the simplification note below). Guts' exception (negates the
+  // halving) isn't modeled - no AbilityEffectSchema kind for it yet.
+  isAttackerBurned?: boolean;
 }
 
 export interface DamageResult {
@@ -141,6 +160,20 @@ function terrainDefenderMultiplier(terrain: Terrain, moveType: PokemonType, defe
   return 1;
 }
 
+// Real cartridge value for a doubles-format screen (2732/4096 ≈ 0.667) -
+// this project's format is Regulation M-D doubles (ARCHITECTURE.md §9), not
+// the singles-format 0.5x value most calculators default to. Critical hits
+// ignore screens entirely.
+const DOUBLES_SCREEN_MULTIPLIER = 2732 / 4096;
+
+function screensMultiplier(screens: Screens, category: Move["category"], isCriticalHit: boolean): number {
+  if (isCriticalHit) return 1;
+  if (screens === "aurora-veil") return DOUBLES_SCREEN_MULTIPLIER;
+  if (screens === "reflect" && category === "physical") return DOUBLES_SCREEN_MULTIPLIER;
+  if (screens === "light-screen" && category === "special") return DOUBLES_SCREEN_MULTIPLIER;
+  return 1;
+}
+
 // Sandstorm boosts Rock-types' Sp. Def by 1.5x; Snow boosts Ice-types'
 // Def by 1.5x - applied to the defending stat itself, not as a damage
 // modifier, matching how the mechanic actually works in-game.
@@ -212,26 +245,43 @@ function itemTypeResistMultiplier(
   return effect.multiplier;
 }
 
+interface RawDamageCalc {
+  rawBase: number;
+  modifier: number;
+  typeEffectivenessMultiplier: number;
+  isImmune: boolean;
+}
+
 // Simplification, flagged rather than hidden: the real cartridge algorithm
 // floors after each individual modifier stage (targets, weather, crit,
 // random, STAB, type, burn, other, applied separately). This combines
-// STAB/type/crit/terrain/item-super-effective/type-resist-berry/Metronome
-// into one multiplier and floors once at the end, which can differ from
-// the exact in-game value by at most ~1 HP in rare cases - acceptable for
-// a planning tool, not meant to replace an exact cartridge-accurate
-// calculator. Also not modeled: the real crit rule that ignores stat-stage
-// drops/boosts unfavorable to the attacker - a crit here still uses
-// whatever stages were entered.
-export function calculateDamage(
+// STAB/type/crit/terrain/item-super-effective/type-resist-berry/Metronome/
+// screens/burn into one multiplier and floors once at the end, which can
+// differ from the exact in-game value by at most ~1 HP in rare cases -
+// acceptable for a planning tool, not meant to replace an exact
+// cartridge-accurate calculator.
+//
+// Shared by calculateDamage and getDamageRolls - both apply the 0.85-1.00
+// random factor to the same rawBase/modifier, just at a different grain
+// (two endpoints vs. all 16 steps), so the derivation lives here once.
+function calculateRawDamage(
   move: Move,
   attacker: DamageCombatant,
   defender: DamageCombatant,
   typeChart: TypeChart,
-  options: DamageCalculatorOptions = {},
-): DamageResult | null {
+  options: DamageCalculatorOptions,
+): RawDamageCalc | null {
   if (move.power === null || move.category === "status") return null;
 
-  const { weather = "none", terrain = "none", isCriticalHit = false, metronomeBoostMultiplier = 1 } = options;
+  const {
+    weather = "none",
+    terrain = "none",
+    isCriticalHit = false,
+    metronomeBoostMultiplier = 1,
+    screens = "none",
+    isSpreadMove = false,
+    isAttackerBurned = false,
+  } = options;
 
   const attackerItem = activeItem(attacker.item, attacker.pokemonId);
   const defenderItem = activeItem(defender.item, defender.pokemonId);
@@ -250,20 +300,29 @@ export function calculateDamage(
     attacker.ability,
   );
   if (typeEffectivenessMultiplier === 0) {
-    return { minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 };
+    return { rawBase: 0, modifier: 0, typeEffectivenessMultiplier: 0, isImmune: true };
   }
 
   const attackStatKey: DamageRelevantStatKey = move.category === "physical" ? "attack" : "specialAttack";
   const defenseStatKey: DamageRelevantStatKey = move.category === "physical" ? "defense" : "specialDefense";
 
-  const attackStatStaged = statWithStage(attacker.stats[attackStatKey], attacker.statStages?.[attackStatKey] ?? 0);
+  // Exact crit rule: a critical hit ignores stat-stage changes unfavorable
+  // to the attacker - a lowered attacking stat is treated as unboosted
+  // (never below stage 0), and a raised defending stat is treated as
+  // unboosted (never above stage 0). Boosts that favor the attacker (a
+  // raised attack, or an already-lowered defense) still apply normally.
+  const attackerStage = attacker.statStages?.[attackStatKey] ?? 0;
+  const effectiveAttackerStage = isCriticalHit ? Math.max(0, attackerStage) : attackerStage;
+  const attackStatStaged = statWithStage(attacker.stats[attackStatKey], effectiveAttackerStage);
   const attackStat = Math.floor(
     attackStatStaged *
       itemStatMultiplier(attackerItem, attackStatKey) *
       abilityStatMultiplier(attacker.ability, attackStatKey),
   );
 
-  const defenseStatStaged = statWithStage(defender.stats[defenseStatKey], defender.statStages?.[defenseStatKey] ?? 0);
+  const defenderStage = defender.statStages?.[defenseStatKey] ?? 0;
+  const effectiveDefenderStage = isCriticalHit ? Math.min(0, defenderStage) : defenderStage;
+  const defenseStatStaged = statWithStage(defender.stats[defenseStatKey], effectiveDefenderStage);
   const defenseStatWithItem = Math.floor(
     defenseStatStaged *
       itemStatMultiplier(defenderItem, defenseStatKey) *
@@ -279,7 +338,8 @@ export function calculateDamage(
     abilityContactPowerMultiplier(attacker.ability, move.makesContact) *
     (typeOverride?.multiplier ?? 1) *
     itemPowerMultiplier(attackerItem, effectiveMoveType, move.category) *
-    metronomeBoostMultiplier;
+    metronomeBoostMultiplier *
+    (isSpreadMove ? 0.75 : 1);
 
   const rawBase = Math.floor(Math.floor((LEVEL_FACTOR * power * attackStat) / defenseStat) / 50) + 2;
 
@@ -292,8 +352,27 @@ export function calculateDamage(
     critMultiplier *
     terrainDefMultiplier *
     itemSuperEffectiveMultiplier(attackerItem, typeEffectivenessMultiplier) *
-    itemTypeResistMultiplier(defenderItem, effectiveMoveType, typeEffectivenessMultiplier);
+    itemTypeResistMultiplier(defenderItem, effectiveMoveType, typeEffectivenessMultiplier) *
+    screensMultiplier(screens, move.category, isCriticalHit) *
+    (isAttackerBurned && move.category === "physical" ? 0.5 : 1);
 
+  return { rawBase, modifier, typeEffectivenessMultiplier, isImmune: false };
+}
+
+export function calculateDamage(
+  move: Move,
+  attacker: DamageCombatant,
+  defender: DamageCombatant,
+  typeChart: TypeChart,
+  options: DamageCalculatorOptions = {},
+): DamageResult | null {
+  const raw = calculateRawDamage(move, attacker, defender, typeChart, options);
+  if (raw === null) return null;
+  if (raw.isImmune) {
+    return { minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 };
+  }
+
+  const { rawBase, modifier, typeEffectivenessMultiplier } = raw;
   const minDamage = Math.max(1, Math.floor(rawBase * modifier * 0.85));
   const maxDamage = Math.max(1, Math.floor(rawBase * modifier * 1.0));
 
@@ -302,4 +381,24 @@ export function calculateDamage(
   const maxPercent = Math.round((maxDamage / maxHp) * 1000) / 10;
 
   return { minDamage, maxDamage, minPercent, maxPercent, typeEffectivenessMultiplier };
+}
+
+// The real cartridge applies one of 16 discrete random factors (0.85, 0.86,
+// ..., 1.00) rather than a continuous range - calculateDamage only surfaces
+// the two endpoints (min/max), but KO-chance math (see koChance.ts) needs
+// the full discrete distribution. Mirrors calculateDamage's null/immunity
+// handling exactly, and roll 0 / roll 15 equal its minDamage/maxDamage.
+export function getDamageRolls(
+  move: Move,
+  attacker: DamageCombatant,
+  defender: DamageCombatant,
+  typeChart: TypeChart,
+  options: DamageCalculatorOptions = {},
+): number[] | null {
+  const raw = calculateRawDamage(move, attacker, defender, typeChart, options);
+  if (raw === null) return null;
+  if (raw.isImmune) return new Array(16).fill(0);
+
+  const { rawBase, modifier } = raw;
+  return Array.from({ length: 16 }, (_, i) => Math.max(1, Math.floor((rawBase * modifier * (85 + i)) / 100)));
 }
