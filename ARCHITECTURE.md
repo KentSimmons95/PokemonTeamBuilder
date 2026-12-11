@@ -2910,3 +2910,56 @@ and holding file locks on top of that. Fixed by stopping the stale
 processes and doing a clean `rm -rf node_modules && pnpm install` rather
 than hunting down each stray directory individually - not a code bug, but
 worth recording since it'll look identical to a real corruption next time.
+
+## 50. Phase E follow-up: live `review_battle_notes` verified end-to-end on real hardware (resolved)
+
+Closes the one gap §49 explicitly left open: the AI `review_battle_notes`
+path had only been verified via `tools.test.ts` unit coverage, not a real
+chat message. Done this session on the same physical Android phone as
+§45, USB-connected.
+
+**Avoided the Cloudflare tunnel entirely instead of waiting out its rate
+limit.** `adb reverse tcp:3000 tcp:3000` (alongside the existing `tcp:8081`
+reverse already needed for Metro) forwards the phone's own loopback to the
+PC's locally-running `apps/server` over the same USB link - no tunnel, no
+LAN Wi-Fi requirement, no per-IP rate limit to hit. `apps/mobile/src/
+constants/backendConfig.ts` (gitignored) was pointed at `http://
+127.0.0.1:3000` for the session. This also works unmodified for web/
+Playwright testing on the same machine (`127.0.0.1` resolves locally
+either way), so it may be worth adopting as the default dev-session value
+in place of the tunnel URL - raised with the user, not yet decided.
+
+**Created real on-device battle data to test against**: the physical
+device's on-device SQLite had never had Phase E exercised against it
+(§49's click-test ran via web/Playwright, a separate browser-storage
+instance) - logged 2 wins + 1 loss with a real note via the Battle Log
+screen, confirmed the note round-tripped through SQLite via client-side
+back/forward navigation (same pattern as §49), then asked the AI Assistant
+"What patterns do you see in my battle notes for this team so far?". The
+reply cited the exact ground-truth numbers (3 games, 66.7%, 1-game losing
+streak), quoted the loss note verbatim, explicitly flagged the 3-game
+sample as too small to call a pattern, and the UI's "Used: review_battle_notes"
+tag confirmed the tool actually fired - matching the tool's designed
+behavior exactly (§49's "distinguish evidence from speculation" system-
+prompt addition).
+
+**New UI-automation gotcha, generalizes §45's tab-bar note**: this app's
+custom-`Pressable`-based touch targets' bad `uiautomator`-reported bounds
+aren't unique to the `AppShell` tab bar - the AI Assistant screen's
+"Discussing" team-picker also uses one, and blind coordinate taps (even
+carefully scaled by the screenshot/device pixel ratio) repeatedly landed
+on the wrong element or the modal scrim. §45's suggested fix (toggle the
+dev menu's Element Inspector, tap, read the overlay) didn't work this
+session - no overlay ever appeared on-screen, including with a held touch.
+What actually worked: `adb shell uiautomator dump` to pull the live
+accessibility tree, which - unlike the tab bar specifically - reported
+real non-`[0,0]` pixel bounds for this modal's rows; tapping the dumped
+bounds' center landed correctly every time. Try `uiautomator dump` first
+next time, before Element Inspector. Separately, when the destination
+screen is known ahead of time, deep-linking straight to its route (`adb
+shell am start -a android.intent.action.VIEW -d
+exp://127.0.0.1:8081/--/assistant`) sidesteps tapping the tab bar at all.
+
+**Verified**: no code changes this entry, so no new `pnpm -r build/
+typecheck/test` run - baseline reconfirmed green at session start (171
+tests unchanged).
