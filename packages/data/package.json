@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "scrape:champions-dex": "tsx scripts/scrapeChampionsDex.ts",
+    "diff:dex-scrape": "tsx scripts/diffDexScrape.ts",
+    "audit:dex-accuracy": "tsx scripts/scrapeChampionsDex.ts && tsx scripts/diffDexScrape.ts",
     "merge:scraped-batch": "tsx scripts/mergeScrapedBatch.ts",
     "scrape:champions-items": "tsx scripts/scrapeChampionsItems.ts",
     "merge:scraped-items": "tsx scripts/mergeScrapedItems.ts",

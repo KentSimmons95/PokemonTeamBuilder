@@ -3,6 +3,12 @@
 // the app. Run manually with `npx pnpm --filter @pokemon-champions/data
 // run scrape:champions-dex`.
 //
+// This is the detect step of the dex pipeline's detect -> diff -> report ->
+// apply workflow - see diffDexScrape.ts for diff/report and
+// mergeScrapedBatch.ts for apply. `audit:dex-accuracy` chains this script
+// with diffDexScrape.ts and stops there (no apply) - that chain IS the
+// manually-triggered accuracy audit; nothing else implements it.
+//
 // Fetches Serebii's Champions-specific Pokedex pages
 // (serebii.net/pokedex-champions/<slug>/) for a hardcoded batch of
 // species and writes the parsed result to scripts/output/ as JSON for

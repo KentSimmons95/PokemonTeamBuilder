@@ -3075,3 +3075,73 @@ already-selected chip again doesn't deselect it - matches the existing
 Weather/Terrain `ChipRow`s' behavior exactly, not a new inconsistency);
 return to baseline requires clicking its own "None" option, which was
 confirmed to restore the exact original 85-100 result.
+
+## 53. Roadmap Phase G (started): dex pipeline formalized into detect/diff/report/apply
+
+§41's Phase G asked to formalize the existing dev-time scrapers into a
+detect -> diff -> report -> apply workflow plus a manually-triggered
+accuracy audit. Scoped with the user before writing code (two decisions,
+both the recommended option): pilot the new workflow on the dex pipeline
+only (Pokemon/forms/abilities/moves/learnsets - the biggest and highest-
+risk one, whose own comments already flagged blind-overwrite risk and
+manual ability-effect re-patching); leave items/ladder-usage/tournament-
+usage on their existing blind-overwrite scrape+merge scripts for now,
+noted below as the follow-up. The "accuracy audit" is just the new
+detect+diff+report chain stopped before apply - no separate audit script
+exists or is needed.
+
+**What existed before this entry**: `scrapeChampionsDex.ts` (detect -
+fetches the live dex, writes `scripts/output/scraped-batch.json`) and
+`mergeScrapedBatch.ts` (apply - regenerates
+`pokemon/pokemonForms/abilities/moves/learnsets.ts` from that file)
+already existed, but nothing sat between them - `mergeScrapedBatch.ts`
+fully replaces all 5 fixture files unconditionally, with no visibility
+into what actually changed since the last commit before doing so.
+
+**New**: `packages/data/scripts/diffDexScrape.ts` (diff + report). Reads
+the same `scraped-batch.json` detect already produces, compares it
+field-by-field against the currently-committed fixtures (species
+added/removed/changed - dexNumber, types, baseStats, ability set, base-
+form learnset moveset, and per-Mega-form types/baseStats/ability set;
+global move added/removed/changed - type/category/power/accuracy/pp;
+global ability added/renamed), and writes a human-readable Markdown
+report to `scripts/output/dex-diff-report.md` (also printed to stdout).
+Read-only: never touches `src/fixtures/` or the scrape output itself.
+Deliberately excludes `AbilityEffect` mechanics and `Move.effectText`/
+`makesContact` from the diff - those are hand-modeled/hand-reapplied
+post-scrape (`KNOWN_ABILITY_EFFECTS` in `mergeScrapedBatch.ts`, plus the
+separate `merge:scraped-moves`/`add:move-contact-flag` steps), not
+sourced from this scrape at all, so diffing them would just be noise.
+"Removed species/moves" is only meaningful for a full-dex scrape batch
+(today's default) - the report says so explicitly.
+
+New `package.json` scripts: `diff:dex-scrape` (runs the above against the
+existing scrape output) and `audit:dex-accuracy` (chains
+`scrape:champions-dex` -> `diff:dex-scrape` - this chain *is* the spec's
+manually-triggered accuracy audit). `scrapeChampionsDex.ts` and
+`mergeScrapedBatch.ts` each gained a one-line comment naming their place
+in the 4-stage pipeline, pointing at `diffDexScrape.ts` for the stage(s)
+they don't implement themselves.
+
+**Verified**: ran a real live `scrape:champions-dex` (254/254 species,
+confirms Serebii's Champions dex hasn't changed since the last commit),
+then `diff:dex-scrape` against it - clean 0/0/0/0/0/0/0/0 report,
+confirming no false positives against real data. To confirm true
+positives too, temporarily hand-edited one committed stat
+(`pokemonForms.ts`'s Abomasnow base-form attack, 92 -> 97) and reran the
+diff: it correctly reported exactly one changed species with
+`baseStats: attack 97 -> 92` (committed-before -> scraped-after, the
+right direction), then the edit was reverted and a final rerun confirmed
+a clean report again. `pnpm -r build/typecheck/test` still green (192
+tests, unchanged - this work only touches dev-time scripts excluded from
+the package's own `tsconfig.json` "include", same as the scripts it sits
+alongside).
+
+**Not done this session (follow-up)**: items/ladder-usage/tournament-
+usage still use their original blind-overwrite scrape+merge scripts, not
+yet migrated to this pattern. `diffDexScrape.ts`'s comparison logic isn't
+factored into a reusable generic diff engine - if/when the other three
+pipelines get migrated, decide then whether to extract one or let each
+pipeline keep its own (the fixture shapes differ enough - e.g. items have
+no per-form split - that forcing a shared engine prematurely could cost
+more than it saves).

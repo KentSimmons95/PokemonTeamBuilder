@@ -3,6 +3,12 @@
 // `npx pnpm --filter @pokemon-champions/data run merge:scraped-batch`
 // AFTER reviewing scripts/output/scraped-batch.json by hand.
 //
+// This is the apply step of the dex pipeline's detect -> diff -> report ->
+// apply workflow (scrapeChampionsDex.ts -> diffDexScrape.ts -> this file) -
+// run `diff:dex-scrape` first and read scripts/output/dex-diff-report.md
+// before running this, so a scrape-side regression or site change gets
+// caught before it overwrites the committed fixtures.
+//
 // Reads the reviewed scrape output and regenerates
 // src/fixtures/{pokemon,pokemonForms,abilities,moves,learnsets}.ts from
 // it. This fully replaces those 5 files' content - every species in the
