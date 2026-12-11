@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { ValidationResult } from "@pokemon-champions/schemas";
-import { colors } from "../constants/theme";
+import { elementalColors } from "../constants/elementalTheme";
 import { countBySeverity } from "../state/validate";
 
 export function ValidityBadge({ result }: { result: ValidationResult }) {
@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
   },
-  error: { backgroundColor: colors.danger },
-  warning: { backgroundColor: colors.warning },
-  valid: { backgroundColor: colors.success },
-  text: { color: colors.onPrimary, fontSize: 12, fontWeight: "600" },
+  error: { backgroundColor: elementalColors.danger },
+  warning: { backgroundColor: elementalColors.warning },
+  valid: { backgroundColor: elementalColors.success },
+  text: { color: elementalColors.background, fontSize: 12, fontWeight: "700" },
 });

@@ -1,11 +1,20 @@
 import { useRouter } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
+import { Button } from "../src/components/Button";
+import { EmptyState } from "../src/components/EmptyState";
+import { ScreenHeader } from "../src/components/ScreenHeader";
 import { TeamCard } from "../src/components/TeamCard";
-import { colors, radius } from "../src/constants/theme";
+import { elementalColors, spacing } from "../src/constants/elementalTheme";
+import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { confirmDestructiveAction } from "../src/state/confirm";
 import { useTeams } from "../src/state/teamsContext";
+
+const header = (
+  <ScreenHeader title="My Teams" backgroundImage={require("../assets/headers/teams-sunset.webp")} pokemonOverlay={POKEMON_ARTWORK_SPRITES["charizard"]} />
+);
 
 export default function TeamListScreen() {
   const router = useRouter();
@@ -13,13 +22,12 @@ export default function TeamListScreen() {
 
   if (loadError) {
     return (
-      <AppShell active="teams">
+      <AppShell active="teams" header={header}>
+        <StatusBar style="light" />
         <View style={styles.loadingContainer}>
           <Text style={styles.errorText}>Couldn't load your teams.</Text>
           <Text style={styles.errorDetail}>{loadError}</Text>
-          <Pressable style={styles.retryButton} onPress={retryLoad}>
-            <Text style={styles.retryButtonText}>Retry</Text>
-          </Pressable>
+          <Button label="Retry" onPress={retryLoad} />
         </View>
       </AppShell>
     );
@@ -27,9 +35,10 @@ export default function TeamListScreen() {
 
   if (isLoading) {
     return (
-      <AppShell active="teams">
+      <AppShell active="teams" header={header}>
+        <StatusBar style="light" />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator />
+          <ActivityIndicator color={elementalColors.primary} />
         </View>
       </AppShell>
     );
@@ -45,57 +54,44 @@ export default function TeamListScreen() {
   };
 
   return (
-    <AppShell active="teams">
+    <AppShell active="teams" header={header}>
+      <StatusBar style="light" />
       <View style={styles.container}>
-      <FlatList
-        data={teams}
-        keyExtractor={(team) => team.id}
-        contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => (
-          <TeamCard
-            team={item}
-            onPress={() => router.push(`/team/${item.id}`)}
-            onDelete={() => handleDelete(item)}
-          />
-        )}
-        ListEmptyComponent={<Text style={styles.empty}>No teams yet. Create one to get started.</Text>}
-      />
-      <Pressable style={styles.newTeamButton} onPress={handleNewTeam}>
-        <Text style={styles.newTeamText}>+ New Team</Text>
-      </Pressable>
+        <FlatList
+          data={teams}
+          keyExtractor={(team) => team.id}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <TeamCard
+              team={item}
+              onPress={() => router.push(`/team/${item.id}`)}
+              onDelete={() => handleDelete(item)}
+            />
+          )}
+          ListEmptyComponent={
+            <EmptyState title="No teams yet" message="Create one to get started." />
+          }
+        />
+        <View style={styles.newTeamButton}>
+          <Button label="+ New Team" onPress={handleNewTeam} />
+        </View>
       </View>
     </AppShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   loadingContainer: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: elementalColors.background,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
     gap: 12,
   },
-  errorText: { fontSize: 16, fontWeight: "700", color: colors.danger },
-  errorDetail: { fontSize: 13, color: colors.textSecondary, textAlign: "center" },
-  retryButton: {
-    marginTop: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
-  },
-  retryButtonText: { color: colors.onPrimary, fontWeight: "700" },
-  listContent: { padding: 16, gap: 12 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
-  newTeamButton: {
-    margin: 16,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-  },
-  newTeamText: { color: colors.onPrimary, fontWeight: "700", fontSize: 15 },
+  errorText: { fontSize: 16, fontWeight: "700", color: elementalColors.danger },
+  errorDetail: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
+  listContent: { padding: spacing.lg, gap: spacing.md },
+  newTeamButton: { margin: spacing.lg },
 });

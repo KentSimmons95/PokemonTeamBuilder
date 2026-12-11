@@ -1,17 +1,23 @@
-// Richer My Teams row: a 6-slot sprite strip, regulation/format line,
-// optional tags (reusing TeamSchema's existing `tags` field as a stand-in
-// for "archetype" - no new schema field needed), a Mega-availability note
-// reused directly from validateTeam's own "mega-availability" info issue
-// (not recomputed here), and the existing ValidityBadge. "Short
-// description" from the spec is deliberately not shown yet - that's the
-// AI-generated team description (roadmap Phase C/D), not something to
-// fabricate here.
+// Richer My Teams row: a 6-slot sprite strip (now type-tinted per the
+// Elemental Pokédex design doc - each tile is tinted toward its member's
+// primary type, blended into the dark theme's navy rather than an opaque
+// bright fill), regulation/format line, optional tags (reusing TeamSchema's
+// existing `tags` field as a stand-in for "archetype" - no new schema
+// field needed), a Mega-availability note reused directly from
+// validateTeam's own "mega-availability" info issue (not recomputed here),
+// the existing ValidityBadge, and a labelled overflow menu for the
+// destructive delete action (confirmation still lives in the My Teams
+// screen's handleDelete, same as before). "Short description" from the
+// spec is deliberately not shown yet - that's the AI-generated team
+// description (roadmap Phase C/D), not something to fabricate here.
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
+import { elementalColors, muteWithNavy, radius, spacing } from "../constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { colors, radius, spacing } from "../constants/theme";
+import { TYPE_COLORS } from "../constants/typeColors";
 import { DEFAULT_REGULATION, FORMS_BY_ID } from "../state/lookups";
 import { validate } from "../state/validate";
+import { OverflowMenu } from "./OverflowMenu";
 import { ValidityBadge } from "./ValidityBadge";
 
 export interface TeamCardProps {
@@ -32,14 +38,16 @@ export function TeamCard({ team, onPress, onDelete }: TeamCardProps) {
           <Text style={styles.teamMeta}>{DEFAULT_REGULATION.name} · Doubles</Text>
         </View>
         <ValidityBadge result={result} />
+        <OverflowMenu actions={[{ label: "Delete team", onPress: onDelete, destructive: true }]} />
       </View>
 
       <View style={styles.spriteRow}>
         {team.members.map((member, index) => {
-          const pokemonId = member.formId ? FORMS_BY_ID[member.formId]?.pokemonId : undefined;
-          const sprite = pokemonId ? POKEMON_ICON_SPRITES[pokemonId] : undefined;
+          const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
+          const sprite = form ? POKEMON_ICON_SPRITES[form.pokemonId] : undefined;
+          const tint = form ? muteWithNavy(TYPE_COLORS[form.types[0]]) : undefined;
           return (
-            <View key={index} style={styles.spriteSlot}>
+            <View key={index} style={[styles.spriteSlot, tint && { backgroundColor: tint }]}>
               {sprite ? (
                 <Image source={sprite} style={styles.spriteImage} resizeMode="contain" />
               ) : (
@@ -61,16 +69,6 @@ export function TeamCard({ team, onPress, onDelete }: TeamCardProps) {
       )}
 
       {megaIssue && <Text style={styles.megaNote}>{megaIssue.message}</Text>}
-
-      <Pressable
-        style={styles.deleteButton}
-        onPress={(event) => {
-          event.stopPropagation();
-          onDelete();
-        }}
-      >
-        <Text style={styles.deleteText}>Delete</Text>
-      </Pressable>
     </Pressable>
   );
 }
@@ -80,20 +78,22 @@ const SPRITE_SIZE = 40;
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: spacing.sm,
   },
-  topRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  topRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   topRowMain: { flex: 1 },
-  teamName: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
-  teamMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  teamName: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
+  teamMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 2 },
   spriteRow: { flexDirection: "row", gap: spacing.sm },
   spriteSlot: {
     width: SPRITE_SIZE,
     height: SPRITE_SIZE,
     borderRadius: radius.md,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: elementalColors.raisedSurface,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     height: SPRITE_SIZE - 12,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     borderStyle: "dashed",
   },
   tagRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
@@ -112,10 +112,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: elementalColors.raisedSurface,
   },
-  tagText: { fontSize: 11, fontWeight: "600", color: colors.textSecondary },
-  megaNote: { fontSize: 11, color: colors.textMuted, lineHeight: 15 },
-  deleteButton: { alignSelf: "flex-end", paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  deleteText: { color: colors.danger, fontSize: 13 },
+  tagText: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted },
+  megaNote: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 15 },
 });

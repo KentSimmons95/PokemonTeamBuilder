@@ -8,11 +8,24 @@
 // Below DESKTOP_BREAKPOINT: a fixed bottom tab bar (the mobile pattern).
 // At or above it: a left sidebar (the desktop pattern), per the product
 // spec's "Desktop: sidebar... reuse logic and components" direction.
+//
+// The nav strip itself (tab bar / sidebar) has been migrated to the
+// Elemental Pokédex dark theme + icons (design doc §02's "fixed safe-
+// area-aware bottom bar with labelled icons") - this is shared foundation
+// infrastructure all 6 screens get at once, unlike the per-screen
+// illustrated-header/content redesign which is being piloted on My Teams
+// only. The plain-text screenHeader row and screen background deliberately
+// stay on the old light theme so screens not yet migrated don't get a
+// jarring dark-header-over-light-content seam; a screen that has been
+// migrated can pass `header` to replace that row with its own illustrated
+// ScreenHeader instead.
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { elementalColors } from "../constants/elementalTheme";
 import { colors, radius, spacing } from "../constants/theme";
+import { NavIcon } from "./NavIcon";
 
 // Exported for reuse by ResponsiveScreen.tsx, which applies the same
 // breakpoint to nested/detail routes this shell deliberately doesn't wrap.
@@ -38,9 +51,14 @@ const DESTINATIONS: Destination[] = [
 export interface AppShellProps {
   active: AppDestinationKey;
   children: ReactNode;
+  // Replaces the plain text screenHeader row with a screen-supplied node
+  // (e.g. the illustrated ScreenHeader banner) - opt-in per screen so
+  // screens not yet migrated to the Elemental theme keep their current
+  // plain-text header.
+  header?: ReactNode;
 }
 
-export function AppShell({ active, children }: AppShellProps) {
+export function AppShell({ active, children, header }: AppShellProps) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -59,12 +77,14 @@ export function AppShell({ active, children }: AppShellProps) {
           <Text style={styles.sidebarTitle}>Pokémon Champions</Text>
           {DESTINATIONS.map((destination) => {
             const isActive = destination.key === active;
+            const iconColor = isActive ? elementalColors.primary : elementalColors.textMuted;
             return (
               <Pressable
                 key={destination.key}
                 style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
                 onPress={() => navigate(destination)}
               >
+                <NavIcon destination={destination.key} color={iconColor} />
                 <Text style={[styles.sidebarItemText, isActive && styles.sidebarItemTextActive]}>
                   {destination.label}
                 </Text>
@@ -73,9 +93,11 @@ export function AppShell({ active, children }: AppShellProps) {
           })}
         </View>
         <View style={styles.desktopContent}>
-          <View style={[styles.screenHeader, { paddingTop: insets.top + spacing.lg }]}>
-            <Text style={styles.screenHeaderTitle}>{activeLabel}</Text>
-          </View>
+          {header ?? (
+            <View style={[styles.screenHeader, { paddingTop: insets.top + spacing.lg }]}>
+              <Text style={styles.screenHeaderTitle}>{activeLabel}</Text>
+            </View>
+          )}
           {children}
         </View>
       </View>
@@ -85,17 +107,20 @@ export function AppShell({ active, children }: AppShellProps) {
   return (
     <View style={styles.mobileRoot}>
       <View style={styles.mobileContent}>
-        <View style={[styles.screenHeader, { paddingTop: insets.top + spacing.sm }]}>
-          <Text style={styles.screenHeaderTitle}>{activeLabel}</Text>
-        </View>
+        {header ?? (
+          <View style={[styles.screenHeader, { paddingTop: insets.top + spacing.sm }]}>
+            <Text style={styles.screenHeaderTitle}>{activeLabel}</Text>
+          </View>
+        )}
         {children}
       </View>
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
         {DESTINATIONS.map((destination) => {
           const isActive = destination.key === active;
+          const iconColor = isActive ? elementalColors.primary : elementalColors.textMuted;
           return (
             <Pressable key={destination.key} style={styles.tabItem} onPress={() => navigate(destination)}>
-              <View style={[styles.tabIndicator, isActive && styles.tabIndicatorActive]} />
+              <NavIcon destination={destination.key} color={iconColor} />
               <Text style={[styles.tabItemText, isActive && styles.tabItemTextActive]} numberOfLines={1}>
                 {destination.label}
               </Text>
@@ -119,35 +144,40 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: "row",
     borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surfaceSubtle,
+    borderTopColor: elementalColors.border,
+    backgroundColor: elementalColors.surface,
     paddingTop: spacing.sm,
   },
   tabItem: { flex: 1, alignItems: "center", gap: 4, paddingHorizontal: 4 },
-  tabIndicator: { width: 24, height: 3, borderRadius: radius.pill, backgroundColor: "transparent" },
-  tabIndicatorActive: { backgroundColor: colors.primary },
-  tabItemText: { fontSize: 11, fontWeight: "600", color: colors.textSecondary },
-  tabItemTextActive: { color: colors.primary, fontWeight: "700" },
+  tabItemText: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted },
+  tabItemTextActive: { color: elementalColors.primary, fontWeight: "700" },
 
   desktopRoot: { flex: 1, flexDirection: "row", backgroundColor: colors.background },
   sidebar: {
     width: 220,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: elementalColors.surface,
     borderRightWidth: 1,
-    borderRightColor: colors.border,
+    borderRightColor: elementalColors.border,
     paddingHorizontal: spacing.md,
     gap: 4,
   },
   sidebarTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: colors.textPrimary,
+    color: elementalColors.text,
     marginBottom: spacing.lg,
     paddingHorizontal: spacing.sm,
   },
-  sidebarItem: { paddingVertical: 10, paddingHorizontal: spacing.sm, borderRadius: radius.md },
-  sidebarItemActive: { backgroundColor: colors.primarySoft },
-  sidebarItemText: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
-  sidebarItemTextActive: { color: colors.primary },
+  sidebarItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+  },
+  sidebarItemActive: { backgroundColor: elementalColors.primarySoft },
+  sidebarItemText: { fontSize: 14, fontWeight: "600", color: elementalColors.textMuted },
+  sidebarItemTextActive: { color: elementalColors.primary },
   desktopContent: { flex: 1 },
 });

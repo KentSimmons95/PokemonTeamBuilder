@@ -3502,3 +3502,91 @@ scope for this batch by explicit agreement):
   always-on host (Azure Container Apps/Functions, per §2's tentative
   hosting row) so the AI assistant works from a phone without the
   dev PC running. Billable/infra work, deliberately scoped separately.
+
+## 58. "Elemental Pokédex" visual redesign started: My Teams pilot (implemented)
+
+A design brief (`UI_Design/Elemental_Pokedex_UI_Design_Guide.pdf` +
+`Elemental_Pokedex_Header_Artwork.zip`, both user-supplied, not committed)
+specifies a dark navy/violet "Elemental Pokédex" visual redesign: neutral
+charcoal/navy surfaces, type-tinted cards, illustrated scenic headers with
+a Pokémon portrait overlay per screen, and a shared component system
+(ScreenHeader, Button, StatusBadge, EmptyState, etc.), applied screen by
+screen. Per the brief's own instruction and this repo's "build
+incrementally" rule, the first pass piloted the full treatment on **My
+Teams only**, with one piece of shared foundation (the bottom nav/sidebar)
+applied app-wide immediately.
+
+**Why My Teams only, not a global token swap**: `src/constants/theme.ts`
+(the existing light "Red/White, Victory Road" palette) is imported by all
+31 component/screen files - every background/text color in the app
+already traces back to it or to the type/move/effectiveness domain
+palettes (verified: zero hardcoded hex literals anywhere else). Swapping
+its values in place would have re-skinned all 6 top-level screens and
+every nested route at once, including several Text styles that rely on
+React Native's implicit black default color (no explicit `color:` set,
+e.g. `team/[teamId]/analysis.tsx`'s `sectionTitle`/`cellText`) - those
+would have gone invisible against a dark background. Rather than audit
+every screen's text-color coverage in one pass, the new palette lives in
+a parallel module, `src/constants/elementalTheme.ts`, imported only by
+new/migrated code. `theme.ts` is untouched and still backs the other 5
+screens' content exactly as before.
+
+**What's shared/global now**: `AppShell.tsx`'s tab bar (mobile) and
+sidebar (desktop) - the nav chrome itself, not the screens it wraps - now
+render in the dark elemental palette with a small custom icon per
+destination (`NavIcon.tsx`, one glyph per tab: overlapping circles for
+Teams, a Poké Ball silhouette for Pokédex, a 2x2 grid for Calculator, a
+sparkle for AI Assistant, ascending bars for Meta, equal-height pillars
+for Mechanics). `AppShell` also gained an optional `header` prop so a
+migrated screen can swap the plain text title row for its own illustrated
+`ScreenHeader`; unset, the other 5 screens keep their existing plain title
+exactly as before. Net visual result until the remaining screens are
+migrated: a dark nav dock under light content - an intentional interim
+state, not a bug.
+
+**What's new for My Teams specifically**: `ScreenHeader.tsx` (illustrated
+banner: the `teams-sunset` scene + existing Charizard official-artwork
+asset layered on the right + a scrim + live title text, never baked into
+the image), `Button.tsx` and `EmptyState.tsx` primitives, and
+`OverflowMenu.tsx` (a small anchored action sheet - replaces `TeamCard`'s
+old inline "Delete" text link with a "⋯" trigger per the brief's "move
+destructive actions into a labelled overflow menu" direction; the actual
+confirm-before-delete flow in `app/index.tsx` is unchanged). `TeamCard`'s
+6-slot roster strip is now type-tinted: each filled slot's background
+blends the member's primary type color into the navy background at low
+opacity (`elementalTheme.ts`'s `muteWithNavy` helper) rather than a flat
+neutral fill, per the brief's "derive muted surfaces by blending with
+navy, not opaque bright fills" rule. `ValidityBadge` (used only by
+`TeamCard`) was recolored to the new success/warning/danger tokens, with
+dark text on these lighter semantic fills for contrast (the old palette's
+darker semantic colors read fine with white text; these lighter ones
+don't).
+
+**Known gap, not silently resolved**: the brief calls for Inter/Manrope
+type, a real `expo-linear-gradient` scrim, and a vector icon set
+(`@expo/vector-icons`). None are installed - every `pnpm add`/`pnpm
+install` attempt in this environment (~25 attempts) failed mid-link with
+`EPERM`/`ENOENT` renaming files under `node_modules`, most often (but not
+exclusively) metro-related or native-module packages, even after the user
+added Windows Defender exclusions for both the repo folder and
+`E:\.pnpm-store`. `apps/mobile/package.json`/`pnpm-lock.yaml` were left
+exactly as they were before this investigation (reverted via `git
+checkout`) rather than merged half-installed. Until the install blocker is
+resolved, `ScreenHeader`'s scrim is approximated with seven adjacent
+(non-overlapping - overlapping bands were tried first and produced a
+visible seam) semi-transparent views stepping from 0.82 to 0.06 opacity,
+and all new text uses the system font. Both are isolated behind their
+current component APIs (`ScreenHeader`'s props, `NavIcon`'s `destination`+
+`color`) so swapping in the real libraries later won't require touching
+call sites.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 192 tests unchanged
+(no test coverage touches presentation). Full `apps/mobile:verify`
+Playwright pass against a real `expo start --web` session: bundle fetch
+clean (no `UnableToResolveError`, all new symbols present), My Teams
+screenshot-checked on mobile viewport (header art + scrim + Charizard
+overlay + type-tinted roster + overflow menu all rendering correctly,
+zero console errors) and desktop viewport (sidebar with icons, full-width
+header crop), the overflow menu's "Delete team" action sheet opens on tap,
+and the Pokédex screen confirmed still rendering its original light
+content under the new dark nav bar with no regression.
