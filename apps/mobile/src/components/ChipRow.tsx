@@ -35,11 +35,19 @@ export function ChipRow<T>({
       <Text style={[styles.label, dark && darkStyles.label]}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>
-          {allowNone && <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} />}
+          {allowNone && (
+            <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} theme={theme} />
+          )}
           {options.map((option) => {
             const id = getId(option);
             return (
-              <Chip key={id} label={getLabel(option)} selected={selectedId === id} onPress={() => onSelect(id)} />
+              <Chip
+                key={id}
+                label={getLabel(option)}
+                selected={selectedId === id}
+                onPress={() => onSelect(id)}
+                theme={theme}
+              />
             );
           })}
         </View>

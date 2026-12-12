@@ -37,7 +37,9 @@ export default function RootLayout() {
                 <Stack.Screen name="pokedex/index" options={{ title: "Pokédex", headerShown: false }} />
                 <Stack.Screen name="pokedex/[pokemonId]" options={{ title: "Pokédex Entry" }} />
                 <Stack.Screen name="meta/index" options={{ title: "Meta", headerShown: false }} />
+                <Stack.Screen name="meta/[pokemonId]" options={{ title: "Ladder Usage" }} />
                 <Stack.Screen name="meta/tournaments/index" options={{ title: "Meta", headerShown: false }} />
+                <Stack.Screen name="meta/tournaments/[pokemonId]" options={{ title: "Tournament Usage" }} />
               </Stack>
             </AssistantProvider>
           </TournamentUsageProvider>

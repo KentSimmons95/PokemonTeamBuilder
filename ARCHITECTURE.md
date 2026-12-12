@@ -3727,3 +3727,44 @@ Screenshot-confirmed the analysis matrix's dark-text-on-pastel and
 light-text-on-neutral cells both render correctly, and the Pokémon
 Editor's Dropdown/ChipRow/NatureGrid labels are all legible where they
 would have gone invisible without the `theme="dark"` wiring.
+
+## 61. Elemental Pokédex redesign: closed the three remaining cosmetic/nav gaps (implemented)
+
+Closed the last three items §59/§60 logged as known gaps.
+
+**`Dropdown`'s trigger pill turned out already fixed**: re-checking
+`Dropdown.tsx` found `darkStyles.trigger` (raisedSurface background,
+`elementalColors.border` outline) already wired up and applied whenever
+`theme="dark"` - it was added in the same §59 commit that *also* logged it
+as a known gap in that commit's own write-up, a stale note that never got
+corrected. Verified via screenshot (Pokémon Editor's Pokémon/Form/Ability-
+unused/Held Item Dropdowns) that the trigger already renders dark, not
+light. No code change needed here - just correcting the record.
+
+**`Chip.tsx` did need the fix**: it had zero theme awareness (no prop at
+all), unlike `Dropdown`/`ChipRow`. Gave it the same opt-in `theme?: "light"
+| "dark"` prop (default `"light"`), with a `darkStyles` sheet: unselected
+fill now `elementalColors.raisedSurface` with a `border` outline (matching
+`Dropdown`'s trigger treatment) instead of `colors.surface`, and selected
+fill now `elementalColors.primary` (violet) instead of the old brand red
+`colors.primary`. `ChipRow` forwards its own already-existing `theme` prop
+down to each `Chip` it renders (both the `allowNone` chip and the mapped
+options) - no new call-site changes needed since `ChipRow`'s 2 dark call
+sites (Mechanics' category filter, Pokémon Editor's Ability row) already
+had `theme="dark"` set from the §59/§60 work; Calculator's `ChipRow`
+instances stay on `theme="light"` untouched, per the existing Calculator
+light-card decision. Screenshot-confirmed: Mechanics' "All" category chip
+and the Pokémon Editor's selected ability chip are now violet on a dark
+pill, not red-on-white.
+
+**Meta detail native titles**: added `Stack.Screen` entries for
+`meta/[pokemonId]` ("Ladder Usage") and `meta/tournaments/[pokemonId]`
+("Tournament Usage") to `_layout.tsx` - previously missing, so both showed
+their raw route path as the native header title. Screenshot-confirmed
+against `meta/rillaboom` and `meta/tournaments/rillaboom`.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 192 tests unchanged.
+Full `apps/mobile:verify` Playwright pass against a real `expo start --web`
+session: bundle fetch clean (no `UnableToResolveError`, `Ladder Usage`/
+`Tournament Usage` strings present), zero console errors across Mechanics,
+the Pokémon Editor (Example Team → member 0), and both meta detail pages.
