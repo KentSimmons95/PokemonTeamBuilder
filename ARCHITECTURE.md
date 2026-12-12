@@ -3844,3 +3844,100 @@ and confirmed the Stat Points round-tripped to sensible EV values (e.g. a
 exported JSON into Import and confirmed a clean, warning-free 2/6
 re-resolution (pure id passthrough, no name-matching needed). Zero
 console errors throughout.
+
+## 63. UI cohesion pass: real gradients/icons, softer badges, dark Calculator, contextual menus (implemented)
+
+A 10-item visual feedback list from the user, tackled in one pass since
+most items are shared-component fixes that cascade to every screen rather
+than independent per-screen work. Also resolved the install blocker that
+had been blocking real gradients/icons since §58: a PC reboot cleared
+whatever was locking files during `pnpm add` (Defender or similar) -
+`expo-linear-gradient` and `@expo/vector-icons` installed cleanly in 7.7s
+on the first retry, no `EPERM`/`ENOENT`. See
+[[project_pnpm_install_windows_blocker]] - worth trying a reboot first in
+any future session that hits this again, before the heavier mitigations
+that memory already documents.
+
+**Real gradients + shorter, subtler headers**: `ScreenHeader.tsx`'s
+7-band stacked-opacity scrim approximation is gone, replaced by two real
+`expo-linear-gradient` layers (horizontal title-legibility fade,
+vertical bottom fade) plus a flat dimming overlay on the artwork itself.
+`HEADER_HEIGHT` dropped from 136 to 92 and the Pokémon overlay shrank
+(0.95× → 0.78× header height, 80% opacity) so the banner reads as
+chrome with a hint of theming rather than the focal point of the screen.
+
+**Real nav icons + shorter labels**: `NavIcon.tsx`'s hand-drawn `View`
+shapes are replaced by `@expo/vector-icons` glyphs (`Ionicons` for
+five destinations, `MaterialCommunityIcons`'s dedicated `pokeball` glyph
+for Pokédex - a good fit for the app's subject matter). `AppShell.tsx`'s
+two longest labels shortened ("My Teams" → "Teams", "AI Assistant" →
+"Assistant"); the other four were already short enough.
+
+**Softer type badges**: `TypeBadgeRow` now uses `muteWithNavy`-tinted
+backgrounds (the same navy-blend helper `TeamCard`'s roster strip already
+used) with the type's own saturated color as the text/icon tint, instead
+of an opaque bright fill with white text. No theme prop needed - every
+call site sits on a dark background after this session's Calculator
+conversion (below), confirmed by grep before changing it.
+
+**Calculator: full dark theme**, closing the one deliberate "light card on
+dark shell" exception from §58/§59. `ManualPokemonFields.tsx`,
+`StatStageControls.tsx`, `FieldConditionsCard.tsx`, `DamageResultCard.tsx`,
+`HpBar.tsx`, and `CalculatorCaveat.tsx` were all fully converted to
+`elementalColors` (not given a `theme` prop) - all six are exclusively
+used by the two Calculator screens (standalone + team-scoped), confirmed
+by grep, so there's no remaining light-theme consumer to preserve, same
+precedent as `NatureGrid`/`SpeedTierChart` in §60. Every `Dropdown`/
+`ChipRow` instance on both Calculator screens gained `theme="dark"`.
+
+**`CalculatorCaveat` collapsed into summary + expandable detail**: was one
+~250-word always-visible paragraph; now a one-line summary with a
+tap-to-expand "Show details" link. The full original text is unchanged
+and still reachable, just not forced onto the screen by default - matches
+this repo's "surface caveats, don't drop them" rule while addressing the
+"large blocks of explanatory text" feedback.
+
+**Destructive actions moved into contextual menus**: `team/[teamId]/index.tsx`
+had an always-visible filled red "Delete" header button and a filled red
+"Remove" pill on every roster row. Both now live behind an `OverflowMenu`
+trigger (same component `TeamCard`'s "Delete team"/export actions already
+use) - the header's menu holds Duplicate+Delete, each roster row's holds
+Remove. Also added an "Export" button to the header action row while already
+restructuring it, since the route already existed (`team/[teamId]/export`,
+§62) and this was the one team-detail entry point that didn't surface it yet.
+
+**Fixed dark search placeholder contrast**: `mechanics.tsx` and
+`pokedex/index.tsx`'s search `TextInput`s had no `placeholderTextColor`,
+so the placeholder fell back to a default that read as near-invisible on
+their dark `raisedSurface` background - same bug class as the Dropdown
+contrast fix in §59. Added `elementalColors.textMuted`.
+
+**Softer card borders / clearer surface hierarchy**: `elementalColors.border`
+itself moved from `#303A52` to `#283044` (closer to the surface tones it
+divides, reads as a quiet seam rather than a hard outline) - a single
+shared-token change that affects every bordered element app-wide. The
+three most visually "repeated" card lists (Mechanics' fact cards, team
+roster rows, My Teams' `TeamCard`s) additionally dropped their border
+entirely, relying on the background/surface shade difference alone -
+`memberRowEmpty`'s dashed border stayed (it signals "tap to add," a
+functional affordance, not decorative repetition).
+
+**Tightened spacing rhythm**: `Dropdown`/`ChipRow`/`NatureGrid`/
+`ManualPokemonFields`/`StatStageControls`'s shared `section` wrapper
+(gap between one labeled form field and the next) dropped from
+`marginBottom: 16` to `12` uniformly - cascades to every form in the app
+(Pokémon Editor, both Calculators, Mechanics/Pokédex filter rows) from
+five shared-component edits rather than auditing each screen individually.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(no test coverage touches presentation). Full `apps/mobile:verify`
+Playwright pass against a real `expo start --web` session: bundle fetch
+clean (no `UnableToResolveError`, `LinearGradient`/`pokeball`/`OverflowMenu`
+symbols present, byte size grew as expected with the two new
+dependencies), zero console errors across My Teams, Pokédex, Calculator,
+Mechanics, and team detail. Screenshot-confirmed: real gradient headers at
+the new shorter height, softened type badges across Pokédex/team
+detail/Calculator, the fully-dark Calculator (Stat Alignment grid, Field
+Conditions, Result card, HP bar all legible), the roster/header overflow
+menus opening with no red buttons left anywhere, and the Calculator
+caveat's collapse/expand both states.

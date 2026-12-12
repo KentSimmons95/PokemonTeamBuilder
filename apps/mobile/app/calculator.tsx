@@ -24,7 +24,6 @@ import {
   StatStageControls,
 } from "../src/components/StatStageControls";
 import { elementalColors, radius } from "../src/constants/elementalTheme";
-import { colors } from "../src/constants/theme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_COLORS } from "../src/constants/typeColors";
@@ -290,6 +289,7 @@ export default function StandaloneCalculatorScreen() {
           allowNone
           noneLabel="Manual build"
           onSelect={applyAttackerPreset}
+          theme="dark"
         />
         <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
         {attackerForm && (
@@ -305,6 +305,7 @@ export default function StandaloneCalculatorScreen() {
             groupOrder={MOVE_TYPE_GROUP_ORDER}
             renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             onSelect={setAttackerMoveId}
+            theme="dark"
           />
         )}
         <StatStageControls
@@ -321,6 +322,7 @@ export default function StandaloneCalculatorScreen() {
             getId={(o) => String(o.id)}
             getLabel={(o) => o.label}
             onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+            theme="dark"
           />
         )}
       </View>
@@ -338,6 +340,7 @@ export default function StandaloneCalculatorScreen() {
           allowNone
           noneLabel="Manual build"
           onSelect={applyDefenderPreset}
+          theme="dark"
         />
         <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
         <StatStageControls
@@ -382,23 +385,26 @@ export default function StandaloneCalculatorScreen() {
   );
 }
 
-// Card bodies deliberately stay on the OLD light theme, not elementalColors:
-// ManualPokemonFields/StatStageControls/ChipRow/Dropdown render plain text
-// with no background of their own, relying on their parent card being light
-// (several labels have no explicit `color`, so they'd go invisible on a dark
-// card). Only the page shell + header are migrated; see ARCHITECTURE.md §58.
+// Fully converted to elementalColors (2026-12-12 UI feedback pass: "white
+// Calculator panel -> apply the same dark theme as every other screen").
+// ManualPokemonFields/StatStageControls/FieldConditionsCard/
+// DamageResultCard/HpBar/CalculatorCaveat were converted alongside this
+// screen - all of them are exclusively used by the two Calculator screens
+// (confirmed by grep), so there's no remaining light-theme consumer to
+// preserve, same precedent as NatureGrid/SpeedTierChart in ARCHITECTURE.md
+// §60.
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
   mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
   mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },
 });

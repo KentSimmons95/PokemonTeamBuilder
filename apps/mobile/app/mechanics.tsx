@@ -54,6 +54,7 @@ export default function MechanicsReferenceScreen() {
         <TextInput
           style={styles.search}
           placeholder="Search mechanics…"
+          placeholderTextColor={elementalColors.textMuted}
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
@@ -110,8 +111,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: 6,
   },

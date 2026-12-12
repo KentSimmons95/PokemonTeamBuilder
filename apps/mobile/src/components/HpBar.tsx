@@ -6,7 +6,7 @@
 // landed as a lighter band right after it - with the two boundary
 // percentages labeled directly above the bar for an at-a-glance read.
 import { StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing } from "../constants/theme";
+import { elementalColors, radius, spacing } from "../constants/elementalTheme";
 
 export interface HpBarProps {
   maxHp: number;
@@ -15,9 +15,9 @@ export interface HpBarProps {
 }
 
 function hpColor(percent: number): string {
-  if (percent <= 20) return colors.danger;
-  if (percent <= 50) return colors.warning;
-  return colors.success;
+  if (percent <= 20) return elementalColors.danger;
+  if (percent <= 50) return elementalColors.warning;
+  return elementalColors.success;
 }
 
 function clampPercent(value: number): number {
@@ -52,15 +52,15 @@ export function HpBar({ maxHp, minDamage, maxDamage }: HpBarProps) {
 const styles = StyleSheet.create({
   container: { gap: 4 },
   labelRow: { flexDirection: "row", justifyContent: "space-between" },
-  labelText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  labelText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
   track: {
     flexDirection: "row",
     height: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: elementalColors.raisedSurface,
     overflow: "hidden",
   },
   fill: { height: "100%" },
   fillBand: { height: "100%", opacity: 0.4 },
-  caption: { fontSize: 11, color: colors.textMuted, marginTop: spacing.xs },
+  caption: { fontSize: 11, color: elementalColors.textMuted, marginTop: spacing.xs },
 });

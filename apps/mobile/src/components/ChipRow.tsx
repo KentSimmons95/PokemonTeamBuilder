@@ -58,7 +58,7 @@ export function ChipRow<T>({
 }
 
 const styles = StyleSheet.create({
-  section: { marginBottom: 16 },
+  section: { marginBottom: 12 },
   label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
   row: { flexDirection: "row" },
   note: { fontSize: 11, color: colors.textMuted, marginTop: 4 },

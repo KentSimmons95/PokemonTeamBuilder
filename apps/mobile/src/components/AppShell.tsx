@@ -40,10 +40,10 @@ interface Destination {
 }
 
 const DESTINATIONS: Destination[] = [
-  { key: "teams", label: "My Teams", path: "/" },
+  { key: "teams", label: "Teams", path: "/" },
   { key: "pokedex", label: "Pokédex", path: "/pokedex" },
   { key: "calculator", label: "Calculator", path: "/calculator" },
-  { key: "assistant", label: "AI Assistant", path: "/assistant" },
+  { key: "assistant", label: "Assistant", path: "/assistant" },
   { key: "meta", label: "Meta", path: "/meta" },
   { key: "mechanics", label: "Mechanics", path: "/mechanics" },
 ];

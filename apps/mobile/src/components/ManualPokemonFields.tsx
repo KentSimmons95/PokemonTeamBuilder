@@ -6,7 +6,7 @@ import { ChipRow } from "./ChipRow";
 import { Dropdown } from "./Dropdown";
 import { NatureGrid } from "./NatureGrid";
 import { TypeBadgeRow } from "./TypeBadge";
-import { colors } from "../constants/theme";
+import { elementalColors } from "../constants/elementalTheme";
 import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
 import { TYPE_COLORS } from "../constants/typeColors";
@@ -112,6 +112,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
         allowNone
         noneLabel="Pick a Pokémon"
         onSelect={selectPokemon}
+        theme="dark"
       />
       {form && (
         <>
@@ -127,6 +128,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
               getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
               searchable={false}
               onSelect={selectForm}
+              theme="dark"
             />
           )}
           <ChipRow
@@ -136,6 +138,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
             getId={(a) => a.id}
             getLabel={(a) => a.name}
             onSelect={(id) => onChange({ ...value, abilityId: id })}
+            theme="dark"
           />
           <Dropdown
             label="Held Item"
@@ -149,6 +152,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
             allowNone
             onSelect={(itemId) => onChange({ ...value, itemId })}
             note={value.itemId ? ITEMS_BY_ID[value.itemId]?.effectText : undefined}
+            theme="dark"
           />
           <NatureGrid
             label="Stat Alignment"
@@ -183,7 +187,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
                   step={1}
                   value={value.statAllocation[key]}
                   onValueChange={(v) => adjustStat(key, v - value.statAllocation[key])}
-                  minimumTrackTintColor={colors.primary}
+                  minimumTrackTintColor={elementalColors.primary}
                 />
               </View>
             ))}
@@ -197,24 +201,26 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
 const styles = StyleSheet.create({
   artwork: { width: 120, height: 120, alignSelf: "center", marginBottom: 8 },
   typeBadgeRow: { marginBottom: 12 },
-  section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
+  section: { marginBottom: 12 },
+  label: { fontSize: 13, fontWeight: "700", color: elementalColors.textMuted, marginBottom: 6 },
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statTotal: { fontSize: 13, fontWeight: "700", color: colors.success },
-  statTotalOver: { color: colors.danger },
+  statTotal: { fontSize: 13, fontWeight: "700", color: elementalColors.success },
+  statTotalOver: { color: elementalColors.danger },
   statBlock: { marginBottom: 2 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
-  statLabel: { width: 70, fontSize: 13 },
-  computedValue: { marginLeft: 4, fontSize: 13, color: colors.textSecondary },
+  statLabel: { width: 70, fontSize: 13, color: elementalColors.text },
+  computedValue: { marginLeft: 4, fontSize: 13, color: elementalColors.textMuted },
   statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
   statButton: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  statButtonText: { fontSize: 16, fontWeight: "700" },
-  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600" },
+  statButtonText: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
+  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600", color: elementalColors.text },
 });

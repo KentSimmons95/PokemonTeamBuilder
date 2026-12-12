@@ -99,7 +99,7 @@ export function NatureGrid({
 }
 
 const styles = StyleSheet.create({
-  section: { marginBottom: 16 },
+  section: { marginBottom: 12 },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   label: { fontSize: 13, fontWeight: "700", color: elementalColors.text, marginBottom: 2 },
   selectedName: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },

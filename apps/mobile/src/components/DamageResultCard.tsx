@@ -1,7 +1,8 @@
 import type { DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, effectivenessColors, radius } from "../constants/theme";
+import { elementalColors, radius } from "../constants/elementalTheme";
+import { effectivenessColors } from "../constants/theme";
 import { HpBar } from "./HpBar";
 
 function capitalize(value: string): string {
@@ -19,7 +20,7 @@ function effectivenessColor(multiplier: number): string {
   if (multiplier === 0) return effectivenessColors.immune;
   if (multiplier >= 2) return effectivenessColors.weak;
   if (multiplier < 1) return effectivenessColors.resist;
-  return colors.textSecondary;
+  return elementalColors.textMuted;
 }
 
 function hkoLabel(hits: number): string {
@@ -78,19 +79,19 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance 
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
-  note: { fontSize: 13, color: colors.textMuted },
-  resultBox: { padding: 16, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, gap: 4, marginTop: 4 },
-  resultRange: { fontSize: 18, fontWeight: "700", color: colors.textPrimary },
-  resultPercent: { fontSize: 14, color: colors.textSecondary },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
+  note: { fontSize: 13, color: elementalColors.textMuted },
+  resultBox: { padding: 16, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface, gap: 4, marginTop: 4 },
+  resultRange: { fontSize: 18, fontWeight: "700", color: elementalColors.text },
+  resultPercent: { fontSize: 14, color: elementalColors.textMuted },
   resultEffectiveness: { fontSize: 13, fontWeight: "600", marginTop: 4 },
-  koBreakdown: { fontSize: 13, fontWeight: "700", color: colors.primary, marginTop: 6 },
+  koBreakdown: { fontSize: 13, fontWeight: "700", color: elementalColors.primary, marginTop: 6 },
   hpBarSection: { marginTop: 12 },
 });

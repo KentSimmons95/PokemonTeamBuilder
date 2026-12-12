@@ -8,20 +8,24 @@
 // the ones being piloted. Once every screen has been migrated to the
 // Elemental look, this module can replace theme.ts outright.
 //
-// No new fonts/icon libraries/gradient libraries are available in this
-// environment yet (a Windows Defender-related `node_modules` install
-// blocker - see conversation), so this pass approximates the illustrated
-// header's gradient scrim with stacked semi-transparent views instead of a
-// real linear-gradient, and nav icons are drawn from plain Views rather
-// than a vector icon set. Both are swappable for the real thing later
-// without changing any call sites' props.
+// expo-linear-gradient and @expo/vector-icons were added 2026-12-12 (the
+// Windows Defender-related node_modules install blocker cleared after a
+// reboot - see ARCHITECTURE.md) - ScreenHeader and NavIcon use them
+// directly now. No custom font (Inter/Manrope) is installed yet; new text
+// still uses the system font.
 import { radius, spacing } from "./theme";
 
 export const elementalColors = {
   background: "#0B1220",
   surface: "#141C2E",
   raisedSurface: "#1E293B",
-  border: "#303A52",
+  // Softened 2026-12-12 (UI feedback: "repeated, heavily bordered cards ->
+  // subtle borders and clearer surface hierarchy") - closer to the surface
+  // tones it divides than the old #303A52, so it reads as a quiet seam
+  // rather than a hard outline. Several repeated-card lists (Mechanics
+  // facts, team roster rows, My Teams cards) also dropped their border
+  // entirely in favor of the background/surface shade difference alone.
+  border: "#283044",
 
   text: "#F1F5F9",
   textMuted: "#94A3B8",

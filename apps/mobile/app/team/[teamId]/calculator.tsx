@@ -22,9 +22,8 @@ import {
   StatStageControls,
 } from "../../../src/components/StatStageControls";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
-import { elementalColors } from "../../../src/constants/elementalTheme";
+import { elementalColors, radius } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
-import { colors, radius } from "../../../src/constants/theme";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
@@ -196,6 +195,7 @@ export default function DamageCalculatorScreen() {
           getId={(o) => o.id}
           getLabel={(o) => o.label}
           onSelect={(id) => setAttackerMode((id as "team" | "manual") ?? "team")}
+          theme="dark"
         />
 
         {attackerMode === "team" ? (
@@ -215,6 +215,7 @@ export default function DamageCalculatorScreen() {
                 const entry = membersWithMoves.find((e) => e.index === index);
                 setAttackerMoveId(entry?.member.moveIds[0] ?? null);
               }}
+              theme="dark"
             />
             {attackerEntry && (
               <Dropdown
@@ -228,6 +229,7 @@ export default function DamageCalculatorScreen() {
                 renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
                 searchable={false}
                 onSelect={setAttackerMoveId}
+                theme="dark"
               />
             )}
           </>
@@ -247,6 +249,7 @@ export default function DamageCalculatorScreen() {
                 groupOrder={MOVE_TYPE_GROUP_ORDER}
                 renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
                 onSelect={setAttackerMoveId}
+                theme="dark"
               />
             )}
           </>
@@ -265,6 +268,7 @@ export default function DamageCalculatorScreen() {
             getId={(o) => String(o.id)}
             getLabel={(o) => o.label}
             onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+            theme="dark"
           />
         )}
       </View>
@@ -281,6 +285,7 @@ export default function DamageCalculatorScreen() {
           getId={(o) => o.id}
           getLabel={(o) => o.label}
           onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
+          theme="dark"
         />
 
         {defenderMode === "team" ? (
@@ -294,6 +299,7 @@ export default function DamageCalculatorScreen() {
             getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
             searchable={false}
             onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
+            theme="dark"
           />
         ) : (
           <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
@@ -336,21 +342,19 @@ export default function DamageCalculatorScreen() {
   );
 }
 
-// Card bodies deliberately stay on the OLD light theme, not elementalColors -
-// same reasoning as the standalone Calculator (app/calculator.tsx): the
-// embedded ManualPokemonFields/StatStageControls/ChipRow/Dropdown render
-// text with no background of their own, relying on a light parent card.
+// Fully converted to elementalColors, same pass as the standalone
+// Calculator (app/calculator.tsx) - see that file's styles comment.
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
 });

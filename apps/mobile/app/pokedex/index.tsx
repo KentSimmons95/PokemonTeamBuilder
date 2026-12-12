@@ -92,6 +92,7 @@ export default function PokedexListScreen() {
           <TextInput
             style={styles.search}
             placeholder="Search Pokémon…"
+            placeholderTextColor={elementalColors.textMuted}
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}

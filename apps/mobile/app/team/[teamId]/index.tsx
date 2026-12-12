@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
+import { OverflowMenu } from "../../../src/components/OverflowMenu";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { elementalColors, radius } from "../../../src/constants/elementalTheme";
@@ -84,12 +85,15 @@ export default function TeamDetailScreen() {
           <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/battles`)}>
             <Text style={styles.headerButtonText}>Battles</Text>
           </Pressable>
-          <Pressable style={styles.headerButton} onPress={handleDuplicate}>
-            <Text style={styles.headerButtonText}>Duplicate</Text>
+          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/export`)}>
+            <Text style={styles.headerButtonText}>Export</Text>
           </Pressable>
-          <Pressable style={[styles.headerButton, styles.deleteButton]} onPress={handleDelete}>
-            <Text style={[styles.headerButtonText, styles.deleteButtonText]}>Delete</Text>
-          </Pressable>
+          <OverflowMenu
+            actions={[
+              { label: "Duplicate team", onPress: handleDuplicate },
+              { label: "Delete team", onPress: handleDelete, destructive: true },
+            ]}
+          />
         </View>
       </View>
 
@@ -136,15 +140,9 @@ export default function TeamDetailScreen() {
                   <Text style={styles.memberName}>{form.name}</Text>
                   <TypeBadgeRow types={form.types} size="sm" />
                 </View>
-                <Pressable
-                  style={styles.removeButton}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    handleRemoveMember(index, form.name);
-                  }}
-                >
-                  <Text style={styles.removeButtonText}>Remove</Text>
-                </Pressable>
+                <OverflowMenu
+                  actions={[{ label: "Remove from team", onPress: () => handleRemoveMember(index, form.name), destructive: true }]}
+                />
               </View>
               <Text style={styles.memberMeta}>
                 {item?.name ?? "No item"} · {alignment?.name ?? "No alignment"} · {member.moveIds.length}{" "}
@@ -172,8 +170,6 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.raisedSurface,
   },
   headerButtonText: { fontSize: 13, fontWeight: "600", color: elementalColors.text },
-  deleteButton: { backgroundColor: elementalColors.dangerSoft },
-  deleteButtonText: { color: elementalColors.danger },
   issuesBox: { padding: 16, gap: 4, backgroundColor: elementalColors.surface },
   issueText: { fontSize: 13 },
   listContent: { padding: 16, gap: 10 },
@@ -181,8 +177,6 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.md,
     backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
   },
   memberRowEmpty: {
     backgroundColor: elementalColors.surface,
@@ -196,6 +190,4 @@ const styles = StyleSheet.create({
   memberIcon: { width: 28, height: 28 },
   memberName: { fontSize: 15, fontWeight: "600", color: elementalColors.text },
   memberMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 4 },
-  removeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: elementalColors.dangerSoft },
-  removeButtonText: { fontSize: 11, fontWeight: "600", color: elementalColors.danger },
 });

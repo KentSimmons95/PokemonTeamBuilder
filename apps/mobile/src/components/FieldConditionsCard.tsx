@@ -1,7 +1,7 @@
 import type { Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChipRow } from "./ChipRow";
-import { colors, radius } from "../constants/theme";
+import { elementalColors, radius } from "../constants/elementalTheme";
 
 const WEATHER_OPTIONS: Array<{ id: Weather; label: string }> = [
   { id: "none", label: "None" },
@@ -72,6 +72,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onWeatherChange((id as Weather) ?? "none")}
+        theme="dark"
       />
       {weatherSuggestion && weatherSuggestion.weather !== weather && (
         <Pressable style={styles.suggestion} onPress={() => onWeatherChange(weatherSuggestion.weather)}>
@@ -87,6 +88,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onTerrainChange((id as Terrain) ?? "none")}
+        theme="dark"
       />
       <ChipRow
         label="Screens (defender's side)"
@@ -95,6 +97,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onScreensChange((id as Screens) ?? "none")}
+        theme="dark"
       />
       <View style={styles.toggleRow}>
         <Pressable
@@ -122,26 +125,28 @@ export function FieldConditionsCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
   toggleRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   toggle: {
     alignSelf: "flex-start",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     marginBottom: 8,
   },
-  toggleActive: { backgroundColor: colors.primary },
-  toggleText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
-  toggleTextActive: { color: colors.onPrimary },
+  toggleActive: { backgroundColor: elementalColors.primary, borderColor: elementalColors.primary },
+  toggleText: { fontSize: 13, fontWeight: "600", color: elementalColors.text },
+  toggleTextActive: { color: elementalColors.onPrimary },
   suggestion: { paddingVertical: 6, marginBottom: 8 },
-  suggestionText: { fontSize: 12, color: colors.primary, fontWeight: "600" },
+  suggestionText: { fontSize: 12, color: elementalColors.primary, fontWeight: "600" },
 });
