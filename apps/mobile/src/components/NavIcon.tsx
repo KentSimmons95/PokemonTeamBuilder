@@ -1,9 +1,15 @@
-// Real vector icons (added 2026-12-12, see elementalTheme.ts's header
-// comment) - replaces the earlier hand-drawn View-based glyph set now that
-// @expo/vector-icons is installed. MaterialCommunityIcons has a dedicated
-// "pokeball" glyph, a nice fit for this app's subject matter; everything
-// else uses Ionicons' outline set for a consistent line-icon look.
-import Ionicons from "@expo/vector-icons/Ionicons";
+// Icon family per ARCHITECTURE.md §65: the brief asked for Lucide
+// specifically, but @expo/vector-icons (already installed, no new
+// dependency) doesn't bundle it - its sets are Ionicons/MaterialIcons/
+// MaterialCommunityIcons/FontAwesome/Feather/etc. Feather is the closest
+// available substitute (thin-stroke line icons, a shared visual ancestor
+// of Lucide) and was chosen over installing lucide-react-native to avoid
+// a new dependency this pass - revisit swapping to real Lucide later.
+// MaterialCommunityIcons' dedicated "pokeball" glyph is kept as the one
+// deliberate exception, same as before: no generic icon family (Lucide
+// included) ships an app-specific Pokéball glyph, so some exception here
+// is unavoidable regardless of which family is picked for everything else.
+import Feather from "@expo/vector-icons/Feather";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { AppDestinationKey } from "./AppShell";
 
@@ -12,17 +18,17 @@ const SIZE = 20;
 export function NavIcon({ destination, color }: { destination: AppDestinationKey; color: string }) {
   switch (destination) {
     case "teams":
-      return <Ionicons name="people-outline" size={SIZE} color={color} />;
+      return <Feather name="users" size={SIZE} color={color} />;
     case "pokedex":
       return <MaterialCommunityIcons name="pokeball" size={SIZE} color={color} />;
     case "calculator":
-      return <Ionicons name="calculator-outline" size={SIZE} color={color} />;
+      return <Feather name="grid" size={SIZE} color={color} />;
     case "assistant":
-      return <Ionicons name="sparkles-outline" size={SIZE} color={color} />;
+      return <Feather name="cpu" size={SIZE} color={color} />;
     case "meta":
-      return <Ionicons name="trending-up-outline" size={SIZE} color={color} />;
+      return <Feather name="trending-up" size={SIZE} color={color} />;
     case "mechanics":
-      return <Ionicons name="book-outline" size={SIZE} color={color} />;
+      return <Feather name="book-open" size={SIZE} color={color} />;
     default:
       return null;
   }

@@ -39,13 +39,16 @@ interface Destination {
   path: string;
 }
 
+// Short labels per the Elemental Night brief (ARCHITECTURE.md §65) - the
+// nav bar's labels only; each screen's own illustrated ScreenHeader title
+// ("My Teams", "AI Assistant", ...) is unrelated and unchanged.
 const DESTINATIONS: Destination[] = [
   { key: "teams", label: "Teams", path: "/" },
-  { key: "pokedex", label: "Pokédex", path: "/pokedex" },
-  { key: "calculator", label: "Calculator", path: "/calculator" },
-  { key: "assistant", label: "Assistant", path: "/assistant" },
+  { key: "pokedex", label: "Dex", path: "/pokedex" },
+  { key: "calculator", label: "Calc", path: "/calculator" },
+  { key: "assistant", label: "AI", path: "/assistant" },
   { key: "meta", label: "Meta", path: "/meta" },
-  { key: "mechanics", label: "Mechanics", path: "/mechanics" },
+  { key: "mechanics", label: "Rules", path: "/mechanics" },
 ];
 
 export interface AppShellProps {
@@ -119,7 +122,11 @@ export function AppShell({ active, children, header }: AppShellProps) {
           const isActive = destination.key === active;
           const iconColor = isActive ? elementalColors.primary : elementalColors.textMuted;
           return (
-            <Pressable key={destination.key} style={styles.tabItem} onPress={() => navigate(destination)}>
+            <Pressable
+              key={destination.key}
+              style={[styles.tabItem, isActive && styles.tabItemActive]}
+              onPress={() => navigate(destination)}
+            >
               <NavIcon destination={destination.key} color={iconColor} />
               <Text style={[styles.tabItemText, isActive && styles.tabItemTextActive]} numberOfLines={1}>
                 {destination.label}
@@ -148,7 +155,11 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.surface,
     paddingTop: spacing.sm,
   },
-  tabItem: { flex: 1, alignItems: "center", gap: 4, paddingHorizontal: 4 },
+  tabItem: { flex: 1, alignItems: "center", gap: 4, paddingVertical: 6, marginHorizontal: 3, borderRadius: radius.md },
+  // Reuses the desktop sidebar's selected-item tint (primarySoft) so the
+  // "active" treatment reads as one consistent pattern across both nav
+  // surfaces, per the brief.
+  tabItemActive: { backgroundColor: elementalColors.primarySoft },
   tabItemText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
   tabItemTextActive: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
 

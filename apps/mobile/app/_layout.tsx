@@ -1,7 +1,9 @@
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { View } from "react-native";
+import * as NavigationBar from "expo-navigation-bar";
+import { useEffect } from "react";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { elementalColors } from "../src/constants/elementalTheme";
 import { AssistantProvider } from "../src/state/assistantContext";
@@ -16,6 +18,18 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+
+  // expo-navigation-bar only applies on Android. This SDK's version forces
+  // edge-to-edge (the nav bar is always transparent, content draws behind
+  // it - there's no backgroundColorAsync API anymore), so the only knob
+  // left is icon/button style; "light" matches this always-dark-themed
+  // app's chrome showing through. Unverifiable via expo start --web +
+  // Playwright (no Android device in this session's loop); see
+  // ARCHITECTURE.md §65.
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    NavigationBar.setStyle("light");
+  }, []);
 
   // Blank navy frame instead of a system-font flash of real content - the
   // whole app's text styles assume Inter's metrics (elementalType), so a

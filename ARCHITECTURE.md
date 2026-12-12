@@ -4036,3 +4036,91 @@ selected-tab background). The brief's `Teams`/`Dex`/`Calc`/`AI`/`Meta`/
 still uses `@expo/vector-icons` (Ionicons + MaterialCommunityIcons,
 installed in §63) and the fuller
 `Teams`/`Pokédex`/`Calculator`/`Assistant`/`Meta`/`Mechanics` labels.
+
+## 65. "Elemental Night" redesign: illustrated headers + bottom nav (implemented)
+
+Closed the 2 items §64 deferred - both needed component/layout changes,
+not just token swaps.
+
+**Illustrated headers** (`ScreenHeader.tsx`): the old flat `HEADER_HEIGHT
+= 92` never added `insets.top`, so on devices with a tall status bar the
+actual band visible below it was shorter than the brief's "~100-120dp
+excluding the safe area" spec. Replaced with `CONTENT_HEIGHT = 112` plus
+`insets.top` (via `useSafeAreaInsets`, already a dependency) for the
+root's total height - the art/gradients still bleed under the status bar
+(cover the full height, no hard seam at `y=insets.top`), while the
+bottom-anchored title and Pokémon-overlay sizing are driven off
+`CONTENT_HEIGHT` alone, since that's the portion actually read as
+"header". Fixed the hard clip at the banner's bottom edge (art cut off
+mid-opacity against the flat screen background below it, reading as a
+visible band): the vertical fade gradient's final stop is now the
+literal `elementalColors.background` hex (fully opaque), not a
+translucent navy capped at 0.55, so the pixel row at the header's bottom
+edge matches the screen content below exactly. Reordered layers so the
+Pokémon overlay paints *after* both gradients (previously before) - with
+the fade gradient now reaching full opacity, drawing the character
+underneath it would have dissolved its lower half into the background;
+drawing it on top keeps the artwork crisp regardless of the landscape's
+fade. Added a `MAX_WIDTH = 900` inner wrapper (same pattern as
+`ResponsiveScreen`'s content cap, same number as the widest existing
+`maxWidth` user, the member editor) so the background art's cover-crop
+doesn't stretch across an arbitrarily wide desktop column - confirmed via
+`getBoundingClientRect` at a 1440px viewport that the banner centers at
+exactly 900px wide rather than filling the full ~1220px content column.
+Title placement (`left: spacing.lg, bottom: spacing.sm`, same text style)
+was already identical across all 6 call sites before this pass - verified
+unchanged, not re-templated. The native `Stack.Screen` back-header in
+`app/_layout.tsx` (secondary/detail routes) was left as-is: it's already
+a single-line compact bar via `headerStyle`/`headerTintColor`, nothing
+illustrated to shrink.
+
+**Bottom navigation** (`AppShell.tsx`/`NavIcon.tsx`): short labels
+`Teams`/`Dex`/`Calc`/`AI`/`Meta`/`Rules` now in `DESTINATIONS` - these are
+nav-bar-only labels, unrelated to each screen's own `ScreenHeader` title
+text ("My Teams", "AI Assistant", etc.), which is unchanged. Selected-tab
+state on the mobile tab bar now gets the same `elementalColors.primarySoft`
+pill background the desktop sidebar already used for its active item
+(`tabItemActive` style, `radius.md` corners, `marginHorizontal: 3` so
+adjacent pills don't touch) - previously only the icon/label tint
+changed, no background.
+
+Icon family: user confirmed Feather (already in `@expo/vector-icons`, no
+new dependency) over installing `lucide-react-native` for this pass -
+closest available substitute (thin-stroke line icons, a shared visual
+ancestor of Lucide); revisit swapping to real Lucide later if wanted.
+Mapped: teams→`users`, calculator→`grid` (no literal calculator glyph in
+Feather's set), assistant→`cpu`, meta→`trending-up` (same glyph as
+before), mechanics→`book-open`. `MaterialCommunityIcons`'s `pokeball` is
+kept as the one deliberate exception (as before) - no generic icon family,
+Lucide included, ships an app-specific Pokéball glyph.
+
+**Android nav bar theming**: installed `expo-navigation-bar@~58.0.4` (via
+`npx pnpm add`, not `expo install`, which shells out to a bare `pnpm` not
+on PATH per the root CLAUDE.md note - needed the version expo's installer
+would have picked, found from its own failed-attempt log line). This SDK's
+version of the package dropped `setBackgroundColorAsync`/
+`setButtonStyleAsync` entirely - Android now forces edge-to-edge (the nav
+bar is always transparent, app content draws behind it), so the only
+remaining knob is icon/button style. Wired `NavigationBar.setStyle("light")`
+in `app/_layout.tsx` behind a `Platform.OS === "android"` guard, plus the
+equivalent `expo-navigation-bar` config-plugin entry in `app.json` (managed
+workflow, no checked-in `android/` dir, so the plugin is what sets the
+native default before JS runs). Unverifiable this pass - no Android
+device/emulator in the loop, and `expo start --web` can't render it at
+all; confirmed only that the web bundle still resolves cleanly with the
+new dependency present.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(presentation-only change, no test surface). Real `expo start --web` +
+Playwright pass (`apps/mobile/.claude/skills/verify`): bundle fetch clean
+(no `UnableToResolveError`, expected symbols present, 7.15MB vs. §64's
+7.17MB baseline - in the same ballpark, confirming a correctly-rooted
+server rather than the ~4.0MB misrooted-server tell). Zero console/page
+errors across all 6 top-level screens at both a 420px mobile viewport and
+a 1440px desktop viewport (12 screenshots total). Screenshot-confirmed:
+continuous (non-banded) header gradient with a seamless bottom fade into
+the app background on all 6 headers, crisp Pokémon artwork un-dimmed by
+the fade, short nav labels with no truncation, consistent icon sizing,
+lavender active-tab pill on both the mobile tab bar and desktop sidebar,
+and - via `getBoundingClientRect` - the desktop header capped and centered
+at exactly 900px regardless of viewport width.
