@@ -1,7 +1,11 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { elementalColors } from "../constants/elementalTheme";
 import { colors } from "../constants/theme";
 import { Chip } from "./Chip";
 
+// `theme="dark"` opts into the Elemental Pokédex palette for this row's own
+// label/note text - see Dropdown.tsx's header comment for why this exists
+// (colors.textPrimary is a dark color meant for a light background).
 export function ChipRow<T>({
   label,
   options,
@@ -12,6 +16,7 @@ export function ChipRow<T>({
   allowNone,
   noneLabel = "None",
   note,
+  theme = "light",
 }: {
   label: string;
   options: T[];
@@ -22,10 +27,12 @@ export function ChipRow<T>({
   allowNone?: boolean;
   noneLabel?: string;
   note?: string;
+  theme?: "light" | "dark";
 }) {
+  const dark = theme === "dark";
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, dark && darkStyles.label]}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>
           {allowNone && <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} />}
@@ -37,7 +44,7 @@ export function ChipRow<T>({
           })}
         </View>
       </ScrollView>
-      {note && <Text style={styles.note}>{note}</Text>}
+      {note && <Text style={[styles.note, dark && darkStyles.note]}>{note}</Text>}
     </View>
   );
 }
@@ -47,4 +54,9 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
   row: { flexDirection: "row" },
   note: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
+});
+
+const darkStyles = StyleSheet.create({
+  label: { color: elementalColors.textMuted },
+  note: { color: elementalColors.textFaint },
 });

@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { ChipRow } from "../src/components/ChipRow";
-import { colors, radius, spacing } from "../src/constants/theme";
+import { ScreenHeader } from "../src/components/ScreenHeader";
+import { elementalColors, radius, spacing } from "../src/constants/elementalTheme";
+import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import {
   MECHANICS_CATEGORY_LABELS,
   MECHANICS_FACTS,
@@ -17,12 +19,20 @@ const TIER_LABEL: Record<VerificationTier, string> = {
 };
 
 const TIER_COLOR: Record<VerificationTier, string> = {
-  modeled: colors.success,
-  corroborated: colors.warning,
-  unverified: colors.textMuted,
+  modeled: elementalColors.success,
+  corroborated: elementalColors.warning,
+  unverified: elementalColors.textFaint,
 };
 
 const CATEGORY_OPTIONS = Object.entries(MECHANICS_CATEGORY_LABELS).map(([id, label]) => ({ id, label }));
+
+const header = (
+  <ScreenHeader
+    title="Mechanics"
+    backgroundImage={require("../assets/headers/mechanics-ruins.webp")}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["metagross"]}
+  />
+);
 
 export default function MechanicsReferenceScreen() {
   const [query, setQuery] = useState("");
@@ -38,7 +48,7 @@ export default function MechanicsReferenceScreen() {
   }, [query, category]);
 
   return (
-    <AppShell active="mechanics">
+    <AppShell active="mechanics" header={header}>
     <View style={styles.container}>
       <View style={styles.filters}>
         <TextInput
@@ -57,6 +67,7 @@ export default function MechanicsReferenceScreen() {
           allowNone
           noneLabel="All"
           onSelect={(id) => setCategory(id as MechanicsCategory | null)}
+          theme="dark"
         />
       </View>
       <FlatList
@@ -83,29 +94,32 @@ export default function MechanicsReferenceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   filters: { padding: spacing.lg, paddingBottom: 4, gap: spacing.sm },
   search: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     borderRadius: radius.sm,
+    backgroundColor: elementalColors.raisedSurface,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: colors.textPrimary,
+    color: elementalColors.text,
   },
   listContent: { paddingHorizontal: spacing.lg, paddingBottom: 24, gap: spacing.sm },
   card: {
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: 6,
   },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  categoryLabel: { fontSize: 11, fontWeight: "700", color: colors.textSecondary, textTransform: "uppercase" },
+  categoryLabel: { fontSize: 11, fontWeight: "700", color: elementalColors.textMuted, textTransform: "uppercase" },
   tierBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
-  tierBadgeText: { fontSize: 10, fontWeight: "700", color: colors.onPrimary },
-  title: { fontSize: 14, fontWeight: "700", color: colors.textPrimary },
-  body: { fontSize: 12, color: colors.textSecondary, lineHeight: 17 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  tierBadgeText: { fontSize: 10, fontWeight: "700", color: elementalColors.background },
+  title: { fontSize: 14, fontWeight: "700", color: elementalColors.text },
+  body: { fontSize: 12, color: elementalColors.textMuted, lineHeight: 17 },
+  empty: { textAlign: "center", color: elementalColors.textFaint, marginTop: 40 },
 });

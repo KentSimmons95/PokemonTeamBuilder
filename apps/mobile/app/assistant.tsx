@@ -18,13 +18,24 @@ import {
 } from "react-native";
 import type { ProposedTeamEdit, Team, TeamVersion } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
+import { Button } from "../src/components/Button";
 import { Dropdown } from "../src/components/Dropdown";
 import { MarkdownText } from "../src/components/MarkdownText";
 import { ProposedEditCard } from "../src/components/ProposedEditCard";
-import { colors, radius, spacing } from "../src/constants/theme";
+import { ScreenHeader } from "../src/components/ScreenHeader";
+import { elementalColors, radius, spacing } from "../src/constants/elementalTheme";
+import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { useAssistant } from "../src/state/assistantContext";
 import { loadBattleRecords, loadTeamVersions, saveTeamVersion } from "../src/state/storage";
 import { useTeams } from "../src/state/teamsContext";
+
+const header = (
+  <ScreenHeader
+    title="AI Assistant"
+    backgroundImage={require("../assets/headers/assistant-moonlight.webp")}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["gengar"]}
+  />
+);
 
 export default function AssistantScreen() {
   const router = useRouter();
@@ -36,9 +47,9 @@ export default function AssistantScreen() {
 
   if (isLoading) {
     return (
-      <AppShell active="assistant">
+      <AppShell active="assistant" header={header}>
         <View style={styles.centered}>
-          <ActivityIndicator />
+          <ActivityIndicator color={elementalColors.primary} />
         </View>
       </AppShell>
     );
@@ -46,12 +57,10 @@ export default function AssistantScreen() {
 
   if (!selectedTeam) {
     return (
-      <AppShell active="assistant">
+      <AppShell active="assistant" header={header}>
         <View style={styles.centered}>
           <Text style={styles.emptyText}>Create a team first - the assistant discusses one team at a time.</Text>
-          <Pressable style={styles.primaryButton} onPress={() => router.push("/")}>
-            <Text style={styles.primaryButtonText}>Go to My Teams</Text>
-          </Pressable>
+          <Button label="Go to My Teams" onPress={() => router.push("/")} />
         </View>
       </AppShell>
     );
@@ -92,7 +101,7 @@ export default function AssistantScreen() {
   };
 
   return (
-    <AppShell active="assistant">
+    <AppShell active="assistant" header={header}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -106,6 +115,7 @@ export default function AssistantScreen() {
             getLabel={(team) => team.name}
             onSelect={(id) => setSelectedTeamId(id)}
             searchable={false}
+            theme="dark"
           />
         </View>
 
@@ -147,7 +157,7 @@ export default function AssistantScreen() {
           ))}
           {isSending && (
             <View style={styles.bubble}>
-              <ActivityIndicator />
+              <ActivityIndicator color={elementalColors.primary} />
             </View>
           )}
         </ScrollView>
@@ -158,7 +168,7 @@ export default function AssistantScreen() {
             value={input}
             onChangeText={setInput}
             placeholder="Ask the assistant..."
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={elementalColors.textMuted}
             multiline
             editable={!isSending}
           />
@@ -176,56 +186,50 @@ export default function AssistantScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg, gap: spacing.md },
   teamPickerRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   messageList: { flex: 1 },
   messageListContent: { padding: spacing.lg, gap: spacing.md },
-  emptyText: { fontSize: 14, color: colors.textSecondary, textAlign: "center", lineHeight: 20 },
+  emptyText: { fontSize: 14, color: elementalColors.textMuted, textAlign: "center", lineHeight: 20 },
   bubble: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
     padding: spacing.md,
     maxWidth: "100%",
     marginBottom: spacing.sm,
   },
-  bubbleUser: { backgroundColor: colors.primarySoft, alignSelf: "flex-end" },
-  bubbleError: { backgroundColor: colors.dangerSoft },
-  bubbleText: { fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
-  bubbleTextUser: { color: colors.textPrimary },
-  toolCallsNote: { fontSize: 11, color: colors.textMuted, marginTop: spacing.xs },
+  bubbleUser: { backgroundColor: elementalColors.primarySoft, alignSelf: "flex-end" },
+  bubbleError: { backgroundColor: elementalColors.dangerSoft },
+  bubbleText: { fontSize: 14, color: elementalColors.text, lineHeight: 20 },
+  bubbleTextUser: { color: elementalColors.text },
+  toolCallsNote: { fontSize: 11, color: elementalColors.textMuted, marginTop: spacing.xs },
   inputRow: {
     flexDirection: "row",
     alignItems: "flex-end",
     gap: spacing.sm,
     padding: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: elementalColors.border,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     borderRadius: radius.md,
+    backgroundColor: elementalColors.raisedSurface,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: 14,
-    color: colors.textPrimary,
+    color: elementalColors.text,
     maxHeight: 120,
   },
   sendButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: elementalColors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
   },
-  sendButtonDisabled: { backgroundColor: colors.surfaceAlt },
-  sendButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 14 },
-  primaryButton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-  },
-  primaryButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 14 },
+  sendButtonDisabled: { backgroundColor: elementalColors.raisedSurface },
+  sendButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontSize: 14 },
 });

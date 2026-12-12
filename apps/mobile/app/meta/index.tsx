@@ -2,11 +2,20 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../../src/components/AppShell";
+import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
-import { colors, radius } from "../../src/constants/theme";
+import { elementalColors, radius } from "../../src/constants/elementalTheme";
+import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, ITEMS_BY_ID, POKEMON_BY_ID } from "../../src/state/lookups";
+
+const header = (
+  <ScreenHeader
+    title="Meta"
+    backgroundImage={require("../../assets/headers/meta-arena.webp")}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["lucario"]}
+  />
+);
 
 const PAGE_SIZE = 50;
 
@@ -21,7 +30,7 @@ export default function LadderMetaListScreen() {
   const pageItems = ranked.slice(clampedPage * PAGE_SIZE, clampedPage * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <AppShell active="meta">
+    <AppShell active="meta" header={header}>
       <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.tabRow}>
@@ -37,7 +46,9 @@ export default function LadderMetaListScreen() {
           <Text style={styles.subtitle}>
             {snapshot.format}, {snapshot.season} season · last updated {lastUpdatedAt}
           </Text>
-          {isRefreshing && <ActivityIndicator size="small" style={styles.updatingSpinner} />}
+          {isRefreshing && (
+            <ActivityIndicator size="small" color={elementalColors.primary} style={styles.updatingSpinner} />
+          )}
         </View>
         <Text style={styles.disclaimer}>
           Ranked by the source's own ladder ordering. Each item/ability/move/nature percentage is conditional on that
@@ -106,18 +117,18 @@ export default function LadderMetaListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   header: { padding: 16, paddingBottom: 8, gap: 4 },
   tabRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
-  tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.md, backgroundColor: colors.surface },
-  tabActive: { backgroundColor: colors.primary },
-  tabText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
-  tabTextActive: { color: colors.onPrimary },
-  title: { fontSize: 20, fontWeight: "700", color: colors.textPrimary },
+  tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface },
+  tabActive: { backgroundColor: elementalColors.primary },
+  tabText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
+  tabTextActive: { color: elementalColors.onPrimary },
+  title: { fontSize: 20, fontWeight: "700", color: elementalColors.text },
   updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  subtitle: { fontSize: 12, color: colors.textSecondary },
+  subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },
-  disclaimer: { fontSize: 11, color: colors.textMuted, marginTop: 4, lineHeight: 15 },
+  disclaimer: { fontSize: 11, color: elementalColors.textFaint, marginTop: 4, lineHeight: 15 },
   pagerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -125,10 +136,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 8,
   },
-  pagerButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.md, backgroundColor: colors.surface },
+  pagerButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+    backgroundColor: elementalColors.raisedSurface,
+  },
   pagerButtonDisabled: { opacity: 0.4 },
-  pagerButtonText: { fontSize: 12, fontWeight: "700", color: colors.textPrimary },
-  pagerLabel: { fontSize: 12, color: colors.textSecondary },
+  pagerButtonText: { fontSize: 12, fontWeight: "700", color: elementalColors.text },
+  pagerLabel: { fontSize: 12, color: elementalColors.textMuted },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
   row: {
     flexDirection: "row",
@@ -136,13 +152,15 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
   },
-  rank: { width: 20, fontSize: 13, fontWeight: "700", color: colors.textMuted, textAlign: "center" },
+  rank: { width: 20, fontSize: 13, fontWeight: "700", color: elementalColors.textMuted, textAlign: "center" },
   icon: { width: 32, height: 32 },
   rowMain: { flex: 1, gap: 4 },
-  formName: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
-  topItem: { fontSize: 11, fontWeight: "600", color: colors.textSecondary, maxWidth: 110, textAlign: "right" },
+  formName: { fontSize: 14, fontWeight: "600", color: elementalColors.text },
+  topItem: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted, maxWidth: 110, textAlign: "right" },
   attribution: { paddingVertical: 16, alignItems: "center" },
-  attributionText: { fontSize: 11, color: colors.textMuted, textDecorationLine: "underline" },
+  attributionText: { fontSize: 11, color: elementalColors.textFaint, textDecorationLine: "underline" },
 });

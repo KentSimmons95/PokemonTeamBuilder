@@ -4,13 +4,22 @@ import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "r
 import { ALL_POKEMON_TYPES, type Pokemon, type PokemonType } from "@pokemon-champions/schemas";
 import { AppShell } from "../../src/components/AppShell";
 import { Dropdown } from "../../src/components/Dropdown";
+import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
+import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
-import { colors, radius } from "../../src/constants/theme";
+import { elementalColors, radius } from "../../src/constants/elementalTheme";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
+
+const header = (
+  <ScreenHeader
+    title="Pokédex"
+    backgroundImage={require("../../assets/headers/pokedex-forest.webp")}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["venusaur"]}
+  />
+);
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -77,7 +86,7 @@ export default function PokedexListScreen() {
   }, [query, typeFilter, megaOnly, sortMode, usageRankByPokemonId]);
 
   return (
-    <AppShell active="pokedex">
+    <AppShell active="pokedex" header={header}>
       <View style={styles.container}>
         <View style={styles.filters}>
           <TextInput
@@ -100,6 +109,7 @@ export default function PokedexListScreen() {
                 allowNone
                 noneLabel="All"
                 onSelect={(t) => setTypeFilter(t as PokemonType | null)}
+                theme="dark"
               />
             </View>
             <View style={styles.filterItem}>
@@ -113,6 +123,7 @@ export default function PokedexListScreen() {
                 allowNone
                 noneLabel="All"
                 onSelect={(id) => setMegaOnly(id === "mega")}
+                theme="dark"
               />
             </View>
             <View style={styles.filterItem}>
@@ -124,6 +135,7 @@ export default function PokedexListScreen() {
                 getLabel={(o) => o.label}
                 searchable={false}
                 onSelect={(id) => setSortMode((id as SortMode) ?? "dex")}
+                theme="dark"
               />
             </View>
           </View>
@@ -157,18 +169,19 @@ export default function PokedexListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   filters: { padding: 16, paddingBottom: 4, gap: 8 },
   filterRow: { flexDirection: "row", gap: 8 },
   filterItem: { flex: 1 },
   search: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     borderRadius: radius.sm,
+    backgroundColor: elementalColors.raisedSurface,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: colors.textPrimary,
+    color: elementalColors.text,
   },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
   row: {
@@ -177,11 +190,13 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
   },
   icon: { width: 32, height: 32 },
-  dexNumber: { fontSize: 12, color: colors.textMuted, width: 36 },
-  speciesName: { fontSize: 14, fontWeight: "600", flex: 1, color: colors.textPrimary },
-  sortValue: { fontSize: 12, fontWeight: "700", color: colors.primary, marginRight: 4 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  dexNumber: { fontSize: 12, color: elementalColors.textMuted, width: 36 },
+  speciesName: { fontSize: 14, fontWeight: "600", flex: 1, color: elementalColors.text },
+  sortValue: { fontSize: 12, fontWeight: "700", color: elementalColors.primary, marginRight: 4 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
 });

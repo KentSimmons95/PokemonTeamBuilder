@@ -17,19 +17,30 @@ import { DamageResultCard } from "../src/components/DamageResultCard";
 import { Dropdown } from "../src/components/Dropdown";
 import { FieldConditionsCard } from "../src/components/FieldConditionsCard";
 import { ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
+import { ScreenHeader } from "../src/components/ScreenHeader";
 import {
   ATTACKER_STAGE_FIELDS,
   DEFENDER_STAGE_FIELDS,
   StatStageControls,
 } from "../src/components/StatStageControls";
-import { colors, radius } from "../src/constants/theme";
+import { elementalColors, radius } from "../src/constants/elementalTheme";
+import { colors } from "../src/constants/theme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
+import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_COLORS } from "../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../src/constants/typeIcons";
 import { useLadderUsage } from "../src/state/ladderUsageContext";
 import { buildCombatant, getDamage, getRolls } from "../src/state/damageCalculator";
 import { FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../src/state/lookups";
 import { useTournamentUsage } from "../src/state/tournamentUsageContext";
+
+const header = (
+  <ScreenHeader
+    title="Calculator"
+    backgroundImage={require("../assets/headers/calculator-lake.webp")}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["azumarill"]}
+  />
+);
 
 const EMPTY_STAT_ALLOCATION = { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 };
 
@@ -264,7 +275,7 @@ export default function StandaloneCalculatorScreen() {
         : null;
 
   return (
-    <AppShell active="calculator">
+    <AppShell active="calculator" header={header}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Attacker</Text>
@@ -371,8 +382,13 @@ export default function StandaloneCalculatorScreen() {
   );
 }
 
+// Card bodies deliberately stay on the OLD light theme, not elementalColors:
+// ManualPokemonFields/StatStageControls/ChipRow/Dropdown render plain text
+// with no background of their own, relying on their parent card being light
+// (several labels have no explicit `color`, so they'd go invisible on a dark
+// card). Only the page shell + header are migrated; see ARCHITECTURE.md §58.
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
   card: {
     backgroundColor: colors.surface,
@@ -384,5 +400,5 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginBottom: 12 },
   mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
-  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },
 });

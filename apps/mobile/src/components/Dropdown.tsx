@@ -1,11 +1,19 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from "react-native";
+import { elementalColors } from "../constants/elementalTheme";
 import { colors, radius } from "../constants/theme";
 
 // Generic modal-backed select: a single-line trigger that opens a searchable,
 // optionally-grouped option list. Replaces ChipRow's horizontal-scroll-of-
 // chips UX for fields with too many options to scan sideways (species, moves).
+//
+// `theme="dark"` opts a call site into the Elemental Pokédex palette - added
+// because this component's default (light) colors render near-invisible
+// labels when embedded in an already-migrated dark screen (e.g. Pokédex's
+// filter row: "Type"/"Mega"/"Sort by" using colors.textPrimary, a dark color
+// meant for a light background). Defaults to the original light styling so
+// screens not yet migrated (team editor, etc.) are unaffected.
 export function Dropdown<T>({
   label,
   options,
@@ -24,6 +32,7 @@ export function Dropdown<T>({
   getIcon,
   renderBadge,
   trailingAccessory,
+  theme = "light",
 }: {
   label: string;
   options: T[];
@@ -50,7 +59,9 @@ export function Dropdown<T>({
   // differently-colored category badge are independent properties).
   renderBadge?: (option: T) => ReactNode;
   trailingAccessory?: ReactNode;
+  theme?: "light" | "dark";
 }) {
+  const dark = theme === "dark";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -83,9 +94,9 @@ export function Dropdown<T>({
 
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, dark && darkStyles.label]}>{label}</Text>
       <View style={styles.triggerRow}>
-        <Pressable style={[styles.trigger, styles.triggerFlex]} onPress={() => setOpen(true)}>
+        <Pressable style={[styles.trigger, styles.triggerFlex, dark && darkStyles.trigger]} onPress={() => setOpen(true)}>
           <View style={styles.triggerLabelRow}>
             {selected && getIcon && getIcon(selected) && (
               <Image source={getIcon(selected)} style={styles.icon} resizeMode="contain" />
@@ -93,25 +104,32 @@ export function Dropdown<T>({
             {selected && getAccentColor && (
               <View style={[styles.swatch, { backgroundColor: getAccentColor(selected) }]} />
             )}
-            <Text style={[styles.triggerText, !selected && !(selectedId === null && allowNone) && styles.placeholder]}>
+            <Text
+              style={[
+                styles.triggerText,
+                dark && darkStyles.triggerText,
+                !selected && !(selectedId === null && allowNone) && (dark ? darkStyles.placeholder : styles.placeholder),
+              ]}
+            >
               {triggerLabel}
             </Text>
             {selected && renderBadge && renderBadge(selected)}
           </View>
-          <Text style={styles.chevron}>▾</Text>
+          <Text style={[styles.chevron, dark && darkStyles.chevron]}>▾</Text>
         </Pressable>
         {trailingAccessory}
       </View>
-      {note && <Text style={styles.note}>{note}</Text>}
+      {note && <Text style={[styles.note, dark && darkStyles.note]}>{note}</Text>}
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <Pressable style={styles.backdrop} onPress={close}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-            <Text style={styles.sheetTitle}>{label}</Text>
+        <Pressable style={[styles.backdrop, dark && darkStyles.backdrop]} onPress={close}>
+          <Pressable style={[styles.sheet, dark && darkStyles.sheet]} onPress={() => {}}>
+            <Text style={[styles.sheetTitle, dark && darkStyles.sheetTitle]}>{label}</Text>
             {searchable && (
               <TextInput
-                style={styles.search}
+                style={[styles.search, dark && darkStyles.search]}
                 placeholder="Search…"
+                placeholderTextColor={dark ? elementalColors.textMuted : undefined}
                 value={query}
                 onChangeText={setQuery}
                 autoCorrect={false}
@@ -120,13 +138,19 @@ export function Dropdown<T>({
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
               {allowNone && (
                 <Pressable
-                  style={[styles.option, selectedId === null && styles.optionSelected]}
+                  style={[styles.option, selectedId === null && (dark ? darkStyles.optionSelected : styles.optionSelected)]}
                   onPress={() => {
                     onSelect(null);
                     close();
                   }}
                 >
-                  <Text style={[styles.optionText, selectedId === null && styles.optionTextSelected]}>
+                  <Text
+                    style={[
+                      styles.optionText,
+                      dark && darkStyles.optionText,
+                      selectedId === null && (dark ? darkStyles.optionTextSelected : styles.optionTextSelected),
+                    ]}
+                  >
                     {noneLabel}
                   </Text>
                 </Pressable>
@@ -137,6 +161,7 @@ export function Dropdown<T>({
                     <Text
                       style={[
                         styles.groupHeader,
+                        dark && darkStyles.groupHeader,
                         getAccentColor && { color: getAccentColor(group.items[0]) },
                       ]}
                     >
@@ -149,7 +174,7 @@ export function Dropdown<T>({
                     return (
                       <Pressable
                         key={id}
-                        style={[styles.option, isSelected && styles.optionSelected]}
+                        style={[styles.option, isSelected && (dark ? darkStyles.optionSelected : styles.optionSelected)]}
                         onPress={() => {
                           onSelect(id);
                           close();
@@ -161,7 +186,14 @@ export function Dropdown<T>({
                         {getAccentColor && (
                           <View style={[styles.swatch, { backgroundColor: getAccentColor(option) }]} />
                         )}
-                        <Text style={[styles.optionText, styles.optionTextFlex, isSelected && styles.optionTextSelected]}>
+                        <Text
+                          style={[
+                            styles.optionText,
+                            styles.optionTextFlex,
+                            dark && darkStyles.optionText,
+                            isSelected && (dark ? darkStyles.optionTextSelected : styles.optionTextSelected),
+                          ]}
+                        >
                           {getLabel(option)}
                         </Text>
                         {renderBadge && renderBadge(option)}
@@ -170,10 +202,10 @@ export function Dropdown<T>({
                   })}
                 </View>
               ))}
-              {filtered.length === 0 && <Text style={styles.empty}>No matches.</Text>}
+              {filtered.length === 0 && <Text style={[styles.empty, dark && darkStyles.empty]}>No matches.</Text>}
             </ScrollView>
             <Pressable style={styles.closeButton} onPress={close}>
-              <Text style={styles.closeButtonText}>Close</Text>
+              <Text style={[styles.closeButtonText, dark && darkStyles.closeButtonText]}>Close</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -242,4 +274,25 @@ const styles = StyleSheet.create({
   empty: { textAlign: "center", color: colors.textMuted, paddingVertical: 20 },
   closeButton: { marginTop: 10, alignItems: "center", paddingVertical: 10 },
   closeButtonText: { fontSize: 14, fontWeight: "600", color: colors.primary },
+});
+
+// Overrides applied on top of `styles` when `theme="dark"` - see this
+// file's header comment.
+const darkStyles = StyleSheet.create({
+  label: { color: elementalColors.textMuted },
+  note: { color: elementalColors.textFaint },
+  trigger: { backgroundColor: elementalColors.raisedSurface, borderWidth: 1, borderColor: elementalColors.border },
+  triggerText: { color: elementalColors.text },
+  placeholder: { color: elementalColors.textMuted, fontWeight: "400" },
+  chevron: { color: elementalColors.textMuted },
+  backdrop: { backgroundColor: elementalColors.overlay },
+  sheet: { backgroundColor: elementalColors.raisedSurface },
+  sheetTitle: { color: elementalColors.text },
+  search: { borderColor: elementalColors.border, backgroundColor: elementalColors.surface, color: elementalColors.text },
+  groupHeader: { color: elementalColors.textMuted },
+  optionSelected: { backgroundColor: elementalColors.primarySoft },
+  optionText: { color: elementalColors.text },
+  optionTextSelected: { color: elementalColors.primary, fontWeight: "700" },
+  empty: { color: elementalColors.textMuted },
+  closeButtonText: { color: elementalColors.primary },
 });

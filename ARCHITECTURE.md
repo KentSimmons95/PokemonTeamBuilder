@@ -3590,3 +3590,72 @@ zero console errors) and desktop viewport (sidebar with icons, full-width
 header crop), the overflow menu's "Delete team" action sheet opens on tap,
 and the Pokédex screen confirmed still rendering its original light
 content under the new dark nav bar with no regression.
+
+## 59. Elemental Pokédex redesign: remaining 5 screens migrated (implemented)
+
+Finished rolling out §58's redesign to the other 5 top-level screens
+(Pokédex, Calculator, AI Assistant, Meta - both its Ladder and Tournaments
+views - and Mechanics): each now gets its own illustrated `ScreenHeader`
+(forest/Venusaur, lake/Azumarill, moonlit forest/Gengar, amber arena/
+Lucario, turquoise ruins/Metagross) and the screen's own container/card/
+text styling migrated to `elementalColors`, following the same "screen-
+owned markup migrates, deeply-shared sub-components don't" rule §58
+established for My Teams.
+
+**A real bug found during verification, not just a style nit**: `Dropdown`
+and `ChipRow`'s own label/note text uses `colors.textPrimary` (a dark color
+meant for a light background) with no background of their own - fine when
+embedded in a light screen, but on Pokédex's migrated filter row ("Type"/
+"Mega"/"Sort by" sit directly on the new dark background with no card
+underneath) the labels rendered nearly invisible. Confirmed via a zoomed
+screenshot before fixing. Fix: both components gained an opt-in `theme?:
+"light" | "dark"` prop (default `"light"`, so every other call site -
+team editor, both calculators, etc. - is pixel-identical to before) with a
+small `darkStyles` override sheet; wired `theme="dark"` at the 5 call
+sites that sit directly on a migrated dark background (Pokédex's 3 filter
+Dropdowns, Assistant's team-picker Dropdown, Mechanics' category ChipRow).
+
+**Calculator needed a different split than planned**: the original plan
+was "migrate the screen's own card wrapper, leave shared sub-components
+alone," but `ManualPokemonFields`/`StatStageControls` render several
+labels with no explicit text color at all (relying on the parent card
+being light for the browser/RN default black to read correctly) - so
+making the *card* dark while those children stayed "unmigrated" would have
+made their text invisible too, not just inconsistent. Reverted the
+Calculator's card/cardTitle styling to the original light `theme.ts`
+tokens (confirmed by checking `ManualPokemonFields.tsx`'s `statLabel`/
+`statButtonText` and `StatStageControls.tsx` before deciding) - only the
+page shell, background, and new `ScreenHeader` are dark. Net look is
+"dark shell, light content cards," same pattern already used for
+`FieldConditionsCard`/`DamageResultCard` (self-contained light cards that
+were always going to float on a dark background regardless, since they're
+shared with the out-of-scope team-scoped calculator). Screenshot-confirmed
+this reads as intentional, not broken.
+
+**Also fixed**: `mechanics` was the one top-level route in `_layout.tsx`
+missing `headerShown: false` (pre-existing inconsistency - the other 5
+already had it), which produced a redundant native white header bar
+stacked directly above the new illustrated banner. Added it.
+
+**Known, accepted cosmetic gaps** (not fixed, not hidden):
+- `Dropdown`'s trigger pill and `Chip`'s unselected/selected fills are
+  still the old light theme's colors even in `theme="dark"` mode (only
+  the surrounding label/sheet text was fixed) - reads as a light pill
+  floating on a dark page rather than a fully dark control. Revisit once
+  this is worth its own pass.
+- `Chip`'s selected state uses `colors.primary` (the old app's Pokéball
+  red, `#CC1E2C`) regardless of surrounding theme, since `Chip.tsx` is
+  shared with light-theme screens too - visibly clashes with the new
+  violet primary on Mechanics' category filter and would need its own
+  `theme` prop to fix without touching unmigrated screens.
+- Calculator's `ChipRow`/`Dropdown` instances (Load popular build, Move,
+  Metronome) are intentionally left on `theme="light"` per the card revert
+  above - correct, not a bug, but means Calculator is visually the least
+  "fully redone" of the 6 screens.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 192 tests unchanged.
+Full `apps/mobile:verify` Playwright pass: bundle fetch clean, zero
+console errors across all 6 screens (My Teams, Pokédex, Calculator,
+Assistant, Meta ladder, Meta tournaments, Mechanics). Screenshot-verified
+each one individually, including a before/after of the Dropdown-label fix
+and the Mechanics double-header fix.
