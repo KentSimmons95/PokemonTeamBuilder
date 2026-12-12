@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { calculateStats, MAX_TOTAL_STAT_POINTS } from "@pokemon-champions/rules-engine";
+import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatKey } from "@pokemon-champions/schemas";
-import Slider from "@react-native-community/slider";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
@@ -10,6 +9,8 @@ import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
+import { SectionCard } from "../../../../src/components/SectionCard";
+import { StatAllocationGroup } from "../../../../src/components/StatAllocationGroup";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../../../src/constants/elementalTheme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
@@ -33,16 +34,6 @@ import {
 import { useTeams } from "../../../../src/state/teamsContext";
 import { validate } from "../../../../src/state/validate";
 
-const STAT_FIELDS: Array<{ key: StatKey; label: string }> = [
-  { key: "hp", label: "HP" },
-  { key: "attack", label: "Attack" },
-  { key: "defense", label: "Defense" },
-  { key: "specialAttack", label: "Sp. Atk" },
-  { key: "specialDefense", label: "Sp. Def" },
-  { key: "speed", label: "Speed" },
-];
-
-const STAT_STEP = 1;
 const MOVE_SLOTS = 4;
 // Same fallback storage.ts's migration uses for a stale/missing alignment id.
 const DEFAULT_STAT_ALIGNMENT_ID = "hardy";
@@ -127,15 +118,6 @@ export default function PokemonEditorScreen() {
   const form = FORMS_BY_ID[member.formId];
   const formsForPokemon = FORMS_BY_POKEMON_ID[form.pokemonId] ?? [form];
   const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : undefined;
-
-  const statTotal =
-    member.statAllocation.hp +
-    member.statAllocation.attack +
-    member.statAllocation.defense +
-    member.statAllocation.specialAttack +
-    member.statAllocation.specialDefense +
-    member.statAllocation.speed;
-
   const computed = form && alignment ? calculateStats(form.baseStats, member.statAllocation, alignment) : null;
 
   const learnset = form ? LEARNSETS_BY_FORM_ID[form.id] : undefined;
@@ -154,19 +136,10 @@ export default function PokemonEditorScreen() {
     updateMember(team.id, index, (prev) => ({ ...prev, moveIds: filtered }));
   };
 
-  const adjustStat = (key: StatKey, delta: number) => {
-    updateMember(team.id, index, (prev) => {
-      const current = prev.statAllocation[key];
-      const next = Math.max(0, Math.min(32, current + delta));
-      return { ...prev, statAllocation: { ...prev.statAllocation, [key]: next } };
-    });
-  };
-
   const setStat = (key: StatKey, value: number) => {
-    const next = Math.max(0, Math.min(32, Math.round(value)));
     updateMember(team.id, index, (prev) => ({
       ...prev,
-      statAllocation: { ...prev.statAllocation, [key]: next },
+      statAllocation: { ...prev.statAllocation, [key]: value },
     }));
   };
 
@@ -310,43 +283,16 @@ export default function PokemonEditorScreen() {
         note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
       />
 
-      <View style={styles.section}>
-        <View style={styles.statHeaderRow}>
-          <Text style={styles.label}>Stat Points</Text>
-          <Text style={[styles.statTotal, statTotal > MAX_TOTAL_STAT_POINTS && styles.statTotalOver]}>
-            {statTotal} / {MAX_TOTAL_STAT_POINTS}
-          </Text>
-        </View>
-        <View style={isDesktop ? styles.statGridDesktop : undefined}>
-        {STAT_FIELDS.map(({ key, label }) => (
-          <View key={key} style={[styles.statBlock, isDesktop && styles.statBlockDesktop]}>
-            <View style={styles.statRow}>
-              <Text style={styles.statLabel}>{label}</Text>
-              <Pressable style={styles.statButton} onPress={() => adjustStat(key, -STAT_STEP)}>
-                <Text style={styles.statButtonText}>−</Text>
-              </Pressable>
-              <Text style={styles.statValue}>{member.statAllocation[key]}</Text>
-              <Pressable style={styles.statButton} onPress={() => adjustStat(key, STAT_STEP)}>
-                <Text style={styles.statButtonText}>+</Text>
-              </Pressable>
-              {computed && <Text style={styles.computedValue}>= {computed[key]}</Text>}
-            </View>
-            <Slider
-              style={styles.statSlider}
-              minimumValue={0}
-              maximumValue={32}
-              step={1}
-              value={member.statAllocation[key]}
-              onValueChange={(value) => setStat(key, value)}
-              minimumTrackTintColor={elementalColors.primary}
-            />
-          </View>
-        ))}
-        </View>
-      </View>
+      <SectionCard>
+        <StatAllocationGroup
+          statAllocation={member.statAllocation}
+          computed={computed}
+          onChange={setStat}
+          isDesktop={isDesktop}
+        />
+      </SectionCard>
 
-      <View style={styles.section}>
-        <Text style={styles.label}>Moves</Text>
+      <SectionCard title="Moves">
         <Text style={styles.note}>
           Filtered to this Pokémon's verified Champions learnset — a representative subset, not guaranteed
           exhaustive (see ARCHITECTURE.md).
@@ -369,7 +315,7 @@ export default function PokemonEditorScreen() {
             trailingAccessory={<MoveInfoButton move={moveId ? MOVES_BY_ID[moveId] : undefined} />}
           />
         ))}
-      </View>
+      </SectionCard>
     </ScrollView>
     </ResponsiveScreen>
   );
@@ -397,40 +343,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   issueText: { fontSize: 13, color: elementalColors.danger },
-  section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 6 },
   note: { fontSize: 11, color: elementalColors.textFaint, marginBottom: 8 },
   typeBadgeRow: { marginBottom: 16 },
-  statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statTotal: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.success },
-  statTotalOver: { color: elementalColors.danger },
-  statBlock: { paddingVertical: 2 },
-  // Desktop only (see isDesktop in the component) - 6 full-width stacked
-  // sliders is the right call on a phone, but wastes the extra width a
-  // desktop viewport has; 2 columns reads as a stat "grid" instead.
-  statGridDesktop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
-  statBlockDesktop: { width: "48%" },
-  statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
-  statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
-  statLabel: { width: 70, fontSize: 13, color: elementalColors.text },
-  statButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: elementalColors.raisedSurface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statButtonText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  statValue: {
-    width: 28,
-    textAlign: "center",
-    fontSize: 14,
-    fontWeight: "600",
-    fontFamily: fontFamily.semiBold,
-    color: elementalColors.text,
-  },
-  computedValue: { marginLeft: 8, fontSize: 13, color: elementalColors.textMuted },
   ownStoneBadge: {
     marginLeft: 8,
     paddingHorizontal: 7,

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../../src/components/AppShell";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
+import { SegmentedControl } from "../../src/components/SegmentedControl";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
@@ -33,14 +34,16 @@ export default function LadderMetaListScreen() {
     <AppShell active="meta" header={header}>
       <View style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.tabRow}>
-          <View style={[styles.tab, styles.tabActive]}>
-            <Text style={[styles.tabText, styles.tabTextActive]}>Ladder</Text>
-          </View>
-          <Pressable style={styles.tab} onPress={() => router.replace("/meta/tournaments")}>
-            <Text style={styles.tabText}>Tournaments</Text>
-          </Pressable>
-        </View>
+        <SegmentedControl
+          options={[
+            { id: "ladder", label: "Ladder" },
+            { id: "tournaments", label: "Tournaments" },
+          ]}
+          selectedId="ladder"
+          onSelect={(id) => {
+            if (id === "tournaments") router.replace("/meta/tournaments");
+          }}
+        />
         <Text style={styles.title}>Ladder Meta</Text>
         <View style={styles.updatedRow}>
           <Text style={styles.subtitle}>
@@ -119,12 +122,7 @@ export default function LadderMetaListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   header: { padding: 16, paddingBottom: 8, gap: 4 },
-  tabRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
-  tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface },
-  tabActive: { backgroundColor: elementalColors.primary },
-  tabText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  tabTextActive: { color: elementalColors.onPrimary },
-  title: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  title: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginTop: 8 },
   updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },

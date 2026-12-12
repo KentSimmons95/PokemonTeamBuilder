@@ -10,14 +10,14 @@
 // screen's handleDelete, same as before). "Short description" from the
 // spec is deliberately not shown yet - that's the AI-generated team
 // description (roadmap Phase C/D), not something to fabricate here.
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
-import { elementalColors, fontFamily, muteWithNavy, radius, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { TYPE_COLORS } from "../constants/typeColors";
 import { DEFAULT_REGULATION, FORMS_BY_ID } from "../state/lookups";
 import { validate } from "../state/validate";
 import { OverflowMenu } from "./OverflowMenu";
+import { PokemonPortrait } from "./PokemonPortrait";
 import { ValidityBadge } from "./ValidityBadge";
 
 export interface TeamCardProps {
@@ -51,16 +51,7 @@ export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
         {team.members.map((member, index) => {
           const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
           const sprite = form ? POKEMON_ICON_SPRITES[form.pokemonId] : undefined;
-          const tint = form ? muteWithNavy(TYPE_COLORS[form.types[0]]) : undefined;
-          return (
-            <View key={index} style={[styles.spriteSlot, tint && { backgroundColor: tint }]}>
-              {sprite ? (
-                <Image source={sprite} style={styles.spriteImage} resizeMode="contain" />
-              ) : (
-                <View style={styles.emptySlot} />
-              )}
-            </View>
-          );
+          return <PokemonPortrait key={index} sprite={sprite} tintType={form?.types[0]} size="sm" />;
         })}
       </View>
 
@@ -79,8 +70,6 @@ export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
   );
 }
 
-const SPRITE_SIZE = 40;
-
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
@@ -93,24 +82,6 @@ const styles = StyleSheet.create({
   teamName: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   teamMeta: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 2 },
   spriteRow: { flexDirection: "row", gap: spacing.sm },
-  spriteSlot: {
-    width: SPRITE_SIZE,
-    height: SPRITE_SIZE,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.raisedSurface,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  spriteImage: { width: SPRITE_SIZE - 6, height: SPRITE_SIZE - 6 },
-  emptySlot: {
-    width: SPRITE_SIZE - 12,
-    height: SPRITE_SIZE - 12,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    borderStyle: "dashed",
-  },
   tagRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
   tagPill: {
     paddingHorizontal: spacing.sm,

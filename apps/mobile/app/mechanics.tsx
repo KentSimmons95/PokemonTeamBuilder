@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { ChipRow } from "../src/components/ChipRow";
 import { ScreenHeader } from "../src/components/ScreenHeader";
+import { StatusBadge, type StatusTone } from "../src/components/StatusBadge";
 import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import {
@@ -18,10 +19,10 @@ const TIER_LABEL: Record<VerificationTier, string> = {
   unverified: "Not yet verified for Champions",
 };
 
-const TIER_COLOR: Record<VerificationTier, string> = {
-  modeled: elementalColors.success,
-  corroborated: elementalColors.warning,
-  unverified: elementalColors.textFaint,
+const TIER_TONE: Record<VerificationTier, StatusTone> = {
+  modeled: "success",
+  corroborated: "warning",
+  unverified: "neutral",
 };
 
 const CATEGORY_OPTIONS = Object.entries(MECHANICS_CATEGORY_LABELS).map(([id, label]) => ({ id, label }));
@@ -78,9 +79,7 @@ export default function MechanicsReferenceScreen() {
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.categoryLabel}>{MECHANICS_CATEGORY_LABELS[fact.category]}</Text>
-              <View style={[styles.tierBadge, { backgroundColor: TIER_COLOR[fact.tier] }]}>
-                <Text style={styles.tierBadgeText}>{TIER_LABEL[fact.tier]}</Text>
-              </View>
+              <StatusBadge tone={TIER_TONE[fact.tier]} label={TIER_LABEL[fact.tier]} size="sm" />
             </View>
             <Text style={styles.title}>{fact.title}</Text>
             <Text style={styles.body}>{fact.body}</Text>
@@ -121,8 +120,6 @@ const styles = StyleSheet.create({
     color: elementalColors.textMuted,
     textTransform: "uppercase",
   },
-  tierBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
-  tierBadgeText: { fontSize: 10, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.background },
   title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   body: { fontSize: 12, color: elementalColors.textMuted, lineHeight: 17 },
   empty: { textAlign: "center", color: elementalColors.textFaint, marginTop: 40 },

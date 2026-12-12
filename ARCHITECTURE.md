@@ -4124,3 +4124,97 @@ the fade, short nav labels with no truncation, consistent icon sizing,
 lavender active-tab pill on both the mobile tab bar and desktop sidebar,
 and - via `getBoundingClientRect` - the desktop header capped and centered
 at exactly 900px regardless of viewport width.
+
+## 66. UI_UX_Redesign.txt shared-component pass, phase 1: extraction-only (implemented)
+
+User supplied `UI_UX_Redesign.txt`, the full "Elemental Night" brief -
+§2 (global design system) was already fully shipped (§64/§65); what's
+left is §3-§10 (eight per-screen redesigns) and §11 (shared component
+library), sequenced by §12's own priority list, which puts shared
+components before any per-screen work. User chose "shared components
+first" when asked.
+
+Scoped this pass to §11's other explicit instruction - "audit existing
+reusable components before creating new ones" - which turned up several
+components already duplicated near-verbatim across 2-3 call sites. Built
+5 new `src/components/` files, each extracted from a real existing
+duplicate and immediately swapped into its call site(s), rather than
+building composite components (`PokemonHeroCard`, `PokemonListCard`,
+`TeamRosterCard`, `RankingCard`, `ExpandableCard`, `SearchField`,
+`IconButton`) that have zero current consumers and would be unverifiable
+until their host screen's dedicated redesign phase (§3/§4/§6/§9/§10) -
+those stay explicitly deferred, named here so a later pass doesn't
+rediscover the gap.
+
+**`PokemonPortrait.tsx`**: extracted from `TeamCard.tsx`'s inline sprite-
+in-a-type-tinted-box pattern (`muteWithNavy(TYPE_COLORS[type])`
+background). `size: "sm"|"md"|"lg"` - only "sm" (40px, `TeamCard`'s
+existing size) has a real consumer today; md/lg are sized for later
+phases' larger portraits (§3/§6) but cheap to parameterize now.
+
+**`StatusBadge.tsx`**: icon + label, semantic color
+(success/warning/danger/neutral), using the same muted/bordered
+treatment as `TypeBadgeRow` (`muteWithNavy`-blended background,
+tint-colored text/icon) rather than an opaque bright fill. Feather icons
+(`check`/`alert-triangle`/`x-circle`/`info`), matching the nav-icon
+family chosen in §65. Generalizes two previously separate ad hoc
+patterns: `ValidityBadge.tsx`'s 3-state pill (refactored to render
+`StatusBadge` internally, same 3 external states/text, no consumer prop
+changes) and `mechanics.tsx`'s inline `TIER_COLOR`/`TIER_LABEL` badge
+(swapped directly). This happens to satisfy §3's "replace the large
+green Valid badge with a smaller status indicator containing a check
+icon" and §10's "smaller, muted status indicators" bullets as a side
+effect of the extraction, not the driving reason.
+
+**`SegmentedControl.tsx`**: generic `{ options, selectedId, onSelect }`,
+with a `variant: "primary"|"subtle"` to preserve two genuinely different
+existing visual treatments rather than force one (that choice belongs to
+Meta's own redesign pass, §9, not this extraction). Deduplicated
+**three** near-identical 2-option toggle rows: `meta/index.tsx`'s
+Ladder/Tournaments nav-tab row, `meta/tournaments/index.tsx`'s own copy
+of the same row, and that file's inner "By Pokémon / Teams" `viewMode`
+toggle.
+
+**`StatAllocationGroup.tsx`**: unifies the entire "Stat Points" block -
+header with total/`MAX_TOTAL_STAT_POINTS`, 6 rows each with
+label/-/value/+/computed-value/slider, plus an `isDesktop` 2-column grid
+variant - that was duplicated near-verbatim between
+`ManualPokemonFields.tsx` (Calculator) and the Pokémon Editor screen
+(`team/[teamId]/member/[memberIndex].tsx`, the only one of the two with
+the desktop grid before this pass). Props: `statAllocation`, `computed:
+ComputedStats | null`, `onChange(key, value)` (component now owns the
+0-32 clamp previously duplicated at both call sites), `isDesktop?`. Both
+call sites' `adjustStat`/`setStat` pairs collapsed into one `setStat`
+each matching the shared `onChange` shape.
+
+**`SectionCard.tsx`**: titled card wrapper (`title` optional - some
+sections, like `StatAllocationGroup`, already render their own header
+and only need the card chrome). Applied to the Pokémon Editor's Stat
+Points (no title, `StatAllocationGroup` supplies its own) and Moves
+(`title="Moves"`) sections - visual-only, adds card background/radius
+around what was previously just a label with no chrome. Calculator's own
+section grouping left alone this pass (out of scope - no bare/unwrapped
+sections there to extract).
+
+**Deferred** (named explicitly so a later pass doesn't re-audit from
+scratch): `PokemonHeroCard`, `PokemonListCard`, `TeamRosterCard`,
+`RankingCard`, `ExpandableCard`, `SearchField`, `IconButton` - all get
+built during their host screen's dedicated redesign pass, in the brief's
+own §12 order (My Teams/Team Details next, then Calculator+Editor, then
+Pokédex, then Meta/Mechanics, then AI Assistant).
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(pure extraction/refactor, no new behavior). Real `expo start --web` +
+Playwright pass: bundle fetch clean (0 `UnableToResolveError`, 7.15MB,
+consistent with §65's baseline), zero console/page errors across My
+Teams, Mechanics, both Meta screens (all 3 `SegmentedControl` instances
+exercised by clicking through Ladder→Tournaments→Full-Teams-view→back-
+to-Ladder), the Calculator (`StatAllocationGroup` - clicked the HP `+`
+button 3× and confirmed the total/slider/computed-stat value all updated
+correctly: `0/66`→`3/66`, HP computed `175`→`178`), and the Pokémon
+Editor at both a 420px mobile viewport (single-column stat rows inside
+the new `SectionCard` chrome) and a 1440px desktop viewport (confirmed
+the `isDesktop` 2-column stat grid still renders correctly inside the
+card). Screenshot-confirmed the `StatusBadge` swap reads correctly on
+both consumers: My Teams' "Valid" pill and Mechanics' tier pills are now
+small, muted, icon-bearing badges instead of opaque bright fills.
