@@ -8,27 +8,31 @@ import {
 } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { DESKTOP_BREAKPOINT } from "../../../src/components/AppShell";
 import { CalculatorCaveat } from "../../../src/components/CalculatorCaveat";
 import { CategoryBadge } from "../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../src/components/ChipRow";
 import { DamageResultCard } from "../../../src/components/DamageResultCard";
 import { Dropdown } from "../../../src/components/Dropdown";
 import { FieldConditionsCard } from "../../../src/components/FieldConditionsCard";
+import { PokemonHeroCard } from "../../../src/components/PokemonHeroCard";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
+import { SectionCard } from "../../../src/components/SectionCard";
+import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import {
   ATTACKER_STAGE_FIELDS,
   DEFENDER_STAGE_FIELDS,
   StatStageControls,
 } from "../../../src/components/StatStageControls";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
-import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, spacing } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
-import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
 import { buildCombatant, getDamage, getRolls } from "../../../src/state/damageCalculator";
-import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
+import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
 
 function capitalize(value: string): string {
@@ -48,6 +52,9 @@ export default function DamageCalculatorScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { getTeam } = useTeams();
   const team = getTeam(teamId);
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
+  const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
 
   const membersWithMoves = useMemo(
     () =>
@@ -183,126 +190,165 @@ export default function DamageCalculatorScreen() {
   return (
     <ResponsiveScreen maxWidth={760}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Attacker</Text>
-        <ChipRow
-          label="Source"
+      {!isDesktop && (
+        <SegmentedControl
           options={[
-            { id: "team", label: "Another team member" },
-            { id: "manual", label: "Manual build" },
+            { id: "attacker", label: "Attacker" },
+            { id: "defender", label: "Defender" },
           ]}
-          selectedId={attackerMode}
-          getId={(o) => o.id}
-          getLabel={(o) => o.label}
-          onSelect={(id) => setAttackerMode((id as "team" | "manual") ?? "team")}
+          selectedId={activePane}
+          onSelect={setActivePane}
         />
+      )}
 
-        {attackerMode === "team" ? (
-          <>
-            <Dropdown
-              label="Pokémon"
-              options={membersWithMoves}
-              selectedId={attackerIndex !== null ? String(attackerIndex) : null}
-              getId={(entry) => String(entry.index)}
-              getLabel={(entry) => entry.form!.name}
-              getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-              getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-              searchable={false}
-              onSelect={(id) => {
-                const index = id !== null ? Number(id) : null;
-                setAttackerIndex(index);
-                const entry = membersWithMoves.find((e) => e.index === index);
-                setAttackerMoveId(entry?.member.moveIds[0] ?? null);
-              }}
-            />
-            {attackerEntry && (
-              <Dropdown
-                label="Move"
-                options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
-                selectedId={attackerMoveId}
-                getId={(m) => m.id}
-                getLabel={(m) => m.name}
-                getAccentColor={(m) => TYPE_COLORS[m.type]}
-                getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-                renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-                searchable={false}
-                onSelect={setAttackerMoveId}
+      <View style={isDesktop && styles.desktopRow}>
+        {(isDesktop || activePane === "attacker") && (
+          <View style={isDesktop && styles.desktopPane}>
+            <SectionCard title="Attacker">
+              <ChipRow
+                label="Source"
+                options={[
+                  { id: "team", label: "Another team member" },
+                  { id: "manual", label: "Manual build" },
+                ]}
+                selectedId={attackerMode}
+                getId={(o) => o.id}
+                getLabel={(o) => o.label}
+                onSelect={(id) => setAttackerMode((id as "team" | "manual") ?? "team")}
               />
-            )}
-          </>
-        ) : (
-          <>
-            <ManualPokemonFields value={manualAttackerBuild} onChange={handleManualAttackerChange} />
-            {manualAttackerForm && (
-              <Dropdown
-                label="Move"
-                options={manualAttackerMoves}
-                selectedId={attackerMoveId}
-                getId={(m) => m.id}
-                getLabel={(m) => m.name}
-                getAccentColor={(m) => TYPE_COLORS[m.type]}
-                getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-                groupBy={(m) => capitalize(m.type)}
-                groupOrder={MOVE_TYPE_GROUP_ORDER}
-                renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-                onSelect={setAttackerMoveId}
+
+              {attackerMode === "team" ? (
+                <PokemonHeroCard
+                  name={attackerEntry?.form?.name ?? null}
+                  dexNumber={attackerEntry?.form ? POKEMON_BY_ID[attackerEntry.form.pokemonId]?.dexNumber : undefined}
+                  types={attackerEntry?.form?.types}
+                  artwork={
+                    attackerEntry?.form
+                      ? MEGA_FORM_ARTWORK_SPRITES[attackerEntry.form.id] ?? POKEMON_ARTWORK_SPRITES[attackerEntry.form.pokemonId]
+                      : undefined
+                  }
+                >
+                  <Dropdown
+                    label="Pokémon"
+                    options={membersWithMoves}
+                    selectedId={attackerIndex !== null ? String(attackerIndex) : null}
+                    getId={(entry) => String(entry.index)}
+                    getLabel={(entry) => entry.form!.name}
+                    getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
+                    getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
+                    searchable={false}
+                    onSelect={(id) => {
+                      const index = id !== null ? Number(id) : null;
+                      setAttackerIndex(index);
+                      const entry = membersWithMoves.find((e) => e.index === index);
+                      setAttackerMoveId(entry?.member.moveIds[0] ?? null);
+                    }}
+                  />
+                  {attackerEntry && (
+                    <Dropdown
+                      label="Move"
+                      options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
+                      selectedId={attackerMoveId}
+                      getId={(m) => m.id}
+                      getLabel={(m) => m.name}
+                      getAccentColor={(m) => TYPE_COLORS[m.type]}
+                      getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+                      renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+                      searchable={false}
+                      onSelect={setAttackerMoveId}
+                    />
+                  )}
+                </PokemonHeroCard>
+              ) : (
+                <>
+                  <ManualPokemonFields value={manualAttackerBuild} onChange={handleManualAttackerChange} />
+                  {manualAttackerForm && (
+                    <Dropdown
+                      label="Move"
+                      options={manualAttackerMoves}
+                      selectedId={attackerMoveId}
+                      getId={(m) => m.id}
+                      getLabel={(m) => m.name}
+                      getAccentColor={(m) => TYPE_COLORS[m.type]}
+                      getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+                      groupBy={(m) => capitalize(m.type)}
+                      groupOrder={MOVE_TYPE_GROUP_ORDER}
+                      renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+                      onSelect={setAttackerMoveId}
+                    />
+                  )}
+                </>
+              )}
+              <StatStageControls
+                title="Stat Stages"
+                fields={ATTACKER_STAGE_FIELDS}
+                stages={attackerStages}
+                onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
               />
-            )}
-          </>
+              {isMetronomeHeld && (
+                <ChipRow
+                  label="Metronome: times used in a row"
+                  options={METRONOME_USE_OPTIONS}
+                  selectedId={String(metronomeUses)}
+                  getId={(o) => String(o.id)}
+                  getLabel={(o) => o.label}
+                  onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+                />
+              )}
+            </SectionCard>
+          </View>
         )}
-        <StatStageControls
-          title="Stat Stages"
-          fields={ATTACKER_STAGE_FIELDS}
-          stages={attackerStages}
-          onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
-        />
-        {isMetronomeHeld && (
-          <ChipRow
-            label="Metronome: times used in a row"
-            options={METRONOME_USE_OPTIONS}
-            selectedId={String(metronomeUses)}
-            getId={(o) => String(o.id)}
-            getLabel={(o) => o.label}
-            onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
-          />
-        )}
-      </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Defender</Text>
-        <ChipRow
-          label="Source"
-          options={[
-            { id: "team", label: "Another team member" },
-            { id: "manual", label: "Manual build" },
-          ]}
-          selectedId={defenderMode}
-          getId={(o) => o.id}
-          getLabel={(o) => o.label}
-          onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
-        />
+        {(isDesktop || activePane === "defender") && (
+          <View style={isDesktop && styles.desktopPane}>
+            <SectionCard title="Defender">
+              <ChipRow
+                label="Source"
+                options={[
+                  { id: "team", label: "Another team member" },
+                  { id: "manual", label: "Manual build" },
+                ]}
+                selectedId={defenderMode}
+                getId={(o) => o.id}
+                getLabel={(o) => o.label}
+                onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
+              />
 
-        {defenderMode === "team" ? (
-          <Dropdown
-            label="Pokémon"
-            options={defendableMembers}
-            selectedId={defenderIndex !== null ? String(defenderIndex) : null}
-            getId={(entry) => String(entry.index)}
-            getLabel={(entry) => entry.form!.name}
-            getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-            getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-            searchable={false}
-            onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
-          />
-        ) : (
-          <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
+              {defenderMode === "team" ? (
+                <PokemonHeroCard
+                  name={teamDefenderEntry?.form?.name ?? null}
+                  dexNumber={teamDefenderEntry?.form ? POKEMON_BY_ID[teamDefenderEntry.form.pokemonId]?.dexNumber : undefined}
+                  types={teamDefenderEntry?.form?.types}
+                  artwork={
+                    teamDefenderEntry?.form
+                      ? MEGA_FORM_ARTWORK_SPRITES[teamDefenderEntry.form.id] ?? POKEMON_ARTWORK_SPRITES[teamDefenderEntry.form.pokemonId]
+                      : undefined
+                  }
+                >
+                  <Dropdown
+                    label="Pokémon"
+                    options={defendableMembers}
+                    selectedId={defenderIndex !== null ? String(defenderIndex) : null}
+                    getId={(entry) => String(entry.index)}
+                    getLabel={(entry) => entry.form!.name}
+                    getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
+                    getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
+                    searchable={false}
+                    onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
+                  />
+                </PokemonHeroCard>
+              ) : (
+                <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
+              )}
+              <StatStageControls
+                title="Stat Stages"
+                fields={DEFENDER_STAGE_FIELDS}
+                stages={defenderStages}
+                onChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
+              />
+            </SectionCard>
+          </View>
         )}
-        <StatStageControls
-          title="Stat Stages"
-          fields={DEFENDER_STAGE_FIELDS}
-          stages={defenderStages}
-          onChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
-        />
       </View>
 
       <FieldConditionsCard
@@ -341,13 +387,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
-  card: {
-    backgroundColor: elementalColors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    padding: 16,
-    marginBottom: 16,
-  },
-  cardTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 12 },
+  desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
+  desktopPane: { flex: 1 },
 });

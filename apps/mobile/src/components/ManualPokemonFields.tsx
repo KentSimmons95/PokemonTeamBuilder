@@ -1,11 +1,11 @@
 import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatAllocation, StatKey } from "@pokemon-champions/schemas";
-import { Image, StyleSheet, View } from "react-native";
 import { ChipRow } from "./ChipRow";
 import { Dropdown } from "./Dropdown";
 import { NatureGrid } from "./NatureGrid";
+import { PokemonHeroCard } from "./PokemonHeroCard";
+import { SectionCard } from "./SectionCard";
 import { StatAllocationGroup } from "./StatAllocationGroup";
-import { TypeBadgeRow } from "./TypeBadge";
 import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
 import { TYPE_COLORS } from "../constants/typeColors";
@@ -16,6 +16,7 @@ import {
   ITEMS,
   ITEMS_BY_ID,
   POKEMON,
+  POKEMON_BY_ID,
   STAT_ALIGNMENTS,
   STAT_ALIGNMENTS_BY_ID,
 } from "../state/lookups";
@@ -77,70 +78,80 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
 
   return (
     <>
-      {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
-      <Dropdown
-        label="Pokémon"
-        options={POKEMON}
-        selectedId={value.pokemonId}
-        getId={(s) => s.id}
-        getLabel={(s) => s.name}
-        getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
-        getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
-        allowNone
-        noneLabel="Pick a Pokémon"
-        onSelect={selectPokemon}
-      />
+      <PokemonHeroCard
+        name={form ? form.name : null}
+        dexNumber={form ? POKEMON_BY_ID[form.pokemonId]?.dexNumber : undefined}
+        types={form?.types}
+        artwork={artwork}
+      >
+        <Dropdown
+          label="Pokémon"
+          options={POKEMON}
+          selectedId={value.pokemonId}
+          getId={(s) => s.id}
+          getLabel={(s) => s.name}
+          getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+          allowNone
+          noneLabel="Pick a Pokémon"
+          onSelect={selectPokemon}
+        />
+        {form && formsForPokemon.length > 1 && (
+          <Dropdown
+            label="Form"
+            options={formsForPokemon}
+            selectedId={value.formId}
+            getId={(f) => f.id}
+            getLabel={(f) => f.name}
+            getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
+            getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
+            searchable={false}
+            onSelect={selectForm}
+          />
+        )}
+      </PokemonHeroCard>
       {form && (
         <>
-          <TypeBadgeRow types={form.types} style={styles.typeBadgeRow} />
-          {formsForPokemon.length > 1 && (
-            <Dropdown
-              label="Form"
-              options={formsForPokemon}
-              selectedId={value.formId}
-              getId={(f) => f.id}
-              getLabel={(f) => f.name}
-              getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
-              getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
-              searchable={false}
-              onSelect={selectForm}
+          <SectionCard title="Build">
+            <ChipRow
+              label="Ability"
+              options={form.abilityIds.map((id) => ABILITIES_BY_ID[id])}
+              selectedId={value.abilityId}
+              getId={(a) => a.id}
+              getLabel={(a) => a.name}
+              onSelect={(id) => onChange({ ...value, abilityId: id })}
             />
-          )}
-          <ChipRow
-            label="Ability"
-            options={form.abilityIds.map((id) => ABILITIES_BY_ID[id])}
-            selectedId={value.abilityId}
-            getId={(a) => a.id}
-            getLabel={(a) => a.name}
-            onSelect={(id) => onChange({ ...value, abilityId: id })}
-          />
-          <Dropdown
-            label="Held Item"
-            options={ITEMS}
-            selectedId={value.itemId}
-            getId={(i) => i.id}
-            getLabel={(i) => i.name}
-            getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
-            groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
-            groupOrder={["Hold Item", "Mega Stone", "Berry"]}
-            allowNone
-            onSelect={(itemId) => onChange({ ...value, itemId })}
-            note={value.itemId ? ITEMS_BY_ID[value.itemId]?.effectText : undefined}
-          />
-          <NatureGrid
-            label="Stat Alignment"
-            alignments={STAT_ALIGNMENTS}
-            selectedId={value.alignmentId}
-            onSelect={(alignmentId) => onChange({ ...value, alignmentId })}
-          />
-          <StatAllocationGroup statAllocation={value.statAllocation} computed={computed} onChange={setStat} />
+            <Dropdown
+              label="Held Item"
+              options={ITEMS}
+              selectedId={value.itemId}
+              getId={(i) => i.id}
+              getLabel={(i) => i.name}
+              getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
+              groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
+              groupOrder={["Hold Item", "Mega Stone", "Berry"]}
+              allowNone
+              onSelect={(itemId) => onChange({ ...value, itemId })}
+              note={value.itemId ? ITEMS_BY_ID[value.itemId]?.effectText : undefined}
+            />
+            <NatureGrid
+              label="Stat Alignment"
+              alignments={STAT_ALIGNMENTS}
+              selectedId={value.alignmentId}
+              onSelect={(alignmentId) => onChange({ ...value, alignmentId })}
+            />
+          </SectionCard>
+          <SectionCard>
+            <StatAllocationGroup
+              statAllocation={value.statAllocation}
+              computed={computed}
+              onChange={setStat}
+              increasedStat={alignment?.increasedStat}
+              decreasedStat={alignment?.decreasedStat}
+            />
+          </SectionCard>
         </>
       )}
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  artwork: { width: 120, height: 120, alignSelf: "center", marginBottom: 8 },
-  typeBadgeRow: { marginBottom: 12 },
-});

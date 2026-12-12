@@ -1,17 +1,17 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatKey } from "@pokemon-champions/schemas";
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
+import { PokemonHeroCard } from "../../../../src/components/PokemonHeroCard";
 import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
 import { SectionCard } from "../../../../src/components/SectionCard";
 import { StatAllocationGroup } from "../../../../src/components/StatAllocationGroup";
-import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../../../src/constants/elementalTheme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../../src/constants/moveTypeOrder";
@@ -28,6 +28,7 @@ import {
   MOVES,
   MOVES_BY_ID,
   POKEMON,
+  POKEMON_BY_ID,
   STAT_ALIGNMENTS,
   STAT_ALIGNMENTS_BY_ID,
 } from "../../../../src/state/lookups";
@@ -85,9 +86,6 @@ export default function PokemonEditorScreen() {
     return (
       <ResponsiveScreen maxWidth={900}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
-          <Text style={styles.calculatorButtonText}>Open Calculator</Text>
-        </Pressable>
         {memberIssues.length > 0 && (
           <View style={styles.issuesBox}>
             {memberIssues.map((issue, i) => (
@@ -97,19 +95,21 @@ export default function PokemonEditorScreen() {
             ))}
           </View>
         )}
-        <Dropdown
-          label="Pokémon"
-          options={POKEMON}
-          selectedId={null}
-          getId={(s) => s.id}
-          getLabel={(s) => s.name}
-          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
-          getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
-          allowNone
-          noneLabel="Empty slot"
-          onSelect={selectPokemon}
-          note="This roster slot is empty - pick a Pokémon to fill it."
-        />
+        <PokemonHeroCard name={null} onOpenCalculator={() => router.push(`/team/${team.id}/calculator`)}>
+          <Dropdown
+            label="Pokémon"
+            options={POKEMON}
+            selectedId={null}
+            getId={(s) => s.id}
+            getLabel={(s) => s.name}
+            getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
+            getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+            allowNone
+            noneLabel="Empty slot"
+            onSelect={selectPokemon}
+            note="This roster slot is empty - pick a Pokémon to fill it."
+          />
+        </PokemonHeroCard>
       </ScrollView>
       </ResponsiveScreen>
     );
@@ -146,9 +146,6 @@ export default function PokemonEditorScreen() {
   return (
     <ResponsiveScreen maxWidth={900}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable style={styles.calculatorButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
-        <Text style={styles.calculatorButtonText}>Open Calculator</Text>
-      </Pressable>
       {memberIssues.length > 0 && (
         <View style={styles.issuesBox}>
           {memberIssues.map((issue, i) => (
@@ -159,129 +156,129 @@ export default function PokemonEditorScreen() {
         </View>
       )}
 
-      {(MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]) && (
-        <Image
-          source={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]}
-          style={styles.artwork}
-          resizeMode="contain"
-        />
-      )}
-
-      <Dropdown
-        label="Pokémon"
-        options={POKEMON}
-        selectedId={form.pokemonId}
-        getId={(s) => s.id}
-        getLabel={(s) => s.name}
-        getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_POKEMON_ID[s.id]?.[0] ?? form).types[0]]}
-        getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
-        onSelect={selectPokemon}
-        note="Changing Pokémon resets ability and moves to the new Pokémon's defaults."
-      />
-
-      <TypeBadgeRow types={form.types} style={styles.typeBadgeRow} />
-
-      {formsForPokemon.length > 1 && (
+      <PokemonHeroCard
+        name={form.name}
+        dexNumber={POKEMON_BY_ID[form.pokemonId]?.dexNumber}
+        types={form.types}
+        artwork={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]}
+        onOpenCalculator={() => router.push(`/team/${team.id}/calculator`)}
+      >
         <Dropdown
-          label="Form"
-          options={formsForPokemon}
-          selectedId={member.formId}
-          getId={(f) => f.id}
-          getLabel={(f) => f.name}
-          getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
-          getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
-          searchable={false}
-          onSelect={(formId) => {
-            if (!formId) return;
-            const newForm = FORMS_BY_ID[formId];
-            updateMember(team.id, index, (prev) => ({
-              ...prev,
-              formId,
-              abilityId:
-                prev.abilityId && newForm.abilityIds.includes(prev.abilityId)
-                  ? prev.abilityId
-                  : newForm.abilityIds[0],
-            }));
+          label="Pokémon"
+          options={POKEMON}
+          selectedId={form.pokemonId}
+          getId={(s) => s.id}
+          getLabel={(s) => s.name}
+          getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_POKEMON_ID[s.id]?.[0] ?? form).types[0]]}
+          getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
+          onSelect={selectPokemon}
+          note="Changing Pokémon resets ability and moves to the new Pokémon's defaults."
+        />
+
+        {formsForPokemon.length > 1 && (
+          <Dropdown
+            label="Form"
+            options={formsForPokemon}
+            selectedId={member.formId}
+            getId={(f) => f.id}
+            getLabel={(f) => f.name}
+            getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
+            getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
+            searchable={false}
+            onSelect={(formId) => {
+              if (!formId) return;
+              const newForm = FORMS_BY_ID[formId];
+              updateMember(team.id, index, (prev) => ({
+                ...prev,
+                formId,
+                abilityId:
+                  prev.abilityId && newForm.abilityIds.includes(prev.abilityId)
+                    ? prev.abilityId
+                    : newForm.abilityIds[0],
+              }));
+            }}
+          />
+        )}
+      </PokemonHeroCard>
+
+      <SectionCard title="Build">
+        <ChipRow
+          label="Ability"
+          options={form.abilityIds.map((id) => ABILITIES_BY_ID[id])}
+          selectedId={member.abilityId}
+          getId={(a) => a.id}
+          getLabel={(a) => a.name}
+          onSelect={(abilityId) => {
+            if (!abilityId) return;
+            updateMember(team.id, index, (prev) => ({ ...prev, abilityId }));
           }}
         />
-      )}
 
-      <ChipRow
-        label="Ability"
-        options={form.abilityIds.map((id) => ABILITIES_BY_ID[id])}
-        selectedId={member.abilityId}
-        getId={(a) => a.id}
-        getLabel={(a) => a.name}
-        onSelect={(abilityId) => {
-          if (!abilityId) return;
-          updateMember(team.id, index, (prev) => ({ ...prev, abilityId }));
-        }}
-      />
-
-      <Dropdown
-        label="Held Item"
-        options={ITEMS}
-        selectedId={member.itemId}
-        getId={(i) => i.id}
-        getLabel={(i) => i.name}
-        getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
-        groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
-        groupOrder={["Hold Item", "Mega Stone", "Berry"]}
-        renderBadge={(i) =>
-          i.megaFormId && FORMS_BY_ID[i.megaFormId]?.pokemonId === form.pokemonId ? (
-            <View style={styles.ownStoneBadge}>
-              <Text style={styles.ownStoneBadgeText}>This Pokémon's Stone</Text>
-            </View>
-          ) : undefined
-        }
-        allowNone
-        onSelect={(itemId) => {
-          const selectedItem = itemId ? ITEMS_BY_ID[itemId] : null;
-          const matchingMegaForm =
-            selectedItem?.isMegaStone && selectedItem.megaFormId
-              ? FORMS_BY_ID[selectedItem.megaFormId]
-              : null;
-          updateMember(team.id, index, (prev) => {
-            const prevForm = FORMS_BY_ID[prev.formId!];
-            if (matchingMegaForm && matchingMegaForm.pokemonId === prevForm.pokemonId) {
-              return {
-                ...prev,
-                itemId,
-                formId: matchingMegaForm.id,
-                abilityId:
-                  prev.abilityId && matchingMegaForm.abilityIds.includes(prev.abilityId)
-                    ? prev.abilityId
-                    : matchingMegaForm.abilityIds[0],
-              };
-            }
-            if (prevForm.isMega && prevForm.baseFormId) {
-              const ownStone = ITEMS.find((candidate) => candidate.megaFormId === prevForm.id);
-              if (!ownStone || ownStone.id !== itemId) {
-                const baseForm = FORMS_BY_ID[prevForm.baseFormId];
+        <Dropdown
+          label="Held Item"
+          options={ITEMS}
+          selectedId={member.itemId}
+          getId={(i) => i.id}
+          getLabel={(i) => i.name}
+          getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
+          groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
+          groupOrder={["Hold Item", "Mega Stone", "Berry"]}
+          renderBadge={(i) =>
+            i.megaFormId && FORMS_BY_ID[i.megaFormId]?.pokemonId === form.pokemonId ? (
+              <View style={styles.ownStoneBadge}>
+                <Text style={styles.ownStoneBadgeText}>This Pokémon's Stone</Text>
+              </View>
+            ) : undefined
+          }
+          allowNone
+          onSelect={(itemId) => {
+            const selectedItem = itemId ? ITEMS_BY_ID[itemId] : null;
+            const matchingMegaForm =
+              selectedItem?.isMegaStone && selectedItem.megaFormId
+                ? FORMS_BY_ID[selectedItem.megaFormId]
+                : null;
+            updateMember(team.id, index, (prev) => {
+              const prevForm = FORMS_BY_ID[prev.formId!];
+              if (matchingMegaForm && matchingMegaForm.pokemonId === prevForm.pokemonId) {
                 return {
                   ...prev,
                   itemId,
-                  formId: baseForm.id,
+                  formId: matchingMegaForm.id,
                   abilityId:
-                    prev.abilityId && baseForm.abilityIds.includes(prev.abilityId)
+                    prev.abilityId && matchingMegaForm.abilityIds.includes(prev.abilityId)
                       ? prev.abilityId
-                      : baseForm.abilityIds[0],
+                      : matchingMegaForm.abilityIds[0],
                 };
               }
-            }
-            return { ...prev, itemId };
-          });
-        }}
-        note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
-      />
+              if (prevForm.isMega && prevForm.baseFormId) {
+                const ownStone = ITEMS.find((candidate) => candidate.megaFormId === prevForm.id);
+                if (!ownStone || ownStone.id !== itemId) {
+                  const baseForm = FORMS_BY_ID[prevForm.baseFormId];
+                  return {
+                    ...prev,
+                    itemId,
+                    formId: baseForm.id,
+                    abilityId:
+                      prev.abilityId && baseForm.abilityIds.includes(prev.abilityId)
+                        ? prev.abilityId
+                        : baseForm.abilityIds[0],
+                  };
+                }
+              }
+              return { ...prev, itemId };
+            });
+          }}
+          note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
+        />
 
-      <NatureGrid
-        label="Stat Alignment"
-        alignments={STAT_ALIGNMENTS}
-        selectedId={member.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID}
-        onSelect={(statAlignmentId) => updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }))}
-        note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
-      />
+        <NatureGrid
+          label="Stat Alignment"
+          alignments={STAT_ALIGNMENTS}
+          selectedId={member.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID}
+          onSelect={(statAlignmentId) => updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }))}
+          note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
+        />
+      </SectionCard>
 
       <SectionCard>
         <StatAllocationGroup
@@ -289,6 +286,8 @@ export default function PokemonEditorScreen() {
           computed={computed}
           onChange={setStat}
           isDesktop={isDesktop}
+          increasedStat={alignment?.increasedStat}
+          decreasedStat={alignment?.decreasedStat}
         />
       </SectionCard>
 
@@ -325,16 +324,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
-  calculatorButton: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.raisedSurface,
-    marginBottom: 16,
-  },
-  calculatorButtonText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  artwork: { width: 140, height: 140, alignSelf: "center", marginBottom: 8 },
   issuesBox: {
     padding: 12,
     borderRadius: radius.sm,
@@ -344,7 +333,6 @@ const styles = StyleSheet.create({
   },
   issueText: { fontSize: 13, color: elementalColors.danger },
   note: { fontSize: 11, color: elementalColors.textFaint, marginBottom: 8 },
-  typeBadgeRow: { marginBottom: 16 },
   ownStoneBadge: {
     marginLeft: 8,
     paddingHorizontal: 7,

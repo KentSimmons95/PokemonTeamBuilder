@@ -1,6 +1,7 @@
 import type { DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily, radius } from "../constants/elementalTheme";
 import { effectivenessColors } from "../constants/theme";
 import { HpBar } from "./HpBar";
@@ -46,6 +47,7 @@ interface DamageResultCardProps {
 }
 
 export function DamageResultCard({ move, defenderReady, result, maxHp, koChance }: DamageResultCardProps) {
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Result</Text>
@@ -65,7 +67,14 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance 
           <Text style={[styles.resultEffectiveness, { color: effectivenessColor(result.typeEffectivenessMultiplier) }]}>
             {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
           </Text>
-          {koChance && <Text style={styles.koBreakdown}>{formatKOBreakdown(koChance)}</Text>}
+          {koChance && (
+            <Pressable onPress={() => setDetailsExpanded((prev) => !prev)}>
+              <Text style={styles.koBreakdown}>
+                {koChance.summary} <Text style={styles.koToggle}>{detailsExpanded ? "Hide details" : "Show details"}</Text>
+              </Text>
+              {detailsExpanded && <Text style={styles.koDetail}>{formatKOBreakdown(koChance)}</Text>}
+            </Pressable>
+          )}
         </View>
       )}
       {result && maxHp !== undefined && result.typeEffectivenessMultiplier > 0 && (
@@ -93,5 +102,7 @@ const styles = StyleSheet.create({
   resultPercent: { fontSize: 14, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   resultEffectiveness: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, marginTop: 4 },
   koBreakdown: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginTop: 6 },
+  koToggle: { fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
+  koDetail: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 4 },
   hpBarSection: { marginTop: 12 },
 });

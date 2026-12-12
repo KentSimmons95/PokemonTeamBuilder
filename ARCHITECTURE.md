@@ -4328,3 +4328,141 @@ rather than fully unmounting it. `TeamCard`'s own `OverflowMenu` predates
 this session; not investigated further since it isn't visible or
 interactable, but worth knowing if a future session sees inflated
 element counts in a similar query.
+
+## 68. UI_UX_Redesign.txt §5 Pokémon Editor + §7 Calculator (implemented)
+
+Per §12's priority order, item 5 - "Redesign Calculator and Pokémon Editor
+together," since the brief deliberately has them share one hero-card
+component and visual language. Presentation/structure only, per the
+brief's own instruction: no change to validation, calculation logic, stat
+limits, or the 66-point allocation system.
+
+**`PokemonHeroCard.tsx`** (new, `src/components/`): §66's remaining
+deferred composite, built for real. Gradient header band (own fixed
+132dp height, independent of `ScreenHeader`'s 112dp chrome band - this is
+a focal visual element, not navigation chrome) blending the primary type's
+color through a softer secondary-type stop down to `elementalColors.surface`,
+using the same `muteWithNavy`/blend helpers `elementalTheme.ts` already
+exported. Artwork is centered (not right-aligned) specifically to avoid
+the flex-shrink bug class §67 caught (a `flex: 1` sibling without
+`minWidth: 0`) - centering sidesteps that risk entirely rather than
+re-litigating it per call site. An optional `onOpenCalculator` prop
+renders an absolutely-positioned icon-only button (Feather `grid`, 36px
+visual + 8px `hitSlop`) in the gradient's top-right corner - `position:
+absolute`, not a flex sibling, same reasoning. `children` renders below
+the gradient in the card's normal surface-colored body - each caller's
+existing Pokémon/Form `Dropdown` JSX and handlers move in unchanged; the
+hero card owns only layout/visuals, not selection logic (move-slot
+resets, team mutation, and mega-stone item side effects differ too much
+between the Editor and the Calculator's manual-build path to merge).
+`name: null` renders a neutral empty-slot placeholder state (no artwork,
+no type badges, muted "Pick a Pokémon" text) instead of a type-colored
+gradient.
+
+**Pokémon Editor** (`team/[teamId]/member/[memberIndex].tsx`): both the
+empty-slot and filled-slot branches now use one `PokemonHeroCard` in
+place of the old standalone artwork `<Image>` + Pokémon `Dropdown` +
+`TypeBadgeRow` + Form `Dropdown` + the separate "Open Calculator" row -
+the calculator action moved into the hero card's corner button. New
+`<SectionCard title="Build">` wraps Ability/Held Item/Stat Alignment,
+grouping it apart from Moves/Stats per the brief's Identity/Build/
+Moves/Stats split (Moves/Stats sections already existed from §66).
+
+**`ManualPokemonFields.tsx`** (shared by both Calculator screens' manual
+mode): the same hero-card + Build-section restructuring, applied in
+parallel rather than merged with the Editor - matching how §66/§67 shared
+presentational primitives without merging business logic across screens
+with genuinely different surrounding concerns.
+
+**`StatAllocationGroup.tsx`** (brief's "Stat allocation" bullets,
+presentation only): header row gained a **Remaining** figure
+(`MAX_TOTAL_STAT_POINTS - statTotal`) and a thin horizontal progress bar
+(same track/fill language as `HpBar.tsx`). Two new optional props,
+`increasedStat`/`decreasedStat` (`BoostableStatKey | null`), surface the
+active Stat Alignment's nature boost/hinder - a Feather `chevron-up`
+(success) or `chevron-down` (danger) next to the matching stat's label.
+This is data `NatureGrid` already let the user pick but never reflected
+anywhere else; both call sites (Editor, `ManualPokemonFields`) already had
+the `alignment` object in scope, so wiring it through was a 2-line add at
+each. Numeric total/value/computed `Text`s gained `fontVariant:
+["tabular-nums"]` per the brief's explicit column-alignment ask.
+
+**`StatStageControls.tsx`** (battle stat-stage rows, presentation only):
+applied the same directional-indicator treatment here too, since these
+rows are the other place "increased/decreased stats" appear in the
+Calculator - a flat, uncolored `+1`/`-2` before this pass. Now a Feather
+`arrow-up`(success)/`arrow-down`(danger) plus a matching value-text tint
+when `value !== 0`.
+
+**`DamageResultCard.tsx`** (brief's "Damage results" bullets, presentation
+only): percentage ranges, the horizontal `HpBar`, and color-coded
+effectiveness already existed and are unchanged. Added the one missing
+bullet - expandable detail - by surfacing `KOChanceResult.summary` (a
+field the component computed and imported but never actually rendered)
+as the default one-line headline, with a `CalculatorCaveat`-style
+expand/collapse toggle revealing the fuller existing
+`formatKOBreakdown()` string on demand.
+
+**Both Calculator screens** (`app/calculator.tsx`,
+`app/team/[teamId]/calculator.tsx`): added the same `isDesktop` check the
+Editor already used (`useWindowDimensions` + `DESKTOP_BREAKPOINT`) plus a
+mobile-only `SegmentedControl` (Attacker/Defender) toggling which pane is
+mounted; both panes render side-by-side (`flexDirection: "row"`, each
+`flex: 1`) above `DESKTOP_BREAKPOINT`, no `SegmentedControl` shown. The
+old ad hoc bordered `View` wrappers became `SectionCard title="Attacker"/
+"Defender"` (dropping the manual border, same "repeated card list"
+precedent as §63). The team-scoped screen's "team" source mode (picking
+an existing roster member - previously a bare `Dropdown` with no artwork)
+now also wraps in `PokemonHeroCard`, showing the selected member's real
+form/artwork/types/dex number; its "manual" mode already gets a hero card
+for free since `ManualPokemonFields` renders one internally.
+
+**Pre-existing bug surfaced, not introduced, not fixed this pass**: on a
+cold/direct load of `team/[teamId]/calculator.tsx` (a fresh deep link or
+a full page reload), the attacker/defender roster-member selection stays
+unresolved - `attackerIndex`/`defenderIndex`/`attackerMode`'s `useState`
+initializers compute against `team` before the async persistence layer
+has resolved on that very first render, and because a lazy `useState`
+initializer only ever runs once, the state never recomputes once real
+data arrives a moment later. Confirmed via Playwright: a `page.goto`
+straight to the calculator route (or a full `page.reload()`) leaves the
+Pokémon picker Dropdown on `"Select…"`/no selection; navigating there via
+an in-app link from a screen that already loaded team data (e.g. Team
+Details' Calculator toolbar button) resolves correctly every time,
+isolating the race to the very first mount rather than anything in this
+pass's diff (no `useState` initializer or data-loading code was touched
+here - only existing JSX moved into new wrapper components). This
+pass's `PokemonHeroCard` made the symptom far more visible - a
+prominent empty hero card instead of a quiet unselected dropdown row -
+which is how it was caught, but it is not new. Left unfixed since fixing
+it means touching state/effect wiring, out of scope for a presentation-
+only pass; flagged here per this repo's "surface caveats, don't silently
+resolve" rule rather than fixed in passing.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(presentation/structural only). Real `expo start --web` + Playwright pass:
+clean bundle fetch (0 `UnableToResolveError`, `PokemonHeroCard`/
+`SegmentedControl`/`StatAllocationGroup` symbols present, 7.17MB -
+consistent with the §64-§67 ~7.1-7.2MB baseline, not the ~4.0MB
+misrooted-server tell). Exercised at both a 390px mobile viewport and a
+1440px desktop viewport: the Editor's hero card (Heatran, #485, Fire/
+Steel gradient) with its corner calculator button confirmed fully
+in-viewport via `boundingBox()` and confirmed it navigates to
+`/team/example-team-1/calculator` and back; all 6 roster slots checked
+programmatically for correct form-dropdown presence/absence (5 multi-form,
+1 single-form skips it, matching the brief); Stat Points header's
+remaining count updated live (`66 left` → `63 left` after 3 `+` clicks);
+selecting "Adamant" surfaced the up/down chevrons on the Attack/Sp. Atk
+rows (screenshot-confirmed). Both Calculator screens: `SegmentedControl`
+toggled Attacker/Defender on mobile without losing already-entered field
+state (Azumarill/Snorlax's manual builds both persisted across switches);
+desktop showed both panes side-by-side with no segmented control;
+`DamageResultCard`'s "Guaranteed 3HKO ... Show details" expanded to the
+full per-hit breakdown and collapsed back (screenshot-confirmed); a Def
+stage nudged to `+1` showed the green up-arrow (screenshot-confirmed).
+Team-scoped Calculator's "team" mode hero card confirmed showing
+Heatran/Garchomp with real artwork/dex numbers once warmed via in-app
+navigation (see bug note above for the cold-load caveat); switching its
+attacker source to "Manual build" correctly fell back to
+`ManualPokemonFields`' own empty-state hero card. Zero console/page
+errors across every screen/viewport combination exercised.

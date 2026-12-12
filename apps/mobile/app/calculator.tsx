@@ -8,8 +8,8 @@ import {
 } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { AppShell } from "../src/components/AppShell";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { AppShell, DESKTOP_BREAKPOINT } from "../src/components/AppShell";
 import { CalculatorCaveat } from "../src/components/CalculatorCaveat";
 import { CategoryBadge } from "../src/components/CategoryBadge";
 import { ChipRow } from "../src/components/ChipRow";
@@ -18,12 +18,14 @@ import { Dropdown } from "../src/components/Dropdown";
 import { FieldConditionsCard } from "../src/components/FieldConditionsCard";
 import { ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
 import { ScreenHeader } from "../src/components/ScreenHeader";
+import { SectionCard } from "../src/components/SectionCard";
+import { SegmentedControl } from "../src/components/SegmentedControl";
 import {
   ATTACKER_STAGE_FIELDS,
   DEFENDER_STAGE_FIELDS,
   StatStageControls,
 } from "../src/components/StatStageControls";
-import { elementalColors, fontFamily, radius } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_COLORS } from "../src/constants/typeColors";
@@ -166,6 +168,9 @@ function buildFromPokemonId(pokemonId: string): ManualPokemonBuild | null {
 
 export default function StandaloneCalculatorScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
+  const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
   const { presetPokemonId } = useLocalSearchParams<{ presetPokemonId?: string }>();
   const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(
     () => (presetPokemonId && buildFromPokemonId(presetPokemonId)) || DEV_DEFAULT_ATTACKER,
@@ -276,75 +281,94 @@ export default function StandaloneCalculatorScreen() {
   return (
     <AppShell active="calculator" header={header}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Attacker</Text>
-        <Dropdown
-          label="Load popular build"
-          options={metaPresets}
-          selectedId={attackerPresetId}
-          getId={(p) => p.id}
-          getLabel={(p) => p.label}
-          groupBy={(p) => p.group}
-          groupOrder={["Ladder", "Tournament"]}
-          allowNone
-          noneLabel="Manual build"
-          onSelect={applyAttackerPreset}
+      {!isDesktop && (
+        <SegmentedControl
+          options={[
+            { id: "attacker", label: "Attacker" },
+            { id: "defender", label: "Defender" },
+          ]}
+          selectedId={activePane}
+          onSelect={setActivePane}
         />
-        <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
-        {attackerForm && (
-          <Dropdown
-            label="Move"
-            options={learnableMoves}
-            selectedId={attackerMoveId}
-            getId={(m) => m.id}
-            getLabel={(m) => m.name}
-            getAccentColor={(m) => TYPE_COLORS[m.type]}
-            getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-            groupBy={(m) => capitalize(m.type)}
-            groupOrder={MOVE_TYPE_GROUP_ORDER}
-            renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-            onSelect={setAttackerMoveId}
-          />
-        )}
-        <StatStageControls
-          title="Stat Stages"
-          fields={ATTACKER_STAGE_FIELDS}
-          stages={attackerStages}
-          onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
-        />
-        {isMetronomeHeld && (
-          <ChipRow
-            label="Metronome: times used in a row"
-            options={METRONOME_USE_OPTIONS}
-            selectedId={String(metronomeUses)}
-            getId={(o) => String(o.id)}
-            getLabel={(o) => o.label}
-            onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
-          />
-        )}
-      </View>
+      )}
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Defender</Text>
-        <Dropdown
-          label="Load popular build"
-          options={metaPresets}
-          selectedId={defenderPresetId}
-          getId={(p) => p.id}
-          getLabel={(p) => p.label}
-          groupBy={(p) => p.group}
-          groupOrder={["Ladder", "Tournament"]}
-          allowNone
-          noneLabel="Manual build"
-          onSelect={applyDefenderPreset}
-        />
-        <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
-        <StatStageControls
-          title="Stat Stages"
-          fields={DEFENDER_STAGE_FIELDS}
-          stages={defenderStages}
-          onChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
-        />
+      <View style={isDesktop && styles.desktopRow}>
+        {(isDesktop || activePane === "attacker") && (
+          <View style={isDesktop && styles.desktopPane}>
+            <SectionCard title="Attacker">
+              <Dropdown
+                label="Load popular build"
+                options={metaPresets}
+                selectedId={attackerPresetId}
+                getId={(p) => p.id}
+                getLabel={(p) => p.label}
+                groupBy={(p) => p.group}
+                groupOrder={["Ladder", "Tournament"]}
+                allowNone
+                noneLabel="Manual build"
+                onSelect={applyAttackerPreset}
+              />
+              <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
+              {attackerForm && (
+                <Dropdown
+                  label="Move"
+                  options={learnableMoves}
+                  selectedId={attackerMoveId}
+                  getId={(m) => m.id}
+                  getLabel={(m) => m.name}
+                  getAccentColor={(m) => TYPE_COLORS[m.type]}
+                  getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+                  groupBy={(m) => capitalize(m.type)}
+                  groupOrder={MOVE_TYPE_GROUP_ORDER}
+                  renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+                  onSelect={setAttackerMoveId}
+                />
+              )}
+              <StatStageControls
+                title="Stat Stages"
+                fields={ATTACKER_STAGE_FIELDS}
+                stages={attackerStages}
+                onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
+              />
+              {isMetronomeHeld && (
+                <ChipRow
+                  label="Metronome: times used in a row"
+                  options={METRONOME_USE_OPTIONS}
+                  selectedId={String(metronomeUses)}
+                  getId={(o) => String(o.id)}
+                  getLabel={(o) => o.label}
+                  onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+                />
+              )}
+            </SectionCard>
+          </View>
+        )}
+
+        {(isDesktop || activePane === "defender") && (
+          <View style={isDesktop && styles.desktopPane}>
+            <SectionCard title="Defender">
+              <Dropdown
+                label="Load popular build"
+                options={metaPresets}
+                selectedId={defenderPresetId}
+                getId={(p) => p.id}
+                getLabel={(p) => p.label}
+                groupBy={(p) => p.group}
+                groupOrder={["Ladder", "Tournament"]}
+                allowNone
+                noneLabel="Manual build"
+                onSelect={applyDefenderPreset}
+              />
+              <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
+              <StatStageControls
+                title="Stat Stages"
+                fields={DEFENDER_STAGE_FIELDS}
+                stages={defenderStages}
+                onChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
+              />
+            </SectionCard>
+          </View>
+        )}
       </View>
 
       <FieldConditionsCard
@@ -392,15 +416,8 @@ export default function StandaloneCalculatorScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  card: {
-    backgroundColor: elementalColors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    padding: 16,
-    marginBottom: 16,
-  },
-  cardTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 12 },
+  desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
+  desktopPane: { flex: 1 },
   mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
   mechanicsLinkText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
 });

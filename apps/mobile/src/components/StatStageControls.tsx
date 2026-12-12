@@ -1,3 +1,4 @@
+import Feather from "@expo/vector-icons/Feather";
 import type { DamageRelevantStatKey } from "@pokemon-champions/rules-engine";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily } from "../constants/elementalTheme";
@@ -13,13 +14,17 @@ export const DEFENDER_STAGE_FIELDS: Array<{ key: DamageRelevantStatKey; label: s
 ];
 
 function StageStepper({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  const directionColor = value > 0 ? elementalColors.success : value < 0 ? elementalColors.danger : elementalColors.text;
   return (
     <View style={styles.statRow}>
       <Text style={styles.statLabel}>{label}</Text>
       <Pressable style={styles.statButton} onPress={() => onChange(Math.max(-6, value - 1))}>
         <Text style={styles.statButtonText}>−</Text>
       </Pressable>
-      <Text style={styles.statValue}>{value > 0 ? `+${value}` : value}</Text>
+      <View style={styles.statValueRow}>
+        {value !== 0 && <Feather name={value > 0 ? "arrow-up" : "arrow-down"} size={12} color={directionColor} />}
+        <Text style={[styles.statValue, { color: directionColor }]}>{value > 0 ? `+${value}` : value}</Text>
+      </View>
       <Pressable style={styles.statButton} onPress={() => onChange(Math.min(6, value + 1))}>
         <Text style={styles.statButtonText}>+</Text>
       </Pressable>
@@ -61,5 +66,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statButtonText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  statValueRow: { width: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
+  statValue: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, fontVariant: ["tabular-nums"] },
 });
