@@ -24,9 +24,10 @@ export interface TeamCardProps {
   team: Team;
   onPress: () => void;
   onDelete: () => void;
+  onExport: () => void;
 }
 
-export function TeamCard({ team, onPress, onDelete }: TeamCardProps) {
+export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
   const result = validate(team);
   const megaIssue = result.issues.find((issue) => issue.code === "mega-availability");
 
@@ -38,7 +39,12 @@ export function TeamCard({ team, onPress, onDelete }: TeamCardProps) {
           <Text style={styles.teamMeta}>{DEFAULT_REGULATION.name} · Doubles</Text>
         </View>
         <ValidityBadge result={result} />
-        <OverflowMenu actions={[{ label: "Delete team", onPress: onDelete, destructive: true }]} />
+        <OverflowMenu
+          actions={[
+            { label: "Export team", onPress: onExport },
+            { label: "Delete team", onPress: onDelete, destructive: true },
+          ]}
+        />
       </View>
 
       <View style={styles.spriteRow}>

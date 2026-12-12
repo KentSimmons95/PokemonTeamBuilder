@@ -25,6 +25,7 @@ export default function RootLayout() {
                 }}
               >
                 <Stack.Screen name="index" options={{ title: "My Teams", headerShown: false }} />
+                <Stack.Screen name="import-team" options={{ title: "Import Team" }} />
                 <Stack.Screen name="calculator" options={{ title: "Damage Calculator", headerShown: false }} />
                 <Stack.Screen name="assistant" options={{ title: "AI Assistant", headerShown: false }} />
                 <Stack.Screen name="mechanics" options={{ title: "Mechanics Reference", headerShown: false }} />
@@ -34,6 +35,7 @@ export default function RootLayout() {
                 <Stack.Screen name="team/[teamId]/calculator" options={{ title: "Damage Calculator" }} />
                 <Stack.Screen name="team/[teamId]/versions" options={{ title: "Version History" }} />
                 <Stack.Screen name="team/[teamId]/battles" options={{ title: "Battle Log" }} />
+                <Stack.Screen name="team/[teamId]/export" options={{ title: "Export Team" }} />
                 <Stack.Screen name="pokedex/index" options={{ title: "Pokédex", headerShown: false }} />
                 <Stack.Screen name="pokedex/[pokemonId]" options={{ title: "Pokédex Entry" }} />
                 <Stack.Screen name="meta/index" options={{ title: "Meta", headerShown: false }} />

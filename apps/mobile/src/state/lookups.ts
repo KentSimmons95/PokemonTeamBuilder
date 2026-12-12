@@ -52,6 +52,7 @@ export const ABILITIES_BY_ID: Record<string, Ability> = indexById(ABILITY_FIXTUR
 export const ITEMS_BY_ID: Record<string, Item> = indexById(ITEM_FIXTURE);
 export const MOVES_BY_ID: Record<string, Move> = indexById(MOVE_FIXTURE);
 export const STAT_ALIGNMENTS_BY_ID: Record<string, StatAlignment> = indexById(STAT_ALIGNMENT_FIXTURE);
+export const ABILITIES = ABILITY_FIXTURE;
 export const ITEMS = ITEM_FIXTURE;
 export const MOVES = MOVE_FIXTURE;
 export const STAT_ALIGNMENTS = STAT_ALIGNMENT_FIXTURE;

@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { DEFAULT_REGULATION } from "./lookups";
 import { createSeedTeam, createTeam } from "./seedData";
 import { deleteTeamRow, loadTeams, saveTeam } from "./storage";
 
@@ -20,6 +21,11 @@ interface TeamsContextValue {
   addTeam: () => Team;
   deleteTeam: (teamId: string) => void;
   duplicateTeam: (teamId: string) => Team | undefined;
+  // Builds a brand new team from an already-parsed roster (Showdown-text or
+  // JSON import) - never reuses whatever id the imported source happened to
+  // carry (a JSON export re-imported on the same device, for example, would
+  // otherwise collide with the team it came from).
+  importTeam: (members: TeamMember[], name: string) => Team;
   renameTeam: (teamId: string, name: string) => void;
   updateMember: (teamId: string, memberIndex: number, updater: (member: TeamMember) => TeamMember) => void;
   // Overwrites a team's full roster (and name/notes/tags) from a stored
@@ -117,6 +123,21 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
     [teams],
   );
 
+  const importTeam = useCallback((members: TeamMember[], name: string) => {
+    const now = new Date().toISOString();
+    const imported: Team = {
+      id: `team-${Date.now()}`,
+      name,
+      regulationId: DEFAULT_REGULATION.id,
+      members,
+      createdAt: now,
+      updatedAt: now,
+    };
+    persist(imported);
+    setTeams((prev) => [...prev, imported]);
+    return imported;
+  }, []);
+
   const renameTeam = useCallback((teamId: string, name: string) => {
     let updated: Team | undefined;
     setTeams((prev) =>
@@ -169,6 +190,7 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       addTeam,
       deleteTeam,
       duplicateTeam,
+      importTeam,
       renameTeam,
       updateMember,
       restoreTeamFromSnapshot,
@@ -182,6 +204,7 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       addTeam,
       deleteTeam,
       duplicateTeam,
+      importTeam,
       renameTeam,
       updateMember,
       restoreTeamFromSnapshot,

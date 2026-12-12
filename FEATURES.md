@@ -22,9 +22,6 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Backlog (not started)
 
-- `[ ]` **Team import/export** — brief-required JSON + copy/paste text
-  export/import, with explicit EV-to-Stat-Point conversion. The one
-  unfinished Phase 2 item.
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
   5) — gated on both the damage calculator (done) and the AI assistant
   (foundations now done, §40) having real conversational UI first.
@@ -34,6 +31,13 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 - `[ ]` **Mobile chat screen + network client for the AI assistant** —
   `apps/server`'s `/api/chat` has nothing in `apps/mobile` calling it yet;
   no chat UI, no multi-turn history (today's endpoint is single-turn).
+
+- `[x]` **Team import/export** — JSON + copy/paste Showdown-text export/
+  import, with an EV-to-Stat-Point conversion (documented heuristic, no
+  primary source exists for one). New `/import-team` screen (paste, preview
+  resolved Pokémon + warnings, add to My Teams) and a per-team `Export team`
+  overflow-menu action (`/team/[teamId]/export`, Showdown-text/JSON toggle,
+  clipboard copy on web). See `ARCHITECTURE.md` §62.
 
 - `[x]` **AI assistant foundations** — provider switched from OpenAI to
   Claude (direct `@anthropic-ai/sdk`, no abstraction layer), HTTP

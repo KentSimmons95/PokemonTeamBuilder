@@ -3768,3 +3768,79 @@ Full `apps/mobile:verify` Playwright pass against a real `expo start --web`
 session: bundle fetch clean (no `UnableToResolveError`, `Ladder Usage`/
 `Tournament Usage` strings present), zero console errors across Mechanics,
 the Pokémon Editor (Example Team → member 0), and both meta detail pages.
+
+## 62. Team import/export (implemented)
+
+The one remaining Phase 2 item from the original brief: JSON + copy/paste
+plain-text team export/import. Scoped as "paste-and-parse," not a live
+fetch from an external site - most team-sharing sources (Pokémon Showdown,
+Pikalytics' own "Export" button, Victory Road, forum/Discord posts) all
+read/write the same de facto standard Showdown text format, and several
+(Limitless, per §34/§38) have no CORS header anyway, so an in-app live
+fetch was never viable. The user pastes whatever text they already have;
+the app parses it locally.
+
+**New `packages/rules-engine` modules** (pure, UI-free, following the
+existing "pass fixtures in as parameters" convention `teamValidation.ts`
+already established rather than importing `@pokemon-champions/data`
+directly):
+- `teamTextFormat.ts` - `parseShowdownTeamText`/`serializeTeamToShowdownText`
+  (tolerant line-based parser: unresolvable species/ability/item/move/Stat
+  Alignment names are left unset and reported as a warning string, never
+  guessed, same "don't silently resolve a gap" rule as the rest of this
+  app) plus `convertEvsToStatPoints`/`convertStatPointsToEvs`.
+- `teamJsonFormat.ts` - trivial `JSON.stringify`/`TeamSchema.safeParse`
+  wrappers with clear error messages instead of throwing.
+
+**The EV-to-Stat-Point conversion is a documented judgment call, not a
+verified fact**: Champions has no official EV support of its own to check
+a conversion against (there's no primary source, unlike every other game
+mechanic this project has sourced) - `championsbattledata.com`, the one
+real Champions-specific data source this project already uses (§36),
+publishes Stat Points directly, confirming community tools use Champions'
+own notation already and sidestepping the need for a conversion on same-
+game sources. The conversion only matters for cross-game-format pastes
+(mainline tools' 0-252 EV scale vs. Champions' 0-32/66-total Stat Points).
+Implementation: scale each stat proportionally (`ev/252*32`, rounded,
+capped at 32), then if the total exceeds 66, repeatedly shave one point
+off whatever stat currently holds the most until it fits the budget.
+Recorded here rather than asked about mid-session since it's editable
+after import (the Pokémon Editor's existing stat slider) and reversible,
+not a locked-in architectural choice.
+
+**Name matching** required one real wrinkle: Showdown writes Mega forms as
+a suffix (`Absol-Mega`, `Charizard-Mega-Y`) while this project's own
+fixture names them with a `Mega` prefix instead (`Mega Absol`, matching the
+two-variant naming §18/§23 already established, e.g. `Mega Absol Z`). A
+small regex reorders `X-Mega(-Y)?` to `Mega X (Y)` before matching;
+everything else is a plain case-insensitive, hyphen-to-space normalized
+compare. Regional forms (Alolan/Galarian/etc.) aren't special-cased - none
+are seeded in this Reg M-D dex, so there's nothing to verify a convention
+against yet; an unmatched name just produces a warning like any other gap.
+
+**Mobile wiring**: new `/import-team` screen (paste box, auto-detects JSON
+vs. Showdown text by trying `importTeamFromJson` first and only treating a
+`{`/`[`-leading paste as a JSON error, preview list of resolved Pokémon +
+warnings, "Add to My Teams" creates the team via a new `importTeam`
+context method and jumps straight into its editor so gaps can be fixed
+inline) and a new `TeamCard` overflow-menu action, "Export team"
+(`/team/[teamId]/export`: a `Chip`-toggled Showdown-text/JSON view in a
+selectable `Text` block, with a web-only "Copy to Clipboard" button via
+`navigator.clipboard` - native platforms get a "press and hold to select"
+hint instead rather than adding a new Clipboard dependency, given the
+ongoing `node_modules` install blocker, [[project_pnpm_install_windows_blocker]]).
+Both new nested routes got `Stack.Screen` title entries in `_layout.tsx`.
+
+**Verified**: `pnpm -r build/typecheck/test` green (204 tests, +12 new:
+`teamTextFormat.test.ts`, `teamJsonFormat.test.ts`). Full `apps/mobile:verify`
+Playwright pass against a real `expo start --web` session: pasted a
+3-Pokémon sample (one fully valid, one Mega-suffix-named, one entirely
+fake) and confirmed the preview correctly resolved 2/6 slots, renamed
+`Absol-Mega` to `Mega Absol`, and surfaced 4 distinct warnings for the
+unresolvable move/species/item without crashing; imported the team and
+confirmed it appeared in My Teams; exported it back out in both formats
+and confirmed the Stat Points round-tripped to sensible EV values (e.g. a
+32-point stat exported as 252, a 1-point stat as 8); re-pasted the
+exported JSON into Import and confirmed a clean, warning-free 2/6
+re-resolution (pure id passthrough, no name-matching needed). Zero
+console errors throughout.
