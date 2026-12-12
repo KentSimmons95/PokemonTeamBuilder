@@ -23,7 +23,7 @@ import {
   DEFENDER_STAGE_FIELDS,
   StatStageControls,
 } from "../src/components/StatStageControls";
-import { elementalColors, radius } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_COLORS } from "../src/constants/typeColors";
@@ -289,7 +289,6 @@ export default function StandaloneCalculatorScreen() {
           allowNone
           noneLabel="Manual build"
           onSelect={applyAttackerPreset}
-          theme="dark"
         />
         <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
         {attackerForm && (
@@ -305,7 +304,6 @@ export default function StandaloneCalculatorScreen() {
             groupOrder={MOVE_TYPE_GROUP_ORDER}
             renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             onSelect={setAttackerMoveId}
-            theme="dark"
           />
         )}
         <StatStageControls
@@ -322,7 +320,6 @@ export default function StandaloneCalculatorScreen() {
             getId={(o) => String(o.id)}
             getLabel={(o) => o.label}
             onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
-            theme="dark"
           />
         )}
       </View>
@@ -340,7 +337,6 @@ export default function StandaloneCalculatorScreen() {
           allowNone
           noneLabel="Manual build"
           onSelect={applyDefenderPreset}
-          theme="dark"
         />
         <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
         <StatStageControls
@@ -404,7 +400,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 12 },
   mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
-  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },
+  mechanicsLinkText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
 });

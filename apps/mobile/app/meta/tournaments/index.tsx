@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Tex
 import { AppShell } from "../../../src/components/AppShell";
 import { ScreenHeader } from "../../../src/components/ScreenHeader";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
-import { elementalColors, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
 import { resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
   tabRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
   tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface },
   tabActive: { backgroundColor: elementalColors.primary },
-  tabText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
+  tabText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   tabTextActive: { color: elementalColors.onPrimary },
-  title: { fontSize: 18, fontWeight: "700", color: elementalColors.text },
+  title: { fontSize: 18, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   subTabRow: { flexDirection: "row", gap: 8, marginTop: 10 },
   subTab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface },
   subTabActive: { backgroundColor: elementalColors.border },
-  subTabText: { fontSize: 12, fontWeight: "700", color: elementalColors.textMuted },
+  subTabText: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
   subTabTextActive: { color: elementalColors.text },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
   row: {
@@ -175,11 +175,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: elementalColors.border,
   },
-  rank: { width: 20, fontSize: 13, fontWeight: "700", color: elementalColors.textMuted, textAlign: "center" },
+  rank: { width: 20, fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, textAlign: "center" },
   icon: { width: 32, height: 32 },
   rowMain: { flex: 1, gap: 4 },
-  formName: { fontSize: 14, fontWeight: "600", color: elementalColors.text },
-  usagePercent: { fontSize: 13, fontWeight: "700", color: elementalColors.textMuted },
+  formName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  usagePercent: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
   teamCard: {
     backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   teamHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  teamPlayer: { fontSize: 14, fontWeight: "700", color: elementalColors.text },
+  teamPlayer: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   teamRecord: { fontSize: 12, color: elementalColors.textMuted },
   teamRosterRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   teamMemberChip: {

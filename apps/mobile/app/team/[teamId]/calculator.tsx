@@ -22,7 +22,7 @@ import {
   StatStageControls,
 } from "../../../src/components/StatStageControls";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
-import { elementalColors, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
@@ -195,7 +195,6 @@ export default function DamageCalculatorScreen() {
           getId={(o) => o.id}
           getLabel={(o) => o.label}
           onSelect={(id) => setAttackerMode((id as "team" | "manual") ?? "team")}
-          theme="dark"
         />
 
         {attackerMode === "team" ? (
@@ -215,7 +214,6 @@ export default function DamageCalculatorScreen() {
                 const entry = membersWithMoves.find((e) => e.index === index);
                 setAttackerMoveId(entry?.member.moveIds[0] ?? null);
               }}
-              theme="dark"
             />
             {attackerEntry && (
               <Dropdown
@@ -229,7 +227,6 @@ export default function DamageCalculatorScreen() {
                 renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
                 searchable={false}
                 onSelect={setAttackerMoveId}
-                theme="dark"
               />
             )}
           </>
@@ -249,7 +246,6 @@ export default function DamageCalculatorScreen() {
                 groupOrder={MOVE_TYPE_GROUP_ORDER}
                 renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
                 onSelect={setAttackerMoveId}
-                theme="dark"
               />
             )}
           </>
@@ -268,7 +264,6 @@ export default function DamageCalculatorScreen() {
             getId={(o) => String(o.id)}
             getLabel={(o) => o.label}
             onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
-            theme="dark"
           />
         )}
       </View>
@@ -285,7 +280,6 @@ export default function DamageCalculatorScreen() {
           getId={(o) => o.id}
           getLabel={(o) => o.label}
           onSelect={(id) => setDefenderMode((id as "team" | "manual") ?? "team")}
-          theme="dark"
         />
 
         {defenderMode === "team" ? (
@@ -299,7 +293,6 @@ export default function DamageCalculatorScreen() {
             getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
             searchable={false}
             onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
-            theme="dark"
           />
         ) : (
           <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
@@ -356,5 +349,5 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 12 },
 });

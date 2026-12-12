@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Tex
 import { AppShell } from "../../src/components/AppShell";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { elementalColors, radius } from "../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, ITEMS_BY_ID, POKEMON_BY_ID } from "../../src/state/lookups";
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
   tabRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
   tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface },
   tabActive: { backgroundColor: elementalColors.primary },
-  tabText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
+  tabText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   tabTextActive: { color: elementalColors.onPrimary },
-  title: { fontSize: 20, fontWeight: "700", color: elementalColors.text },
+  title: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.raisedSurface,
   },
   pagerButtonDisabled: { opacity: 0.4 },
-  pagerButtonText: { fontSize: 12, fontWeight: "700", color: elementalColors.text },
+  pagerButtonText: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   pagerLabel: { fontSize: 12, color: elementalColors.textMuted },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
   row: {
@@ -156,11 +156,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: elementalColors.border,
   },
-  rank: { width: 20, fontSize: 13, fontWeight: "700", color: elementalColors.textMuted, textAlign: "center" },
+  rank: { width: 20, fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, textAlign: "center" },
   icon: { width: 32, height: 32 },
   rowMain: { flex: 1, gap: 4 },
-  formName: { fontSize: 14, fontWeight: "600", color: elementalColors.text },
-  topItem: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted, maxWidth: 110, textAlign: "right" },
+  formName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  topItem: {
+    fontSize: 11,
+    fontWeight: "600",
+    fontFamily: fontFamily.semiBold,
+    color: elementalColors.textMuted,
+    maxWidth: 110,
+    textAlign: "right",
+  },
   attribution: { paddingVertical: 16, alignItems: "center" },
   attributionText: { fontSize: 11, color: elementalColors.textFaint, textDecorationLine: "underline" },
 });

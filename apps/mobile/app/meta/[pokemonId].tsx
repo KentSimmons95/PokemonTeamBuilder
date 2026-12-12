@@ -3,7 +3,7 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimen
 import { DESKTOP_BREAKPOINT } from "../../src/components/AppShell";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { elementalColors, radius } from "../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import {
@@ -151,9 +151,16 @@ const styles = StyleSheet.create({
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6, alignItems: "center" },
   artwork: { width: 150, height: 150 },
-  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  name: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   rankText: { fontSize: 13, color: elementalColors.textMuted },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.text,
+    marginTop: 20,
+    marginBottom: 8,
+  },
   // Desktop only (see isDesktop in the component) - 4 single-column usage
   // breakdowns stacked top-to-bottom wastes the extra desktop width; a 2x2
   // grid reads better and keeps each section's own bars at a readable width.
@@ -170,7 +177,14 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
-  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: elementalColors.textMuted, textAlign: "right" },
+  usagePercent: {
+    width: 44,
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    textAlign: "right",
+  },
   spreadRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
   spreadText: { fontSize: 12, color: elementalColors.text, flex: 1 },
   teammateRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

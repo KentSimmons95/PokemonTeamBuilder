@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { fontFamily } from "../constants/elementalTheme";
 
 // Deliberately not a general Markdown renderer (no library dependency, per
 // this app's existing "no UI library" convention) - just the two things the
@@ -49,8 +50,8 @@ export function MarkdownText({ text, style }: { text: string; style?: object }) 
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 14, lineHeight: 20 },
-  bold: { fontWeight: "700" },
+  text: { fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular },
+  bold: { fontWeight: "700", fontFamily: fontFamily.bold },
   blankLine: { height: 8 },
   listRow: { flexDirection: "row", gap: 6 },
   marker: { width: 16 },

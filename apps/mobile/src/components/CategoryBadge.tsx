@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { MoveCategory } from "@pokemon-champions/schemas";
-import { colors } from "../constants/theme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 import { MOVE_CATEGORY_ABBREVIATIONS, MOVE_CATEGORY_COLORS } from "../constants/moveCategoryColors";
 
 // Small colored pill for a move's category (Physical/Special/Status) -
@@ -18,6 +18,9 @@ export function CategoryBadge({ category, size = "md" }: { category: MoveCategor
 const styles = StyleSheet.create({
   badge: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5 },
   badgeSm: { paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
-  text: { fontSize: 10, fontWeight: "700", color: colors.onPrimary },
+  // elementalColors.text (near-white), not onPrimary - onPrimary is tuned
+  // for the light lavender primary fill, not these saturated category reds/
+  // blues/grays, where a light label needs the opposite contrast pairing.
+  text: { fontSize: 10, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   textSm: { fontSize: 9 },
 });

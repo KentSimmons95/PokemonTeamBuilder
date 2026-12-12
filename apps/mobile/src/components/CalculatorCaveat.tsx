@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { elementalColors } from "../constants/elementalTheme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 
 // Collapsed by default (2026-12-12 UI feedback pass: "large blocks of
 // explanatory text -> concise summaries and expandable details") - the
@@ -42,7 +42,7 @@ export function CalculatorCaveat() {
 
 const styles = StyleSheet.create({
   container: { marginTop: 24 },
-  summary: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 16 },
-  link: { color: elementalColors.primary, fontWeight: "700" },
-  detail: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 16, marginTop: 8 },
+  summary: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 16 },
+  link: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
+  detail: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 16, marginTop: 8 },
 });

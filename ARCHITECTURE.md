@@ -3941,3 +3941,98 @@ detail/Calculator, the fully-dark Calculator (Stat Alignment grid, Field
 Conditions, Result card, HP bar all legible), the roster/header overflow
 menus opening with no red buttons left anywhere, and the Calculator
 caveat's collapse/expand both states.
+
+## 64. "Elemental Night" redesign: palette, type badges, Inter font (implemented)
+
+User supplied a fresh, more detailed redesign brief ("Elemental Night")
+with 5 global-design-system subsystems: colour palette, type badges,
+typography/font, illustrated headers, bottom navigation. Scoped down to
+the 3 self-contained ones (no layout/structure changes) for this pass -
+headers and bottom nav are deferred, since both require restructuring
+existing components rather than just swapping token values.
+
+**Palette**: `elementalColors` in `elementalTheme.ts` replaced wholesale
+with the brief's hex values (`#0B101A` background, `#141C29` surface,
+`#1D2736` input surface/raisedSurface, `#2B3748` border, `#A78BFA`
+lavender primary, `#67C9DC` cyan accent, `#6DD6A5`/`#E9C46A`/`#F08080`
+success/warning/danger). `onPrimary` changed from white to the app
+background color - lavender is a light-mid accent (~0.34 relative
+luminance), and dark text on it clears WCAG AA (~7:1) where white
+wouldn't (~2.7:1), unlike the old darker/more-saturated violet primary.
+`primaryPressed`/`primarySoft`/`successSoft`/`dangerSoft` are now derived
+via a shared `blend()` helper instead of hand-picked hex literals.
+
+**Retired the light/dark theme split now that every screen is dark**:
+`Dropdown`/`ChipRow`/`Chip`'s `theme="light"|"dark"` prop (and their
+duplicate `darkStyles` objects) existed only because some screens were
+still unmigrated at the time (§58's note: "once every screen has been
+migrated... this module can replace theme.ts outright"). Confirmed via
+grep that literally every call site already passed `theme="dark"` - so
+the prop and the light styles were dead weight. Removed both, along with
+every `theme="dark"` call-site argument (two dozen+ across app/*.tsx).
+`CategoryBadge`/`MoveInfoButton`/`ProposedEditCard`/`CommonBuildsCard`
+were the last 4 components still importing the old light `colors` from
+theme.ts (rendered as light cards on dark screens - a real, if minor,
+visual bug) - migrated to `elementalColors`. Found and fixed one latent
+bug in the process: `CategoryBadge`/`MoveInfoButton` were about to reuse
+the new `onPrimary` (tuned for text-on-lavender) for text sitting on
+saturated move-type/category colors (TYPE_COLORS, MOVE_CATEGORY_COLORS) -
+used `elementalColors.text` there instead, since those fills aren't the
+primary brand color. `theme.ts`'s now-fully-unused light `colors` export
+was deleted; `spacing`/`radius`/`effectivenessColors` (still live) stay.
+
+**Type badges**: `TypeBadgeRow` gained a `borderWidth: 1` with a
+slightly-stronger `muteWithNavy` tint than the background fill, per the
+brief's "subtle matching border where appropriate" - previously
+border-less since §63's softening pass.
+
+**Inter font**: installed `@expo-google-fonts/inter` + `expo-font`
+(first `pnpm add` attempt hit the Windows EPERM/ENOENT blocker from
+[[project_pnpm_install_windows_blocker]] again - this time traced to a
+leftover `expo start` process from a prior session still watching
+`node_modules`, not Defender; killing it let the install succeed
+immediately on retry, a new root-cause variant worth remembering
+alongside the reboot fix). `app/_layout.tsx` loads 4 weights
+(400/500/600/700) via `useFonts`, gating render on a blank navy frame
+until ready. `elementalTheme.ts` exports `fontFamily` (weight name ->
+font-family string) and `elementalType` now carries real `fontFamily`
+entries alongside `fontWeight` (kept as a pre-load fallback cue) - added
+a `pokemonName` token (16sp/semibold) per the brief's type scale, and
+changed `pageHeading`/`sectionHeading` from bold to semibold to match the
+brief's explicit "semibold" spec (previously bold, per the original
+Elemental Pokédex doc). Each `@expo-google-fonts` weight is its own
+distinct font-family name - RN/RNW don't synthesize weights for custom
+fonts the way they do system fonts - so every `fontWeight: "600"/"700"`
+style literal across the app needed a matching `fontFamily` entry, not
+just the token object (which only 1 of ~40 files actually consumed).
+Wired through all of `src/components` and all 16 `app/*.tsx` screens
+with a `fontWeight` style, cascading from shared components
+(`Button`/`AppShell`/`Dropdown`/`ChipRow`/`Chip`/`TypeBadgeRow` etc, same
+precedent as §63's shared-component cascade) out to each screen's own
+ad hoc heading/label styles.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged.
+Real `expo start --web` + Playwright pass (`apps/mobile/.claude/skills/
+verify`): bundle fetch clean (no `UnableToResolveError`; `Inter_400Regular`/
+`Inter_600SemiBold`/the new palette hex values/real screen symbols all
+present; 7.17MB, up from ~5.6-5.7MB as expected with the two new font/
+font-loader dependencies), zero console errors across My Teams, Pokédex
+(list + detail), Calculator (incl. field-conditions toggles, caveat
+expand, result card), Mechanics, and Meta. `getComputedStyle` on live
+text nodes confirmed real `Inter_400Regular`/`Inter_600SemiBold`/
+`Inter_700Bold` font-families, not a silent fallback to system font.
+Screenshot-confirmed: lavender primary across buttons/selected
+states/accents, softened bordered type badges, the fully-dark Pokédex
+detail (common builds card, category-badged learnset, stat bars),
+Calculator's toggle/result states, and the OverflowMenu/danger-red
+("Delete team") still reading correctly against the new palette.
+
+**Deferred** (not part of this pass - both need component/layout
+restructuring, not just token swaps): illustrated-header redesign
+(shrink to 100-120dp, continuous gradient fade, right-aligned artwork)
+and bottom-nav redesign (Lucide-family icons, short labels, lavender
+selected-tab background). The brief's `Teams`/`Dex`/`Calc`/`AI`/`Meta`/
+`Rules` labels and Lucide icon family are also unapplied - `AppShell`
+still uses `@expo/vector-icons` (Ionicons + MaterialCommunityIcons,
+installed in §63) and the fuller
+`Teams`/`Pokédex`/`Calculator`/`Assistant`/`Meta`/`Mechanics` labels.

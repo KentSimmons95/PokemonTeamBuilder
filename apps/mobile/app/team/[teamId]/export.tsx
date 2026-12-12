@@ -55,8 +55,8 @@ export default function ExportTeamScreen() {
     <ResponsiveScreen maxWidth={720}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <View style={styles.formatRow}>
-          <Chip label="Showdown Text" selected={format === "text"} onPress={() => setFormat("text")} theme="dark" />
-          <Chip label="JSON" selected={format === "json"} onPress={() => setFormat("json")} theme="dark" />
+          <Chip label="Showdown Text" selected={format === "text"} onPress={() => setFormat("text")} />
+          <Chip label="JSON" selected={format === "json"} onPress={() => setFormat("json")} />
         </View>
 
         <Text selectable style={styles.textBlock}>

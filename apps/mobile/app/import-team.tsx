@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "../src/components/Button";
 import { ResponsiveScreen } from "../src/components/ResponsiveScreen";
-import { elementalColors, radius, spacing } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
 import { ABILITIES, DEFAULT_REGULATION, FORMS, FORMS_BY_ID, ITEMS, MOVES, STAT_ALIGNMENTS } from "../src/state/lookups";
 import { createBlankMember } from "../src/state/seedData";
 import { useTeams } from "../src/state/teamsContext";
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
-  previewTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginBottom: spacing.xs },
+  previewTitle: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: spacing.xs },
   previewRow: { fontSize: 13, color: elementalColors.text },
   warningBlock: { marginTop: spacing.sm, gap: 4 },
   warningText: { fontSize: 12, color: elementalColors.warning },

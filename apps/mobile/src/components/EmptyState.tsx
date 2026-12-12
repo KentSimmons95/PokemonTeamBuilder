@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { elementalColors, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, spacing } from "../constants/elementalTheme";
 import { Button, type ButtonProps } from "./Button";
 
 export interface EmptyStateProps {
@@ -24,7 +24,7 @@ export function EmptyState({ title, message, action }: EmptyStateProps) {
 
 const styles = StyleSheet.create({
   root: { alignItems: "center", paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg, gap: spacing.xs },
-  title: { fontSize: 16, fontWeight: "700", color: elementalColors.text, textAlign: "center" },
-  message: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
+  title: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, textAlign: "center" },
+  message: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted, textAlign: "center" },
   action: { marginTop: spacing.md },
 });

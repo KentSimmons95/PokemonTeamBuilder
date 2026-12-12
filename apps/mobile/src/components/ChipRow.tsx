@@ -1,11 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { elementalColors } from "../constants/elementalTheme";
-import { colors } from "../constants/theme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 import { Chip } from "./Chip";
 
-// `theme="dark"` opts into the Elemental Pokédex palette for this row's own
-// label/note text - see Dropdown.tsx's header comment for why this exists
-// (colors.textPrimary is a dark color meant for a light background).
 export function ChipRow<T>({
   label,
   options,
@@ -16,7 +12,6 @@ export function ChipRow<T>({
   allowNone,
   noneLabel = "None",
   note,
-  theme = "light",
 }: {
   label: string;
   options: T[];
@@ -27,44 +22,29 @@ export function ChipRow<T>({
   allowNone?: boolean;
   noneLabel?: string;
   note?: string;
-  theme?: "light" | "dark";
 }) {
-  const dark = theme === "dark";
   return (
     <View style={styles.section}>
-      <Text style={[styles.label, dark && darkStyles.label]}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>
-          {allowNone && (
-            <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} theme={theme} />
-          )}
+          {allowNone && <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} />}
           {options.map((option) => {
             const id = getId(option);
             return (
-              <Chip
-                key={id}
-                label={getLabel(option)}
-                selected={selectedId === id}
-                onPress={() => onSelect(id)}
-                theme={theme}
-              />
+              <Chip key={id} label={getLabel(option)} selected={selectedId === id} onPress={() => onSelect(id)} />
             );
           })}
         </View>
       </ScrollView>
-      {note && <Text style={[styles.note, dark && darkStyles.note]}>{note}</Text>}
+      {note && <Text style={styles.note}>{note}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   section: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, marginBottom: 6 },
   row: { flexDirection: "row" },
-  note: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
-});
-
-const darkStyles = StyleSheet.create({
-  label: { color: elementalColors.textMuted },
-  note: { color: elementalColors.textFaint },
+  note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginTop: 4 },
 });

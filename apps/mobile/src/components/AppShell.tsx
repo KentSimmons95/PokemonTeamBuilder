@@ -23,8 +23,8 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { elementalColors } from "../constants/elementalTheme";
-import { colors, radius, spacing } from "../constants/theme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
+import { radius, spacing } from "../constants/theme";
 import { NavIcon } from "./NavIcon";
 
 // Exported for reuse by ResponsiveScreen.tsx, which applies the same
@@ -133,14 +133,14 @@ export function AppShell({ active, children, header }: AppShellProps) {
 }
 
 const styles = StyleSheet.create({
-  mobileRoot: { flex: 1, backgroundColor: colors.background },
+  mobileRoot: { flex: 1, backgroundColor: elementalColors.background },
   mobileContent: { flex: 1 },
   screenHeader: {
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.sm,
-    backgroundColor: colors.background,
+    backgroundColor: elementalColors.background,
   },
-  screenHeaderTitle: { fontSize: 20, fontWeight: "700", color: colors.textPrimary },
+  screenHeaderTitle: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   tabBar: {
     flexDirection: "row",
     borderTopWidth: 1,
@@ -149,10 +149,10 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   tabItem: { flex: 1, alignItems: "center", gap: 4, paddingHorizontal: 4 },
-  tabItemText: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted },
-  tabItemTextActive: { color: elementalColors.primary, fontWeight: "700" },
+  tabItemText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
+  tabItemTextActive: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
 
-  desktopRoot: { flex: 1, flexDirection: "row", backgroundColor: colors.background },
+  desktopRoot: { flex: 1, flexDirection: "row", backgroundColor: elementalColors.background },
   sidebar: {
     width: 220,
     backgroundColor: elementalColors.surface,
@@ -164,6 +164,7 @@ const styles = StyleSheet.create({
   sidebarTitle: {
     fontSize: 15,
     fontWeight: "700",
+    fontFamily: fontFamily.bold,
     color: elementalColors.text,
     marginBottom: spacing.lg,
     paddingHorizontal: spacing.sm,
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   sidebarItemActive: { backgroundColor: elementalColors.primarySoft },
-  sidebarItemText: { fontSize: 14, fontWeight: "600", color: elementalColors.textMuted },
+  sidebarItemText: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
   sidebarItemTextActive: { color: elementalColors.primary },
   desktopContent: { flex: 1 },
 });

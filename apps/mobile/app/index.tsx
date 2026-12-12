@@ -7,7 +7,7 @@ import { Button } from "../src/components/Button";
 import { EmptyState } from "../src/components/EmptyState";
 import { ScreenHeader } from "../src/components/ScreenHeader";
 import { TeamCard } from "../src/components/TeamCard";
-import { elementalColors, spacing } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { confirmDestructiveAction } from "../src/state/confirm";
 import { useTeams } from "../src/state/teamsContext";
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 12,
   },
-  errorText: { fontSize: 16, fontWeight: "700", color: elementalColors.danger },
+  errorText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.danger },
   errorDetail: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
   listContent: { padding: spacing.lg, gap: spacing.md },
   newTeamButton: { margin: spacing.lg, gap: spacing.sm },

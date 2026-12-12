@@ -2,7 +2,7 @@ import type { ProposedTeamEdit, Team } from "@pokemon-champions/schemas";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ProposedEditStatus } from "../state/assistantContext";
 import { diffTeamMember } from "../state/teamMemberDiff";
-import { colors, radius, spacing } from "../constants/theme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 
 // Diffs against the team's CURRENT live state each render, not a snapshot
 // frozen at proposal time - if the user manually edits a slot after the AI
@@ -61,39 +61,45 @@ export function ProposedEditCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: elementalColors.raisedSurface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     marginTop: spacing.sm,
     gap: spacing.sm,
   },
-  summary: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  summary: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   memberBlock: { gap: 2 },
-  memberLabel: { fontSize: 12, fontWeight: "700", color: colors.textSecondary, marginTop: spacing.xs },
+  memberLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    marginTop: spacing.xs,
+  },
   fieldRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
-  fieldName: { fontSize: 12, color: colors.textMuted, width: 90 },
-  fieldValue: { fontSize: 12, color: colors.textPrimary, flex: 1 },
-  arrow: { color: colors.textMuted },
+  fieldName: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textFaint, width: 90 },
+  fieldValue: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.text, flex: 1 },
+  arrow: { color: elementalColors.textFaint },
   actionRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
   rejectButton: {
     flex: 1,
     paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     alignItems: "center",
   },
-  rejectButtonText: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
+  rejectButtonText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
   acceptButton: {
     flex: 1,
     paddingVertical: spacing.sm,
     borderRadius: radius.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: elementalColors.primary,
     alignItems: "center",
   },
-  acceptButtonText: { fontSize: 13, fontWeight: "700", color: colors.onPrimary },
-  statusAccepted: { fontSize: 12, fontWeight: "700", color: colors.success },
-  statusRejected: { fontSize: 12, fontWeight: "600", color: colors.textMuted },
+  acceptButtonText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.onPrimary },
+  statusAccepted: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.success },
+  statusRejected: { fontSize: 12, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
 });

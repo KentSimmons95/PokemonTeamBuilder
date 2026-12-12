@@ -11,7 +11,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
-import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { DEFAULT_REGULATION } from "../../../src/state/lookups";
 import { deleteBattleRecord, loadBattleRecords, loadTeamVersions, saveBattleRecord } from "../../../src/state/storage";
@@ -212,12 +212,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginBottom: spacing.md,
   },
-  summaryTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text },
-  winRate: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  summaryTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  winRate: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   streak: { fontSize: 13, color: elementalColors.textMuted },
   tallyRow: { flexDirection: "row", gap: spacing.lg, marginTop: spacing.sm, flexWrap: "wrap" },
   tallyGroup: { gap: spacing.xs },
-  tallyLabel: { fontSize: 13, fontWeight: "600" },
+  tallyLabel: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold },
   tallyButtons: { flexDirection: "row", gap: spacing.xs },
   tallyButton: {
     width: 32,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tallyButtonText: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
+  tallyButtonText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   row: {
     backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   rowHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  resultBadge: { fontSize: 14, fontWeight: "700" },
+  resultBadge: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold },
   timestamp: { fontSize: 12, color: elementalColors.textMuted, flex: 1 },
-  deleteText: { fontSize: 12, fontWeight: "600", color: elementalColors.danger },
+  deleteText: { fontSize: 12, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.danger },
   notesInput: {
     fontSize: 13,
     color: elementalColors.text,

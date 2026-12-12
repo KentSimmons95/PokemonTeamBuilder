@@ -4,7 +4,7 @@ import type { LadderUsageShare } from "@pokemon-champions/schemas";
 import { DESKTOP_BREAKPOINT } from "../../../src/components/AppShell";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
-import { elementalColors, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../../src/constants/sprites";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
 import { ABILITIES_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
@@ -112,9 +112,16 @@ const styles = StyleSheet.create({
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6, alignItems: "center" },
   artwork: { width: 150, height: 150 },
-  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  name: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   rankText: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.text,
+    marginTop: 20,
+    marginBottom: 8,
+  },
   // Desktop only (see isDesktop in the component) - same reasoning as
   // meta/[pokemonId].tsx's ladder equivalent: a 2x2 grid instead of 4
   // stacked single-column usage breakdowns.
@@ -131,6 +138,13 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
-  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: elementalColors.textMuted, textAlign: "right" },
+  usagePercent: {
+    width: 44,
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    textAlign: "right",
+  },
   link: { fontSize: 12, color: elementalColors.primary, textDecorationLine: "underline", marginTop: 6 },
 });

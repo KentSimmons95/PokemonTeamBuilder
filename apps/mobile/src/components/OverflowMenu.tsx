@@ -5,7 +5,7 @@
 // list of one-shot actions.
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { elementalColors, radius, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 
 export interface OverflowMenuAction {
   label: string;
@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   actionRow: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  actionText: { fontSize: 15, fontWeight: "600", color: elementalColors.text },
+  actionText: { fontSize: 15, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   actionTextDestructive: { color: elementalColors.danger },
 });

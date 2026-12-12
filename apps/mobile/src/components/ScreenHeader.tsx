@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: elementalType.sectionHeading.fontSize + 2,
     fontWeight: elementalType.pageHeading.fontWeight,
+    fontFamily: elementalType.pageHeading.fontFamily,
     color: elementalColors.text,
     textShadowColor: "rgba(0,0,0,0.5)",
     textShadowOffset: { width: 0, height: 1 },

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BattleRecord, TeamVersion } from "@pokemon-champions/schemas";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
-import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { loadBattleRecords, loadTeamVersions } from "../../../src/state/storage";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
-  summary: { fontSize: 14, fontWeight: "600", color: elementalColors.text },
+  summary: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   timestamp: { fontSize: 12, color: elementalColors.textMuted },
   battleBadge: { fontSize: 12, color: elementalColors.textMuted },
   revertButton: {
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
     borderColor: elementalColors.border,
     alignItems: "center",
   },
-  revertButtonText: { fontSize: 13, fontWeight: "600", color: elementalColors.primary },
+  revertButtonText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.primary },
 });

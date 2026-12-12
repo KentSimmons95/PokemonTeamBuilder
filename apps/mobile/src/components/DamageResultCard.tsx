@@ -1,7 +1,7 @@
 import type { DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
 import { StyleSheet, Text, View } from "react-native";
-import { elementalColors, radius } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../constants/elementalTheme";
 import { effectivenessColors } from "../constants/theme";
 import { HpBar } from "./HpBar";
 
@@ -86,12 +86,12 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text, marginBottom: 12 },
-  note: { fontSize: 13, color: elementalColors.textMuted },
+  cardTitle: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 12 },
+  note: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   resultBox: { padding: 16, borderRadius: radius.md, backgroundColor: elementalColors.raisedSurface, gap: 4, marginTop: 4 },
-  resultRange: { fontSize: 18, fontWeight: "700", color: elementalColors.text },
-  resultPercent: { fontSize: 14, color: elementalColors.textMuted },
-  resultEffectiveness: { fontSize: 13, fontWeight: "600", marginTop: 4 },
-  koBreakdown: { fontSize: 13, fontWeight: "700", color: elementalColors.primary, marginTop: 6 },
+  resultRange: { fontSize: 18, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  resultPercent: { fontSize: 14, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
+  resultEffectiveness: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, marginTop: 4 },
+  koBreakdown: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginTop: 6 },
   hpBarSection: { marginTop: 12 },
 });

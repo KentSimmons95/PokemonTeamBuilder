@@ -1,6 +1,6 @@
 import type { BoostableStatKey, StatAlignment } from "@pokemon-champions/schemas";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { elementalColors } from "../constants/elementalTheme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 
 // The 25 Stat Alignments laid out as the same 5x5 grid Champions itself
 // shows: rows = the stat it increases, columns = the stat it decreases,
@@ -101,15 +101,15 @@ export function NatureGrid({
 const styles = StyleSheet.create({
   section: { marginBottom: 12 },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  label: { fontSize: 13, fontWeight: "700", color: elementalColors.text, marginBottom: 2 },
-  selectedName: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },
-  axisCaption: { fontSize: 11, color: elementalColors.textMuted, marginBottom: 6 },
-  note: { fontSize: 11, color: elementalColors.textMuted, marginTop: 6 },
+  label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 2 },
+  selectedName: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
+  axisCaption: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginBottom: 6 },
+  note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 6 },
   grid: { gap: 3 },
   row: { flexDirection: "row", gap: 3 },
   cornerCell: { width: 32 },
   headerCell: { width: 32, alignItems: "center", justifyContent: "center" },
-  headerCellText: { fontSize: 11, fontWeight: "700", color: elementalColors.textMuted },
+  headerCellText: { fontSize: 11, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
   cell: {
     flex: 1,
     paddingVertical: 8,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   cellNeutral: { backgroundColor: elementalColors.surface },
   cellSelected: { backgroundColor: elementalColors.primary },
-  cellText: { fontSize: 10.5, color: elementalColors.text, fontWeight: "600" },
-  cellTextNeutral: { color: elementalColors.textMuted, fontWeight: "500" },
-  cellTextSelected: { color: elementalColors.onPrimary, fontWeight: "700" },
+  cellText: { fontSize: 10.5, color: elementalColors.text, fontWeight: "600", fontFamily: fontFamily.semiBold },
+  cellTextNeutral: { color: elementalColors.textMuted, fontWeight: "500", fontFamily: fontFamily.medium },
+  cellTextSelected: { color: elementalColors.onPrimary, fontWeight: "700", fontFamily: fontFamily.bold },
 });

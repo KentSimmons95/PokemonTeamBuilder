@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import type { PokemonType } from "@pokemon-champions/schemas";
-import { muteWithNavy } from "../constants/elementalTheme";
+import { fontFamily, muteWithNavy } from "../constants/elementalTheme";
 import { TYPE_COLORS } from "../constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
 
@@ -33,7 +33,11 @@ export function TypeBadgeRow({
         return (
           <View
             key={type}
-            style={[styles.badge, size === "sm" && styles.badgeSm, { backgroundColor: muteWithNavy(tint, 0.3) }]}
+            style={[
+              styles.badge,
+              size === "sm" && styles.badgeSm,
+              { backgroundColor: muteWithNavy(tint, 0.3), borderColor: muteWithNavy(tint, 0.55) },
+            ]}
           >
             {TYPE_ICON_SPRITES[type] && (
               <Image source={TYPE_ICON_SPRITES[type]} style={[styles.icon, size === "sm" && styles.iconSm]} resizeMode="contain" />
@@ -48,9 +52,17 @@ export function TypeBadgeRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 6 },
-  badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   badgeSm: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9 },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold },
   badgeTextSm: { fontSize: 10 },
   icon: { width: 14, height: 14 },
   iconSm: { width: 11, height: 11 },

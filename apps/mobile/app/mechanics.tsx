@@ -3,7 +3,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { ChipRow } from "../src/components/ChipRow";
 import { ScreenHeader } from "../src/components/ScreenHeader";
-import { elementalColors, radius, spacing } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import {
   MECHANICS_CATEGORY_LABELS,
@@ -68,7 +68,6 @@ export default function MechanicsReferenceScreen() {
           allowNone
           noneLabel="All"
           onSelect={(id) => setCategory(id as MechanicsCategory | null)}
-          theme="dark"
         />
       </View>
       <FlatList
@@ -115,10 +114,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  categoryLabel: { fontSize: 11, fontWeight: "700", color: elementalColors.textMuted, textTransform: "uppercase" },
+  categoryLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    textTransform: "uppercase",
+  },
   tierBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
-  tierBadgeText: { fontSize: 10, fontWeight: "700", color: elementalColors.background },
-  title: { fontSize: 14, fontWeight: "700", color: elementalColors.text },
+  tierBadgeText: { fontSize: 10, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.background },
+  title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   body: { fontSize: 12, color: elementalColors.textMuted, lineHeight: 17 },
   empty: { textAlign: "center", color: elementalColors.textFaint, marginTop: 40 },
 });

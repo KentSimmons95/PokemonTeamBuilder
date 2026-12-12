@@ -1,60 +1,96 @@
-// "Elemental Pokédex" dark theme - a self-contained palette used only by
-// the screens/components that have been migrated to the new visual
-// language (see UI_Design/Elemental_Pokedex_UI_Design_Guide.pdf). Kept
-// deliberately separate from theme.ts (the "Red/White, Victory Road"
-// light palette every other screen still uses) rather than overwriting it
-// in place: theme.ts is imported by all 31 component/screen files in this
-// app, so swapping its values would re-skin every screen at once, not just
-// the ones being piloted. Once every screen has been migrated to the
-// Elemental look, this module can replace theme.ts outright.
+// "Elemental Night" dark theme - the single shared palette for every
+// screen/component in the app (all 6 top-level + nested/detail routes were
+// migrated to the dark look by ARCHITECTURE.md §58-§61, so this no longer
+// needs to stay separate from theme.ts the way the original "Elemental
+// Pokédex" pilot did). theme.ts still owns `spacing`/`radius` (re-exported
+// below unchanged - the doc's spacing/radius spec already matched) and the
+// `effectivenessColors`/TYPE_COLORS/MOVE_CATEGORY_COLORS data-visualization
+// palettes, which are deliberately out of scope for this app-chrome theme.
 //
-// expo-linear-gradient and @expo/vector-icons were added 2026-12-12 (the
-// Windows Defender-related node_modules install blocker cleared after a
-// reboot - see ARCHITECTURE.md) - ScreenHeader and NavIcon use them
-// directly now. No custom font (Inter/Manrope) is installed yet; new text
-// still uses the system font.
+// Palette values below are the "Elemental Night" redesign brief
+// (2026-12-12): lavender primary/selection accent, cyan secondary accent,
+// softer surfaces. expo-linear-gradient/@expo/vector-icons (§63) and Inter
+// (@expo-google-fonts/inter, this pass) are both installed; `fontFamily`
+// below maps the brief's weight tokens to the actual loaded font files -
+// each weight is its own font-family name (the standard
+// @expo-google-fonts pattern), so a style needs the matching `fontFamily`
+// entry, not just a `fontWeight` number, to actually render as Inter.
 import { radius, spacing } from "./theme";
 
+function clamp8(value: number): number {
+  return Math.max(0, Math.min(255, Math.round(value)));
+}
+
+// Blends `hex` toward `targetHex` by `amount` (1 = pure hex, 0 = pure
+// target) - shared by muteWithNavy below and the *Soft token derivations.
+function blend(hex: string, targetHex: string, amount: number): string {
+  const r1 = parseInt(hex.slice(1, 3), 16);
+  const g1 = parseInt(hex.slice(3, 5), 16);
+  const b1 = parseInt(hex.slice(5, 7), 16);
+  const r2 = parseInt(targetHex.slice(1, 3), 16);
+  const g2 = parseInt(targetHex.slice(3, 5), 16);
+  const b2 = parseInt(targetHex.slice(5, 7), 16);
+  const mix = (a: number, b: number) => clamp8(b + (a - b) * amount);
+  const toHex = (value: number) => value.toString(16).padStart(2, "0");
+  return `#${toHex(mix(r1, r2))}${toHex(mix(g1, g2))}${toHex(mix(b1, b2))}`;
+}
+
+const BACKGROUND = "#0B101A";
+const PRIMARY = "#A78BFA";
+const SUCCESS = "#6DD6A5";
+const DANGER = "#F08080";
+
 export const elementalColors = {
-  background: "#0B1220",
-  surface: "#141C2E",
-  raisedSurface: "#1E293B",
-  // Softened 2026-12-12 (UI feedback: "repeated, heavily bordered cards ->
-  // subtle borders and clearer surface hierarchy") - closer to the surface
-  // tones it divides than the old #303A52, so it reads as a quiet seam
-  // rather than a hard outline. Several repeated-card lists (Mechanics
-  // facts, team roster rows, My Teams cards) also dropped their border
-  // entirely in favor of the background/surface shade difference alone.
-  border: "#283044",
+  background: BACKGROUND,
+  surface: "#141C29",
+  raisedSurface: "#1D2736",
+  border: "#2B3748",
 
   text: "#F1F5F9",
-  textMuted: "#94A3B8",
-  textFaint: "#64748B",
+  textMuted: "#A7B4C6",
+  textFaint: "#8291A6",
 
-  primary: "#8B5CF6",
-  primaryPressed: "#7C3AED",
-  primarySoft: "#2B2250",
-  onPrimary: "#F8FAFF",
+  primary: PRIMARY,
+  primaryPressed: blend(PRIMARY, "#000000", 0.82),
+  primarySoft: blend(PRIMARY, BACKGROUND, 0.22),
+  // Lavender is a light-mid accent (relative luminance ~0.34) - dark text
+  // on it clears WCAG AA comfortably (~7:1) where white text wouldn't
+  // (~2.7:1), unlike the old, more saturated, darker violet primary.
+  onPrimary: BACKGROUND,
 
-  accent: "#22D3EE",
+  accent: "#67C9DC",
 
-  success: "#34D399",
-  successSoft: "#15302A",
-  warning: "#FBBF24",
-  danger: "#F87171",
-  dangerSoft: "#3B1E1E",
+  success: SUCCESS,
+  successSoft: blend(SUCCESS, BACKGROUND, 0.22),
+  warning: "#E9C46A",
+  danger: DANGER,
+  dangerSoft: blend(DANGER, BACKGROUND, 0.22),
 
-  overlay: "rgba(3, 7, 18, 0.65)",
+  overlay: "rgba(5, 8, 14, 0.65)",
 } as const;
 
-// Doc spec: "page heading 24-28, section 16-18, body 14-16,
-// supporting/labels 12-13", tabular numerals for stats. No custom font
-// loaded yet, so these are system-font size/weight tokens only.
+// Each weight is a distinct @expo-google-fonts font-family name (loaded via
+// useFonts in app/_layout.tsx) - RN/RNW don't synthesize weights for custom
+// fonts the way they do for system fonts, so a style needs the matching
+// entry here, not just `fontWeight`, to actually render as Inter.
+export const fontFamily = {
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semiBold: "Inter_600SemiBold",
+  bold: "Inter_700Bold",
+} as const;
+
+// Brief spec: "page titles 24-28 semibold, section headings 18 semibold,
+// Pokémon names 16 semibold, body 14-16, supporting/labels 12-13".
+// `fontWeight` is kept alongside `fontFamily` as a pre-load/fallback cue
+// (harmless once the real family is loaded, avoids an unstyled-thin flash
+// before it is).
 export const elementalType = {
-  pageHeading: { fontSize: 26, fontWeight: "700" as const },
-  sectionHeading: { fontSize: 17, fontWeight: "700" as const },
-  body: { fontSize: 15, fontWeight: "400" as const },
-  label: { fontSize: 12, fontWeight: "600" as const },
+  pageHeading: { fontSize: 26, fontWeight: "600" as const, fontFamily: fontFamily.semiBold },
+  sectionHeading: { fontSize: 18, fontWeight: "600" as const, fontFamily: fontFamily.semiBold },
+  pokemonName: { fontSize: 16, fontWeight: "600" as const, fontFamily: fontFamily.semiBold },
+  body: { fontSize: 15, fontWeight: "400" as const, fontFamily: fontFamily.regular },
+  label: { fontSize: 12, fontWeight: "600" as const, fontFamily: fontFamily.semiBold },
 };
 
 // Existing spacing/radius scale already matches the design doc's spec
@@ -63,21 +99,9 @@ export const elementalType = {
 // than duplicated.
 export { radius, spacing };
 
-function clamp8(value: number): number {
-  return Math.max(0, Math.min(255, Math.round(value)));
-}
-
 // Blends a hex color (e.g. a Pokémon type's accent) with the theme's navy
 // background at low opacity - the doc's "derive muted surfaces by blending
 // with neutral navy, not opaque bright fills" rule for type-tinted tiles.
 export function muteWithNavy(hex: string, amount = 0.28): string {
-  const r1 = parseInt(hex.slice(1, 3), 16);
-  const g1 = parseInt(hex.slice(3, 5), 16);
-  const b1 = parseInt(hex.slice(5, 7), 16);
-  const r2 = parseInt(elementalColors.background.slice(1, 3), 16);
-  const g2 = parseInt(elementalColors.background.slice(3, 5), 16);
-  const b2 = parseInt(elementalColors.background.slice(5, 7), 16);
-  const mix = (a: number, b: number) => clamp8(b + (a - b) * amount);
-  const toHex = (value: number) => value.toString(16).padStart(2, "0");
-  return `#${toHex(mix(r1, r2))}${toHex(mix(g1, g2))}${toHex(mix(b1, b2))}`;
+  return blend(hex, elementalColors.background, amount);
 }

@@ -9,7 +9,7 @@ import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
-import { elementalColors, radius } from "../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
 
@@ -110,7 +110,6 @@ export default function PokedexListScreen() {
                 allowNone
                 noneLabel="All"
                 onSelect={(t) => setTypeFilter(t as PokemonType | null)}
-                theme="dark"
               />
             </View>
             <View style={styles.filterItem}>
@@ -124,7 +123,6 @@ export default function PokedexListScreen() {
                 allowNone
                 noneLabel="All"
                 onSelect={(id) => setMegaOnly(id === "mega")}
-                theme="dark"
               />
             </View>
             <View style={styles.filterItem}>
@@ -136,7 +134,6 @@ export default function PokedexListScreen() {
                 getLabel={(o) => o.label}
                 searchable={false}
                 onSelect={(id) => setSortMode((id as SortMode) ?? "dex")}
-                theme="dark"
               />
             </View>
           </View>
@@ -197,7 +194,7 @@ const styles = StyleSheet.create({
   },
   icon: { width: 32, height: 32 },
   dexNumber: { fontSize: 12, color: elementalColors.textMuted, width: 36 },
-  speciesName: { fontSize: 14, fontWeight: "600", flex: 1, color: elementalColors.text },
-  sortValue: { fontSize: 12, fontWeight: "700", color: elementalColors.primary, marginRight: 4 },
+  speciesName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, flex: 1, color: elementalColors.text },
+  sortValue: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginRight: 4 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
 });

@@ -23,7 +23,7 @@ import { Dropdown } from "../src/components/Dropdown";
 import { MarkdownText } from "../src/components/MarkdownText";
 import { ProposedEditCard } from "../src/components/ProposedEditCard";
 import { ScreenHeader } from "../src/components/ScreenHeader";
-import { elementalColors, radius, spacing } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { useAssistant } from "../src/state/assistantContext";
 import { loadBattleRecords, loadTeamVersions, saveTeamVersion } from "../src/state/storage";
@@ -115,7 +115,6 @@ export default function AssistantScreen() {
             getLabel={(team) => team.name}
             onSelect={(id) => setSelectedTeamId(id)}
             searchable={false}
-            theme="dark"
           />
         </View>
 
@@ -231,5 +230,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   sendButtonDisabled: { backgroundColor: elementalColors.raisedSurface },
-  sendButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontSize: 14 },
+  sendButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontFamily: fontFamily.bold, fontSize: 14 },
 });

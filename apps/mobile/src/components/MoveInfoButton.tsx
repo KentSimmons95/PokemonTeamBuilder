@@ -2,7 +2,7 @@ import type { Move } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { CategoryBadge } from "./CategoryBadge";
-import { colors } from "../constants/theme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 import { TYPE_COLORS } from "../constants/typeColors";
 
 function capitalize(value: string): string {
@@ -65,39 +65,42 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { fontSize: 16, color: colors.textSecondary, fontWeight: "700" },
+  buttonText: { fontSize: 16, color: elementalColors.textMuted, fontWeight: "700", fontFamily: fontFamily.bold },
   backdrop: {
     flex: 1,
-    backgroundColor: colors.overlay,
+    backgroundColor: elementalColors.overlay,
     alignItems: "center",
     justifyContent: "center",
   },
   card: {
     width: 260,
     borderRadius: 14,
-    backgroundColor: colors.background,
+    backgroundColor: elementalColors.surface,
     overflow: "hidden",
   },
   cardHeader: { paddingHorizontal: 16, paddingVertical: 14 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.onPrimary },
-  cardSubtitle: { fontSize: 12, color: colors.onPrimary, opacity: 0.9, marginTop: 2 },
+  // elementalColors.text (near-white), not onPrimary - the header fill here
+  // is a saturated move-type color (TYPE_COLORS), not the lavender primary
+  // onPrimary is tuned for.
+  cardTitle: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  cardSubtitle: { fontSize: 12, color: elementalColors.text, opacity: 0.9, marginTop: 2, fontFamily: fontFamily.regular },
   cardBody: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   detailRow: { flexDirection: "row", justifyContent: "space-between" },
-  detailLabel: { fontSize: 13, color: colors.textSecondary },
-  detailValue: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  detailLabel: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
+  detailValue: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   effectText: {
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: elementalColors.border,
     paddingTop: 10,
   },
-  effectTextBody: { fontSize: 13, color: colors.textPrimary, lineHeight: 18 },
-  closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  closeButtonText: { fontSize: 14, fontWeight: "600", color: colors.primary },
+  effectTextBody: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.text, lineHeight: 18 },
+  closeButton: { alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: elementalColors.border },
+  closeButtonText: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.primary },
 });

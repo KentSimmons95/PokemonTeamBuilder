@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { elementalColors, radius, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 
 export interface ButtonProps {
   label: string;
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     borderColor: elementalColors.border,
   },
   secondaryPressed: { backgroundColor: elementalColors.surface },
-  label: { fontSize: 15, fontWeight: "700" },
+  label: { fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold },
   labelPrimary: { color: elementalColors.onPrimary },
   labelSecondary: { color: elementalColors.text },
 });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SpeedTierChart } from "../../../src/components/SpeedTierChart";
-import { elementalColors, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { effectivenessColors } from "../../../src/constants/theme";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
@@ -183,12 +183,25 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, gap: 8 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
-  sectionTitle: { fontSize: 15, fontWeight: "700", marginTop: 16, marginBottom: 8, color: elementalColors.text },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    marginTop: 16,
+    marginBottom: 8,
+    color: elementalColors.text,
+  },
   row: { flexDirection: "row" },
   labelCell: { width: 90, padding: 6, justifyContent: "center" },
-  labelCellText: { fontSize: 11, fontWeight: "600", color: elementalColors.text },
+  labelCellText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   headerCell: { backgroundColor: elementalColors.raisedSurface },
-  headerCellText: { fontSize: 10, fontWeight: "700", color: elementalColors.textMuted, textAlign: "center" },
+  headerCellText: {
+    fontSize: 10,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    textAlign: "center",
+  },
   cell: {
     width: CELL_SIZE,
     height: CELL_SIZE,
@@ -201,7 +214,7 @@ const styles = StyleSheet.create({
   // label (cellLabel() returns "" for the neutral/1x case) uses one of the
   // light effectivenessColors pastel fills below, unaffected by the dark
   // theme change, so it still wants dark text for contrast.
-  cellText: { fontSize: 11, fontWeight: "600", color: elementalColors.background },
+  cellText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.background },
   cellNeutral: { backgroundColor: elementalColors.background },
   cell2x: { backgroundColor: effectivenessColors.weak2x },
   cell4x: { backgroundColor: effectivenessColors.weak4x },
@@ -211,8 +224,15 @@ const styles = StyleSheet.create({
   summaryText: { fontSize: 12, color: elementalColors.danger, marginTop: 8 },
   coverageList: { gap: 4 },
   coverageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  coverageType: { width: 32, fontSize: 11, fontWeight: "700", color: elementalColors.textMuted },
-  coverageMultiplier: { width: 32, fontSize: 12, fontWeight: "700", textAlign: "center", borderRadius: 6 },
+  coverageType: { width: 32, fontSize: 11, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
+  coverageMultiplier: {
+    width: 32,
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    textAlign: "center",
+    borderRadius: 6,
+  },
   coverageSources: { flex: 1, fontSize: 11, color: elementalColors.textMuted },
   toggleRow: { flexDirection: "row", gap: 10, marginBottom: 12 },
   toggle: {
@@ -222,9 +242,9 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.raisedSurface,
   },
   toggleActive: { backgroundColor: elementalColors.primary },
-  toggleText: { fontSize: 13, fontWeight: "600", color: elementalColors.text },
+  toggleText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   toggleTextActive: { color: elementalColors.onPrimary },
   mechanicsLink: { alignSelf: "flex-start", marginTop: 16 },
-  mechanicsLinkText: { fontSize: 13, fontWeight: "700", color: elementalColors.primary },
+  mechanicsLinkText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
   caveat: { fontSize: 11, color: elementalColors.textFaint, marginTop: 8, marginBottom: 20 },
 });

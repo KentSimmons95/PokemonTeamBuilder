@@ -7,7 +7,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { LadderUsageShare } from "@pokemon-champions/schemas";
-import { colors, radius, spacing } from "../constants/theme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 import { useLadderUsage } from "../state/ladderUsageContext";
 import { ABILITIES_BY_ID, ITEMS_BY_ID, MOVES_BY_ID } from "../state/lookups";
 import { useTournamentUsage } from "../state/tournamentUsageContext";
@@ -80,14 +80,20 @@ export function CommonBuildsCard({ pokemonId }: CommonBuildsCardProps) {
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     padding: spacing.md,
     gap: spacing.sm,
     marginBottom: 12,
   },
-  title: { fontSize: 14, fontWeight: "700", color: colors.textPrimary },
+  title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   sourceBlock: { gap: 2 },
-  sourceLabel: { fontSize: 11, fontWeight: "700", color: colors.textSecondary, marginBottom: 2 },
-  row: { fontSize: 12, color: colors.textPrimary },
-  link: { fontSize: 12, fontWeight: "700", color: colors.primary, marginTop: 4 },
+  sourceLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    marginBottom: 2,
+  },
+  row: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.text },
+  link: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginTop: 4 },
 });

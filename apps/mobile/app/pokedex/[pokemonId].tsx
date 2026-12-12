@@ -9,7 +9,7 @@ import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
 import { Dropdown } from "../../src/components/Dropdown";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
-import { elementalColors, radius, spacing } from "../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { effectivenessColors } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
@@ -122,7 +122,6 @@ export default function PokedexDetailScreen() {
             placeholder="Choose a team…"
             searchable={false}
             onSelect={handleAddToTeam}
-            theme="dark"
           />
         </View>
         <Pressable
@@ -142,7 +141,6 @@ export default function PokedexDetailScreen() {
           getLabel={(f) => f.name}
           onSelect={(id) => id && setSelectedFormId(id)}
           note="Base and Mega forms can have different stats/types/abilities."
-          theme="dark"
         />
       )}
 
@@ -238,16 +236,30 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: elementalColors.primary,
   },
-  calculatorButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontSize: 13 },
+  calculatorButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontFamily: fontFamily.bold, fontSize: 13 },
   artwork: { width: 180, height: 180, alignSelf: "center" },
   dexNumber: { fontSize: 12, color: elementalColors.textMuted },
-  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
+  name: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.text,
+    marginTop: 20,
+    marginBottom: 8,
+  },
   note: { fontSize: 11, color: elementalColors.textFaint, marginBottom: 8 },
   statsBlock: { gap: 8 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   statLabel: { width: 60, fontSize: 13, color: elementalColors.text },
-  statValue: { width: 32, fontSize: 13, fontWeight: "600", textAlign: "right", color: elementalColors.text },
+  statValue: {
+    width: 32,
+    fontSize: 13,
+    fontWeight: "600",
+    fontFamily: fontFamily.semiBold,
+    textAlign: "right",
+    color: elementalColors.text,
+  },
   statBarTrack: {
     flex: 1,
     height: 8,
@@ -262,7 +274,7 @@ const styles = StyleSheet.create({
   effectivenessRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   effectivenessSwatch: { width: 10, height: 10, borderRadius: 5 },
   effectivenessType: { fontSize: 13, flex: 1, color: elementalColors.text },
-  effectivenessMultiplier: { fontSize: 13, fontWeight: "700", width: 40, textAlign: "right" },
+  effectivenessMultiplier: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, width: 40, textAlign: "right" },
   // effectivenessColors (weak/resist) are left as the existing saturated
   // text colors, not elementalColors - that palette is intentionally kept
   // separate from app chrome (see theme.ts's header comment).
@@ -270,7 +282,13 @@ const styles = StyleSheet.create({
   multiplierResist: { color: effectivenessColors.resist },
   multiplierImmune: { color: elementalColors.textMuted },
   moveGroup: { marginBottom: 10 },
-  moveGroupHeader: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", marginBottom: 4 },
+  moveGroupHeader: {
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
   moveRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   moveSwatch: { width: 8, height: 8, borderRadius: 4 },
   moveName: { fontSize: 13, flex: 1, color: elementalColors.text },

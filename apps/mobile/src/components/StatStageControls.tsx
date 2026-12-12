@@ -1,6 +1,6 @@
 import type { DamageRelevantStatKey } from "@pokemon-champions/rules-engine";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { elementalColors } from "../constants/elementalTheme";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 
 export const ATTACKER_STAGE_FIELDS: Array<{ key: DamageRelevantStatKey; label: string }> = [
   { key: "attack", label: "Atk" },
@@ -47,9 +47,9 @@ export function StatStageControls({ title, fields, stages, onChange }: StatStage
 
 const styles = StyleSheet.create({
   section: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: "700", color: elementalColors.textMuted, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, marginBottom: 6 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
-  statLabel: { width: 70, fontSize: 13, color: elementalColors.text },
+  statLabel: { width: 70, fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.text },
   statButton: {
     width: 28,
     height: 28,
@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  statButtonText: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
-  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600", color: elementalColors.text },
+  statButtonText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
 });

@@ -1,4 +1,7 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { elementalColors } from "../src/constants/elementalTheme";
 import { AssistantProvider } from "../src/state/assistantContext";
@@ -7,6 +10,21 @@ import { TeamsProvider } from "../src/state/teamsContext";
 import { TournamentUsageProvider } from "../src/state/tournamentUsageContext";
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  // Blank navy frame instead of a system-font flash of real content - the
+  // whole app's text styles assume Inter's metrics (elementalType), so a
+  // visible layout jump when it swaps in would be worse than a brief blank
+  // frame on first load.
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: elementalColors.background }} />;
+  }
+
   return (
     <SafeAreaProvider>
       <TeamsProvider>

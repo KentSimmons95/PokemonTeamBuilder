@@ -5,7 +5,7 @@ import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { OverflowMenu } from "../../../src/components/OverflowMenu";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
-import { elementalColors, radius } from "../../../src/constants/elementalTheme";
+import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: elementalColors.border },
-  nameInput: { fontSize: 20, fontWeight: "700", padding: 0, color: elementalColors.text },
+  nameInput: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, padding: 0, color: elementalColors.text },
   headerActions: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   headerButton: {
     paddingHorizontal: 12,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     backgroundColor: elementalColors.raisedSurface,
   },
-  headerButtonText: { fontSize: 13, fontWeight: "600", color: elementalColors.text },
+  headerButtonText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   issuesBox: { padding: 16, gap: 4, backgroundColor: elementalColors.surface },
   issueText: { fontSize: 13 },
   listContent: { padding: 16, gap: 10 },
@@ -188,6 +188,6 @@ const styles = StyleSheet.create({
   memberHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   memberNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   memberIcon: { width: 28, height: 28 },
-  memberName: { fontSize: 15, fontWeight: "600", color: elementalColors.text },
+  memberName: { fontSize: 15, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   memberMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 4 },
 });

@@ -6,7 +6,7 @@
 // landed as a lighter band right after it - with the two boundary
 // percentages labeled directly above the bar for an at-a-glance read.
 import { StyleSheet, Text, View } from "react-native";
-import { elementalColors, radius, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 
 export interface HpBarProps {
   maxHp: number;
@@ -52,7 +52,7 @@ export function HpBar({ maxHp, minDamage, maxDamage }: HpBarProps) {
 const styles = StyleSheet.create({
   container: { gap: 4 },
   labelRow: { flexDirection: "row", justifyContent: "space-between" },
-  labelText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
+  labelText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   track: {
     flexDirection: "row",
     height: 14,
@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   },
   fill: { height: "100%" },
   fillBand: { height: "100%", opacity: 0.4 },
-  caption: { fontSize: 11, color: elementalColors.textMuted, marginTop: spacing.xs },
+  caption: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: spacing.xs },
 });

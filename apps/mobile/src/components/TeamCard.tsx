@@ -12,7 +12,7 @@
 // description (roadmap Phase C/D), not something to fabricate here.
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
-import { elementalColors, muteWithNavy, radius, spacing } from "../constants/elementalTheme";
+import { elementalColors, fontFamily, muteWithNavy, radius, spacing } from "../constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../constants/sprites";
 import { TYPE_COLORS } from "../constants/typeColors";
 import { DEFAULT_REGULATION, FORMS_BY_ID } from "../state/lookups";
@@ -90,8 +90,8 @@ const styles = StyleSheet.create({
   },
   topRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   topRowMain: { flex: 1 },
-  teamName: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
-  teamMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 2 },
+  teamName: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  teamMeta: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 2 },
   spriteRow: { flexDirection: "row", gap: spacing.sm },
   spriteSlot: {
     width: SPRITE_SIZE,
@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: elementalColors.raisedSurface,
   },
-  tagText: { fontSize: 11, fontWeight: "600", color: elementalColors.textMuted },
-  megaNote: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 15 },
+  tagText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
+  megaNote: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 15 },
 });
