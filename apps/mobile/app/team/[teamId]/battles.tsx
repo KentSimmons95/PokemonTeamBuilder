@@ -11,7 +11,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
-import { colors, radius, spacing } from "../../../src/constants/theme";
+import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { DEFAULT_REGULATION } from "../../../src/state/lookups";
 import { deleteBattleRecord, loadBattleRecords, loadTeamVersions, saveBattleRecord } from "../../../src/state/storage";
@@ -20,9 +20,9 @@ import { useTeams } from "../../../src/state/teamsContext";
 const RESULT_LABEL: Record<BattleResult, string> = { win: "Win", loss: "Loss", draw: "Draw" };
 const RESULT_LABEL_PLURAL: Record<BattleResult, string> = { win: "Wins", loss: "Losses", draw: "Draws" };
 const RESULT_COLOR: Record<BattleResult, string> = {
-  win: colors.success,
-  loss: colors.danger,
-  draw: colors.textSecondary,
+  win: elementalColors.success,
+  loss: elementalColors.danger,
+  draw: elementalColors.textMuted,
 };
 
 function newBattleId(): string {
@@ -122,7 +122,7 @@ export default function TeamBattlesScreen() {
     <View style={styles.container}>
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator />
+          <ActivityIndicator color={elementalColors.primary} />
         </View>
       ) : (
         <FlatList
@@ -186,7 +186,7 @@ export default function TeamBattlesScreen() {
                 onChangeText={(text) => handleNotesChange(record.id, text)}
                 onBlur={() => handleNotesBlur(record)}
                 placeholder="Opponent archetype, your leads, difficult matchups, reasons for the result..."
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={elementalColors.textMuted}
                 multiline
               />
             </View>
@@ -199,20 +199,22 @@ export default function TeamBattlesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   listContent: { padding: spacing.lg, gap: spacing.md },
-  empty: { fontSize: 14, color: colors.textMuted, textAlign: "center" },
+  empty: { fontSize: 14, color: elementalColors.textMuted, textAlign: "center" },
   summaryCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: spacing.xs,
     marginBottom: spacing.md,
   },
-  summaryTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
-  winRate: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
-  streak: { fontSize: 13, color: colors.textSecondary },
+  summaryTitle: { fontSize: 15, fontWeight: "700", color: elementalColors.text },
+  winRate: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  streak: { fontSize: 13, color: elementalColors.textMuted },
   tallyRow: { flexDirection: "row", gap: spacing.lg, marginTop: spacing.sm, flexWrap: "wrap" },
   tallyGroup: { gap: spacing.xs },
   tallyLabel: { fontSize: 13, fontWeight: "600" },
@@ -221,24 +223,26 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: radius.sm,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: elementalColors.raisedSurface,
     alignItems: "center",
     justifyContent: "center",
   },
-  tallyButtonText: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
+  tallyButtonText: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
   row: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: spacing.xs,
   },
   rowHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   resultBadge: { fontSize: 14, fontWeight: "700" },
-  timestamp: { fontSize: 12, color: colors.textMuted, flex: 1 },
-  deleteText: { fontSize: 12, fontWeight: "600", color: colors.danger },
+  timestamp: { fontSize: 12, color: elementalColors.textMuted, flex: 1 },
+  deleteText: { fontSize: 12, fontWeight: "600", color: elementalColors.danger },
   notesInput: {
     fontSize: 13,
-    color: colors.textPrimary,
+    color: elementalColors.text,
     minHeight: 20,
   },
 });

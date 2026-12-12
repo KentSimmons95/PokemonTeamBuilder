@@ -4,8 +4,8 @@ import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "r
 import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
+import { elementalColors, radius } from "../../../src/constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
-import { colors, radius } from "../../../src/constants/theme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
 import { createBlankMember } from "../../../src/state/seedData";
@@ -13,9 +13,9 @@ import { useTeams } from "../../../src/state/teamsContext";
 import { validate } from "../../../src/state/validate";
 
 const SEVERITY_COLOR: Record<ValidationIssue["severity"], string> = {
-  error: colors.danger,
-  warning: colors.warning,
-  info: colors.primary,
+  error: elementalColors.danger,
+  warning: elementalColors.warning,
+  info: elementalColors.primary,
 };
 
 export default function TeamDetailScreen() {
@@ -160,40 +160,42 @@ export default function TeamDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
-  header: { padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  nameInput: { fontSize: 20, fontWeight: "700", padding: 0, color: colors.textPrimary },
+  container: { flex: 1, backgroundColor: elementalColors.background },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
+  header: { padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: elementalColors.border },
+  nameInput: { fontSize: 20, fontWeight: "700", padding: 0, color: elementalColors.text },
   headerActions: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   headerButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
   },
-  headerButtonText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
-  deleteButton: { backgroundColor: colors.dangerSoft },
-  deleteButtonText: { color: colors.danger },
-  issuesBox: { padding: 16, gap: 4, backgroundColor: colors.surfaceSubtle },
+  headerButtonText: { fontSize: 13, fontWeight: "600", color: elementalColors.text },
+  deleteButton: { backgroundColor: elementalColors.dangerSoft },
+  deleteButtonText: { color: elementalColors.danger },
+  issuesBox: { padding: 16, gap: 4, backgroundColor: elementalColors.surface },
   issueText: { fontSize: 13 },
   listContent: { padding: 16, gap: 10 },
   memberRow: {
     padding: 14,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
   },
   memberRowEmpty: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: elementalColors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     borderStyle: "dashed",
   },
-  memberEmptyText: { fontSize: 13, color: colors.textMuted, fontStyle: "italic" },
+  memberEmptyText: { fontSize: 13, color: elementalColors.textMuted, fontStyle: "italic" },
   memberHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   memberNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   memberIcon: { width: 28, height: 28 },
-  memberName: { fontSize: 15, fontWeight: "600" },
-  memberMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 4 },
-  removeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: colors.dangerSoft },
-  removeButtonText: { fontSize: 11, fontWeight: "600", color: colors.danger },
+  memberName: { fontSize: 15, fontWeight: "600", color: elementalColors.text },
+  memberMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 4 },
+  removeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: elementalColors.dangerSoft },
+  removeButtonText: { fontSize: 11, fontWeight: "600", color: elementalColors.danger },
 });

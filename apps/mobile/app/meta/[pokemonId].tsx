@@ -3,8 +3,8 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimen
 import { DESKTOP_BREAKPOINT } from "../../src/components/AppShell";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
+import { elementalColors, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
-import { colors, radius } from "../../src/constants/theme";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import {
   ABILITIES_BY_ID,
@@ -146,35 +146,41 @@ export default function LadderMetaDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6, alignItems: "center" },
   artwork: { width: 150, height: 150 },
-  name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
-  rankText: { fontSize: 13, color: colors.textSecondary },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: colors.textPrimary, marginTop: 20, marginBottom: 8 },
+  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  rankText: { fontSize: 13, color: elementalColors.textMuted },
+  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
   // Desktop only (see isDesktop in the component) - 4 single-column usage
   // breakdowns stacked top-to-bottom wastes the extra desktop width; a 2x2
   // grid reads better and keeps each section's own bars at a readable width.
   usageGridDesktop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   usageGridItemDesktop: { width: "48%" },
-  note: { fontSize: 11, color: colors.textMuted, lineHeight: 16 },
+  note: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 16 },
   usageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 3 },
-  usageLabel: { width: 110, fontSize: 12, color: colors.textPrimary },
-  usageBarTrack: { flex: 1, height: 6, borderRadius: radius.sm, backgroundColor: colors.border, overflow: "hidden" },
-  usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: colors.primary },
-  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: colors.textSecondary, textAlign: "right" },
+  usageLabel: { width: 110, fontSize: 12, color: elementalColors.text },
+  usageBarTrack: {
+    flex: 1,
+    height: 6,
+    borderRadius: radius.sm,
+    backgroundColor: elementalColors.raisedSurface,
+    overflow: "hidden",
+  },
+  usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
+  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: elementalColors.textMuted, textAlign: "right" },
   spreadRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
-  spreadText: { fontSize: 12, color: colors.textPrimary, flex: 1 },
+  spreadText: { fontSize: 12, color: elementalColors.text, flex: 1 },
   teammateRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   teammateChip: {
     fontSize: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 10,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
+    backgroundColor: elementalColors.raisedSurface,
+    color: elementalColors.text,
   },
-  link: { fontSize: 12, color: colors.primary, textDecorationLine: "underline", marginTop: 6 },
+  link: { fontSize: 12, color: elementalColors.primary, textDecorationLine: "underline", marginTop: 6 },
 });

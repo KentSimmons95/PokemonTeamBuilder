@@ -3659,3 +3659,71 @@ console errors across all 6 screens (My Teams, Pokédex, Calculator,
 Assistant, Meta ladder, Meta tournaments, Mechanics). Screenshot-verified
 each one individually, including a before/after of the Dropdown-label fix
 and the Mechanics double-header fix.
+
+## 60. Elemental Pokédex redesign: all 9 nested/detail routes migrated (implemented)
+
+Finished the redesign on every remaining screen: `pokedex/[pokemonId]`,
+`team/[teamId]/{index,member/[memberIndex],analysis,calculator,versions,
+battles}`, and `meta/{[pokemonId],tournaments/[pokemonId]}`. After this,
+every route in the app is on the Elemental Pokédex theme - no screen is
+left on the old light palette except the shared sub-components that
+deliberately keep their own light card (see §59's Calculator note; same
+pattern applies to its team-scoped twin here).
+
+**Two things made global now that weren't before**: `ResponsiveScreen`'s
+background (used *only* by these 9 routes, confirmed by grep before
+changing it) and a `screenOptions` default on the root `Stack` in
+`_layout.tsx` giving every native back-header a dark `headerStyle`/
+`headerTintColor` - these routes keep their native back arrow (unlike the
+6 primary tabs, which hide it via `headerShown: false` and use `AppShell`
+instead), so the native header needed restyling too or it would read as
+a light bar dropped onto dark content, the same class of bug the
+Mechanics double-header was in §59.
+
+**More colorless-Text bugs found and fixed, same root cause as the
+Dropdown bug in §59**: `pokedex/[pokemonId].tsx` (`statLabel`,
+`abilityText`, `effectivenessType`, `moveName` all had no `color` at
+all) and `team/[teamId]/analysis.tsx` (`sectionTitle`, `labelCellText`,
+`cellText` - the exact file §58 used as a hypothetical example of what
+*could* break, now actually fixed). `analysis.tsx`'s `coverageMultiplier`
+needed a conditional text color, not just a static one: `cellStyle()`'s
+"neutral" (1×) background is the page background itself (dark), but every
+*other* multiplier's background is a light `effectivenessColors` pastel -
+the one case where a single multiplier value needs light text and every
+other case needs dark text on the same style. Added a small
+`cellTextColor()` helper rather than hardcoding one or the other.
+
+**`NatureGrid` and `SpeedTierChart` were fully converted (not given a
+`theme` prop)**, unlike `Dropdown`/`ChipRow`: both have exactly one call
+site in the whole app (`member/[memberIndex].tsx` and `analysis.tsx`
+respectively, confirmed by grep), and that one call site is in this
+migration batch - so there's no remaining light-theme consumer to
+preserve, making a straight swap correct rather than leaving dead
+"light" styling behind.
+
+**Pokémon Editor** (`member/[memberIndex].tsx`) has the densest
+concentration of shared form components sitting directly on the page (5
+`Dropdown`s, 1 `ChipRow`, 1 `NatureGrid`, no enclosing card) - all 5
+Dropdowns and the ChipRow got `theme="dark"`; `MoveInfoButton` needed
+nothing, since its info popover renders its own fully self-contained
+light card (own background, own text colors) regardless of the page
+behind it, matching the existing `CommonBuildsCard`/`DamageResultCard`/
+`FieldConditionsCard` pattern already established in §58/§59.
+
+**Pre-existing, not introduced here**: `meta/[pokemonId]` and
+`meta/tournaments/[pokemonId]` have no `Stack.Screen` entry in
+`_layout.tsx`, so their native header shows the raw route path
+("meta/[pokemonId]") instead of a friendly title - confirmed this predates
+this session's changes, not fixed (out of scope for a visual-theme pass).
+
+**Verified**: `pnpm -r build/typecheck/test` green, 192 tests unchanged.
+Full `apps/mobile:verify` Playwright pass against a real `expo start
+--web` session, navigating with real IDs (not just loading each route
+cold): My Teams → Example Team → Analysis/team-Calculator/Versions/
+Battles, Example Team → member 0 (Pokémon Editor, scrolled through both
+halves), `pokedex/venusaur` (scrolled through the learnset too), and both
+`meta/rillaboom` detail pages. Zero console errors across every one.
+Screenshot-confirmed the analysis matrix's dark-text-on-pastel and
+light-text-on-neutral cells both render correctly, and the Pokémon
+Editor's Dropdown/ChipRow/NatureGrid labels are all legible where they
+would have gone invisible without the `theme="dark"` wiring.

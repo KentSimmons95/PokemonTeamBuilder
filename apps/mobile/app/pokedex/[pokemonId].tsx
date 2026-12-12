@@ -9,8 +9,9 @@ import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
 import { Dropdown } from "../../src/components/Dropdown";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
+import { elementalColors, radius, spacing } from "../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
-import { colors, effectivenessColors, radius, spacing } from "../../src/constants/theme";
+import { effectivenessColors } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { showAlert } from "../../src/state/confirm";
 import {
@@ -121,6 +122,7 @@ export default function PokedexDetailScreen() {
             placeholder="Choose a team…"
             searchable={false}
             onSelect={handleAddToTeam}
+            theme="dark"
           />
         </View>
         <Pressable
@@ -140,6 +142,7 @@ export default function PokedexDetailScreen() {
           getLabel={(f) => f.name}
           onSelect={(id) => id && setSelectedFormId(id)}
           note="Base and Mega forms can have different stats/types/abilities."
+          theme="dark"
         />
       )}
 
@@ -223,9 +226,9 @@ export default function PokedexDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
   actionRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, marginBottom: 8 },
   actionDropdown: { flex: 1 },
@@ -233,34 +236,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    backgroundColor: elementalColors.primary,
   },
-  calculatorButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 13 },
+  calculatorButtonText: { color: elementalColors.onPrimary, fontWeight: "700", fontSize: 13 },
   artwork: { width: 180, height: 180, alignSelf: "center" },
-  dexNumber: { fontSize: 12, color: colors.textMuted },
-  name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: colors.textPrimary, marginTop: 20, marginBottom: 8 },
-  note: { fontSize: 11, color: colors.textMuted, marginBottom: 8 },
+  dexNumber: { fontSize: 12, color: elementalColors.textMuted },
+  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
+  note: { fontSize: 11, color: elementalColors.textFaint, marginBottom: 8 },
   statsBlock: { gap: 8 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  statLabel: { width: 60, fontSize: 13 },
-  statValue: { width: 32, fontSize: 13, fontWeight: "600", textAlign: "right" },
-  statBarTrack: { flex: 1, height: 8, borderRadius: radius.sm, backgroundColor: colors.border, overflow: "hidden" },
-  statBarFill: { height: 8, borderRadius: radius.sm, backgroundColor: colors.primary },
+  statLabel: { width: 60, fontSize: 13, color: elementalColors.text },
+  statValue: { width: 32, fontSize: 13, fontWeight: "600", textAlign: "right", color: elementalColors.text },
+  statBarTrack: {
+    flex: 1,
+    height: 8,
+    borderRadius: radius.sm,
+    backgroundColor: elementalColors.raisedSurface,
+    overflow: "hidden",
+  },
+  statBarFill: { height: 8, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
   chipsList: { gap: 4 },
-  abilityText: { fontSize: 14 },
+  abilityText: { fontSize: 14, color: elementalColors.text },
   effectivenessList: { gap: 4 },
   effectivenessRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   effectivenessSwatch: { width: 10, height: 10, borderRadius: 5 },
-  effectivenessType: { fontSize: 13, flex: 1 },
+  effectivenessType: { fontSize: 13, flex: 1, color: elementalColors.text },
   effectivenessMultiplier: { fontSize: 13, fontWeight: "700", width: 40, textAlign: "right" },
+  // effectivenessColors (weak/resist) are left as the existing saturated
+  // text colors, not elementalColors - that palette is intentionally kept
+  // separate from app chrome (see theme.ts's header comment).
   multiplierWeak: { color: effectivenessColors.weak },
   multiplierResist: { color: effectivenessColors.resist },
-  multiplierImmune: { color: colors.textSecondary },
+  multiplierImmune: { color: elementalColors.textMuted },
   moveGroup: { marginBottom: 10 },
   moveGroupHeader: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", marginBottom: 4 },
   moveRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   moveSwatch: { width: 8, height: 8, borderRadius: 4 },
-  moveName: { fontSize: 13, flex: 1 },
-  moveMeta: { fontSize: 11, color: colors.textMuted },
+  moveName: { fontSize: 13, flex: 1, color: elementalColors.text },
+  moveMeta: { fontSize: 11, color: elementalColors.textMuted },
 });

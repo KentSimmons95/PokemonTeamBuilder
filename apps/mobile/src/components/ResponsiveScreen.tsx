@@ -11,7 +11,7 @@
 // these screens' existing mobile layout is untouched below that width.
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { colors } from "../constants/theme";
+import { elementalColors } from "../constants/elementalTheme";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 
 export interface ResponsiveScreenProps {
@@ -34,6 +34,6 @@ export function ResponsiveScreen({ children, maxWidth }: ResponsiveScreenProps) 
 }
 
 const styles = StyleSheet.create({
-  outer: { flex: 1, alignItems: "center", backgroundColor: colors.background },
+  outer: { flex: 1, alignItems: "center", backgroundColor: elementalColors.background },
   inner: { flex: 1, width: "100%" },
 });

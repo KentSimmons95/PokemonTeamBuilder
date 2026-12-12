@@ -7,8 +7,8 @@
 // so for now it only ever renders the current team's own members.
 import type { SpeedTierEntry } from "@pokemon-champions/rules-engine";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { elementalColors, radius, spacing } from "../constants/elementalTheme";
 import { POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { colors, radius, spacing } from "../constants/theme";
 import { FORMS_BY_ID } from "../state/lookups";
 
 export interface SpeedTierChartProps {
@@ -63,20 +63,20 @@ const ICON_SIZE = 32;
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  rank: { width: 16, fontSize: 12, fontWeight: "700", color: colors.textMuted, textAlign: "center" },
+  rank: { width: 16, fontSize: 12, fontWeight: "700", color: elementalColors.textMuted, textAlign: "center" },
   icon: { width: ICON_SIZE, height: ICON_SIZE },
   iconPlaceholder: { width: ICON_SIZE, height: ICON_SIZE },
   barArea: { flex: 1, gap: 3 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  name: { fontSize: 12, fontWeight: "600", color: colors.textPrimary, flexShrink: 1 },
+  name: { fontSize: 12, fontWeight: "600", color: elementalColors.text, flexShrink: 1 },
   tieBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: radius.pill,
-    backgroundColor: colors.warning,
+    backgroundColor: elementalColors.warning,
   },
-  tieBadgeText: { fontSize: 9, fontWeight: "700", color: colors.onPrimary },
-  barTrack: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
-  barFill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.primary },
-  speedValue: { width: 36, fontSize: 13, fontWeight: "700", color: colors.primary, textAlign: "right" },
+  tieBadgeText: { fontSize: 9, fontWeight: "700", color: elementalColors.background },
+  barTrack: { height: 10, borderRadius: radius.pill, backgroundColor: elementalColors.raisedSurface, overflow: "hidden" },
+  barFill: { height: "100%", borderRadius: radius.pill, backgroundColor: elementalColors.primary },
+  speedValue: { width: 36, fontSize: 13, fontWeight: "700", color: elementalColors.primary, textAlign: "right" },
 });

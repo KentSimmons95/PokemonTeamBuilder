@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { elementalColors } from "../src/constants/elementalTheme";
 import { AssistantProvider } from "../src/state/assistantContext";
 import { LadderUsageProvider } from "../src/state/ladderUsageContext";
 import { TeamsProvider } from "../src/state/teamsContext";
@@ -12,7 +13,17 @@ export default function RootLayout() {
         <LadderUsageProvider>
           <TournamentUsageProvider>
             <AssistantProvider>
-              <Stack>
+              {/* screenOptions sets the native back-header's colors for every
+                  nested/detail route below (team editing, Pokémon/meta detail,
+                  etc.) - the 6 primary tabs all set headerShown:false so this
+                  never applies to them. */}
+              <Stack
+                screenOptions={{
+                  headerStyle: { backgroundColor: elementalColors.surface },
+                  headerTintColor: elementalColors.text,
+                  headerTitleStyle: { color: elementalColors.text },
+                }}
+              >
                 <Stack.Screen name="index" options={{ title: "My Teams", headerShown: false }} />
                 <Stack.Screen name="calculator" options={{ title: "Damage Calculator", headerShown: false }} />
                 <Stack.Screen name="assistant" options={{ title: "AI Assistant", headerShown: false }} />

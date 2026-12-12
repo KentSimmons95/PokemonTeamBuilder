@@ -22,8 +22,9 @@ import {
   StatStageControls,
 } from "../../../src/components/StatStageControls";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
-import { colors, radius } from "../../../src/constants/theme";
+import { elementalColors } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
+import { colors, radius } from "../../../src/constants/theme";
 import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
@@ -335,10 +336,14 @@ export default function DamageCalculatorScreen() {
   );
 }
 
+// Card bodies deliberately stay on the OLD light theme, not elementalColors -
+// same reasoning as the standalone Calculator (app/calculator.tsx): the
+// embedded ManualPokemonFields/StatStageControls/ChipRow/Dropdown render
+// text with no background of their own, relying on a light parent card.
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

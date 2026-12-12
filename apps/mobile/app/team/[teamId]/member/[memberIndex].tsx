@@ -11,7 +11,7 @@ import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
 import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../../src/components/TypeBadge";
-import { colors, radius } from "../../../../src/constants/theme";
+import { elementalColors, radius } from "../../../../src/constants/elementalTheme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
@@ -118,6 +118,7 @@ export default function PokemonEditorScreen() {
           noneLabel="Empty slot"
           onSelect={selectPokemon}
           note="This roster slot is empty - pick a Pokémon to fill it."
+          theme="dark"
         />
       </ScrollView>
       </ResponsiveScreen>
@@ -204,6 +205,7 @@ export default function PokemonEditorScreen() {
         getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
         onSelect={selectPokemon}
         note="Changing Pokémon resets ability and moves to the new Pokémon's defaults."
+        theme="dark"
       />
 
       <TypeBadgeRow types={form.types} style={styles.typeBadgeRow} />
@@ -218,6 +220,7 @@ export default function PokemonEditorScreen() {
           getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
           getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
           searchable={false}
+          theme="dark"
           onSelect={(formId) => {
             if (!formId) return;
             const newForm = FORMS_BY_ID[formId];
@@ -243,6 +246,7 @@ export default function PokemonEditorScreen() {
           if (!abilityId) return;
           updateMember(team.id, index, (prev) => ({ ...prev, abilityId }));
         }}
+        theme="dark"
       />
 
       <Dropdown
@@ -300,6 +304,7 @@ export default function PokemonEditorScreen() {
           });
         }}
         note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
+        theme="dark"
       />
 
       <NatureGrid
@@ -338,7 +343,7 @@ export default function PokemonEditorScreen() {
               step={1}
               value={member.statAllocation[key]}
               onValueChange={(value) => setStat(key, value)}
-              minimumTrackTintColor={colors.primary}
+              minimumTrackTintColor={elementalColors.primary}
             />
           </View>
         ))}
@@ -367,6 +372,7 @@ export default function PokemonEditorScreen() {
             allowNone
             onSelect={(id) => setMoveSlot(slot, id)}
             trailingAccessory={<MoveInfoButton move={moveId ? MOVES_BY_ID[moveId] : undefined} />}
+            theme="dark"
           />
         ))}
       </View>
@@ -376,28 +382,34 @@ export default function PokemonEditorScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   calculatorButton: {
     alignSelf: "flex-start",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
     marginBottom: 16,
   },
-  calculatorButtonText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  calculatorButtonText: { fontSize: 13, fontWeight: "700", color: elementalColors.text },
   artwork: { width: 140, height: 140, alignSelf: "center", marginBottom: 8 },
-  issuesBox: { padding: 12, borderRadius: radius.sm, backgroundColor: colors.dangerSoft, marginBottom: 16, gap: 4 },
-  issueText: { fontSize: 13, color: colors.danger },
+  issuesBox: {
+    padding: 12,
+    borderRadius: radius.sm,
+    backgroundColor: elementalColors.dangerSoft,
+    marginBottom: 16,
+    gap: 4,
+  },
+  issueText: { fontSize: 13, color: elementalColors.danger },
   section: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "700", color: colors.textPrimary, marginBottom: 6 },
-  note: { fontSize: 11, color: colors.textMuted, marginBottom: 8 },
+  label: { fontSize: 13, fontWeight: "700", color: elementalColors.text, marginBottom: 6 },
+  note: { fontSize: 11, color: elementalColors.textFaint, marginBottom: 8 },
   typeBadgeRow: { marginBottom: 16 },
   statHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statTotal: { fontSize: 13, fontWeight: "700", color: colors.success },
-  statTotalOver: { color: colors.danger },
+  statTotal: { fontSize: 13, fontWeight: "700", color: elementalColors.success },
+  statTotalOver: { color: elementalColors.danger },
   statBlock: { paddingVertical: 2 },
   // Desktop only (see isDesktop in the component) - 6 full-width stacked
   // sliders is the right call on a phone, but wastes the extra width a
@@ -406,24 +418,30 @@ const styles = StyleSheet.create({
   statBlockDesktop: { width: "48%" },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   statSlider: { marginLeft: 70, marginTop: -4, marginBottom: 2 },
-  statLabel: { width: 70, fontSize: 13 },
+  statLabel: { width: 70, fontSize: 13, color: elementalColors.text },
   statButton: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.raisedSurface,
     alignItems: "center",
     justifyContent: "center",
   },
-  statButtonText: { fontSize: 16, fontWeight: "700" },
-  statValue: { width: 28, textAlign: "center", fontSize: 14, fontWeight: "600" },
-  computedValue: { marginLeft: 8, fontSize: 13, color: colors.textSecondary },
+  statButtonText: { fontSize: 16, fontWeight: "700", color: elementalColors.text },
+  statValue: {
+    width: 28,
+    textAlign: "center",
+    fontSize: 14,
+    fontWeight: "600",
+    color: elementalColors.text,
+  },
+  computedValue: { marginLeft: 8, fontSize: 13, color: elementalColors.textMuted },
   ownStoneBadge: {
     marginLeft: 8,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 5,
-    backgroundColor: colors.success,
+    backgroundColor: elementalColors.success,
   },
-  ownStoneBadgeText: { fontSize: 9, fontWeight: "700", color: colors.onPrimary },
+  ownStoneBadgeText: { fontSize: 9, fontWeight: "700", color: elementalColors.background },
 });

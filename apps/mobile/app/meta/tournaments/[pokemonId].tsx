@@ -4,8 +4,8 @@ import type { LadderUsageShare } from "@pokemon-champions/schemas";
 import { DESKTOP_BREAKPOINT } from "../../../src/components/AppShell";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
+import { elementalColors, radius } from "../../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../../src/constants/sprites";
-import { colors, radius } from "../../../src/constants/theme";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
 import { ABILITIES_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
 
@@ -107,24 +107,30 @@ export default function TournamentMetaDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: 16, paddingBottom: 40 },
-  empty: { textAlign: "center", color: colors.textMuted, marginTop: 40 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6, alignItems: "center" },
   artwork: { width: 150, height: 150 },
-  name: { fontSize: 22, fontWeight: "700", color: colors.textPrimary },
-  rankText: { fontSize: 13, color: colors.textSecondary, textAlign: "center" },
-  sectionTitle: { fontSize: 14, fontWeight: "700", color: colors.textPrimary, marginTop: 20, marginBottom: 8 },
+  name: { fontSize: 22, fontWeight: "700", color: elementalColors.text },
+  rankText: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
+  sectionTitle: { fontSize: 14, fontWeight: "700", color: elementalColors.text, marginTop: 20, marginBottom: 8 },
   // Desktop only (see isDesktop in the component) - same reasoning as
   // meta/[pokemonId].tsx's ladder equivalent: a 2x2 grid instead of 4
   // stacked single-column usage breakdowns.
   usageGridDesktop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   usageGridItemDesktop: { width: "48%" },
-  note: { fontSize: 11, color: colors.textMuted, lineHeight: 16 },
+  note: { fontSize: 11, color: elementalColors.textFaint, lineHeight: 16 },
   usageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 3 },
-  usageLabel: { width: 110, fontSize: 12, color: colors.textPrimary },
-  usageBarTrack: { flex: 1, height: 6, borderRadius: radius.sm, backgroundColor: colors.border, overflow: "hidden" },
-  usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: colors.primary },
-  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: colors.textSecondary, textAlign: "right" },
-  link: { fontSize: 12, color: colors.primary, textDecorationLine: "underline", marginTop: 6 },
+  usageLabel: { width: 110, fontSize: 12, color: elementalColors.text },
+  usageBarTrack: {
+    flex: 1,
+    height: 6,
+    borderRadius: radius.sm,
+    backgroundColor: elementalColors.raisedSurface,
+    overflow: "hidden",
+  },
+  usageBarFill: { height: 6, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
+  usagePercent: { width: 44, fontSize: 12, fontWeight: "700", color: elementalColors.textMuted, textAlign: "right" },
+  link: { fontSize: 12, color: elementalColors.primary, textDecorationLine: "underline", marginTop: 6 },
 });

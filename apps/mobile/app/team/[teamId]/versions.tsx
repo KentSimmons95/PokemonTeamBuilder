@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BattleRecord, TeamVersion } from "@pokemon-champions/schemas";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
-import { colors, radius, spacing } from "../../../src/constants/theme";
+import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { loadBattleRecords, loadTeamVersions } from "../../../src/state/storage";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -65,7 +65,7 @@ export default function TeamVersionsScreen() {
     <View style={styles.container}>
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator />
+          <ActivityIndicator color={elementalColors.primary} />
         </View>
       ) : (
         <FlatList
@@ -105,26 +105,28 @@ export default function TeamVersionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: elementalColors.background },
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   listContent: { padding: spacing.lg, gap: spacing.md },
-  empty: { fontSize: 14, color: colors.textMuted, textAlign: "center", padding: spacing.lg },
+  empty: { fontSize: 14, color: elementalColors.textMuted, textAlign: "center", padding: spacing.lg },
   row: {
-    backgroundColor: colors.surface,
+    backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
     padding: spacing.md,
     gap: spacing.xs,
   },
-  summary: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
-  timestamp: { fontSize: 12, color: colors.textMuted },
-  battleBadge: { fontSize: 12, color: colors.textSecondary },
+  summary: { fontSize: 14, fontWeight: "600", color: elementalColors.text },
+  timestamp: { fontSize: 12, color: elementalColors.textMuted },
+  battleBadge: { fontSize: 12, color: elementalColors.textMuted },
   revertButton: {
     marginTop: spacing.xs,
     paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: elementalColors.border,
     alignItems: "center",
   },
-  revertButtonText: { fontSize: 13, fontWeight: "600", color: colors.primary },
+  revertButtonText: { fontSize: 13, fontWeight: "600", color: elementalColors.primary },
 });
