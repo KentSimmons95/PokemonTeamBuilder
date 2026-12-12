@@ -1,14 +1,15 @@
+import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { OverflowMenu } from "../../../src/components/OverflowMenu";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
-import { TypeBadgeRow } from "../../../src/components/TypeBadge";
-import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
-import { POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
+import { TeamRosterCard } from "../../../src/components/TeamRosterCard";
+import { ValidityBadge } from "../../../src/components/ValidityBadge";
+import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
-import { FORMS_BY_ID, ITEMS_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
+import { DEFAULT_REGULATION, FORMS_BY_ID } from "../../../src/state/lookups";
 import { createBlankMember } from "../../../src/state/seedData";
 import { useTeams } from "../../../src/state/teamsContext";
 import { validate } from "../../../src/state/validate";
@@ -18,6 +19,27 @@ const SEVERITY_COLOR: Record<ValidationIssue["severity"], string> = {
   warning: elementalColors.warning,
   info: elementalColors.primary,
 };
+
+// Compact icon+label toolbar entry (design doc §4) - kept local to this
+// screen rather than extracted to a shared IconButton: §66 only calls for
+// building a composite once its host screen needs it, and this screen's
+// one real composite ask is TeamRosterCard (ARCHITECTURE.md §67).
+function ToolbarButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={styles.toolbarButton} onPress={onPress}>
+      <Feather name={icon} size={18} color={elementalColors.primary} />
+      <Text style={styles.toolbarButtonText}>{label}</Text>
+    </Pressable>
+  );
+}
 
 export default function TeamDetailScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
@@ -37,6 +59,7 @@ export default function TeamDetailScreen() {
   }
 
   const result = validate(team);
+  const filledCount = team.members.filter((member) => member.formId).length;
 
   const handleDelete = () => {
     confirmDestructiveAction("Delete team?", `"${team.name}" will be removed.`, "Delete", () => {
@@ -50,10 +73,12 @@ export default function TeamDetailScreen() {
     if (copy) router.push(`/team/${copy.id}`);
   };
 
-  const handleRemoveMember = (index: number, name: string) => {
+  const handleRemoveMember = (index: number) => {
+    const member = team.members[index];
+    const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
     confirmDestructiveAction(
       "Remove Pokémon?",
-      `"${name}" will be cleared from this slot. You can pick a new one afterward.`,
+      `"${form?.name ?? "This Pokémon"}" will be cleared from this slot. You can pick a new one afterward.`,
       "Remove",
       () => updateMember(team.id, index, () => createBlankMember()),
     );
@@ -63,37 +88,40 @@ export default function TeamDetailScreen() {
     <ResponsiveScreen maxWidth={720}>
     <View style={styles.container}>
       <View style={styles.header}>
-        <TextInput
-          style={styles.nameInput}
-          value={nameDraft}
-          onChangeText={setNameDraft}
-          onBlur={() => {
-            if (nameDraft.trim().length > 0) renameTeam(team.id, nameDraft.trim());
-            else setNameDraft(team.name);
-          }}
-        />
-        <View style={styles.headerActions}>
-          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/analysis`)}>
-            <Text style={styles.headerButtonText}>Analysis</Text>
+        <View style={styles.headerTopRow}>
+          <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backButton} accessibilityLabel="Back" accessibilityRole="button">
+            <Feather name="chevron-left" size={24} color={elementalColors.text} />
           </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/calculator`)}>
-            <Text style={styles.headerButtonText}>Calculator</Text>
-          </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/versions`)}>
-            <Text style={styles.headerButtonText}>History</Text>
-          </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/battles`)}>
-            <Text style={styles.headerButtonText}>Battles</Text>
-          </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push(`/team/${team.id}/export`)}>
-            <Text style={styles.headerButtonText}>Export</Text>
-          </Pressable>
+          <TextInput
+            style={styles.nameInput}
+            value={nameDraft}
+            onChangeText={setNameDraft}
+            onBlur={() => {
+              if (nameDraft.trim().length > 0) renameTeam(team.id, nameDraft.trim());
+              else setNameDraft(team.name);
+            }}
+          />
           <OverflowMenu
             actions={[
               { label: "Duplicate team", onPress: handleDuplicate },
+              { label: "Export team", onPress: () => router.push(`/team/${team.id}/export`) },
               { label: "Delete team", onPress: handleDelete, destructive: true },
             ]}
           />
+        </View>
+
+        <View style={styles.headerMetaRow}>
+          <Text style={styles.headerMetaText}>
+            {DEFAULT_REGULATION.name} · Doubles · {filledCount}/{team.members.length} Pokémon
+          </Text>
+          <ValidityBadge result={result} />
+        </View>
+
+        <View style={styles.toolbar}>
+          <ToolbarButton icon="activity" label="Analysis" onPress={() => router.push(`/team/${team.id}/analysis`)} />
+          <ToolbarButton icon="grid" label="Calculator" onPress={() => router.push(`/team/${team.id}/calculator`)} />
+          <ToolbarButton icon="clock" label="History" onPress={() => router.push(`/team/${team.id}/versions`)} />
+          <ToolbarButton icon="flag" label="Battles" onPress={() => router.push(`/team/${team.id}/battles`)} />
         </View>
       </View>
 
@@ -111,46 +139,13 @@ export default function TeamDetailScreen() {
         data={team.members}
         keyExtractor={(_, index) => String(index)}
         contentContainerStyle={styles.listContent}
-        renderItem={({ item: member, index }) => {
-          const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
-          const item = member.itemId ? ITEMS_BY_ID[member.itemId] : null;
-          const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : null;
-
-          if (!form) {
-            return (
-              <Pressable
-                style={[styles.memberRow, styles.memberRowEmpty]}
-                onPress={() => router.push(`/team/${team.id}/member/${index}`)}
-              >
-                <Text style={styles.memberEmptyText}>Empty slot — tap to add a Pokémon</Text>
-              </Pressable>
-            );
-          }
-
-          return (
-            <Pressable
-              style={styles.memberRow}
-              onPress={() => router.push(`/team/${team.id}/member/${index}`)}
-            >
-              <View style={styles.memberHeaderRow}>
-                <View style={styles.memberNameRow}>
-                  {POKEMON_ICON_SPRITES[form.pokemonId] && (
-                    <Image source={POKEMON_ICON_SPRITES[form.pokemonId]} style={styles.memberIcon} resizeMode="contain" />
-                  )}
-                  <Text style={styles.memberName}>{form.name}</Text>
-                  <TypeBadgeRow types={form.types} size="sm" />
-                </View>
-                <OverflowMenu
-                  actions={[{ label: "Remove from team", onPress: () => handleRemoveMember(index, form.name), destructive: true }]}
-                />
-              </View>
-              <Text style={styles.memberMeta}>
-                {item?.name ?? "No item"} · {alignment?.name ?? "No alignment"} · {member.moveIds.length}{" "}
-                move{member.moveIds.length === 1 ? "" : "s"}
-              </Text>
-            </Pressable>
-          );
-        }}
+        renderItem={({ item: member, index }) => (
+          <TeamRosterCard
+            member={member}
+            onPress={() => router.push(`/team/${team.id}/member/${index}`)}
+            onRemove={() => handleRemoveMember(index)}
+          />
+        )}
       />
     </View>
     </ResponsiveScreen>
@@ -160,34 +155,32 @@ export default function TeamDetailScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
-  header: { padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: elementalColors.border },
-  nameInput: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, padding: 0, color: elementalColors.text },
-  headerActions: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  headerButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
+  header: {
+    padding: spacing.lg,
+    gap: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: elementalColors.border,
+  },
+  headerTopRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  backButton: { padding: 2 },
+  // minWidth: 0 is required alongside flex: 1 here - without it, react-
+  // native-web's underlying <input> keeps its content-based min-width
+  // floor and refuses to shrink to share the row with its siblings,
+  // pushing the trailing OverflowMenu off-screen on narrow viewports.
+  nameInput: { flex: 1, minWidth: 0, fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, padding: 0, color: elementalColors.text },
+  headerMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  headerMetaText: { flex: 1, fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
+  toolbar: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
+  toolbarButton: {
+    flex: 1,
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 10,
+    borderRadius: radius.md,
     backgroundColor: elementalColors.raisedSurface,
   },
-  headerButtonText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  toolbarButtonText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   issuesBox: { padding: 16, gap: 4, backgroundColor: elementalColors.surface },
   issueText: { fontSize: 13 },
   listContent: { padding: 16, gap: 10 },
-  memberRow: {
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.surface,
-  },
-  memberRowEmpty: {
-    backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    borderStyle: "dashed",
-  },
-  memberEmptyText: { fontSize: 13, color: elementalColors.textMuted, fontStyle: "italic" },
-  memberHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  memberNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  memberIcon: { width: 28, height: 28 },
-  memberName: { fontSize: 15, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
-  memberMeta: { fontSize: 12, color: elementalColors.textMuted, marginTop: 4 },
 });

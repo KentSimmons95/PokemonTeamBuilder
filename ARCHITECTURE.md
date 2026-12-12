@@ -4218,3 +4218,113 @@ the `isDesktop` 2-column stat grid still renders correctly inside the
 card). Screenshot-confirmed the `StatusBadge` swap reads correctly on
 both consumers: My Teams' "Valid" pill and Mechanics' tier pills are now
 small, muted, icon-bearing badges instead of opaque bright fills.
+
+## 67. UI_UX_Redesign.txt §3 My Teams + §4 Team Details (implemented)
+
+Per §12's priority order, the next piece after §66's extraction pass - the
+brief's own smallest, most self-contained screen pairing, and the first
+phase needing a real composite component (`TeamRosterCard`) rather than
+just token/extraction work.
+
+**My Teams (`TeamCard.tsx`/`app/index.tsx`)**: portraits went `size="sm"`
+(40px) → `size="md"` (64px). Math check before shipping it: 6 `md`
+portraits + 5 gaps = 424px, which overflows every mobile phone's card
+content width (~319-372px after page margins + card padding) - `sm` was
+sized to fit exactly, `md` alone would have silently clipped the roster
+strip on every phone. Fix: added `flexWrap: "wrap"` to `spriteRow`, so it
+degrades to 2 rows (4+2) on narrow screens while staying single-row on
+desktop (`index.tsx` uses `AppShell` directly, no `ResponsiveScreen` cap,
+so the sidebar-adjacent desktop column has plenty of width). Import
+Team/New Team changed from a stacked column to a side-by-side row (each
+wrapped in a `flex: 1` View) per the brief's "compact, consistent action
+area" ask - labels/variants/handlers unchanged.
+
+**Team Details (`app/team/[teamId]/index.tsx`)**: traced the brief's
+"generic Team heading followed by a second team name" complaint to
+`app/_layout.tsx`'s native `Stack.Screen options={{ title: "Team" }}` for
+this route - `headerShown` defaulted true, so the native back-header
+rendered "Team" right above the in-page editable name `TextInput`. Fixed
+by setting `headerShown: false` for this one route and building a custom
+in-page header (first nested/detail route to do this - every other
+back-navigable detail route still uses the native single-line header per
+§65, since none of them needed a structural redesign): a top row with a
+manual back button (`chevron-left`, `router.back()`), the editable name
+`TextInput` as the single prominent title, and an `OverflowMenu` now
+holding `Duplicate team`/`Export team`/`Delete team` (Export relocated
+here from its old standalone header button - it's a secondary action, not
+one of the brief's 4 toolbar tools); a supporting-info row (regulation ·
+format · filled/total member count · `ValidityBadge`); and a 4-button
+icon+label toolbar (Analysis/Calculator/History/Battles, Feather icons,
+equal `flex: 1` width) replacing the old 5 ad hoc header `Pressable`s -
+pure regroup of the same existing routes, no new ones. Toolbar buttons
+stayed local `Pressable`s in the screen file rather than an extracted
+`IconButton` - §66 only calls for building a deferred composite once its
+host screen needs it, and this screen's one real composite ask is the
+roster row.
+
+**`TeamRosterCard.tsx`** (new, `src/components/`): §66's first deferred
+composite built for real. Same internal-lookup convention `TeamCard.tsx`
+already uses - resolves `FORMS_BY_ID`/`ITEMS_BY_ID`/
+`STAT_ALIGNMENTS_BY_ID`/`POKEMON_ICON_SPRITES` itself from a raw
+`TeamMember` prop rather than pushing that onto the screen's `renderItem`.
+Filled slot: portrait (`size="md"`) on the left, then name + per-row
+`OverflowMenu` ("Remove from team", destructive) on one row, `TypeBadgeRow`
+on its own row below the name (previously squeezed inline next to it), the
+existing item/alignment/move-count meta line, and a trailing
+`chevron-right`. Empty slot keeps the old dashed-border "tap to add"
+treatment, just moved into this component. No border on the filled card
+(same precedent as §63's three border-dropped repeated card lists, team
+roster rows being one of them). `handleRemoveMember` simplified to take
+just an index and resolve the form name itself, since callers no longer
+need to resolve `form` first to build the confirmation message.
+
+**Bug caught during verification, not in the original plan**: the
+header's `OverflowMenu` trigger was rendering ~41px past the viewport's
+right edge on a 390px-wide screen - clipped off-screen entirely, so
+Duplicate/Export/Delete were unreachable on mobile. Root cause: the name
+`TextInput` had `flex: 1` but no `minWidth: 0`. react-native-web's
+underlying `<input>` keeps a content-based min-width floor by default (the
+standard CSS flexbox "flex items don't shrink below min-content unless
+told to" gotcha) and refused to shrink to share the row with its
+`OverflowMenu` sibling, so the row's total content width (back button +
+gap + input's floor width + gap + menu) exceeded the 358px available and
+simply overflowed right instead of being squeezed. Fixed by adding
+`minWidth: 0` alongside the existing `flex: 1`. Caught only because
+verification drove the actual rendered page and measured element
+`boundingBox()`s rather than just checking the bundle compiled and the
+screen rendered without console errors - a purely visual screenshot
+review at this element's small size could plausibly have missed it too,
+since the 3-dot trigger is tiny and the clip happened to land just past
+the visible card edge rather than mid-card.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(visual/structural change only; `handleRemoveMember`'s signature change
+isn't covered by existing tests either way). Real `expo start --web` +
+Playwright pass (`apps/mobile/.claude/skills/verify`): bundle fetch clean
+(0 `UnableToResolveError`, `TeamRosterCard`/`TeamDetailScreen`/
+`ToolbarButton` symbols present, 7.16MB consistent with the §63-§66
+baseline). Exercised end-to-end at a 390px mobile viewport: My Teams'
+portraits wrap 4+2 without clipping, Import/New Team sit side-by-side;
+Team Details shows one team name with no native "Team" header above it,
+the header overflow menu (post-fix) exposes all 3 actions at the correct
+on-screen position, the Calculator toolbar button navigates to
+`/team/example-team-1/calculator` and `router.back()` returns correctly,
+clicking a roster row (Heatran) opens `/team/example-team-1/member/0` and
+back-navigates correctly, and removing Tatsugiri via its row's overflow
+menu fired the expected `window.confirm` text, cleared the slot to
+"Empty slot — tap to add a Pokémon", dropped the count to 5/6, and
+surfaced the existing "Roster slot 6 is empty" validation issue. Also
+confirmed at a 1440px desktop viewport: My Teams stays single-row for all
+6 portraits, Team Details' header/toolbar/roster cards render correctly
+inside `ResponsiveScreen`'s 720px cap. Zero unexpected console/page errors
+throughout.
+
+**Minor finding, not a regression from this pass**: on Team Details, a
+`[aria-label="More actions"]` query surfaces one extra `OverflowMenu`
+trigger instance with a null `boundingBox()` (detached/not laid out)
+alongside the real ones - consistent with expo-router web keeping the
+previous screen's tree around during a client-side route transition
+rather than fully unmounting it. `TeamCard`'s own `OverflowMenu` predates
+this session; not investigated further since it isn't visible or
+interactable, but worth knowing if a future session sees inflated
+element counts in a similar query.

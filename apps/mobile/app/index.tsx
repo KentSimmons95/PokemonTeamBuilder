@@ -74,8 +74,12 @@ export default function TeamListScreen() {
           }
         />
         <View style={styles.newTeamButton}>
-          <Button label="Import Team" onPress={() => router.push("/import-team")} variant="secondary" />
-          <Button label="+ New Team" onPress={handleNewTeam} />
+          <View style={styles.newTeamButtonItem}>
+            <Button label="Import Team" onPress={() => router.push("/import-team")} variant="secondary" />
+          </View>
+          <View style={styles.newTeamButtonItem}>
+            <Button label="+ New Team" onPress={handleNewTeam} />
+          </View>
         </View>
       </View>
     </AppShell>
@@ -95,5 +99,6 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.danger },
   errorDetail: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
   listContent: { padding: spacing.lg, gap: spacing.md },
-  newTeamButton: { margin: spacing.lg, gap: spacing.sm },
+  newTeamButton: { flexDirection: "row", margin: spacing.lg, gap: spacing.sm },
+  newTeamButtonItem: { flex: 1 },
 });

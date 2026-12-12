@@ -61,7 +61,7 @@ export default function RootLayout() {
                 <Stack.Screen name="calculator" options={{ title: "Damage Calculator", headerShown: false }} />
                 <Stack.Screen name="assistant" options={{ title: "AI Assistant", headerShown: false }} />
                 <Stack.Screen name="mechanics" options={{ title: "Mechanics Reference", headerShown: false }} />
-                <Stack.Screen name="team/[teamId]/index" options={{ title: "Team" }} />
+                <Stack.Screen name="team/[teamId]/index" options={{ headerShown: false }} />
                 <Stack.Screen name="team/[teamId]/member/[memberIndex]" options={{ title: "Pokémon Editor" }} />
                 <Stack.Screen name="team/[teamId]/analysis" options={{ title: "Analysis" }} />
                 <Stack.Screen name="team/[teamId]/calculator" options={{ title: "Damage Calculator" }} />
