@@ -24,6 +24,7 @@ export function Dropdown<T>({
   getIcon,
   renderBadge,
   trailingAccessory,
+  compact,
 }: {
   label: string;
   options: T[];
@@ -39,6 +40,9 @@ export function Dropdown<T>({
   groupBy?: (option: T) => string;
   groupOrder?: string[];
   getAccentColor?: (option: T) => string;
+  // Shrinks the label and trigger padding for tight filter rows (e.g.
+  // Pokédex §6) without affecting every other Dropdown call site.
+  compact?: boolean;
   // Small sprite thumbnail shown before the accent-color swatch, in both the
   // trigger and each option row - undefined for an option just means no
   // sprite was seeded for it (e.g. no Mega-form-specific icon set exists
@@ -83,9 +87,12 @@ export function Dropdown<T>({
 
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
       <View style={styles.triggerRow}>
-        <Pressable style={[styles.trigger, styles.triggerFlex]} onPress={() => setOpen(true)}>
+        <Pressable
+          style={[styles.trigger, styles.triggerFlex, compact && styles.triggerCompact]}
+          onPress={() => setOpen(true)}
+        >
           <View style={styles.triggerLabelRow}>
             {selected && getIcon && getIcon(selected) && (
               <Image source={getIcon(selected)} style={styles.icon} resizeMode="contain" />
@@ -131,6 +138,8 @@ export function Dropdown<T>({
                     onSelect(null);
                     close();
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select ${noneLabel}`}
                 >
                   <Text style={[styles.optionText, selectedId === null && styles.optionTextSelected]}>
                     {noneLabel}
@@ -157,6 +166,8 @@ export function Dropdown<T>({
                           onSelect(id);
                           close();
                         }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select ${getLabel(option)}`}
                       >
                         {getIcon && getIcon(option) && (
                           <Image source={getIcon(option)} style={styles.icon} resizeMode="contain" />
@@ -188,6 +199,7 @@ export function Dropdown<T>({
 const styles = StyleSheet.create({
   section: { marginBottom: 12 },
   label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, marginBottom: 6 },
+  labelCompact: { fontSize: 11, marginBottom: 2 },
   note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginTop: 4 },
   triggerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   trigger: {
@@ -202,6 +214,7 @@ const styles = StyleSheet.create({
     borderColor: elementalColors.border,
   },
   triggerFlex: { flex: 1 },
+  triggerCompact: { paddingVertical: 6 },
   triggerLabelRow: { flexDirection: "row", alignItems: "center", flex: 1 },
   triggerText: { fontSize: 14, fontFamily: fontFamily.semiBold, color: elementalColors.text, fontWeight: "600" },
   icon: { width: 24, height: 24, marginRight: 6 },

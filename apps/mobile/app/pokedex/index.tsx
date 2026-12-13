@@ -1,15 +1,20 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { ALL_POKEMON_TYPES, type Pokemon, type PokemonType } from "@pokemon-champions/schemas";
-import { AppShell } from "../../src/components/AppShell";
+import { AppShell, DESKTOP_BREAKPOINT } from "../../src/components/AppShell";
+import { Chip } from "../../src/components/Chip";
 import { Dropdown } from "../../src/components/Dropdown";
+import { FilterChip } from "../../src/components/FilterChip";
+import { PokemonGridCard } from "../../src/components/PokemonGridCard";
+import { PokemonListCard } from "../../src/components/PokemonListCard";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
-import { TypeBadgeRow } from "../../src/components/TypeBadge";
+import { SearchField } from "../../src/components/SearchField";
+import { SegmentedControl } from "../../src/components/SegmentedControl";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
-import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
+import { elementalColors, fontFamily } from "../../src/constants/elementalTheme";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
 
@@ -26,12 +31,18 @@ function capitalize(value: string): string {
 }
 
 type SortMode = "dex" | "total" | "speed" | "usage";
+type ViewMode = "list" | "grid";
 
 const SORT_OPTIONS: Array<{ id: SortMode; label: string }> = [
   { id: "dex", label: "Dex #" },
   { id: "total", label: "Base stat total" },
   { id: "speed", label: "Speed" },
   { id: "usage", label: "Ladder usage" },
+];
+
+const VIEW_OPTIONS: Array<{ id: ViewMode; label: string }> = [
+  { id: "list", label: "List" },
+  { id: "grid", label: "Grid" },
 ];
 
 function statTotal(pokemon: Pokemon): number {
@@ -46,11 +57,13 @@ function speedStat(pokemon: Pokemon): number {
 
 export default function PokedexListScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { snapshot: ladderSnapshot } = useLadderUsage();
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<PokemonType | null>(null);
   const [megaOnly, setMegaOnly] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("dex");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
 
   const usageRankByPokemonId = useMemo(() => {
     const map = new Map<string, number>();
@@ -85,22 +98,29 @@ export default function PokedexListScreen() {
     }
   }, [query, typeFilter, megaOnly, sortMode, usageRankByPokemonId]);
 
+  function trailingValueFor(pokemon: Pokemon): string | undefined {
+    if (sortMode === "total") return String(statTotal(pokemon));
+    if (sortMode === "speed") return String(speedStat(pokemon));
+    if (sortMode === "usage") {
+      const rank = usageRankByPokemonId.get(pokemon.id);
+      return rank ? `#${rank}` : undefined;
+    }
+    return undefined;
+  }
+
+  const hasActiveFilters = typeFilter !== null || megaOnly;
+  const numColumns = viewMode === "grid" ? (width >= DESKTOP_BREAKPOINT ? 3 : 2) : 1;
+
   return (
     <AppShell active="pokedex" header={header}>
       <View style={styles.container}>
         <View style={styles.filters}>
-          <TextInput
-            style={styles.search}
-            placeholder="Search Pokémon…"
-            placeholderTextColor={elementalColors.textMuted}
-            value={query}
-            onChangeText={setQuery}
-            autoCorrect={false}
-          />
+          <SearchField placeholder="Search Pokémon…" value={query} onChangeText={setQuery} />
           <View style={styles.filterRow}>
             <View style={styles.filterItem}>
               <Dropdown
                 label="Type"
+                compact
                 options={[...ALL_POKEMON_TYPES]}
                 selectedId={typeFilter}
                 getId={(t) => t}
@@ -114,20 +134,8 @@ export default function PokedexListScreen() {
             </View>
             <View style={styles.filterItem}>
               <Dropdown
-                label="Mega"
-                options={[{ id: "mega", label: "Mega-capable only" }]}
-                selectedId={megaOnly ? "mega" : null}
-                getId={(o) => o.id}
-                getLabel={(o) => o.label}
-                searchable={false}
-                allowNone
-                noneLabel="All"
-                onSelect={(id) => setMegaOnly(id === "mega")}
-              />
-            </View>
-            <View style={styles.filterItem}>
-              <Dropdown
                 label="Sort by"
+                compact
                 options={SORT_OPTIONS}
                 selectedId={sortMode}
                 getId={(o) => o.id}
@@ -136,27 +144,58 @@ export default function PokedexListScreen() {
                 onSelect={(id) => setSortMode((id as SortMode) ?? "dex")}
               />
             </View>
+            <Chip label="Mega only" selected={megaOnly} onPress={() => setMegaOnly(!megaOnly)} />
           </View>
+          {hasActiveFilters && (
+            <View style={styles.activeFilterRow}>
+              {typeFilter && (
+                <FilterChip
+                  label={capitalize(typeFilter)}
+                  accentColor={TYPE_COLORS[typeFilter]}
+                  onClear={() => setTypeFilter(null)}
+                />
+              )}
+              {megaOnly && <FilterChip label="Mega only" onClear={() => setMegaOnly(false)} />}
+            </View>
+          )}
+          <SegmentedControl options={VIEW_OPTIONS} selectedId={viewMode} onSelect={setViewMode} variant="subtle" />
         </View>
         <FlatList
+          key={`${viewMode}-${numColumns}`}
           data={filtered}
           keyExtractor={(pokemon) => pokemon.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.gridRow : undefined}
           contentContainerStyle={styles.listContent}
           renderItem={({ item: pokemon }) => {
             const form = FORMS_BY_POKEMON_ID[pokemon.id]?.[0];
-            const usageRank = usageRankByPokemonId.get(pokemon.id);
+            const forms = FORMS_BY_POKEMON_ID[pokemon.id] ?? [];
+            if (!form) return null;
+            const badge = forms.some((f) => f.isMega) ? "mega" : forms.length > 1 ? "forms" : null;
+
+            if (viewMode === "grid") {
+              return (
+                <PokemonGridCard
+                  dexNumber={pokemon.dexNumber}
+                  name={pokemon.name}
+                  types={form.types}
+                  artwork={POKEMON_ARTWORK_SPRITES[pokemon.id]}
+                  badge={badge}
+                  trailingValue={trailingValueFor(pokemon)}
+                  onPress={() => router.push(`/pokedex/${pokemon.id}`)}
+                />
+              );
+            }
+
             return (
-              <Pressable style={styles.row} onPress={() => router.push(`/pokedex/${pokemon.id}`)}>
-                {POKEMON_ICON_SPRITES[pokemon.id] && (
-                  <Image source={POKEMON_ICON_SPRITES[pokemon.id]} style={styles.icon} resizeMode="contain" />
-                )}
-                <Text style={styles.dexNumber}>#{String(pokemon.dexNumber).padStart(3, "0")}</Text>
-                <Text style={styles.speciesName}>{pokemon.name}</Text>
-                {sortMode === "total" && <Text style={styles.sortValue}>{statTotal(pokemon)}</Text>}
-                {sortMode === "speed" && <Text style={styles.sortValue}>{speedStat(pokemon)}</Text>}
-                {sortMode === "usage" && usageRank && <Text style={styles.sortValue}>#{usageRank}</Text>}
-                {form && <TypeBadgeRow types={form.types} size="sm" />}
-              </Pressable>
+              <PokemonListCard
+                dexNumber={pokemon.dexNumber}
+                name={pokemon.name}
+                sprite={POKEMON_ICON_SPRITES[pokemon.id]}
+                types={form.types}
+                trailingValue={trailingValueFor(pokemon)}
+                onPress={() => router.push(`/pokedex/${pokemon.id}`)}
+              />
             );
           }}
           ListEmptyComponent={<Text style={styles.empty}>No Pokémon match.</Text>}
@@ -169,32 +208,10 @@ export default function PokedexListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   filters: { padding: 16, paddingBottom: 4, gap: 8 },
-  filterRow: { flexDirection: "row", gap: 8 },
-  filterItem: { flex: 1 },
-  search: {
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    borderRadius: radius.sm,
-    backgroundColor: elementalColors.raisedSurface,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: elementalColors.text,
-  },
+  filterRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 8, columnGap: 8, alignItems: "flex-end" },
+  filterItem: { minWidth: 100, flexGrow: 1 },
+  activeFilterRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-  },
-  icon: { width: 32, height: 32 },
-  dexNumber: { fontSize: 12, color: elementalColors.textMuted, width: 36 },
-  speciesName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, flex: 1, color: elementalColors.text },
-  sortValue: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginRight: 4 },
-  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
+  gridRow: { gap: 12 },
+  empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40, fontFamily: fontFamily.regular },
 });

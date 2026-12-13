@@ -11,21 +11,11 @@ import type { ReactNode } from "react";
 import type { ImageSourcePropType } from "react-native";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { PokemonType } from "@pokemon-champions/schemas";
-import { elementalColors, fontFamily, muteWithNavy, radius, spacing } from "../constants/elementalTheme";
-import { TYPE_COLORS } from "../constants/typeColors";
+import { elementalColors, fontFamily, radius, spacing, typeGradientColors } from "../constants/elementalTheme";
 import { TypeBadgeRow } from "./TypeBadge";
 
 const BAND_HEIGHT = 132;
 const ARTWORK_SIZE = 104;
-
-function heroGradientColors(types?: readonly PokemonType[]): readonly [string, string, string] {
-  if (!types || types.length === 0) {
-    return [elementalColors.raisedSurface, elementalColors.raisedSurface, elementalColors.surface];
-  }
-  const primary = muteWithNavy(TYPE_COLORS[types[0]], 0.55);
-  const secondary = types[1] ? muteWithNavy(TYPE_COLORS[types[1]], 0.4) : muteWithNavy(TYPE_COLORS[types[0]], 0.25);
-  return [primary, secondary, elementalColors.surface];
-}
 
 export interface PokemonHeroCardProps {
   name: string | null;
@@ -41,7 +31,7 @@ export function PokemonHeroCard({ name, dexNumber, types, artwork, onOpenCalcula
     <View style={styles.card}>
       <View style={styles.band}>
         <LinearGradient
-          colors={heroGradientColors(types)}
+          colors={typeGradientColors(types)}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}

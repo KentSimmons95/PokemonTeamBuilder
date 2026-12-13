@@ -15,7 +15,9 @@
 // each weight is its own font-family name (the standard
 // @expo-google-fonts pattern), so a style needs the matching `fontFamily`
 // entry, not just a `fontWeight` number, to actually render as Inter.
+import type { PokemonType } from "@pokemon-champions/schemas";
 import { radius, spacing } from "./theme";
+import { TYPE_COLORS } from "./typeColors";
 
 function clamp8(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));
@@ -104,4 +106,17 @@ export { radius, spacing };
 // with neutral navy, not opaque bright fills" rule for type-tinted tiles.
 export function muteWithNavy(hex: string, amount = 0.28): string {
   return blend(hex, elementalColors.background, amount);
+}
+
+// Shared type-gradient look (primary type -> softer secondary-type stop ->
+// surface) - originally local to PokemonHeroCard.tsx (ARCHITECTURE.md §68),
+// moved here so other composites (PokemonGridCard, §69) can reuse the exact
+// same gradient instead of re-deriving it.
+export function typeGradientColors(types?: readonly PokemonType[]): readonly [string, string, string] {
+  if (!types || types.length === 0) {
+    return [elementalColors.raisedSurface, elementalColors.raisedSurface, elementalColors.surface];
+  }
+  const primary = muteWithNavy(TYPE_COLORS[types[0]], 0.55);
+  const secondary = types[1] ? muteWithNavy(TYPE_COLORS[types[1]], 0.4) : muteWithNavy(TYPE_COLORS[types[0]], 0.25);
+  return [primary, secondary, elementalColors.surface];
 }
