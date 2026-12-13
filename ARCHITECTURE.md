@@ -4580,3 +4580,106 @@ a missing-row failure until traced back to that, consistent with
 [[project_visual_polish_pass]]'s existing note about the seeded species
 list being a competitive subset, not the full National Dex.
 
+## 70. UI_UX_Redesign.txt §9 Meta (implemented)
+
+Per §12's priority order, the piece after §6 Pokédex - Ladder/Tournaments
+list redesign and detail-route polish. User confirmed two decisions up
+front: a `RankingCard` tap always navigates to the existing `[pokemonId]`
+detail route (no inline expansion), and Ladder + Tournaments' "By Pokémon"
+view share one `RankingCard`, while Tournaments' "Teams" sub-view (a
+roster per player, not a per-Pokémon ranking) keeps its own card.
+
+**Data-model audit**: `packages/schemas/src/ladderUsageSnapshot.ts` and
+`tournamentUsageSnapshot.ts` have no speed field and no
+tournament-placement/results field anywhere. The brief's "speed tiers" and
+"tournament results" expanded-detail items are not buildable from real
+data and were deliberately omitted rather than fabricated - recorded here
+as an open caveat (see below), not silently dropped. "Common builds" is
+already covered by the detail routes' existing items/abilities/moves/
+stat-point-spread sections (and by the pre-existing `CommonBuildsCard`,
+which already links back to these same routes), so no new section was
+added for it.
+
+**`InfoDisclosure.tsx`** (new): generalizes `CalculatorCaveat.tsx`'s
+pre-existing collapse/expand pattern (§63) into a reusable `{ summary,
+detail }` component with a small Feather `info` icon, so Ladder's and
+Tournaments' near-duplicate disclaimer blocks and Calculator's caveat
+share one toggle implementation instead of three copies of the same
+`useState`. `CalculatorCaveat.tsx` is now a thin wrapper around it (same
+`SUMMARY`/`DETAIL` text and exported name, zero behavior change for the
+already-shipped Calculator screen).
+
+**`RankingCard.tsx`** (new): §11's last deferred composite for this
+screen, built for real like §6 built `PokemonListCard`/`SearchField`. Rank
+number, `PokemonPortrait` `size="md"` (type-tinted, replacing the old
+32px plain icon), name on its own line with `TypeBadgeRow` below it (same
+"never squeeze type badges inline with the name" rule §69 established for
+`PokemonListCard` - an early draft that put them on one row truncated
+2-type names to 2-3 characters once a trailing value chip was also
+present, confirmed via Playwright screenshot and fixed before shipping), an
+optional labelled top-item row (name + thin bar + percent, same shape as
+the detail routes' own `UsageRow`), an optional trailing `trailingValue`
+chip, and a chevron. Ladder feeds only the top-item row (no overall usage
+% is published); Tournaments' "By Pokémon" view feeds both the top-item
+row (conditional %, already on `TournamentPokemonEntry.itemUsage`) and the
+trailing chip (the real overall %, `TournamentPokemonEntry.usagePercent`)
+- never conflating the two differently-scoped percentages. "Top item" is
+chosen by sorting `itemUsage` by percent descending first (same defensive
+approach `CommonBuildsCard.topShares` already uses) rather than assuming
+index 0 is pre-sorted.
+
+**Percent-formatting bug caught during verification**: the tournament
+source publishes 3-decimal-place percentages (e.g. `99.065`), unlike the
+ladder source's 1-decimal data - rendering them raw inside `RankingCard`'s
+fixed-width percent columns wrapped the text and squeezed the row.
+Display values are now rounded (`Math.round`) at render time in
+`RankingCard`, both tournament list/detail screens' percent displays, and
+tournament's `UsageRow`; only presentation rounds, no stored/fetched value
+changes.
+
+**`app/meta/index.tsx` / `app/meta/tournaments/index.tsx`**: header
+blocks replaced with `SegmentedControl` (unchanged) -> one compact
+metadata line (format/season or tournament name, player count/date,
+last-updated, and the attribution source name, per the brief's "include
+data source information in the heading") -> `InfoDisclosure` (same
+disclaimer wording as before, just split into summary + expandable
+detail). Dropped Ladder's redundant standalone "Ladder Meta" title - the
+illustrated header already says "Meta" and the segmented control already
+disambiguates Ladder vs. Tournaments. List rows swapped to `RankingCard`;
+Tournaments' "Teams" cards kept their own layout but swapped the raw 20px
+`<Image>` roster icons for `PokemonPortrait size="sm"` and dropped the
+card border (same "drop border on repeated card lists" precedent as
+§63/§67/§69). Pager, sorting, the "By Pokémon"/"Teams" toggle, and the
+footer attribution links are all unchanged.
+
+**`app/meta/[pokemonId].tsx` / `app/meta/tournaments/[pokemonId].tsx`**:
+no data, sorting, or section-content changes - these already presented
+moves/items/abilities/stat alignments/stat-point spreads/teammates/source
+as horizontal-bar `UsageRow`s rather than long text lists, already
+aligned with the brief's "concise charts instead of long text lists."
+Each section is now wrapped in `SectionCard` for the same card chrome used
+everywhere else in the app, instead of a flat `ScrollView` of bare text.
+
+**Open caveat (new)**: neither usage-snapshot schema publishes a speed
+stat or a tournament-placement/results field, so the Meta screens cannot
+show "speed tiers" or "tournament results" as the brief's expanded-details
+list names them - not fabricated, simply not present until a source
+publishes one.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(presentation-only, no test surface touched). Real `expo start --web` +
+Playwright pass: clean bundle fetch (0 `UnableToResolveError`,
+`RankingCard`/`InfoDisclosure`/`LadderMetaListScreen`/
+`TournamentMetaListScreen` symbols present, 7.20MB - consistent with the
+established ~7.1-7.2MB range). Drove a 420px mobile viewport: Ladder's
+metadata line and `InfoDisclosure` expand/collapse both confirmed; the
+pager's Next/Prev still changes the displayed range (1-50 of 88 ->
+51-88 of 88); a `RankingCard` tap opens `/meta/[pokemonId]` with
+`SectionCard`-wrapped Moves/Held items/Abilities/Stat Point spreads/
+Source sections intact. Tournaments' "By Pokémon" view confirmed showing
+both the top-item bar and the overall-% chip per card (initially caught
+the 3-decimal wrap bug here via screenshot, fixed as above, re-verified
+clean); toggled to "Teams" and confirmed the polished `PokemonPortrait`
+roster chips; tapped through to `/meta/tournaments/[pokemonId]` and
+confirmed its `SectionCard` sections. Zero console/page errors across the
+whole pass.
