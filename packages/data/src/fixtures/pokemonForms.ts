@@ -2350,6 +2350,24 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["flash-fire", "drought"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/ninetales/"),
   },
+  // A distinct regional form (not a Mega), sharing the "ninetales" species
+  // record (same dex #38) per the Champions dex page's own "Alola Form"
+  // section - verified directly via a live fetch of that page (2026-12-14),
+  // not asserted from training-data memory. Its learnset was already
+  // present in this fixture file (accidentally merged into ninetales-base's
+  // moveIds below instead of split into its own entry) - fixed alongside
+  // this form addition, see that entry's comment.
+  {
+    id: "ninetales-alola",
+    pokemonId: "ninetales",
+    name: "Ninetales-Alola",
+    isMega: false,
+    baseFormId: null,
+    types: ["ice", "fairy"] as PokemonForm["types"],
+    baseStats: {"hp":73,"attack":67,"defense":75,"specialAttack":81,"specialDefense":100,"speed":109},
+    abilityIds: ["snow-cloak", "snow-warning"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/ninetales/"),
+  },
   {
     id: "noivern-base",
     pokemonId: "noivern",

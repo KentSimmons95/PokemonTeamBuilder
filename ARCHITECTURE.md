@@ -4983,3 +4983,85 @@ wrapping, the sticky damage summary + tab-switch state preservation on both calc
 the Analysis matrix's new neutral/offense coloring and legend, Pokédex entry's tabs/sticky
 identity/learnset filters, and the Assistant's compact/reopen toggle - zero console errors across
 all checks.
+
+## 75. §74 follow-up: user bug reports + Alolan Ninetales form (implemented)
+
+User feedback on §74's live build surfaced one real regression, one real layout bug, a real data
+gap worth fixing now, and a feature request - each investigated against the running app (not fixed
+on assumption) before touching code.
+
+**Calculator result bar regression (own mistake, fixed)**: §74's "persistent damage summary" made
+`DamageResultCard` pin open *in full* (range, HP%, effectiveness, KO breakdown, HP bar) - eating
+roughly half a phone screen, when the brief's own mockup shows a collapsed "Damage result / View
+result ›" bar. Added `expanded`/`onToggleExpanded` controlled props to `DamageResultCard`: collapsed
+state now shows just the title + a one-line headline (`85–100 dmg · 36–43% HP`, or the existing
+incomplete-state prompt) + a chevron; the full breakdown (HP bar included) only renders once tapped
+open. State lives in `CalculatorBody` (one `resultExpanded` boolean, default collapsed), shared by
+both calculator screens same as everything else `CalculatorBody` already owns.
+
+**Pokédex entry "Add to Team"/"Open Calculator" misalignment (fixed)**: `Dropdown` always renders its
+own label line above its trigger box; the adjacent `Pressable` button had no matching label, so
+`alignItems:"flex-end"` left the button floating near the label text instead of level with the
+trigger box. Fixed with an invisible label-height spacer above the button (`accessibilityElementsHidden`
+so it doesn't reach screen readers) and switched the row to `alignItems:"flex-start"` - both controls'
+tops now align correctly.
+
+**Ability detail popup (new, built)**: `AbilityInfoButton.tsx` mirrors the existing `MoveInfoButton`
+pattern exactly (small (i) button -> modal card), translating each of an ability's modeled
+`AbilityEffect` entries (see `ability.ts`'s schema) into one plain-language line - e.g. Levitate's
+`type-immunity` entry -> "Immune to Ground-type moves", Huge Power's `stat-multiplier` -> "Attack is
+multiplied by 2×". Abilities have no flavor-text field at all (only these mechanical effects, and
+most seeded abilities have none modeled) - the popup says "No modeled effect in this app yet" rather
+than fabricating a description, same discipline as everywhere else in this project. Wired in via a
+new `ChipRow` `trailingAccessory` prop (same pattern `Dropdown` already had for `MoveInfoButton`) at
+every Ability `ChipRow` call site (Pokémon Editor, `ManualPokemonFields` used by both Calculator
+screens) plus a per-row button in the Pokédex entry's Abilities tab list (multiple abilities, not a
+single current-selection button like the other two sites).
+
+**Real data-pipeline bug found and fixed: Alolan Ninetales**. User reported Showdown-text import
+couldn't match "Ninetales-Alola" - confirmed via a live import attempt it wasn't a parsing bug: no
+`PokemonForm` for it existed at all. Investigating `learnsets.ts` turned up the actual root cause:
+the Champions dex page for Ninetales lists *both* the Kantonian and Alolan forms' movepools, and
+whatever originally scraped/merged this fixture concatenated both movepools into the single
+`ninetales-base` entry instead of splitting them - the Alolan-exclusive moves (Aurora Veil, Blizzard,
+Freeze-Dry, Moonblast, Play Rough, Snowscape, Triple Axel, Wonder Room, ...) were already present in
+the fixture data, just silently misattributed to the wrong (Fire-type, Kantonian) form the whole
+time. Fixed by splitting that merged array into `ninetales-base`'s real moveset plus a new
+`ninetales-alola` learnset entry, and adding the missing `PokemonForm` itself:
+- Verified live via `https://www.serebii.net/pokedex-champions/ninetales/` (fetched directly this
+  session, not asserted from memory): Ice/Fairy typing, base stats 73/67/75/81/100/109, and the
+  Alolan movepool cross-checked move-for-move (62 moves, exact match) against what was already
+  sitting in the merged fixture array - strong independent confirmation this was a real
+  misattribution, not guessed data.
+- `snow-warning`/`snow-cloak` abilities already existed with `snow-warning`'s `auto-weather: snow`
+  effect already modeled (added for some other Snow Warning user originally) - verified end-to-end
+  in the Calculator that switching to this form + Snow Warning still surfaces the existing "Snow
+  Warning would set this on switch-in" suggestion correctly, no new ability-effect work needed.
+- Artwork: `scripts/downloadSprites.ts` only ever fetched distinct art for Mega forms
+  (`form.isMega`). Added an explicit `OTHER_DISTINCT_ART_FORM_IDS` list (currently just this one
+  form) reusing the exact same PokeAPI-slug lookup rather than renaming
+  `MEGA_FORM_ARTWORK_SPRITES` for one additional form; confirmed the PokeAPI slug `ninetales-alola`
+  resolves directly (live `/api/v2/pokemon/ninetales-alola` fetch, abilities field independently
+  matching Serebii) before relying on it, then ran the real script (not hand-edited the
+  auto-generated `sprites.ts`) - 86/86 Mega+other-form artwork hits, 254/254 species icons/artwork
+  unchanged.
+- Does not change the 254-species count or any "Regulation M-D species" scope language - this is a
+  second `PokemonForm` under the already-seeded `ninetales` species (dex #38), same relationship
+  Mega forms already have to their base species.
+
+**Stat allocation "incorrect" report - investigated, not reproduced**: tested the user's exact EV
+line (`32 HP / 2 SpA / 32 Spe`) through `convertEvsToStatPoints` against two real resolvable species
+and got exactly the documented heuristic's output both times (32 EV -> 4 points, 2 EV -> 0 points,
+consistent with the existing 0–252-EV-to-0–32-point scale) - no bug found. Likely explanation: the
+user's only reproducible example (Ninetales-Alola) didn't resolve to a species at all before this
+session's fix, so there was no way to see a correctly-attributed result for it; worth re-confirming
+with the user now that the species resolves.
+
+**Verified**: `pnpm -r build/typecheck/test` green (still 204 tests - `packages/data`'s own
+referential-integrity test, which checks every learnset move id against the move fixture, passed
+with the new `ninetales-alola` entry without needing any new move fixtures, confirming every split-
+out move already existed). Live-verified via Playwright across Calculator (collapsed/expanded
+result, both entry points), Pokédex entry (action-row alignment, ability popups on both a modeled
+ability (Huge Power) and an unmodeled one (Overgrow), Ninetales form switch), Import Team (the
+user's exact original Showdown text, now resolving fully), and the Pokémon Editor (moves/stats/
+ability all correctly populated post-import).

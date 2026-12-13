@@ -3,6 +3,7 @@ import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type MoveCategory, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { AbilityInfoButton } from "../../src/components/AbilityInfoButton";
 import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
@@ -155,14 +156,22 @@ export default function PokedexDetailScreen() {
             onSelect={handleAddToTeam}
           />
         </View>
-        <Pressable
-          style={styles.calculatorButton}
-          onPress={() => router.push({ pathname: "/calculator", params: { presetPokemonId: pokemon.id } })}
-          accessibilityRole="button"
-          accessibilityLabel="Open Calculator"
-        >
-          <Text style={styles.calculatorButtonText}>Open Calculator</Text>
-        </Pressable>
+        <View style={styles.actionButtonColumn}>
+          {/* Matches Dropdown's own label line height so its trigger box and
+              this button's top edge align, instead of the button floating
+              up next to "Add to Team" while the dropdown box sits lower. */}
+          <Text style={styles.actionButtonSpacer} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {" "}
+          </Text>
+          <Pressable
+            style={styles.calculatorButton}
+            onPress={() => router.push({ pathname: "/calculator", params: { presetPokemonId: pokemon.id } })}
+            accessibilityRole="button"
+            accessibilityLabel="Open Calculator"
+          >
+            <Text style={styles.calculatorButtonText}>Open Calculator</Text>
+          </Pressable>
+        </View>
       </View>
 
       {forms.length > 1 && (
@@ -242,9 +251,10 @@ export default function PokedexDetailScreen() {
           <Text style={styles.sectionTitle}>Abilities</Text>
           <View style={styles.chipsList}>
             {form.abilityIds.map((id) => (
-              <Text key={id} style={styles.abilityText}>
-                • {ABILITIES_BY_ID[id]?.name ?? id}
-              </Text>
+              <View key={id} style={styles.abilityRow}>
+                <Text style={styles.abilityText}>• {ABILITIES_BY_ID[id]?.name ?? id}</Text>
+                <AbilityInfoButton ability={ABILITIES_BY_ID[id]} />
+              </View>
             ))}
           </View>
         </>
@@ -340,8 +350,10 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
-  actionRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, marginBottom: 8 },
+  actionRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginBottom: 8 },
   actionDropdown: { flex: 1 },
+  actionButtonColumn: {},
+  actionButtonSpacer: { fontSize: 13, fontWeight: "700", marginBottom: 6, opacity: 0 },
   calculatorButton: {
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
@@ -381,6 +393,7 @@ const styles = StyleSheet.create({
   },
   statBarFill: { height: 8, borderRadius: radius.sm, backgroundColor: elementalColors.primary },
   chipsList: { gap: 4 },
+  abilityRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   abilityText: { fontSize: 14, color: elementalColors.text },
   effectivenessList: { gap: 4 },
   effectivenessRow: { flexDirection: "row", alignItems: "center", gap: 8 },

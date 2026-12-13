@@ -1,5 +1,6 @@
 import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatAllocation, StatKey } from "@pokemon-champions/schemas";
+import { AbilityInfoButton } from "./AbilityInfoButton";
 import { ChipRow } from "./ChipRow";
 import { Dropdown } from "./Dropdown";
 import { NatureGrid } from "./NatureGrid";
@@ -117,6 +118,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
               label="Ability"
               options={form.abilityIds.map((id) => ABILITIES_BY_ID[id])}
               selectedId={value.abilityId}
+              trailingAccessory={<AbilityInfoButton ability={value.abilityId ? ABILITIES_BY_ID[value.abilityId] : undefined} />}
               getId={(a) => a.id}
               getLabel={(a) => a.name}
               onSelect={(id) => onChange({ ...value, abilityId: id })}

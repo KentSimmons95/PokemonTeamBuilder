@@ -104,6 +104,7 @@ export function CalculatorBody({
   footer,
 }: CalculatorBodyProps) {
   const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
+  const [resultExpanded, setResultExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
 
@@ -182,7 +183,15 @@ export function CalculatorBody({
       </ScrollView>
 
       <View style={styles.stickyResult}>
-        <DamageResultCard move={move} defenderReady={defenderReady} result={result} maxHp={maxHp} koChance={koChance} />
+        <DamageResultCard
+          move={move}
+          defenderReady={defenderReady}
+          result={result}
+          maxHp={maxHp}
+          koChance={koChance}
+          expanded={resultExpanded}
+          onToggleExpanded={() => setResultExpanded((prev) => !prev)}
+        />
       </View>
     </View>
   );

@@ -586,6 +586,7 @@ export const MEGA_FORM_ARTWORK_SPRITES: Record<string, ImageSourcePropType> = {
   "meganium-mega": require("../../assets/sprites/pokemon/official-artwork/meganium-mega.png"),
   "meowstic-mega": require("../../assets/sprites/pokemon/official-artwork/meowstic-mega.png"),
   "metagross-mega": require("../../assets/sprites/pokemon/official-artwork/metagross-mega.png"),
+  "ninetales-alola": require("../../assets/sprites/pokemon/official-artwork/ninetales-alola.png"),
   "pidgeot-mega": require("../../assets/sprites/pokemon/official-artwork/pidgeot-mega.png"),
   "pinsir-mega": require("../../assets/sprites/pokemon/official-artwork/pinsir-mega.png"),
   "pyroar-mega": require("../../assets/sprites/pokemon/official-artwork/pyroar-mega.png"),

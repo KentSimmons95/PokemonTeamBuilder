@@ -3,6 +3,7 @@ import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatKey } from "@pokemon-champions/schemas";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
+import { AbilityInfoButton } from "../../../../src/components/AbilityInfoButton";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
@@ -212,6 +213,7 @@ export default function PokemonEditorScreen() {
             if (!abilityId) return;
             updateMember(team.id, index, (prev) => ({ ...prev, abilityId }));
           }}
+          trailingAccessory={<AbilityInfoButton ability={member.abilityId ? ABILITIES_BY_ID[member.abilityId] : undefined} />}
         />
 
         <Dropdown

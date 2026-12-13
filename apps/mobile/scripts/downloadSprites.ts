@@ -22,7 +22,9 @@
 // namespaced under "meowstic-male-mega"/"tatsugiri-curly-mega" rather than
 // the bare species name). As of this writing all 85 seeded Mega forms
 // resolved via one of those two paths (254/254 species, 85/85 Mega forms -
-// see ARCHITECTURE.md). A real miss is still possible for a Mega form added
+// see ARCHITECTURE.md). The same lookup also covers OTHER_DISTINCT_ART_FORM_IDS
+// below - non-Mega forms (currently just one regional form) whose art also
+// differs enough from their base species to need this. A real miss is still possible for a Mega form added
 // later that's genuinely exclusive to Pokémon Champions (PokeAPI only
 // tracks mainline-game data, §18) - the UI falls back to the base species
 // artwork for those rather than failing, and this script reports misses
@@ -132,7 +134,16 @@ async function main() {
     await sleep(REQUEST_DELAY_MS);
   }
 
-  const megaForms = POKEMON_FORM_FIXTURE.filter((form) => form.isMega);
+  // Non-Mega forms that still need their own distinct artwork (currently
+  // just the one seeded regional form) - same PokeAPI-slug lookup as Mega
+  // forms below, folded into the same hit/miss list and
+  // MEGA_FORM_ARTWORK_SPRITES map rather than renaming that export for one
+  // additional form.
+  const OTHER_DISTINCT_ART_FORM_IDS = ["ninetales-alola"];
+
+  const megaForms = POKEMON_FORM_FIXTURE.filter(
+    (form) => form.isMega || OTHER_DISTINCT_ART_FORM_IDS.includes(form.id),
+  );
   const megaHits: string[] = [];
   const megaMisses: string[] = [];
 
