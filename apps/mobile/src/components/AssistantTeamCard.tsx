@@ -1,20 +1,27 @@
 // AI Assistant screen's active-team card (UI_UX_Redesign.txt §8;
 // ARCHITECTURE.md §72) - modeled directly on TeamCard.tsx's existing
-// topRow (name + ValidityBadge) + spriteRow (6x type-tinted
-// PokemonPortrait) pattern rather than inventing a new team summary
-// layout, with Dropdown added as the team selector per the user's choice
-// to keep Dropdown over a new horizontal team-card scroller. `compact`
-// drops the portrait row and badge once a conversation has started, so
-// chat content gets priority (the brief's own instruction), while the
-// team name + selector stay reachable at all times.
+// topRow (name + ValidityBadge) + RosterGrid roster strip rather than
+// inventing a new team summary layout, with Dropdown added as the team
+// selector per the user's choice to keep Dropdown over a new horizontal
+// team-card scroller. `compact` drops the roster grid and badge once a
+// conversation has started, so chat content gets priority (the brief's
+// own instruction); a chevron toggle lets the user reopen that context
+// without it staying hidden for the rest of the conversation (brief:
+// "collapse... with a way to reopen context").
+//
+// Name and badge/selector are split onto two rows rather than one shared
+// row: a long team name sharing a row with both the Valid badge and the
+// 160dp-wide selector left too little width at narrow phone sizes and
+// forced the name to truncate (e.g. "Exa…") - splitting avoids that
+// without needing to shrink the selector or badge.
 import type { Team } from "@pokemon-champions/schemas";
-import { StyleSheet, Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
-import { POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { FORMS_BY_ID } from "../state/lookups";
 import { validate } from "../state/validate";
 import { Dropdown } from "./Dropdown";
-import { PokemonPortrait } from "./PokemonPortrait";
+import { RosterGrid } from "./RosterGrid";
 import { ValidityBadge } from "./ValidityBadge";
 
 export interface AssistantTeamCardProps {
@@ -26,16 +33,29 @@ export interface AssistantTeamCardProps {
 
 export function AssistantTeamCard({ teams, selectedTeam, onSelectTeam, compact }: AssistantTeamCardProps) {
   const result = validate(selectedTeam);
+  const [expanded, setExpanded] = useState(false);
+  const showDetails = !compact || expanded;
 
   return (
     <View style={styles.card}>
-      <View style={styles.topRow}>
-        <View style={styles.topRowMain}>
-          <Text style={styles.teamName} numberOfLines={1}>
-            {selectedTeam.name}
-          </Text>
-          {!compact && <ValidityBadge result={result} />}
-        </View>
+      <View style={styles.nameRow}>
+        <Text style={styles.teamName} numberOfLines={1}>
+          {selectedTeam.name}
+        </Text>
+        {compact && (
+          <Pressable
+            onPress={() => setExpanded((prev) => !prev)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={expanded ? "Hide team details" : "Show team details"}
+          >
+            <Feather name={expanded ? "chevron-up" : "chevron-down"} size={18} color={elementalColors.textMuted} />
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.metaRow}>
+        {showDetails && <ValidityBadge result={result} />}
         <View style={styles.dropdown}>
           <Dropdown
             label="Team"
@@ -50,15 +70,7 @@ export function AssistantTeamCard({ teams, selectedTeam, onSelectTeam, compact }
         </View>
       </View>
 
-      {!compact && (
-        <View style={styles.spriteRow}>
-          {selectedTeam.members.map((member, index) => {
-            const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
-            const sprite = form ? POKEMON_ICON_SPRITES[form.pokemonId] : undefined;
-            return <PokemonPortrait key={index} sprite={sprite} tintType={form?.types[0]} size="md" />;
-          })}
-        </View>
-      )}
+      {showDetails && <RosterGrid members={selectedTeam.members} />}
     </View>
   );
 }
@@ -72,9 +84,8 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.lg,
   },
-  topRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  topRowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   teamName: { flexShrink: 1, fontSize: 16, fontWeight: "700", fontFamily: fontFamily.semiBold, color: elementalColors.text },
+  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   dropdown: { width: 160 },
-  spriteRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
 });

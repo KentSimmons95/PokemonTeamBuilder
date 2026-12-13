@@ -15,18 +15,22 @@ const BOX_RADIUS = { sm: radius.md, md: radius.lg, lg: radius.lg } as const;
 export interface PokemonPortraitProps {
   sprite?: ImageSourcePropType;
   tintType?: PokemonType;
-  size?: keyof typeof BOX_SIZE;
+  // A named size reuses the standard sm/md/lg scale; a number is an
+  // explicit pixel size for callers computing a responsive tile width
+  // (e.g. RosterGrid's "six equal-width tiles in a row" layout).
+  size?: keyof typeof BOX_SIZE | number;
 }
 
 export function PokemonPortrait({ sprite, tintType, size = "sm" }: PokemonPortraitProps) {
-  const boxSize = BOX_SIZE[size];
+  const boxSize = typeof size === "number" ? size : BOX_SIZE[size];
+  const boxRadius = typeof size === "number" ? BOX_RADIUS.md : BOX_RADIUS[size];
   const tint = tintType ? muteWithNavy(TYPE_COLORS[tintType]) : undefined;
 
   return (
     <View
       style={[
         styles.slot,
-        { width: boxSize, height: boxSize, borderRadius: BOX_RADIUS[size] },
+        { width: boxSize, height: boxSize, borderRadius: boxRadius },
         tint && { backgroundColor: tint },
       ]}
     >

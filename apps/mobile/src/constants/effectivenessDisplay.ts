@@ -33,20 +33,32 @@ export function cellBackgroundColor(multiplier: number): string {
   if (multiplier === 0) return effectivenessColors.immune;
   if (multiplier <= 0.25) return effectivenessColors.resist025x;
   if (multiplier <= 0.5) return effectivenessColors.resist05x;
-  return elementalColors.background;
+  return effectivenessColors.neutral;
 }
 
 export function cellLabel(multiplier: number): string {
-  if (multiplier === 1) return "";
-  if (multiplier === 0) return "0";
+  if (multiplier === 0) return "0×";
   return `${multiplier}×`;
 }
 
-// coverageMultiplier (unlike the matrix's cellLabel) always renders visible
-// text, even for a neutral (1x) entry - whose cellBackgroundColor() is the
-// dark page background, not a light effectivenessColors pastel, so it
-// needs light text instead of the dark text every other multiplier's
-// pastel fill wants.
+// coverageMultiplier/matrix cell text both need light text on the dark
+// neutral (1x) fill, vs. dark text on every other multiplier's light
+// effectivenessColors pastel fill.
 export function cellTextColor(multiplier: number): string {
   return multiplier === 1 ? elementalColors.text : elementalColors.background;
+}
+
+// Offense-only variants: a team's own super-effective coverage against a
+// type is beneficial, so it renders with success/green styling instead of
+// reusing the defensive weak2x/weak4x red used for incoming threats -
+// every other bucket (resisted/immune/neutral coverage) still reads the
+// same as the defensive scale, since "my coverage is resisted" and "I
+// resist this attack" are the same "favorable/unfavorable" semantics.
+export function offenseCellBackgroundColor(multiplier: number): string {
+  if (multiplier >= 2) return elementalColors.success;
+  return cellBackgroundColor(multiplier);
+}
+
+export function offenseCellTextColor(multiplier: number): string {
+  return multiplier >= 2 ? elementalColors.background : cellTextColor(multiplier);
 }

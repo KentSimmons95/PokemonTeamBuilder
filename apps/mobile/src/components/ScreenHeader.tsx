@@ -20,7 +20,11 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { elementalColors, elementalType, spacing } from "../constants/elementalTheme";
 
-const CONTENT_HEIGHT = 112;
+// Exported so screens with a fixed bottom element below a KeyboardAvoidingView
+// (e.g. the Assistant composer) can offset for this header's height - it sits
+// above the KeyboardAvoidingView as an AppShell sibling, not inside it.
+export const SCREEN_HEADER_CONTENT_HEIGHT = 112;
+const CONTENT_HEIGHT = SCREEN_HEADER_CONTENT_HEIGHT;
 const OVERLAY_SIZE = CONTENT_HEIGHT * 0.78;
 // Caps the banner's own width at desktop viewports (same pattern as
 // ResponsiveScreen's content cap) so the background art's cover-crop never

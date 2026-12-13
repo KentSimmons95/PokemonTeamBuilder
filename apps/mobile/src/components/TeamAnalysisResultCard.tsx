@@ -9,8 +9,16 @@ import { ALL_POKEMON_TYPES } from "@pokemon-champions/schemas";
 import type { MemberDefensiveProfile, OffensiveCoverageEntry, SpeedTierEntry } from "@pokemon-champions/rules-engine";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
-import { TYPE_ABBREVIATION, cellBackgroundColor, cellLabel, cellTextColor } from "../constants/effectivenessDisplay";
+import {
+  TYPE_ABBREVIATION,
+  cellBackgroundColor,
+  cellLabel,
+  cellTextColor,
+  offenseCellBackgroundColor,
+  offenseCellTextColor,
+} from "../constants/effectivenessDisplay";
 import { FORMS_BY_ID } from "../state/lookups";
+import { EffectivenessLegend } from "./EffectivenessLegend";
 import { SpeedTierChart } from "./SpeedTierChart";
 
 interface AnalyzeTeamResult {
@@ -55,7 +63,7 @@ export function TeamAnalysisResultCard({ result }: { result: unknown }) {
                 const multiplier = profile.effectivenessByAttackingType[type];
                 return (
                   <View key={type} style={[styles.cell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
-                    <Text style={styles.cellText}>{cellLabel(multiplier)}</Text>
+                    <Text style={[styles.cellText, { color: cellTextColor(multiplier) }]}>{cellLabel(multiplier)}</Text>
                   </View>
                 );
               })}
@@ -63,6 +71,7 @@ export function TeamAnalysisResultCard({ result }: { result: unknown }) {
           ))}
         </View>
       </ScrollView>
+      <EffectivenessLegend compact />
 
       <Text style={styles.sectionTitle}>Offensive coverage</Text>
       <View style={styles.coverageList}>
@@ -72,7 +81,10 @@ export function TeamAnalysisResultCard({ result }: { result: unknown }) {
             <Text
               style={[
                 styles.coverageMultiplier,
-                { backgroundColor: cellBackgroundColor(entry.bestMultiplier), color: cellTextColor(entry.bestMultiplier) },
+                {
+                  backgroundColor: offenseCellBackgroundColor(entry.bestMultiplier),
+                  color: offenseCellTextColor(entry.bestMultiplier),
+                },
               ]}
             >
               {entry.bestMultiplier}×

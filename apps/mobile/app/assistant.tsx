@@ -10,6 +10,7 @@
 // components (TeamAnalysisResultCard etc.) instead of leaving every tool
 // result to be restated as prose.
 import { useRouter } from "expo-router";
+import { useEffect, useRef, type ElementRef } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,6 +22,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ProposedTeamEdit, Team, TeamVersion } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
 import { AssistantTeamCard } from "../src/components/AssistantTeamCard";
@@ -29,7 +31,7 @@ import { LearnsetResultList } from "../src/components/LearnsetResultList";
 import { MarkdownText } from "../src/components/MarkdownText";
 import { PokedexResultList } from "../src/components/PokedexResultList";
 import { ProposedEditCard } from "../src/components/ProposedEditCard";
-import { ScreenHeader } from "../src/components/ScreenHeader";
+import { ScreenHeader, SCREEN_HEADER_CONTENT_HEIGHT } from "../src/components/ScreenHeader";
 import { SuggestedPromptGrid } from "../src/components/SuggestedPromptGrid";
 import { TeamAnalysisResultCard } from "../src/components/TeamAnalysisResultCard";
 import { ValidationResultCard } from "../src/components/ValidationResultCard";
@@ -67,12 +69,20 @@ function ToolResultCard({ call }: { call: AssistantToolCall }) {
 
 export default function AssistantScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { teams, isLoading, updateMember } = useTeams();
   const { selectedTeamId, setSelectedTeamId, messages, input, setInput, isSending, sendMessage, resolveProposedEdit } =
     useAssistant();
+  const scrollRef = useRef<ElementRef<typeof ScrollView>>(null);
 
   const selectedTeam: Team | undefined = teams.find((team) => team.id === selectedTeamId) ?? teams[0];
   const hasStartedConversation = messages.length > 0;
+
+  // Keep the latest response in view as messages arrive or a reply streams
+  // in, per the brief's "scroll messages to the latest response".
+  useEffect(() => {
+    scrollRef.current?.scrollToEnd({ animated: true });
+  }, [messages.length, isSending]);
 
   if (isLoading) {
     return (
@@ -134,6 +144,11 @@ export default function AssistantScreen() {
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
+        // This view's top edge sits below the illustrated header (an
+        // AppShell sibling, not a child here), not at the screen's true
+        // top - without this offset, iOS's "padding" behavior overshoots
+        // by that header height when the keyboard opens.
+        keyboardVerticalOffset={insets.top + SCREEN_HEADER_CONTENT_HEIGHT}
       >
         <AssistantTeamCard
           teams={teams}
@@ -142,7 +157,7 @@ export default function AssistantScreen() {
           compact={hasStartedConversation}
         />
 
-        <ScrollView style={styles.messageList} contentContainerStyle={styles.messageListContent}>
+        <ScrollView ref={scrollRef} style={styles.messageList} contentContainerStyle={styles.messageListContent}>
           {!hasStartedConversation && (
             <View style={styles.welcome}>
               <Text style={styles.welcomeText}>

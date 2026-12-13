@@ -13,11 +13,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Team } from "@pokemon-champions/schemas";
 import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
-import { POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { DEFAULT_REGULATION, FORMS_BY_ID } from "../state/lookups";
+import { DEFAULT_REGULATION } from "../state/lookups";
 import { validate } from "../state/validate";
 import { OverflowMenu } from "./OverflowMenu";
-import { PokemonPortrait } from "./PokemonPortrait";
+import { RosterGrid } from "./RosterGrid";
 import { ValidityBadge } from "./ValidityBadge";
 
 export interface TeamCardProps {
@@ -51,13 +50,7 @@ export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
         />
       </View>
 
-      <View style={styles.spriteRow}>
-        {team.members.map((member, index) => {
-          const form = member.formId ? FORMS_BY_ID[member.formId] : undefined;
-          const sprite = form ? POKEMON_ICON_SPRITES[form.pokemonId] : undefined;
-          return <PokemonPortrait key={index} sprite={sprite} tintType={form?.types[0]} size="md" />;
-        })}
-      </View>
+      <RosterGrid members={team.members} />
 
       {team.tags && team.tags.length > 0 && (
         <View style={styles.tagRow}>
@@ -85,11 +78,6 @@ const styles = StyleSheet.create({
   topRowMain: { flex: 1 },
   teamName: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   teamMeta: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 2 },
-  // flexWrap guards against overflow on mobile: 6 "md" (64px) portraits
-  // plus 5 gaps (424px total) don't fit a phone's content width (~320-
-  // 375px after page margins + card padding), only desktop's wider,
-  // sidebar-adjacent column does.
-  spriteRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   tagRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
   tagPill: {
     paddingHorizontal: spacing.sm,

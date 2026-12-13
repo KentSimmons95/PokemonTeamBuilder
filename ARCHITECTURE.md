@@ -4893,3 +4893,93 @@ defender to a different member (Garchomp), and a real damage result computes - a
 
 **Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged throughout (every fix above is
 UI/accessibility/state-timing, no schema or rules-engine surface touched).
+
+## 74. UI refinement brief ("Pass 3", `UI_DesignV2/`) - staged refinement pass (implemented)
+
+A follow-up PDF brief (not the original `UI_UX_Redesign.txt`) asked for a refinement pass on top of
+the already-shipped Elemental Night redesign (§64-73), prioritising mobile usability, visual
+consistency, information density, and competitive readability. Audited the live app first (two
+Explore passes over every screen/component the brief named) rather than assuming the brief's own
+"Stage 1 shared foundations" was still needed - most of it (theme tokens, `ScreenHeader`/`AppShell`,
+6 nav destinations, Attacker/Defender/Field state-preservation guardrails, the defensive matrix's
+4x/2x/resist/immune coloring + horizontal scroll + pinned identifier column, Pokédex listing
+filters, atomic form-switch data updates, destructive-action confirmation) was already correct and
+needed verification only, not rework. Implemented four stages against the real gaps the audit found:
+
+**Stage 1 - shared foundations:**
+- `RosterGrid.tsx` (new): responsive 6-slot roster strip - a single equal-width row when it fits,
+  else a balanced two-row grid (never a lopsided 4+2), replacing the uncontrolled `flexWrap` sprite
+  rows previously duplicated in `TeamCard.tsx` and `AssistantTeamCard.tsx`. `PokemonPortrait.tsx`'s
+  `size` prop now also accepts a raw number (not just sm/md/lg) so the row layout can compute an
+  exact per-tile width.
+- `app/assistant.tsx`: added `scrollToEnd()` on new messages/send (previously absent entirely -
+  "scroll messages to the latest response" wasn't implemented) and a `keyboardVerticalOffset`
+  accounting for `ScreenHeader`'s height (exported as `SCREEN_HEADER_CONTENT_HEIGHT`), since the
+  `KeyboardAvoidingView`'s top edge sits below that header, not at the screen's true top.
+
+**Stage 2 - competitive tools:**
+- `ChipRow.tsx`: new opt-in `wrap` prop (default unchanged, so the other call sites - Pokédex form
+  selector, mechanics filters - are unaffected); `FieldConditionsCard.tsx`'s weather/terrain/screens
+  rows now wrap instead of horizontally scrolling with no affordance that more options exist
+  off-screen.
+- `CalculatorBody.tsx` (new): the Attacker/Defender/Field/Result skeleton that `app/calculator.tsx`
+  and `app/team/[teamId]/calculator.tsx` had duplicated near-identically was extracted into one
+  shared component (user's explicit choice over leaving the duplication - see question asked at
+  planning time). Each screen keeps 100% of its own state/handlers/calculation logic untouched and
+  passes its attacker/defender build-source UI in as `attackerSource`/`defenderSource`; this is a
+  structural JSX move, not a behavior change (verified: species/form/tab-switch state preservation
+  all still hold post-extraction). This also made the damage summary persistent: `DamageResultCard`
+  now renders pinned below the scrollable build/field area instead of after it in-flow, so a valid
+  result is visible immediately without scrolling past both builds and field conditions.
+- `effectivenessDisplay.ts`: neutral (1x) matrix cells now render an explicit "1×" label on a
+  distinct muted navy fill (`effectivenessColors.neutral`, new) instead of blank/page-background -
+  the brief's own requirement to show every bucket "explicitly when known" previously excluded 1x.
+  New `offenseCellBackgroundColor`/`offenseCellTextColor` give a team's super-effective offensive
+  coverage (>=2x) success/green styling instead of reusing the defensive weak2x/weak4x red: a
+  weakness and a beneficial coverage hit are now visually distinct in both
+  `app/team/[teamId]/analysis.tsx` and the AI Assistant's `TeamAnalysisResultCard.tsx`.
+  `EffectivenessLegend.tsx` (new, shared by both): the brief asked for "a legend" but neither screen
+  had one - added Immune/Resist/Neutral/Weak/4× Weak swatches so color isn't the only signal.
+
+**Stage 3 - browsing/editor:**
+- `app/pokedex/[pokemonId].tsx`: Overview/Abilities/Learnset were one long always-rendered scroll
+  with no tabs at all - now a `SegmentedControl` (reused, not a new component) with the identity
+  card always visible above it. Added a sticky condensed name+types bar that fades in once the
+  content scrolls roughly past the identity card (brief: "small identity summary on scrolled
+  sections"). Learnset gained a `SearchField` + Type/Category `Dropdown` filters (reusing the exact
+  components the Pokédex listing screen already uses) and split the single combined
+  "power / accuracy / pp" string into three explicit labelled POW/ACC/PP columns with a header row,
+  keeping the existing `?? "—"` missing-value convention per column. Confirmed Speed was already
+  correctly populated in the real app (the brief's "data note" about a mockup screenshot gap did not
+  describe an actual app bug).
+- Pokémon editor: verification-only - it already used the same compact identity card + build
+  settings grouping as the calculator; no changes needed.
+
+**Stage 4 - Teams and AI:**
+- `AssistantTeamCard.tsx`: added a chevron toggle so the roster/validity badge that `compact` mode
+  hides once a conversation starts can be reopened on demand (brief: "a way to reopen context"),
+  instead of staying hidden for the rest of the session. Also split the name row from the
+  badge/selector row - sharing one row among team name + Valid badge + 160dp selector was truncating
+  longer team names at phone widths ("Exa…"), found during Stage 1's own visual verification, fixed
+  here since it's the same file.
+- `TeamCard.tsx`/My Teams: swapped in `RosterGrid`.
+- Meta/Mechanics/Battles/History: verification pass only - all four already matched the brief
+  (segmented Ladder/Tournaments control with format/updated-date + collapsible methodology,
+  search+category-chip mechanics browser with verification-status badges, clean empty states)
+  with no changes needed.
+
+**Flagged, not implemented**: the brief describes relocating an existing header "settings" icon into
+a non-overlapping position. No settings feature exists anywhere in the app (confirmed by grep across
+`src`/`app`) - there is nothing to relocate, and adding one would be new scope, not a refinement, so
+nothing was added. The AI Assistant's on-screen-keyboard-clears-composer behavior (§72's open item)
+is still only verified structurally via headless Chromium, which has no real keyboard - unchanged,
+still needs a device/simulator pass.
+
+**Verified**: `pnpm -r build/typecheck/test` green throughout every stage, 204 tests unchanged (no
+schema/rules-engine/data surface touched - every change is UI composition, styling, or shared-state
+timing). Each stage additionally verified against the running web build (Playwright over
+`expo start --web`): My Teams/Assistant roster grids at 360dp and 1024dp, field-condition chip
+wrapping, the sticky damage summary + tab-switch state preservation on both calculator entry points,
+the Analysis matrix's new neutral/offense coloring and legend, Pokédex entry's tabs/sticky
+identity/learnset filters, and the Assistant's compact/reopen toggle - zero console errors across
+all checks.

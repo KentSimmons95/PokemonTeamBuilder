@@ -24,6 +24,10 @@ export const effectivenessColors = {
   resist05x: "#A5D6A7",
   resist025x: "#2E7D32",
   immune: "#BDBDBD",
+  // Neutral (1x) cell fill - distinct from both the page background and
+  // every other pastel bucket, so a known-neutral cell is never confused
+  // with an unstyled/blank one (brief: show 0x-4x "explicitly when known").
+  neutral: "#2B3748",
 } as const;
 
 export const spacing = {

@@ -10,7 +10,10 @@ import {
   cellBackgroundColor,
   cellLabel,
   cellTextColor,
+  offenseCellBackgroundColor,
+  offenseCellTextColor,
 } from "../../../src/constants/effectivenessDisplay";
+import { EffectivenessLegend } from "../../../src/components/EffectivenessLegend";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -66,7 +69,7 @@ export default function AnalysisScreen() {
                 const multiplier = profile.effectivenessByAttackingType[type];
                 return (
                   <View key={type} style={[styles.cell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
-                    <Text style={styles.cellText}>{cellLabel(multiplier)}</Text>
+                    <Text style={[styles.cellText, { color: cellTextColor(multiplier) }]}>{cellLabel(multiplier)}</Text>
                   </View>
                 );
               })}
@@ -74,6 +77,7 @@ export default function AnalysisScreen() {
           ))}
         </View>
       </ScrollView>
+      <EffectivenessLegend />
       {teamWeaknesses.length > 0 && (
         <Text style={styles.summaryText}>
           Team weak to (3+ members, 2×+): {teamWeaknesses.map((type) => TYPE_ABBREVIATION[type]).join(", ")}
@@ -88,7 +92,10 @@ export default function AnalysisScreen() {
             <Text
               style={[
                 styles.coverageMultiplier,
-                { backgroundColor: cellBackgroundColor(entry.bestMultiplier), color: cellTextColor(entry.bestMultiplier) },
+                {
+                  backgroundColor: offenseCellBackgroundColor(entry.bestMultiplier),
+                  color: offenseCellTextColor(entry.bestMultiplier),
+                },
               ]}
             >
               {entry.bestMultiplier}×

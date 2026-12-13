@@ -72,6 +72,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onWeatherChange((id as Weather) ?? "none")}
+        wrap
       />
       {weatherSuggestion && weatherSuggestion.weather !== weather && (
         <Pressable
@@ -92,6 +93,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onTerrainChange((id as Terrain) ?? "none")}
+        wrap
       />
       <ChipRow
         label="Screens (defender's side)"
@@ -100,6 +102,7 @@ export function FieldConditionsCard({
         getId={(o) => o.id}
         getLabel={(o) => o.label}
         onSelect={(id) => onScreensChange((id as Screens) ?? "none")}
+        wrap
       />
       <View style={styles.toggleRow}>
         <Pressable

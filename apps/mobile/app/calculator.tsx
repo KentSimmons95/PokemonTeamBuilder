@@ -8,24 +8,14 @@ import {
 } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { AppShell, DESKTOP_BREAKPOINT } from "../src/components/AppShell";
-import { CalculatorCaveat } from "../src/components/CalculatorCaveat";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { AppShell } from "../src/components/AppShell";
+import { CalculatorBody } from "../src/components/CalculatorBody";
 import { CategoryBadge } from "../src/components/CategoryBadge";
-import { ChipRow } from "../src/components/ChipRow";
-import { DamageResultCard } from "../src/components/DamageResultCard";
 import { Dropdown } from "../src/components/Dropdown";
-import { FieldConditionsCard } from "../src/components/FieldConditionsCard";
 import { ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
 import { ScreenHeader } from "../src/components/ScreenHeader";
-import { SectionCard } from "../src/components/SectionCard";
-import { SegmentedControl } from "../src/components/SegmentedControl";
-import {
-  ATTACKER_STAGE_FIELDS,
-  DEFENDER_STAGE_FIELDS,
-  StatStageControls,
-} from "../src/components/StatStageControls";
-import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
+import { elementalColors, fontFamily } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_COLORS } from "../src/constants/typeColors";
@@ -118,15 +108,6 @@ function useMetaPresets(): MetaPreset[] {
   return [...ladderPresets, ...tournamentPresets];
 }
 
-const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
-  { id: 1, label: "1st (none)" },
-  { id: 2, label: "2nd (+20%)" },
-  { id: 3, label: "3rd (+40%)" },
-  { id: 4, label: "4th (+60%)" },
-  { id: 5, label: "5th (+80%)" },
-  { id: 6, label: "6th+ (+100%)" },
-];
-
 // TEMPORARY DEV DEFAULT - remove once manual testing of this screen is
 // done. Pre-populates the screen with a real matchup (Azumarill/Huge
 // Power vs Snorlax) instead of blank fields, so there's something to
@@ -168,9 +149,6 @@ function buildFromPokemonId(pokemonId: string): ManualPokemonBuild | null {
 
 export default function StandaloneCalculatorScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_BREAKPOINT;
-  const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
   const { presetPokemonId } = useLocalSearchParams<{ presetPokemonId?: string }>();
   const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(
     () => (presetPokemonId && buildFromPokemonId(presetPokemonId)) || DEV_DEFAULT_ATTACKER,
@@ -278,100 +256,69 @@ export default function StandaloneCalculatorScreen() {
         ? { weather: getAutoWeather(defenderCombatant.ability)!, label: defenderCombatant.ability.name }
         : null;
 
-  return (
-    <AppShell active="calculator" header={header}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {!isDesktop && (
-        <SegmentedControl
-          options={[
-            { id: "attacker", label: "Attacker" },
-            { id: "defender", label: "Defender" },
-          ]}
-          selectedId={activePane}
-          onSelect={setActivePane}
+  const attackerSource = (
+    <>
+      <Dropdown
+        label="Load popular build"
+        options={metaPresets}
+        selectedId={attackerPresetId}
+        getId={(p) => p.id}
+        getLabel={(p) => p.label}
+        groupBy={(p) => p.group}
+        groupOrder={["Ladder", "Tournament"]}
+        allowNone
+        noneLabel="Manual build"
+        onSelect={applyAttackerPreset}
+      />
+      <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
+      {attackerForm && (
+        <Dropdown
+          label="Move"
+          options={learnableMoves}
+          selectedId={attackerMoveId}
+          getId={(m) => m.id}
+          getLabel={(m) => m.name}
+          getAccentColor={(m) => TYPE_COLORS[m.type]}
+          getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+          groupBy={(m) => capitalize(m.type)}
+          groupOrder={MOVE_TYPE_GROUP_ORDER}
+          renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+          onSelect={setAttackerMoveId}
         />
       )}
+    </>
+  );
 
-      <View style={isDesktop && styles.desktopRow}>
-        {(isDesktop || activePane === "attacker") && (
-          <View style={isDesktop && styles.desktopPane}>
-            <SectionCard title="Attacker">
-              <Dropdown
-                label="Load popular build"
-                options={metaPresets}
-                selectedId={attackerPresetId}
-                getId={(p) => p.id}
-                getLabel={(p) => p.label}
-                groupBy={(p) => p.group}
-                groupOrder={["Ladder", "Tournament"]}
-                allowNone
-                noneLabel="Manual build"
-                onSelect={applyAttackerPreset}
-              />
-              <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
-              {attackerForm && (
-                <Dropdown
-                  label="Move"
-                  options={learnableMoves}
-                  selectedId={attackerMoveId}
-                  getId={(m) => m.id}
-                  getLabel={(m) => m.name}
-                  getAccentColor={(m) => TYPE_COLORS[m.type]}
-                  getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-                  groupBy={(m) => capitalize(m.type)}
-                  groupOrder={MOVE_TYPE_GROUP_ORDER}
-                  renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-                  onSelect={setAttackerMoveId}
-                />
-              )}
-              <StatStageControls
-                title="Stat Stages"
-                fields={ATTACKER_STAGE_FIELDS}
-                stages={attackerStages}
-                onChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
-              />
-              {isMetronomeHeld && (
-                <ChipRow
-                  label="Metronome: times used in a row"
-                  options={METRONOME_USE_OPTIONS}
-                  selectedId={String(metronomeUses)}
-                  getId={(o) => String(o.id)}
-                  getLabel={(o) => o.label}
-                  onSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
-                />
-              )}
-            </SectionCard>
-          </View>
-        )}
+  const defenderSource = (
+    <>
+      <Dropdown
+        label="Load popular build"
+        options={metaPresets}
+        selectedId={defenderPresetId}
+        getId={(p) => p.id}
+        getLabel={(p) => p.label}
+        groupBy={(p) => p.group}
+        groupOrder={["Ladder", "Tournament"]}
+        allowNone
+        noneLabel="Manual build"
+        onSelect={applyDefenderPreset}
+      />
+      <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
+    </>
+  );
 
-        {(isDesktop || activePane === "defender") && (
-          <View style={isDesktop && styles.desktopPane}>
-            <SectionCard title="Defender">
-              <Dropdown
-                label="Load popular build"
-                options={metaPresets}
-                selectedId={defenderPresetId}
-                getId={(p) => p.id}
-                getLabel={(p) => p.label}
-                groupBy={(p) => p.group}
-                groupOrder={["Ladder", "Tournament"]}
-                allowNone
-                noneLabel="Manual build"
-                onSelect={applyDefenderPreset}
-              />
-              <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
-              <StatStageControls
-                title="Stat Stages"
-                fields={DEFENDER_STAGE_FIELDS}
-                stages={defenderStages}
-                onChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
-              />
-            </SectionCard>
-          </View>
-        )}
-      </View>
-
-      <FieldConditionsCard
+  return (
+    <AppShell active="calculator" header={header}>
+      <CalculatorBody
+        attackerSource={attackerSource}
+        attackerStages={attackerStages}
+        onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
+        isMetronomeHeld={isMetronomeHeld}
+        metronomeUses={metronomeUses}
+        onMetronomeUsesSelect={(id) => setMetronomeUses(id ? Number(id) : 1)}
+        defenderSource={defenderSource}
+        defenderStages={defenderStages}
+        onDefenderStageChange={(key, value) => setDefenderStages((prev) => ({ ...prev, [key]: value }))}
         weather={weather}
         onWeatherChange={setWeather}
         terrain={terrain}
@@ -385,27 +332,22 @@ export default function StandaloneCalculatorScreen() {
         isAttackerBurned={isAttackerBurned}
         onAttackerBurnedChange={setIsAttackerBurned}
         weatherSuggestion={weatherSuggestion}
-      />
-
-      <DamageResultCard
         move={move}
         defenderReady={!!defenderCombatant}
         result={result}
         maxHp={defenderCombatant?.stats.hp}
         koChance={koChance}
+        footer={
+          <Pressable
+            style={styles.mechanicsLink}
+            onPress={() => router.push("/mechanics")}
+            accessibilityRole="link"
+            accessibilityLabel="Mechanics reference"
+          >
+            <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
+          </Pressable>
+        }
       />
-
-      <Pressable
-        style={styles.mechanicsLink}
-        onPress={() => router.push("/mechanics")}
-        accessibilityRole="link"
-        accessibilityLabel="Mechanics reference"
-      >
-        <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
-      </Pressable>
-
-      <CalculatorCaveat />
-      </ScrollView>
     </AppShell>
   );
 }
@@ -419,10 +361,6 @@ export default function StandaloneCalculatorScreen() {
 // preserve, same precedent as NatureGrid/SpeedTierChart in ARCHITECTURE.md
 // §60.
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: elementalColors.background },
-  content: { padding: 16, paddingBottom: 40 },
-  desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
-  desktopPane: { flex: 1 },
   mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
   mechanicsLinkText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
 });

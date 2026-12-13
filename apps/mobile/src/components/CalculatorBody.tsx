@@ -1,0 +1,208 @@
+// Shared Attacker/Defender/Field/Result skeleton for both calculator
+// screens (standalone app/calculator.tsx and in-team
+// app/team/[teamId]/calculator.tsx), which previously duplicated this
+// exact structure (tabs, desktop two-column layout, stat-stage controls,
+// metronome chip row, field conditions, result, caveat) with only their
+// attacker/defender build-source content actually differing. Each screen
+// keeps 100% of its own state/handlers/calculation logic untouched and
+// passes its build-source UI in as `attackerSource`/`defenderSource` - this
+// is a structural move of the shared JSX, not a behavior change.
+//
+// Also makes the damage summary persistent (UI refinement brief,
+// "Calculator and analysis": a sticky result bar rendered outside the
+// scrollable build-config area, visible regardless of which pane/tab is
+// open, instead of requiring a scroll past both builds + field conditions
+// to see it.
+import type { DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import type { Move } from "@pokemon-champions/schemas";
+import { useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { DESKTOP_BREAKPOINT } from "./AppShell";
+import { CalculatorCaveat } from "./CalculatorCaveat";
+import { ChipRow } from "./ChipRow";
+import { DamageResultCard } from "./DamageResultCard";
+import { FieldConditionsCard } from "./FieldConditionsCard";
+import { SectionCard } from "./SectionCard";
+import { SegmentedControl } from "./SegmentedControl";
+import { ATTACKER_STAGE_FIELDS, DEFENDER_STAGE_FIELDS, StatStageControls } from "./StatStageControls";
+import { elementalColors, spacing } from "../constants/elementalTheme";
+
+export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
+  { id: 1, label: "1st (none)" },
+  { id: 2, label: "2nd (+20%)" },
+  { id: 3, label: "3rd (+40%)" },
+  { id: 4, label: "4th (+60%)" },
+  { id: 5, label: "5th (+80%)" },
+  { id: 6, label: "6th+ (+100%)" },
+];
+
+export interface CalculatorBodyProps {
+  attackerSource: ReactNode;
+  attackerStages: Partial<Record<DamageRelevantStatKey, number>>;
+  onAttackerStageChange: (key: DamageRelevantStatKey, value: number) => void;
+  isMetronomeHeld: boolean;
+  metronomeUses: number;
+  onMetronomeUsesSelect: (id: string | null) => void;
+
+  defenderSource: ReactNode;
+  defenderStages: Partial<Record<DamageRelevantStatKey, number>>;
+  onDefenderStageChange: (key: DamageRelevantStatKey, value: number) => void;
+
+  weather: Weather;
+  onWeatherChange: (weather: Weather) => void;
+  terrain: Terrain;
+  onTerrainChange: (terrain: Terrain) => void;
+  screens: Screens;
+  onScreensChange: (screens: Screens) => void;
+  isCriticalHit: boolean;
+  onCriticalHitChange: (value: boolean) => void;
+  isSpreadMove: boolean;
+  onSpreadMoveChange: (value: boolean) => void;
+  isAttackerBurned: boolean;
+  onAttackerBurnedChange: (value: boolean) => void;
+  weatherSuggestion?: { weather: Weather; label: string } | null;
+
+  move: Move | undefined;
+  defenderReady: boolean;
+  result: DamageResult | null;
+  maxHp?: number;
+  koChance?: KOChanceResult | null;
+
+  // Standalone-only "Mechanics reference" link; team calculator passes
+  // nothing, matching each screen's existing, differing footer content.
+  footer?: ReactNode;
+}
+
+export function CalculatorBody({
+  attackerSource,
+  attackerStages,
+  onAttackerStageChange,
+  isMetronomeHeld,
+  metronomeUses,
+  onMetronomeUsesSelect,
+  defenderSource,
+  defenderStages,
+  onDefenderStageChange,
+  weather,
+  onWeatherChange,
+  terrain,
+  onTerrainChange,
+  screens,
+  onScreensChange,
+  isCriticalHit,
+  onCriticalHitChange,
+  isSpreadMove,
+  onSpreadMoveChange,
+  isAttackerBurned,
+  onAttackerBurnedChange,
+  weatherSuggestion,
+  move,
+  defenderReady,
+  result,
+  maxHp,
+  koChance,
+  footer,
+}: CalculatorBodyProps) {
+  const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
+
+  return (
+    <View style={styles.root}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        {!isDesktop && (
+          <SegmentedControl
+            options={[
+              { id: "attacker", label: "Attacker" },
+              { id: "defender", label: "Defender" },
+            ]}
+            selectedId={activePane}
+            onSelect={setActivePane}
+          />
+        )}
+
+        <View style={isDesktop && styles.desktopRow}>
+          {(isDesktop || activePane === "attacker") && (
+            <View style={isDesktop && styles.desktopPane}>
+              <SectionCard title="Attacker">
+                {attackerSource}
+                <StatStageControls
+                  title="Stat Stages"
+                  fields={ATTACKER_STAGE_FIELDS}
+                  stages={attackerStages}
+                  onChange={onAttackerStageChange}
+                />
+                {isMetronomeHeld && (
+                  <ChipRow
+                    label="Metronome: times used in a row"
+                    options={METRONOME_USE_OPTIONS}
+                    selectedId={String(metronomeUses)}
+                    getId={(o) => String(o.id)}
+                    getLabel={(o) => o.label}
+                    onSelect={onMetronomeUsesSelect}
+                  />
+                )}
+              </SectionCard>
+            </View>
+          )}
+
+          {(isDesktop || activePane === "defender") && (
+            <View style={isDesktop && styles.desktopPane}>
+              <SectionCard title="Defender">
+                {defenderSource}
+                <StatStageControls
+                  title="Stat Stages"
+                  fields={DEFENDER_STAGE_FIELDS}
+                  stages={defenderStages}
+                  onChange={onDefenderStageChange}
+                />
+              </SectionCard>
+            </View>
+          )}
+        </View>
+
+        <FieldConditionsCard
+          weather={weather}
+          onWeatherChange={onWeatherChange}
+          terrain={terrain}
+          onTerrainChange={onTerrainChange}
+          screens={screens}
+          onScreensChange={onScreensChange}
+          isCriticalHit={isCriticalHit}
+          onCriticalHitChange={onCriticalHitChange}
+          isSpreadMove={isSpreadMove}
+          onSpreadMoveChange={onSpreadMoveChange}
+          isAttackerBurned={isAttackerBurned}
+          onAttackerBurnedChange={onAttackerBurnedChange}
+          weatherSuggestion={weatherSuggestion}
+        />
+
+        {footer}
+        <CalculatorCaveat />
+      </ScrollView>
+
+      <View style={styles.stickyResult}>
+        <DamageResultCard move={move} defenderReady={defenderReady} result={result} maxHp={maxHp} koChance={koChance} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  scroll: { flex: 1 },
+  scrollContent: { padding: 16, paddingBottom: spacing.lg },
+  desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
+  desktopPane: { flex: 1 },
+  // Pinned below the scrollable build/field content instead of inside it -
+  // the brief's "persistent damage summary... immediately accessible"
+  // without scrolling past the full build configuration. DamageResultCard
+  // keeps its own margin-bottom from its normal in-flow usage, which reads
+  // fine as top spacing here too, so no extra padding is added.
+  stickyResult: {
+    paddingHorizontal: 16,
+    backgroundColor: elementalColors.background,
+    borderTopWidth: 1,
+    borderTopColor: elementalColors.border,
+  },
+});
