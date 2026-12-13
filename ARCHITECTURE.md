@@ -4466,3 +4466,117 @@ navigation (see bug note above for the cold-load caveat); switching its
 attacker source to "Manual build" correctly fell back to
 `ManualPokemonFields`' own empty-state hero card. Zero console/page
 errors across every screen/viewport combination exercised.
+
+## 69. UI_UX_Redesign.txt §6 Pokédex (implemented)
+
+Per §12's priority order, the next piece after §5/§7 - search/filtering
+redesign, a `PokemonListCard` rebuild of the list row, and a new
+artwork-focused grid view. The last two §66-deferred shared components
+(`PokemonListCard`, `SearchField`) are built for real this pass;
+`FilterChip` and `PokemonGridCard` are new, not previously named as
+deferred. User confirmed two decisions up front: narrow-screen filters
+wrap in place rather than collapsing into a new filter-sheet modal, and
+the Mega filter becomes a toggle `Chip` instead of a single-option
+`Dropdown`.
+
+**Shared gradient helper relocated**: `PokemonHeroCard.tsx`'s local
+`heroGradientColors(types)` moved to `elementalTheme.ts` as an exported
+`typeGradientColors` (same home as `muteWithNavy`, pure relocation, no
+logic change) so `PokemonGridCard` could reuse the exact same type-based
+gradient look rather than re-deriving it, per the brief's explicit
+instruction to reuse the hero card's gradient approach.
+
+**`Dropdown.tsx`**: gained an opt-in `compact?: boolean` prop (shrinks the
+label to 11sp/2px margin and the trigger's vertical padding to 6) used
+only by the Pokédex's Type and Sort dropdowns - every other call site is
+unaffected. Also added `accessibilityRole="button"`/`accessibilityLabel`
+("Select <option label>") to every option row, previously unlabeled
+entirely - a real (if minor) accessibility gap, found and fixed while
+building Playwright verification for this pass: option rows render the
+same text as same-named entities already on screen (e.g. selecting a
+"Fire" filter option when Fire-type Pokémon rows are already visible
+behind the modal), making them ambiguous to target by text alone for
+both a screen reader and a test script. The accessible label resolves
+both.
+
+**`SearchField.tsx`** (new): wraps the search `TextInput` with a Feather
+`search` icon (no "search" icon existed anywhere in the app before this)
+and a conditional trailing `x` clear button; border tints to
+`elementalColors.primary` on focus as an extra contrast cue beyond the
+existing `textMuted` placeholder fix (§63).
+
+**`FilterChip.tsx`** (new): a removable pill (label + `x`) that only ever
+renders for an already-active filter - distinct from `Chip.tsx`, which is
+the selectable control itself. Used for "clearly indicate active filters":
+a row beneath the Type/Sort/Mega controls that appears only when
+`typeFilter` is set or `megaOnly` is true, each chip clearing just that
+one filter on tap.
+
+**`PokemonListCard.tsx`** (new): `PokemonPortrait` (`size="md"`,
+type-tinted) on the left; a name row with a small muted dex number +
+prominent name; `TypeBadgeRow` on its own line below the name (never
+squeezed inline next to it, per the brief's explicit instruction); an
+optional `trailingValue` (preserves the existing per-row sort-metric
+display - base stat total/speed/usage rank) + a chevron. No card border,
+same "drop border on repeated card lists" precedent as §63/§67.
+
+**`PokemonGridCard.tsx`** (new): the brief's artwork-focused browsing
+view. `flex: 1` so `FlatList`'s `columnWrapperStyle` divides each row into
+even columns. An artwork band using the shared `typeGradientColors`
+helper, a small dex-number chip and (if applicable) a "Mega"/"Forms"
+corner badge - both absolutely positioned over the band, same pattern as
+`PokemonHeroCard`'s corner calculator button, deliberately sidestepping
+the §67 flex-shrink-without-`minWidth` bug class rather than
+re-litigating it. Badge is computed per Pokémon from its forms: `"mega"`
+if any form `isMega`, else `"forms"` if it has more than one form, else
+none.
+
+**`app/pokedex/index.tsx`** restructured: `SearchField` replaces the bare
+`TextInput`; Type and Sort stay `Dropdown`s (now `compact`); Mega became a
+`Chip` toggle (`"Mega only"`) instead of a single-option `Dropdown` -
+more compact, matches the brief's "keep Mega control compact" ask more
+directly than a modal-sheet interaction for what's really a boolean. The
+filter row switched from a rigid 3-way `flex: 1` split to `flexWrap:
+"wrap"` with `minWidth: 100, flexGrow: 1` per item, so it degrades to two
+rows on narrow widths instead of clipping - the confirmed alternative to a
+dedicated filter-sheet modal. A `SegmentedControl` (`variant="subtle"`,
+already-built component) toggles List/Grid, defaulting to `"list"` per
+the brief's "list stays the fast-search option, grid is for browsing."
+Grid `numColumns` is 2 below `DESKTOP_BREAKPOINT` and 3 at/above it (via
+`useWindowDimensions`); the `FlatList`'s `key` includes `numColumns` so it
+remounts across the breakpoint rather than hitting RN's "can't change
+numColumns on a live FlatList" constraint. No change to the existing
+`filtered`/`sortMode` memoization, `usageRankByPokemonId`, or navigation -
+purely how each `Pokemon` renders.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged
+(presentation-only, no test surface touched). Real `expo start --web` +
+Playwright pass: clean bundle fetch (0 `UnableToResolveError`,
+`PokemonListCard`/`PokemonGridCard`/`SearchField`/`FilterChip` symbols
+present, 7.19MB - consistent with the established ~7.1-7.2MB range, not
+the ~4.0MB misrooted-server tell). Drove the real screen at a 390px
+mobile viewport and a 1440px desktop viewport: search filters live and
+its clear button empties the field; selecting a Type filter shows a
+"Fire" `FilterChip` that clears the filter on tap (confirmed via the
+closed-sheet state, not just a text match - the new accessible option
+labels were needed to disambiguate the dropdown's own "Fire" option from
+the identical "Fire" type-badge text already rendered in the
+newly-filtered background rows); toggling the Mega `Chip` shows/clears its
+own `FilterChip` the same way; switching Sort to "Base stat total"
+changed the top row's trailing value; Grid view rendered 2 columns at
+390px and 3 at 1440px (confirmed via sampled card x-positions), with a
+"Mega" corner badge correctly shown on Charizard; list and grid cards both
+navigate to `/pokedex/<id>` and back-navigation returns with the search
+query intact; no clipped filter elements at a 340px width (`boundingBox()`
+measured, the exact bug class §67 caught on a different screen).
+Screenshot-confirmed: the list view's type-tinted portraits, name+dex
+row, type badges on their own line, and the orange "Fire" `FilterChip`;
+the grid view's gradient bands, dex-number and Mega-badge corner chips,
+and base-stat-total values under each name; 3-column desktop grid layout.
+One test-only false lead during this pass, not an app bug: Bulbasaur/
+Ivysaur aren't in this app's curated 254-species Reg M-D-legal pool (only
+the fully-evolved Venusaur is) - a test script assuming otherwise read as
+a missing-row failure until traced back to that, consistent with
+[[project_visual_polish_pass]]'s existing note about the seeded species
+list being a competitive subset, not the full National Dex.
+

@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../src/components/AppShell";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
+import { SectionCard } from "../../src/components/SectionCard";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
@@ -38,12 +39,11 @@ function UsageSection({
   nameOf: (id: string) => string;
 }) {
   return (
-    <View>
-      <Text style={styles.sectionTitle}>{title}</Text>
+    <SectionCard title={title}>
       {shares.map((share) => (
         <UsageRow key={share.id} label={nameOf(share.id)} percent={share.percent} />
       ))}
-    </View>
+    </SectionCard>
   );
 }
 
@@ -99,29 +99,29 @@ export default function LadderMetaDetailScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>Stat Point spreads</Text>
-      {entry.statPointsUsage.map((spread, i) => {
-        const values = [
-          spread.points.hp,
-          spread.points.attack,
-          spread.points.defense,
-          spread.points.specialAttack,
-          spread.points.specialDefense,
-          spread.points.speed,
-        ];
-        return (
-          <View key={i} style={styles.spreadRow}>
-            <Text style={styles.spreadText}>
-              {values.map((v, j) => `${STAT_ABBREVIATIONS[j]} ${v}`).join(" / ")}
-            </Text>
-            <Text style={styles.usagePercent}>{spread.percent}%</Text>
-          </View>
-        );
-      })}
+      <SectionCard title="Stat Point spreads">
+        {entry.statPointsUsage.map((spread, i) => {
+          const values = [
+            spread.points.hp,
+            spread.points.attack,
+            spread.points.defense,
+            spread.points.specialAttack,
+            spread.points.specialDefense,
+            spread.points.speed,
+          ];
+          return (
+            <View key={i} style={styles.spreadRow}>
+              <Text style={styles.spreadText}>
+                {values.map((v, j) => `${STAT_ABBREVIATIONS[j]} ${v}`).join(" / ")}
+              </Text>
+              <Text style={styles.usagePercent}>{spread.percent}%</Text>
+            </View>
+          );
+        })}
+      </SectionCard>
 
       {entry.teammatePokemonIds.length > 0 && (
-        <>
-          <Text style={styles.sectionTitle}>Common teammates</Text>
+        <SectionCard title="Common teammates">
           <View style={styles.teammateRow}>
             {entry.teammatePokemonIds.map((id) => (
               <Text key={id} style={styles.teammateChip}>
@@ -130,16 +130,17 @@ export default function LadderMetaDetailScreen() {
             ))}
           </View>
           <Text style={styles.note}>Ranked by the source; no usage percentage is published for teammates.</Text>
-        </>
+        </SectionCard>
       )}
 
-      <Text style={styles.sectionTitle}>Source</Text>
-      <Text style={styles.note}>
-        {snapshot.format}, {snapshot.season} season, generated {snapshot.generatedAt}. {snapshot.provenance.notes}
-      </Text>
-      <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
-        <Text style={styles.link}>Pokemon Champions Battle Data (championsbattledata.com)</Text>
-      </Pressable>
+      <SectionCard title="Source">
+        <Text style={styles.note}>
+          {snapshot.format}, {snapshot.season} season, generated {snapshot.generatedAt}. {snapshot.provenance.notes}
+        </Text>
+        <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
+          <Text style={styles.link}>Pokemon Champions Battle Data (championsbattledata.com)</Text>
+        </Pressable>
+      </SectionCard>
     </ScrollView>
     </ResponsiveScreen>
   );
@@ -153,14 +154,6 @@ const styles = StyleSheet.create({
   artwork: { width: 150, height: 150 },
   name: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   rankText: { fontSize: 13, color: elementalColors.textMuted },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontFamily: fontFamily.bold,
-    color: elementalColors.text,
-    marginTop: 20,
-    marginBottom: 8,
-  },
   // Desktop only (see isDesktop in the component) - 4 single-column usage
   // breakdowns stacked top-to-bottom wastes the extra desktop width; a 2x2
   // grid reads better and keeps each section's own bars at a readable width.

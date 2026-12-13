@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
-import { elementalColors, fontFamily } from "../constants/elementalTheme";
+// Calculator screen's data-caveat text, rendered through the shared
+// InfoDisclosure collapse/expand component (ARCHITECTURE.md §63/§70) - kept
+// as its own named component (rather than inlining InfoDisclosure directly
+// in calculator.tsx) so this screen's specific SUMMARY/DETAIL wording has
+// one owner. Collapsed by default: "large blocks of explanatory text ->
+// concise summaries and expandable details" (2026-12-12 UI feedback pass).
+import { StyleSheet, View } from "react-native";
+import { InfoDisclosure } from "./InfoDisclosure";
 
-// Collapsed by default (2026-12-12 UI feedback pass: "large blocks of
-// explanatory text -> concise summaries and expandable details") - the
-// full caveat text is unchanged and still reachable via "Show details",
-// never dropped, just not forced onto the screen by default.
 const SUMMARY = "Manual-only calculator - some mechanics (stat stages, held items, abilities) are modeled, others aren't yet.";
 
 const DETAIL =
@@ -28,21 +29,13 @@ const DETAIL =
   "since this calculator deliberately has no turn/battle-state concept (see ARCHITECTURE.md §49/§50).";
 
 export function CalculatorCaveat() {
-  const [expanded, setExpanded] = useState(false);
-
   return (
-    <Pressable onPress={() => setExpanded((prev) => !prev)} style={styles.container}>
-      <Text style={styles.summary}>
-        {SUMMARY} <Text style={styles.link}>{expanded ? "Hide details" : "Show details"}</Text>
-      </Text>
-      {expanded && <Text style={styles.detail}>{DETAIL}</Text>}
-    </Pressable>
+    <View style={styles.container}>
+      <InfoDisclosure summary={SUMMARY} detail={DETAIL} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { marginTop: 24 },
-  summary: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 16 },
-  link: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
-  detail: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 16, marginTop: 8 },
 });

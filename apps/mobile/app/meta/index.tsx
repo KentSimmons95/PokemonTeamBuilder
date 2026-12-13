@@ -1,14 +1,17 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../../src/components/AppShell";
+import { InfoDisclosure } from "../../src/components/InfoDisclosure";
+import { RankingCard } from "../../src/components/RankingCard";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
-import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, ITEMS_BY_ID, POKEMON_BY_ID } from "../../src/state/lookups";
+
+const SOURCE_NAME = "Pokemon Champions Battle Data";
 
 const header = (
   <ScreenHeader
@@ -44,20 +47,22 @@ export default function LadderMetaListScreen() {
             if (id === "tournaments") router.replace("/meta/tournaments");
           }}
         />
-        <Text style={styles.title}>Ladder Meta</Text>
         <View style={styles.updatedRow}>
           <Text style={styles.subtitle}>
-            {snapshot.format}, {snapshot.season} season · last updated {lastUpdatedAt}
+            {snapshot.format}, {snapshot.season} season · updated {lastUpdatedAt} · {SOURCE_NAME}
           </Text>
           {isRefreshing && (
             <ActivityIndicator size="small" color={elementalColors.primary} style={styles.updatingSpinner} />
           )}
         </View>
-        <Text style={styles.disclaimer}>
-          Ranked by the source's own ladder ordering. Each item/ability/move/nature percentage is conditional on that
-          Pokémon already being on the team (e.g. "of teams running it, X% gave it this item") - not an overall
-          team-inclusion rate, which this source doesn't publish.
-        </Text>
+        <InfoDisclosure
+          summary="Ranked by the source's own ladder ordering; item/ability/move/nature %s are conditional on usage, not overall inclusion."
+          detail={
+            'Each item/ability/move/nature percentage is conditional on that Pokémon already being on the team ' +
+            '(e.g. "of teams running it, X% gave it this item") - not an overall team-inclusion rate, which this ' +
+            "source doesn't publish."
+          }
+        />
       </View>
       <View style={styles.pagerRow}>
         <Pressable
@@ -87,23 +92,17 @@ export default function LadderMetaListScreen() {
           const pokemon = POKEMON_BY_ID[entry.pokemonId];
           const form = FORMS_BY_POKEMON_ID[entry.pokemonId]?.[0];
           if (!pokemon || !form) return null;
-          const topItem = entry.itemUsage[0];
+          const topItem = [...entry.itemUsage].sort((a, b) => b.percent - a.percent)[0];
           return (
-            <Pressable style={styles.row} onPress={() => router.push(`/meta/${entry.pokemonId}`)}>
-              <Text style={styles.rank}>{entry.usageRank}</Text>
-              {POKEMON_ICON_SPRITES[pokemon.id] && (
-                <Image source={POKEMON_ICON_SPRITES[pokemon.id]} style={styles.icon} resizeMode="contain" />
-              )}
-              <View style={styles.rowMain}>
-                <Text style={styles.formName}>{pokemon.name}</Text>
-                <TypeBadgeRow types={form.types} size="sm" />
-              </View>
-              {topItem && (
-                <Text style={styles.topItem}>
-                  {ITEMS_BY_ID[topItem.id]?.name ?? topItem.id} {topItem.percent}%
-                </Text>
-              )}
-            </Pressable>
+            <RankingCard
+              rank={entry.usageRank}
+              sprite={POKEMON_ICON_SPRITES[pokemon.id]}
+              name={pokemon.name}
+              types={form.types}
+              topItemLabel={topItem ? ITEMS_BY_ID[topItem.id]?.name ?? topItem.id : undefined}
+              topItemPercent={topItem?.percent}
+              onPress={() => router.push(`/meta/${entry.pokemonId}`)}
+            />
           );
         }}
         ListFooterComponent={
@@ -122,11 +121,9 @@ export default function LadderMetaListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   header: { padding: 16, paddingBottom: 8, gap: 4 },
-  title: { fontSize: 20, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginTop: 8 },
-  updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  updatedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
   subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },
-  disclaimer: { fontSize: 11, color: elementalColors.textFaint, marginTop: 4, lineHeight: 15 },
   pagerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -144,28 +141,6 @@ const styles = StyleSheet.create({
   pagerButtonText: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   pagerLabel: { fontSize: 12, color: elementalColors.textMuted },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-  },
-  rank: { width: 20, fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, textAlign: "center" },
-  icon: { width: 32, height: 32 },
-  rowMain: { flex: 1, gap: 4 },
-  formName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
-  topItem: {
-    fontSize: 11,
-    fontWeight: "600",
-    fontFamily: fontFamily.semiBold,
-    color: elementalColors.textMuted,
-    maxWidth: 110,
-    textAlign: "right",
-  },
   attribution: { paddingVertical: 16, alignItems: "center" },
   attributionText: { fontSize: 11, color: elementalColors.textFaint, textDecorationLine: "underline" },
 });

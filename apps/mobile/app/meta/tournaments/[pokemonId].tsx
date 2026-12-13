@@ -3,6 +3,7 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimen
 import type { LadderUsageShare } from "@pokemon-champions/schemas";
 import { DESKTOP_BREAKPOINT } from "../../../src/components/AppShell";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
+import { SectionCard } from "../../../src/components/SectionCard";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../../src/constants/sprites";
@@ -16,7 +17,7 @@ function UsageRow({ label, percent }: { label: string; percent: number }) {
       <View style={styles.usageBarTrack}>
         <View style={[styles.usageBarFill, { width: `${Math.min(100, percent)}%` }]} />
       </View>
-      <Text style={styles.usagePercent}>{percent}%</Text>
+      <Text style={styles.usagePercent}>{Math.round(percent)}%</Text>
     </View>
   );
 }
@@ -32,12 +33,11 @@ function UsageSection({
 }) {
   if (shares.length === 0) return null;
   return (
-    <View>
-      <Text style={styles.sectionTitle}>{title}</Text>
+    <SectionCard title={title}>
       {shares.map((share) => (
         <UsageRow key={share.id} label={nameOf(share.id)} percent={share.percent} />
       ))}
-    </View>
+    </SectionCard>
   );
 }
 
@@ -69,7 +69,7 @@ export default function TournamentMetaDetailScreen() {
         <Text style={styles.name}>{display.name}</Text>
         <TypeBadgeRow types={display.types} />
         <Text style={styles.rankText}>
-          #{entry.usageRank} in {snapshot.tournamentName} · {entry.usagePercent}% of all{" "}
+          #{entry.usageRank} in {snapshot.tournamentName} · {Math.round(entry.usagePercent)}% of all{" "}
           {snapshot.publishedTeamCount} published teams
         </Text>
       </View>
@@ -93,14 +93,15 @@ export default function TournamentMetaDetailScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>Source</Text>
-      <Text style={styles.note}>
-        {snapshot.source} tournament, {snapshot.playerCount} players
-        {snapshot.date ? `, ${snapshot.date}` : ""}, last updated {lastUpdatedAt}. {snapshot.provenance.notes}
-      </Text>
-      <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
-        <Text style={styles.link}>Pikalytics (pikalytics.com)</Text>
-      </Pressable>
+      <SectionCard title="Source">
+        <Text style={styles.note}>
+          {snapshot.source} tournament, {snapshot.playerCount} players
+          {snapshot.date ? `, ${snapshot.date}` : ""}, last updated {lastUpdatedAt}. {snapshot.provenance.notes}
+        </Text>
+        <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
+          <Text style={styles.link}>Pikalytics (pikalytics.com)</Text>
+        </Pressable>
+      </SectionCard>
     </ScrollView>
     </ResponsiveScreen>
   );
@@ -114,14 +115,6 @@ const styles = StyleSheet.create({
   artwork: { width: 150, height: 150 },
   name: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   rankText: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontFamily: fontFamily.bold,
-    color: elementalColors.text,
-    marginTop: 20,
-    marginBottom: 8,
-  },
   // Desktop only (see isDesktop in the component) - same reasoning as
   // meta/[pokemonId].tsx's ladder equivalent: a 2x2 grid instead of 4
   // stacked single-column usage breakdowns.

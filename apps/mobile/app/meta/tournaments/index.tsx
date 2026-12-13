@@ -1,14 +1,18 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../../../src/components/AppShell";
+import { InfoDisclosure } from "../../../src/components/InfoDisclosure";
+import { PokemonPortrait } from "../../../src/components/PokemonPortrait";
+import { RankingCard } from "../../../src/components/RankingCard";
 import { ScreenHeader } from "../../../src/components/ScreenHeader";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
-import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
-import { resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
+import { ITEMS_BY_ID, resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
+
+const SOURCE_NAME = "Pikalytics";
 
 const header = (
   <ScreenHeader
@@ -45,17 +49,19 @@ export default function TournamentMetaListScreen() {
         <View style={styles.updatedRow}>
           <Text style={styles.subtitle}>
             {snapshot.source} · {snapshot.playerCount} players
-            {snapshot.date ? ` · ${snapshot.date}` : ""} · last updated {lastUpdatedAt}
+            {snapshot.date ? ` · ${snapshot.date}` : ""} · updated {lastUpdatedAt} · stats via {SOURCE_NAME}
           </Text>
           {isRefreshing && (
             <ActivityIndicator size="small" color={elementalColors.primary} style={styles.updatingSpinner} />
           )}
         </View>
-        <Text style={styles.disclaimer}>
-          Auto-tracks the current largest completed tournament, refreshed weekly. Usage % is the real share of all{" "}
-          {snapshot.publishedTeamCount} published teams that ran each Pokémon - no nature/Stat Point data is
-          published by this source.
-        </Text>
+        <InfoDisclosure
+          summary="Auto-tracks the current largest completed tournament, refreshed weekly."
+          detail={
+            `Usage % is the real share of all ${snapshot.publishedTeamCount} published teams that ran each ` +
+            "Pokémon - no nature/Stat Point data is published by this source."
+          }
+        />
         <View style={styles.subTabRow}>
           <SegmentedControl
             variant="subtle"
@@ -77,18 +83,18 @@ export default function TournamentMetaListScreen() {
           renderItem={({ item: entry }) => {
             const display = resolvePokemonOrFormDisplay(entry.pokemonId);
             if (!display) return null;
+            const topItem = [...entry.itemUsage].sort((a, b) => b.percent - a.percent)[0];
             return (
-              <Pressable style={styles.row} onPress={() => router.push(`/meta/tournaments/${entry.pokemonId}`)}>
-                <Text style={styles.rank}>{entry.usageRank}</Text>
-                {POKEMON_ICON_SPRITES[display.iconId] && (
-                  <Image source={POKEMON_ICON_SPRITES[display.iconId]} style={styles.icon} resizeMode="contain" />
-                )}
-                <View style={styles.rowMain}>
-                  <Text style={styles.formName}>{display.name}</Text>
-                  <TypeBadgeRow types={display.types} size="sm" />
-                </View>
-                <Text style={styles.usagePercent}>{entry.usagePercent}%</Text>
-              </Pressable>
+              <RankingCard
+                rank={entry.usageRank}
+                sprite={POKEMON_ICON_SPRITES[display.iconId]}
+                name={display.name}
+                types={display.types}
+                topItemLabel={topItem ? ITEMS_BY_ID[topItem.id]?.name ?? topItem.id : undefined}
+                topItemPercent={topItem?.percent}
+                trailingValue={`${Math.round(entry.usagePercent)}%`}
+                onPress={() => router.push(`/meta/tournaments/${entry.pokemonId}`)}
+              />
             );
           }}
           ListFooterComponent={<AttributionFooter sourceUrl={snapshot.provenance.sourceUrl} />}
@@ -114,13 +120,7 @@ export default function TournamentMetaListScreen() {
                       style={styles.teamMemberChip}
                       onPress={() => router.push(`/meta/tournaments/${id}`)}
                     >
-                      {POKEMON_ICON_SPRITES[display.iconId] && (
-                        <Image
-                          source={POKEMON_ICON_SPRITES[display.iconId]}
-                          style={styles.teamMemberIcon}
-                          resizeMode="contain"
-                        />
-                      )}
+                      <PokemonPortrait sprite={POKEMON_ICON_SPRITES[display.iconId]} tintType={display.types[0]} size="sm" />
                       <Text style={styles.teamMemberText}>{display.name}</Text>
                     </Pressable>
                   );
@@ -151,46 +151,27 @@ const styles = StyleSheet.create({
   updatedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   subtitle: { fontSize: 12, color: elementalColors.textMuted },
   updatingSpinner: { marginLeft: 2 },
-  disclaimer: { fontSize: 11, color: elementalColors.textFaint, marginTop: 4, lineHeight: 15 },
   subTabRow: { marginTop: 10 },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.surface,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-  },
-  rank: { width: 20, fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, textAlign: "center" },
-  icon: { width: 32, height: 32 },
-  rowMain: { flex: 1, gap: 4 },
-  formName: { fontSize: 14, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
-  usagePercent: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
   teamCard: {
     backgroundColor: elementalColors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
     padding: 12,
     gap: 8,
   },
   teamHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   teamPlayer: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   teamRecord: { fontSize: 12, color: elementalColors.textMuted },
-  teamRosterRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  teamRosterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   teamMemberChip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
+    gap: 6,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: radius.pill,
     backgroundColor: elementalColors.raisedSurface,
   },
-  teamMemberIcon: { width: 20, height: 20 },
   teamMemberText: { fontSize: 11, color: elementalColors.text },
   attribution: { paddingVertical: 16, alignItems: "center" },
   attributionText: { fontSize: 11, color: elementalColors.textFaint, textDecorationLine: "underline" },
