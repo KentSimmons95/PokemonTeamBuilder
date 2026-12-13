@@ -41,6 +41,7 @@ function executeTool(name: string, input: unknown): unknown {
 export interface AgentToolCallRecord {
   name: string;
   input: unknown;
+  result: unknown;
 }
 
 export interface AgentTurnResult {
@@ -84,15 +85,17 @@ export async function runAgentTurn(
     const toolResults: Anthropic.ToolResultBlockParam[] = [];
     for (const block of response.content) {
       if (block.type !== "tool_use") continue;
-      toolCalls.push({ name: block.name, input: block.input });
       try {
         const result = executeTool(block.name, block.input);
+        toolCalls.push({ name: block.name, input: block.input, result });
         toolResults.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(result) });
       } catch (error) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        toolCalls.push({ name: block.name, input: block.input, result: { error: message } });
         toolResults.push({
           type: "tool_result",
           tool_use_id: block.id,
-          content: error instanceof Error ? error.message : "Unknown error",
+          content: message,
           is_error: true,
         });
       }

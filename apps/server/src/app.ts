@@ -78,7 +78,7 @@ export function buildApp({ anthropicClient, logger = true, sharedSecret }: Build
         response: {
           200: z.object({
             reply: z.string(),
-            toolCalls: z.array(z.object({ name: z.string(), input: z.unknown() })),
+            toolCalls: z.array(z.object({ name: z.string(), input: z.unknown(), result: z.unknown() })),
           }),
         },
       },

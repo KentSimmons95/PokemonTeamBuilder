@@ -1,59 +1,19 @@
-import { ALL_POKEMON_TYPES, type PokemonType } from "@pokemon-champions/schemas";
+import { ALL_POKEMON_TYPES } from "@pokemon-champions/schemas";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SpeedTierChart } from "../../../src/components/SpeedTierChart";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
-import { effectivenessColors } from "../../../src/constants/theme";
+import {
+  TYPE_ABBREVIATION,
+  cellBackgroundColor,
+  cellLabel,
+  cellTextColor,
+} from "../../../src/constants/effectivenessDisplay";
 import { getTeamDefense, getTeamOffense, getTeamSpeedTiers } from "../../../src/state/analysis";
 import { FORMS_BY_ID, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
-
-const TYPE_ABBREVIATION: Record<PokemonType, string> = {
-  normal: "NOR",
-  fire: "FIR",
-  water: "WAT",
-  electric: "ELE",
-  grass: "GRA",
-  ice: "ICE",
-  fighting: "FIG",
-  poison: "POI",
-  ground: "GRO",
-  flying: "FLY",
-  psychic: "PSY",
-  bug: "BUG",
-  rock: "ROC",
-  ghost: "GHO",
-  dragon: "DRA",
-  dark: "DAR",
-  steel: "STE",
-  fairy: "FAI",
-};
-
-function cellStyle(multiplier: number) {
-  if (multiplier >= 4) return styles.cell4x;
-  if (multiplier >= 2) return styles.cell2x;
-  if (multiplier === 0) return styles.cellImmune;
-  if (multiplier <= 0.25) return styles.cell025x;
-  if (multiplier <= 0.5) return styles.cell05x;
-  return styles.cellNeutral;
-}
-
-function cellLabel(multiplier: number) {
-  if (multiplier === 1) return "";
-  if (multiplier === 0) return "0";
-  return `${multiplier}×`;
-}
-
-// coverageMultiplier (unlike the grid's cellText) always renders visible
-// text, even for a neutral (1x) entry - whose cellStyle() background is
-// now the dark page background, not a light effectivenessColors pastel, so
-// it needs light text instead of the dark text every other multiplier's
-// pastel fill wants.
-function cellTextColor(multiplier: number) {
-  return multiplier === 1 ? elementalColors.text : elementalColors.background;
-}
 
 export default function AnalysisScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
@@ -105,7 +65,7 @@ export default function AnalysisScreen() {
               {ALL_POKEMON_TYPES.map((type) => {
                 const multiplier = profile.effectivenessByAttackingType[type];
                 return (
-                  <View key={type} style={[styles.cell, cellStyle(multiplier)]}>
+                  <View key={type} style={[styles.cell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
                     <Text style={styles.cellText}>{cellLabel(multiplier)}</Text>
                   </View>
                 );
@@ -128,8 +88,7 @@ export default function AnalysisScreen() {
             <Text
               style={[
                 styles.coverageMultiplier,
-                cellStyle(entry.bestMultiplier),
-                { color: cellTextColor(entry.bestMultiplier) },
+                { backgroundColor: cellBackgroundColor(entry.bestMultiplier), color: cellTextColor(entry.bestMultiplier) },
               ]}
             >
               {entry.bestMultiplier}×
@@ -215,12 +174,6 @@ const styles = StyleSheet.create({
   // light effectivenessColors pastel fills below, unaffected by the dark
   // theme change, so it still wants dark text for contrast.
   cellText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.background },
-  cellNeutral: { backgroundColor: elementalColors.background },
-  cell2x: { backgroundColor: effectivenessColors.weak2x },
-  cell4x: { backgroundColor: effectivenessColors.weak4x },
-  cell05x: { backgroundColor: effectivenessColors.resist05x },
-  cell025x: { backgroundColor: effectivenessColors.resist025x },
-  cellImmune: { backgroundColor: effectivenessColors.immune },
   summaryText: { fontSize: 12, color: elementalColors.danger, marginTop: 8 },
   coverageList: { gap: 4 },
   coverageRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },

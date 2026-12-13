@@ -4,6 +4,11 @@
 // agent can suggest a roster change, rendered here as a reviewable diff
 // card (ProposedEditCard) - nothing touches the saved team until the user
 // taps Accept, see handleAcceptEdit below and ARCHITECTURE.md §48.
+// UI_UX_Redesign.txt §8 (ARCHITECTURE.md §72) replaced the plain Dropdown +
+// bare bubble list with a team-aware active-team card, a welcome state
+// with real suggested prompts, and tool-result-specific display
+// components (TeamAnalysisResultCard etc.) instead of leaving every tool
+// result to be restated as prose.
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -18,13 +23,19 @@ import {
 } from "react-native";
 import type { ProposedTeamEdit, Team, TeamVersion } from "@pokemon-champions/schemas";
 import { AppShell } from "../src/components/AppShell";
+import { AssistantTeamCard } from "../src/components/AssistantTeamCard";
 import { Button } from "../src/components/Button";
-import { Dropdown } from "../src/components/Dropdown";
+import { LearnsetResultList } from "../src/components/LearnsetResultList";
 import { MarkdownText } from "../src/components/MarkdownText";
+import { PokedexResultList } from "../src/components/PokedexResultList";
 import { ProposedEditCard } from "../src/components/ProposedEditCard";
 import { ScreenHeader } from "../src/components/ScreenHeader";
+import { SuggestedPromptGrid } from "../src/components/SuggestedPromptGrid";
+import { TeamAnalysisResultCard } from "../src/components/TeamAnalysisResultCard";
+import { ValidationResultCard } from "../src/components/ValidationResultCard";
 import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
+import type { AssistantToolCall } from "../src/state/assistantClient";
 import { useAssistant } from "../src/state/assistantContext";
 import { loadBattleRecords, loadTeamVersions, saveTeamVersion } from "../src/state/storage";
 import { useTeams } from "../src/state/teamsContext";
@@ -37,6 +48,23 @@ const header = (
   />
 );
 
+function ToolResultCard({ call }: { call: AssistantToolCall }) {
+  switch (call.name) {
+    case "analyze_team":
+      return <TeamAnalysisResultCard result={call.result} />;
+    case "validate_team":
+      return <ValidationResultCard result={call.result} />;
+    case "search_pokedex":
+      return <PokedexResultList result={call.result} />;
+    case "get_learnset":
+      return <LearnsetResultList result={call.result} />;
+    case "propose_team_edit":
+      return null;
+    default:
+      return <Text style={styles.toolCallsNote}>Used: {call.name}</Text>;
+  }
+}
+
 export default function AssistantScreen() {
   const router = useRouter();
   const { teams, isLoading, updateMember } = useTeams();
@@ -44,6 +72,7 @@ export default function AssistantScreen() {
     useAssistant();
 
   const selectedTeam: Team | undefined = teams.find((team) => team.id === selectedTeamId) ?? teams[0];
+  const hasStartedConversation = messages.length > 0;
 
   if (isLoading) {
     return (
@@ -66,12 +95,12 @@ export default function AssistantScreen() {
     );
   }
 
-  const handleSend = async () => {
-    const message = input.trim();
-    if (!message || isSending) return;
+  const handleSendText = async (message: string) => {
+    const trimmed = message.trim();
+    if (!trimmed || isSending) return;
     setInput("");
     const battleRecords = await loadBattleRecords(selectedTeam.id);
-    await sendMessage(selectedTeam, message, battleRecords);
+    await sendMessage(selectedTeam, trimmed, battleRecords);
   };
 
   const handleAcceptEdit = async (messageIndex: number, editIndex: number, edit: ProposedTeamEdit) => {
@@ -106,23 +135,22 @@ export default function AssistantScreen() {
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.teamPickerRow}>
-          <Dropdown
-            label="Discussing"
-            options={teams}
-            selectedId={selectedTeam.id}
-            getId={(team) => team.id}
-            getLabel={(team) => team.name}
-            onSelect={(id) => setSelectedTeamId(id)}
-            searchable={false}
-          />
-        </View>
+        <AssistantTeamCard
+          teams={teams}
+          selectedTeam={selectedTeam}
+          onSelectTeam={setSelectedTeamId}
+          compact={hasStartedConversation}
+        />
 
         <ScrollView style={styles.messageList} contentContainerStyle={styles.messageListContent}>
-          {messages.length === 0 && (
-            <Text style={styles.emptyText}>
-              Ask about {selectedTeam.name}'s type coverage, speed tiers, legality, or any Pokémon's learnset.
-            </Text>
+          {!hasStartedConversation && (
+            <View style={styles.welcome}>
+              <Text style={styles.welcomeText}>
+                Ask about {selectedTeam.name}'s type coverage, speed tiers, legality, or any Pokémon's learnset - or
+                try one of these:
+              </Text>
+              <SuggestedPromptGrid onSelect={handleSendText} />
+            </View>
           )}
           {messages.map((message, index) => (
             <View
@@ -137,11 +165,7 @@ export default function AssistantScreen() {
                 text={message.text}
                 style={[styles.bubbleText, message.role === "user" && styles.bubbleTextUser]}
               />
-              {message.toolCalls && message.toolCalls.length > 0 && (
-                <Text style={styles.toolCallsNote}>
-                  Used: {message.toolCalls.map((call) => call.name).join(", ")}
-                </Text>
-              )}
+              {message.toolCalls?.map((call, callIndex) => <ToolResultCard key={callIndex} call={call} />)}
               {message.proposedEdits?.map((proposal, editIndex) => (
                 <ProposedEditCard
                   key={editIndex}
@@ -173,7 +197,7 @@ export default function AssistantScreen() {
           />
           <Pressable
             style={[styles.sendButton, (isSending || !input.trim()) && styles.sendButtonDisabled]}
-            onPress={handleSend}
+            onPress={() => handleSendText(input)}
             disabled={isSending || !input.trim()}
           >
             <Text style={styles.sendButtonText}>Send</Text>
@@ -187,9 +211,10 @@ export default function AssistantScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg, gap: spacing.md },
-  teamPickerRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   messageList: { flex: 1 },
   messageListContent: { padding: spacing.lg, gap: spacing.md },
+  welcome: { gap: spacing.md, marginBottom: spacing.sm },
+  welcomeText: { fontSize: 14, color: elementalColors.textMuted, lineHeight: 20 },
   emptyText: { fontSize: 14, color: elementalColors.textMuted, textAlign: "center", lineHeight: 20 },
   bubble: {
     backgroundColor: elementalColors.surface,
@@ -198,7 +223,12 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
     marginBottom: spacing.sm,
   },
-  bubbleUser: { backgroundColor: elementalColors.primarySoft, alignSelf: "flex-end" },
+  bubbleUser: {
+    backgroundColor: elementalColors.primarySoft,
+    alignSelf: "flex-end",
+    borderWidth: 1,
+    borderColor: elementalColors.primary,
+  },
   bubbleError: { backgroundColor: elementalColors.dangerSoft },
   bubbleText: { fontSize: 14, color: elementalColors.text, lineHeight: 20 },
   bubbleTextUser: { color: elementalColors.text },

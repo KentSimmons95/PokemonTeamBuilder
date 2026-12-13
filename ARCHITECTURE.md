@@ -4736,3 +4736,71 @@ collapses it; expanded a second card (Grass/powder) and confirmed the first stay
 (no shared/accordion state), then collapsed the first and confirmed the second was unaffected; search text
 ("Haze") and the category filter ("Weather") both still narrow the list to the correct facts and exclude
 others, unchanged from the pre-redesign filtering logic. Zero console/page errors across the whole pass.
+
+## 72. UI_UX_Redesign.txt §8 AI Assistant (implemented)
+
+Per §12's priority order, the last screen-level item before the final regression pass. Replaced the plain
+`Dropdown` + bare bubble list with a team-aware active-team card, a welcome state with real suggested prompts,
+and tool-result-specific display components instead of leaving every tool result to be restated as prose.
+Three "real fork" decisions confirmed with the user up front, same pattern as every prior phase: keep
+`Dropdown` as the team selector (not a new horizontal team-card scroller); lay the 4 surviving suggested
+prompts out as a 2×2 grid (not a horizontal scroller or vertical list - "Matchup analysis" was dropped, no
+opposing-team tool exists in `apps/server/src/tools`); and build dedicated structured result cards for
+`analyze_team`/`validate_team`/`search_pokedex`/`get_learnset` rather than leaving everything prose-driven.
+
+**Backend - exposing tool call results (`apps/server`)**: before this session, `/api/chat`'s `toolCalls` only
+carried each call's `{name, input}` - the computed result (e.g. `analyze_team`'s defense/offense/speed arrays)
+was sent to Claude as a tool_result block and then discarded, so the client only ever saw the model's own
+prose summary. `AgentToolCallRecord` (`src/ai/agent.ts`) gained a third field, `result: unknown`, captured
+from the same `executeTool()` call already being made (previously the result was computed and thrown away
+after building the tool_result block); the `/api/chat` response schema (`app.ts`) and the mobile client's
+`AssistantToolCall` type (`src/state/assistantClient.ts`) widened to match. Purely additive - no change to
+`apps/server/src/tools/*.ts` (tool behavior), `packages/schemas`, or `packages/rules-engine`, and
+`app.test.ts` never exercises a successful tool-call response (offline-only, per its own comment), so the
+baseline 25 server tests were unaffected by the change.
+
+**`effectivenessDisplay.ts`** (new, `apps/mobile/src/constants/`): `TYPE_ABBREVIATION`/`cellBackgroundColor`/
+`cellLabel`/`cellTextColor` extracted out of `team/[teamId]/analysis.tsx` (which previously had its own
+`cellStyle` returning local `StyleSheet` keys) into pure functions returning color strings directly - needed
+once a second consumer (the new chat result card below) wanted the exact same multiplier→color/label mapping
+`analysis.tsx` already had, pure-function colors are more portable across call sites than named `StyleSheet`
+entries. `analysis.tsx` itself is behaviorally unchanged, just re-pointed at the shared module.
+
+**New components (`apps/mobile/src/components/`)**: `AssistantTeamCard` (active-team card - modeled directly
+on `TeamCard.tsx`'s existing name+`ValidityBadge`+6-portrait-`spriteRow` pattern, with `Dropdown` added as the
+selector; a `compact` prop drops the portraits/badge once `messages.length > 0`, per the brief's "shrink once
+the conversation begins"); `SuggestedPromptGrid` (the 2×2 grid, exactly 4 cards, each firing a real
+`sendMessage` call with real question text, shown only on an empty conversation); `TeamAnalysisResultCard`
+(renders `analyze_team`'s result - a condensed defense matrix and offense coverage list using
+`effectivenessDisplay`, plus `SpeedTierChart` reused as-is for speed); `ValidationResultCard` (renders
+`validate_team`'s result - a pass/fail `StatusBadge` plus the same severity-colored issue list
+`team/[teamId]/index.tsx` already used); `PokedexResultList` (renders `search_pokedex` matches as
+`PokemonPortrait` + `TypeBadgeRow`, satisfying "Pokémon recommendations using existing artwork and type
+badges"); `LearnsetResultList` (renders `get_learnset`'s moves as compact rows with `TypeBadgeRow` +
+`CategoryBadge`). All four result cards take `result: unknown` and runtime-guard the shape before rendering
+(render nothing rather than crash on a malformed/error-shaped tool result) - no new Zod schemas, since these
+are dumb display components reading already-computed tool JSON.
+
+**`app/assistant.tsx`**: dispatches each message's `toolCalls` to the matching result card by `name`
+(unmapped tool names, e.g. `review_battle_notes`, fall back to the pre-existing "Used: `name`" text note
+rather than silently disappearing); `propose_team_edit` keeps rendering through the existing
+`ProposedEditCard`, unchanged, placed after the result cards so the message's own "recommendation" stays
+visually last/distinct from its supporting prose + structured data. `handleSendText(text)` replaces the old
+single `handleSend`, shared by the manual composer and every suggested-prompt card. `sendMessage`/
+`resolveProposedEdit`/`assistantContext`'s API shape are all untouched.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged (additive `result` field only). Real
+`expo start --web` + Playwright pass against a live `apps/server` (real `ANTHROPIC_API_KEY` configured in
+this environment) at a 420px mobile viewport: clean bundle fetch (0 `UnableToResolveError`,
+`AssistantTeamCard`/`SuggestedPromptGrid`/`TeamAnalysisResultCard` symbols present, ~7.2MB). Drove all 4
+suggested prompts end-to-end against the real backend - "Team legality" round-tripped `validate_team` and
+rendered a "Legal" `ValidationResultCard`; "Type coverage" round-tripped `analyze_team` and rendered the full
+defense matrix + offense coverage + `SpeedTierChart` (speed ties correctly badged, bars/sprites intact);
+"Learnsets" round-tripped `get_learnset` and rendered Heatran's moves with type/category badges. Confirmed
+the active-team card shows all 6 portraits + `ValidityBadge` on the welcome state and shrinks to just
+name+dropdown immediately once a message sends; composer stayed visible and anchored above the bottom nav in
+both states. Zero console/page errors across every run. **Caveat not fully verified**: "the keyboard does not
+obscure the composer" could only be checked structurally (composer stays anchored, not pushed off-screen,
+`KeyboardAvoidingView`'s platform-conditional `behavior` prop unchanged) - headless Chromium has no real
+on-screen software keyboard to trigger an actual resize, so this needs a real device/simulator pass to fully
+confirm.

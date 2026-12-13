@@ -6,6 +6,7 @@ const REQUEST_TIMEOUT_MS = 60_000;
 export interface AssistantToolCall {
   name: string;
   input: unknown;
+  result: unknown;
 }
 
 export interface AssistantReply {
