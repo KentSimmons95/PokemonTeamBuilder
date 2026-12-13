@@ -4683,3 +4683,56 @@ clean); toggled to "Teams" and confirmed the polished `PokemonPortrait`
 roster chips; tapped through to `/meta/tournaments/[pokemonId]` and
 confirmed its `SectionCard` sections. Zero console/page errors across the
 whole pass.
+
+## 71. UI_UX_Redesign.txt §10 Mechanics (implemented)
+
+Per §12's priority order, the piece after §9 Meta - the Mechanics reference screen's search/filter chrome
+shrunk, and its full-height always-expanded article cards replaced with collapsed-by-default expandable
+cards. Asked the user up front whether to do full per-fact content enrichment (a new one-line `summary` plus
+type/move/ability badge metadata per fact) or skip straight to collapse/expand with no new per-fact content;
+no response came back, so proceeded with the full enrichment on the agent's own judgment - it's what the
+brief's own worked example ("Ground vs Electric" + type badges + a prominent 0× multiplier) actually asks
+for, and it's restructuring/summarizing text this project had already verified, not researching anything new.
+
+**`apps/mobile/src/state/mechanicsReference.ts`**: `MechanicsFact` gained three new optional fields -
+`summary` (a hand-written one-sentence restatement for the collapsed card, all 16 facts), `relatedTypes?:
+PokemonType[]`, and `multiplierLabel?: string` (both only populated where the fact's own existing text
+unambiguously names specific types, e.g. `ground-immune-electric` → `["ground", "electric"]` + `"0×"`;
+`modeled-weather`/`modeled-terrain` → 4 types each, no multiplier). Facts with no natural type/move/ability
+pairing (`modifier-stacking-order`, `crit-ignores-unfavorable-stages`, `doubles-roster`, `priority-brackets`,
+and a few others) get neither field rather than a misleadingly narrow tag - the brief says badges are
+"relevant...where appropriate," not mandatory on every card. `body` itself is completely untouched - the
+expanded view still shows the exact same verified paragraph as before, satisfying "do not remove important
+qualifications simply to make the cards shorter."
+
+**`ExpandableCard.tsx`** (new): §11's last never-built shared component, and the only one of this session's
+pieces built generic/reusable rather than screen-specific (unlike `RankingCard`/`PokemonListCard`) per the
+brief's own "create reusable components rather than styling each screen independently." Takes `header`
+(always visible) and `children` (expanded-only) as render slots and owns its own `useState` toggle + chevron
+(`chevron-down`/`chevron-up`) internally - same standalone-per-instance-state precedent as `InfoDisclosure`
+(§70), so a screen renders a list of these with zero parent-level coordination and multiple cards can be open
+at once (not a managed single-open accordion).
+
+**`Chip.tsx`/`ChipRow.tsx`**: gained an opt-in `size="sm"` prop (tighter padding/font), same pattern as
+`Dropdown`'s `compact` prop (§69) - only Mechanics' category row opts in, every other `ChipRow`/`Chip` call
+site (e.g. the Pokémon Editor's Ability row) is unaffected.
+
+**`app/mechanics.tsx`**: the bare `TextInput` swapped for the existing `SearchField` component (built in §6,
+already has the search icon + clear button the brief's "reduce visual footprint" implies - no new component
+needed); `ChipRow` now passes `size="sm"`. Each fact renders through `ExpandableCard`: collapsed header is
+category label + `StatusBadge` (unchanged green/amber/neutral tone mapping) on one row, title, `summary`,
+then an optional row of `TypeBadgeRow` + `multiplierLabel` text; expanded content is the original `body` verbatim.
+No change to the existing `filtered` memo (category + text match over `title`/`body`), `MECHANICS_CATEGORY_LABELS`,
+or `VerificationTier`/`TIER_TONE` mapping.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged (new fields are additive/optional,
+`MechanicsFact` lives in `apps/mobile`, not `packages/schemas`, so no schema package was touched). Real
+`expo start --web` + Playwright pass: clean bundle fetch (0 `UnableToResolveError`, `ExpandableCard`/
+`MechanicsReferenceScreen`/`SearchField` symbols present, 7.20MB - consistent with the established
+~7.1-7.2MB range). Drove a 420px mobile viewport: the "Ground-type Pokémon are immune to Electric attacks"
+card collapsed shows Ground + Electric `TypeBadgeRow` badges and a "0×" label exactly per the brief's worked
+example; tapping it reveals the full original body text below a divider and flips the chevron, tapping again
+collapses it; expanded a second card (Grass/powder) and confirmed the first stayed expanded independently
+(no shared/accordion state), then collapsed the first and confirmed the second was unaffected; search text
+("Haze") and the category filter ("Weather") both still narrow the list to the correct facts and exclude
+others, unchanged from the pre-redesign filtering logic. Zero console/page errors across the whole pass.

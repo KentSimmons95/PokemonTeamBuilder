@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { ChipRow } from "../src/components/ChipRow";
+import { ExpandableCard } from "../src/components/ExpandableCard";
 import { ScreenHeader } from "../src/components/ScreenHeader";
+import { SearchField } from "../src/components/SearchField";
 import { StatusBadge, type StatusTone } from "../src/components/StatusBadge";
-import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
+import { TypeBadgeRow } from "../src/components/TypeBadge";
+import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import {
   MECHANICS_CATEGORY_LABELS,
@@ -52,14 +55,7 @@ export default function MechanicsReferenceScreen() {
     <AppShell active="mechanics" header={header}>
     <View style={styles.container}>
       <View style={styles.filters}>
-        <TextInput
-          style={styles.search}
-          placeholder="Search mechanics…"
-          placeholderTextColor={elementalColors.textMuted}
-          value={query}
-          onChangeText={setQuery}
-          autoCorrect={false}
-        />
+        <SearchField value={query} onChangeText={setQuery} placeholder="Search mechanics…" />
         <ChipRow
           label="Category"
           options={CATEGORY_OPTIONS}
@@ -69,6 +65,7 @@ export default function MechanicsReferenceScreen() {
           allowNone
           noneLabel="All"
           onSelect={(id) => setCategory(id as MechanicsCategory | null)}
+          size="sm"
         />
       </View>
       <FlatList
@@ -76,14 +73,26 @@ export default function MechanicsReferenceScreen() {
         keyExtractor={(fact) => fact.id}
         contentContainerStyle={styles.listContent}
         renderItem={({ item: fact }) => (
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.categoryLabel}>{MECHANICS_CATEGORY_LABELS[fact.category]}</Text>
-              <StatusBadge tone={TIER_TONE[fact.tier]} label={TIER_LABEL[fact.tier]} size="sm" />
-            </View>
-            <Text style={styles.title}>{fact.title}</Text>
+          <ExpandableCard
+            header={
+              <>
+                <View style={styles.cardHeader}>
+                  <Text style={styles.categoryLabel}>{MECHANICS_CATEGORY_LABELS[fact.category]}</Text>
+                  <StatusBadge tone={TIER_TONE[fact.tier]} label={TIER_LABEL[fact.tier]} size="sm" />
+                </View>
+                <Text style={styles.title}>{fact.title}</Text>
+                <Text style={styles.summary}>{fact.summary}</Text>
+                {(fact.relatedTypes || fact.multiplierLabel) && (
+                  <View style={styles.badgeRow}>
+                    {fact.relatedTypes && <TypeBadgeRow types={fact.relatedTypes} size="sm" />}
+                    {fact.multiplierLabel && <Text style={styles.multiplier}>{fact.multiplierLabel}</Text>}
+                  </View>
+                )}
+              </>
+            }
+          >
             <Text style={styles.body}>{fact.body}</Text>
-          </View>
+          </ExpandableCard>
         )}
         ListEmptyComponent={<Text style={styles.empty}>No mechanics match.</Text>}
       />
@@ -94,24 +103,8 @@ export default function MechanicsReferenceScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
-  filters: { padding: spacing.lg, paddingBottom: 4, gap: spacing.sm },
-  search: {
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    borderRadius: radius.sm,
-    backgroundColor: elementalColors.raisedSurface,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: elementalColors.text,
-  },
+  filters: { padding: spacing.lg, paddingBottom: 4, gap: spacing.xs },
   listContent: { paddingHorizontal: spacing.lg, paddingBottom: 24, gap: spacing.sm },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: elementalColors.surface,
-    padding: spacing.md,
-    gap: 6,
-  },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   categoryLabel: {
     fontSize: 11,
@@ -120,7 +113,10 @@ const styles = StyleSheet.create({
     color: elementalColors.textMuted,
     textTransform: "uppercase",
   },
-  title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginTop: 6 },
+  summary: { fontSize: 12, color: elementalColors.textMuted, lineHeight: 17, marginTop: 4 },
+  badgeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
+  multiplier: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
   body: { fontSize: 12, color: elementalColors.textMuted, lineHeight: 17 },
   empty: { textAlign: "center", color: elementalColors.textFaint, marginTop: 40 },
 });

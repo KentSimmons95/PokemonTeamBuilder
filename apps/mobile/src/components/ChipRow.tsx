@@ -12,6 +12,7 @@ export function ChipRow<T>({
   allowNone,
   noneLabel = "None",
   note,
+  size = "md",
 }: {
   label: string;
   options: T[];
@@ -22,17 +23,26 @@ export function ChipRow<T>({
   allowNone?: boolean;
   noneLabel?: string;
   note?: string;
+  size?: "sm" | "md";
 }) {
   return (
-    <View style={styles.section}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={[styles.section, size === "sm" && styles.sectionSm]}>
+      <Text style={[styles.label, size === "sm" && styles.labelSm]}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>
-          {allowNone && <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} />}
+          {allowNone && (
+            <Chip label={noneLabel} selected={selectedId === null} onPress={() => onSelect(null)} size={size} />
+          )}
           {options.map((option) => {
             const id = getId(option);
             return (
-              <Chip key={id} label={getLabel(option)} selected={selectedId === id} onPress={() => onSelect(id)} />
+              <Chip
+                key={id}
+                label={getLabel(option)}
+                selected={selectedId === id}
+                onPress={() => onSelect(id)}
+                size={size}
+              />
             );
           })}
         </View>
@@ -44,7 +54,9 @@ export function ChipRow<T>({
 
 const styles = StyleSheet.create({
   section: { marginBottom: 12 },
+  sectionSm: { marginBottom: 6 },
   label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, marginBottom: 6 },
+  labelSm: { fontSize: 11, marginBottom: 4 },
   row: { flexDirection: "row" },
   note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginTop: 4 },
 });
