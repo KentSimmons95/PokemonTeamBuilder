@@ -40,3 +40,6 @@ coverage/
 
 # Scraper staging output (reviewed by hand before merging into fixtures)
 packages/data/scripts/output/
+
+# Local-only UI redesign reference material (PDF/zip), not for version control
+UI_Design/

@@ -127,6 +127,8 @@ export default function PokedexDetailScreen() {
         <Pressable
           style={styles.calculatorButton}
           onPress={() => router.push({ pathname: "/calculator", params: { presetPokemonId: pokemon.id } })}
+          accessibilityRole="button"
+          accessibilityLabel="Open Calculator"
         >
           <Text style={styles.calculatorButtonText}>Open Calculator</Text>
         </Pressable>

@@ -31,8 +31,12 @@ export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
   const result = validate(team);
   const megaIssue = result.issues.find((issue) => issue.code === "mega-availability");
 
+  // No accessibilityRole="button" here - it wraps OverflowMenu's own button,
+  // and react-native-web renders role="button" as a literal <button> element,
+  // which can't legally nest another <button> (invalid HTML + nested-interactive
+  // a11y violation). accessibilityLabel still gives it an accessible name.
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable style={styles.card} onPress={onPress} accessibilityLabel={`View ${team.name} team details`}>
       <View style={styles.topRow}>
         <View style={styles.topRowMain}>
           <Text style={styles.teamName}>{team.name}</Text>

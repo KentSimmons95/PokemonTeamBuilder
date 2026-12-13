@@ -18,14 +18,24 @@ function StageStepper({ label, value, onChange }: { label: string; value: number
   return (
     <View style={styles.statRow}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Pressable style={styles.statButton} onPress={() => onChange(Math.max(-6, value - 1))}>
+      <Pressable
+        style={styles.statButton}
+        onPress={() => onChange(Math.max(-6, value - 1))}
+        accessibilityRole="button"
+        accessibilityLabel={`Decrease ${label} stage`}
+      >
         <Text style={styles.statButtonText}>−</Text>
       </Pressable>
       <View style={styles.statValueRow}>
         {value !== 0 && <Feather name={value > 0 ? "arrow-up" : "arrow-down"} size={12} color={directionColor} />}
         <Text style={[styles.statValue, { color: directionColor }]}>{value > 0 ? `+${value}` : value}</Text>
       </View>
-      <Pressable style={styles.statButton} onPress={() => onChange(Math.min(6, value + 1))}>
+      <Pressable
+        style={styles.statButton}
+        onPress={() => onChange(Math.min(6, value + 1))}
+        accessibilityRole="button"
+        accessibilityLabel={`Increase ${label} stage`}
+      >
         <Text style={styles.statButtonText}>+</Text>
       </Pressable>
     </View>

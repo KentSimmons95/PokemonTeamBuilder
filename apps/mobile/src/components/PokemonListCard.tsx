@@ -23,7 +23,7 @@ export interface PokemonListCardProps {
 
 export function PokemonListCard({ dexNumber, name, sprite, types, trailingValue, onPress }: PokemonListCardProps) {
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={`View ${name} details`}>
       <PokemonPortrait sprite={sprite} tintType={types[0]} size="md" />
       <View style={styles.body}>
         <View style={styles.nameRow}>

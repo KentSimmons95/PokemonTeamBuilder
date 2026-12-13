@@ -43,6 +43,8 @@ export function OverflowMenu({ actions }: { actions: OverflowMenuAction[] }) {
                   setOpen(false);
                   action.onPress();
                 }}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
               >
                 <Text style={[styles.actionText, action.destructive && styles.actionTextDestructive]}>
                   {action.label}

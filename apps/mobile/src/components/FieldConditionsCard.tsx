@@ -74,7 +74,12 @@ export function FieldConditionsCard({
         onSelect={(id) => onWeatherChange((id as Weather) ?? "none")}
       />
       {weatherSuggestion && weatherSuggestion.weather !== weather && (
-        <Pressable style={styles.suggestion} onPress={() => onWeatherChange(weatherSuggestion.weather)}>
+        <Pressable
+          style={styles.suggestion}
+          onPress={() => onWeatherChange(weatherSuggestion.weather)}
+          accessibilityRole="button"
+          accessibilityLabel={`Apply ${weatherSuggestion.label} weather`}
+        >
           <Text style={styles.suggestionText}>
             {weatherSuggestion.label} would set this on switch-in - tap to apply
           </Text>
@@ -100,18 +105,27 @@ export function FieldConditionsCard({
         <Pressable
           style={[styles.toggle, isCriticalHit && styles.toggleActive]}
           onPress={() => onCriticalHitChange(!isCriticalHit)}
+          accessibilityRole="switch"
+          accessibilityLabel="Critical hit"
+          aria-checked={isCriticalHit}
         >
           <Text style={[styles.toggleText, isCriticalHit && styles.toggleTextActive]}>Critical hit</Text>
         </Pressable>
         <Pressable
           style={[styles.toggle, isSpreadMove && styles.toggleActive]}
           onPress={() => onSpreadMoveChange(!isSpreadMove)}
+          accessibilityRole="switch"
+          accessibilityLabel="Spread move (hit 2+ targets)"
+          aria-checked={isSpreadMove}
         >
           <Text style={[styles.toggleText, isSpreadMove && styles.toggleTextActive]}>Spread move (hit 2+ targets)</Text>
         </Pressable>
         <Pressable
           style={[styles.toggle, isAttackerBurned && styles.toggleActive]}
           onPress={() => onAttackerBurnedChange(!isAttackerBurned)}
+          accessibilityRole="switch"
+          accessibilityLabel="Attacker burned"
+          aria-checked={isAttackerBurned}
         >
           <Text style={[styles.toggleText, isAttackerBurned && styles.toggleTextActive]}>Attacker burned</Text>
         </Pressable>

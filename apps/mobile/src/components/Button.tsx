@@ -14,6 +14,8 @@ export function Button({ label, onPress, variant = "primary", icon }: ButtonProp
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={({ pressed }) => [
         styles.base,
         isPrimary ? styles.primary : styles.secondary,

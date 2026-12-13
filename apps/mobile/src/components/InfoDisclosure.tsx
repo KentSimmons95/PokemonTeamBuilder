@@ -20,7 +20,13 @@ export function InfoDisclosure({ summary, detail }: InfoDisclosureProps) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Pressable onPress={() => setExpanded((prev) => !prev)} style={styles.container}>
+    <Pressable
+      onPress={() => setExpanded((prev) => !prev)}
+      style={styles.container}
+      accessibilityRole="button"
+      aria-expanded={expanded}
+      accessibilityLabel={expanded ? "Hide details" : "Show details"}
+    >
       <View style={styles.summaryRow}>
         <Feather name="info" size={12} color={elementalColors.textFaint} style={styles.icon} />
         <Text style={styles.summary}>

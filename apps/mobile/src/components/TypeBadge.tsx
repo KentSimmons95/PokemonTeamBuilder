@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import type { PokemonType } from "@pokemon-champions/schemas";
-import { fontFamily, muteWithNavy } from "../constants/elementalTheme";
+import { badgeTint, fontFamily, muteWithNavy } from "../constants/elementalTheme";
 import { TYPE_COLORS } from "../constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
 
@@ -42,7 +42,7 @@ export function TypeBadgeRow({
             {TYPE_ICON_SPRITES[type] && (
               <Image source={TYPE_ICON_SPRITES[type]} style={[styles.icon, size === "sm" && styles.iconSm]} resizeMode="contain" />
             )}
-            <Text style={[styles.badgeText, size === "sm" && styles.badgeTextSm, { color: tint }]}>{capitalize(type)}</Text>
+            <Text style={[styles.badgeText, size === "sm" && styles.badgeTextSm, { color: badgeTint(tint) }]}>{capitalize(type)}</Text>
           </View>
         );
       })}

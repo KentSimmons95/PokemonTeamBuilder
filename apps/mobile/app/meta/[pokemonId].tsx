@@ -137,7 +137,11 @@ export default function LadderMetaDetailScreen() {
         <Text style={styles.note}>
           {snapshot.format}, {snapshot.season} season, generated {snapshot.generatedAt}. {snapshot.provenance.notes}
         </Text>
-        <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
+        <Pressable
+          onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}
+          accessibilityRole="link"
+          accessibilityLabel="Pokemon Champions Battle Data (championsbattledata.com)"
+        >
           <Text style={styles.link}>Pokemon Champions Battle Data (championsbattledata.com)</Text>
         </Pressable>
       </SectionCard>

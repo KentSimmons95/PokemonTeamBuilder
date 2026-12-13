@@ -8,7 +8,7 @@
 // indicators" asks as one shared visual language.
 import Feather from "@expo/vector-icons/Feather";
 import { StyleSheet, Text, View } from "react-native";
-import { elementalColors, fontFamily, muteWithNavy } from "../constants/elementalTheme";
+import { badgeTint, elementalColors, fontFamily, muteWithNavy } from "../constants/elementalTheme";
 
 export type StatusTone = "success" | "warning" | "danger" | "neutral";
 
@@ -44,8 +44,8 @@ export function StatusBadge({
         { backgroundColor: muteWithNavy(tint, 0.3), borderColor: muteWithNavy(tint, 0.55) },
       ]}
     >
-      <Feather name={TONE_ICON[tone]} size={size === "sm" ? 11 : 13} color={tint} />
-      <Text style={[styles.text, size === "sm" && styles.textSm, { color: tint }]}>{label}</Text>
+      <Feather name={TONE_ICON[tone]} size={size === "sm" ? 11 : 13} color={badgeTint(tint)} />
+      <Text style={[styles.text, size === "sm" && styles.textSm, { color: badgeTint(tint) }]}>{label}</Text>
     </View>
   );
 }

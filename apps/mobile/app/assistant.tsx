@@ -199,6 +199,8 @@ export default function AssistantScreen() {
             style={[styles.sendButton, (isSending || !input.trim()) && styles.sendButtonDisabled]}
             onPress={() => handleSendText(input)}
             disabled={isSending || !input.trim()}
+            accessibilityRole="button"
+            accessibilityLabel="Send message"
           >
             <Text style={styles.sendButtonText}>Send</Text>
           </Pressable>

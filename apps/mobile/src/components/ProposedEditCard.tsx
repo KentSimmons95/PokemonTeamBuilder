@@ -45,10 +45,10 @@ export function ProposedEditCard({
 
       {status === "pending" && (
         <View style={styles.actionRow}>
-          <Pressable style={styles.rejectButton} onPress={onReject}>
+          <Pressable style={styles.rejectButton} onPress={onReject} accessibilityRole="button" accessibilityLabel="Reject">
             <Text style={styles.rejectButtonText}>Reject</Text>
           </Pressable>
-          <Pressable style={styles.acceptButton} onPress={onAccept}>
+          <Pressable style={styles.acceptButton} onPress={onAccept} accessibilityRole="button" accessibilityLabel="Accept">
             <Text style={styles.acceptButtonText}>Accept</Text>
           </Pressable>
         </View>

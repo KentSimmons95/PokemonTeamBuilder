@@ -86,11 +86,21 @@ export function StatAllocationGroup({
                 {key === increasedStat && <Feather name="chevron-up" size={14} color={elementalColors.success} />}
                 {key === decreasedStat && <Feather name="chevron-down" size={14} color={elementalColors.danger} />}
               </View>
-              <Pressable style={styles.button} onPress={() => onChange(key, clamp(statAllocation[key] - 1))}>
+              <Pressable
+                style={styles.button}
+                onPress={() => onChange(key, clamp(statAllocation[key] - 1))}
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease ${label}`}
+              >
                 <Text style={styles.buttonText}>−</Text>
               </Pressable>
               <Text style={styles.value}>{statAllocation[key]}</Text>
-              <Pressable style={styles.button} onPress={() => onChange(key, clamp(statAllocation[key] + 1))}>
+              <Pressable
+                style={styles.button}
+                onPress={() => onChange(key, clamp(statAllocation[key] + 1))}
+                accessibilityRole="button"
+                accessibilityLabel={`Increase ${label}`}
+              >
                 <Text style={styles.buttonText}>+</Text>
               </Pressable>
               {computed && <Text style={styles.computed}>= {computed[key]}</Text>}

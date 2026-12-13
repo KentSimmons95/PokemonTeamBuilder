@@ -52,6 +52,9 @@ export function SegmentedControl<T extends string>({
             key={option.id}
             style={[styles.segment, { backgroundColor: isActive ? tone.activeBg : tone.inactiveBg }]}
             onPress={() => onSelect(option.id)}
+            accessibilityRole="button"
+            accessibilityLabel={option.label}
+            aria-selected={isActive}
           >
             <Text style={[styles.text, { fontSize: tone.fontSize, color: isActive ? tone.activeText : tone.inactiveText }]}>
               {option.label}

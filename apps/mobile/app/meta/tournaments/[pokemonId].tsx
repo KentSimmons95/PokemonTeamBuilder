@@ -98,7 +98,11 @@ export default function TournamentMetaDetailScreen() {
           {snapshot.source} tournament, {snapshot.playerCount} players
           {snapshot.date ? `, ${snapshot.date}` : ""}, last updated {lastUpdatedAt}. {snapshot.provenance.notes}
         </Text>
-        <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}>
+        <Pressable
+          onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}
+          accessibilityRole="link"
+          accessibilityLabel="Pikalytics (pikalytics.com)"
+        >
           <Text style={styles.link}>Pikalytics (pikalytics.com)</Text>
         </Pressable>
       </SectionCard>

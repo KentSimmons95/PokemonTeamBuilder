@@ -156,10 +156,20 @@ export default function TeamBattlesScreen() {
                         {RESULT_LABEL_PLURAL[result]} {count}
                       </Text>
                       <View style={styles.tallyButtons}>
-                        <Pressable style={styles.tallyButton} onPress={() => handleUndo(result)}>
+                        <Pressable
+                          style={styles.tallyButton}
+                          onPress={() => handleUndo(result)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Undo last ${RESULT_LABEL_PLURAL[result]} tally`}
+                        >
                           <Text style={styles.tallyButtonText}>-</Text>
                         </Pressable>
-                        <Pressable style={styles.tallyButton} onPress={() => handleTap(result)}>
+                        <Pressable
+                          style={styles.tallyButton}
+                          onPress={() => handleTap(result)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Add ${RESULT_LABEL_PLURAL[result]} tally`}
+                        >
                           <Text style={styles.tallyButtonText}>+</Text>
                         </Pressable>
                       </View>
@@ -176,7 +186,7 @@ export default function TeamBattlesScreen() {
                   {RESULT_LABEL[record.result]}
                 </Text>
                 <Text style={styles.timestamp}>{new Date(record.createdAt).toLocaleString()}</Text>
-                <Pressable onPress={() => handleDelete(record)}>
+                <Pressable onPress={() => handleDelete(record)} accessibilityRole="button" accessibilityLabel="Delete battle record">
                   <Text style={styles.deleteText}>Delete</Text>
                 </Pressable>
               </View>

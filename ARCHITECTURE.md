@@ -4804,3 +4804,92 @@ obscure the composer" could only be checked structurally (composer stays anchore
 `KeyboardAvoidingView`'s platform-conditional `behavior` prop unchanged) - headless Chromium has no real
 on-screen software keyboard to trigger an actual resize, so this needs a real device/simulator pass to fully
 confirm.
+
+## 73. UI_UX_Redesign.txt §12 item 10: accessibility, responsiveness, regression (implemented)
+
+The brief's own final item, explicitly sequenced last - no net-new screen design, verification/fixes only
+against the 9 screens shipped across §64-§72.
+
+**Pre-pass decisions** (both asked of the user before starting, per the brief's own "decide with the user"
+flags): (1) before/after screenshots were never produced for any of the 9 completed phases despite the
+brief asking for them - decided to skip producing them retroactively and treat it as a known brief item not
+followed, going forward only; (2) of the 4 untracked root-level files flagged across 3+ prior sessions:
+`.expo/` deleted (stray Expo cache dir); `tsconfig.json` deleted after confirming it's dead - never
+git-tracked, not referenced by any `typecheck` script (each package has its own), and matches Expo CLI's
+auto-generated root-tsconfig pattern exactly; `UI_Design/` added to `.gitignore` (local-only reference
+PDF+zip); `UI_UX_Redesign.txt` itself left untracked/undecided - the user didn't choose to commit it.
+
+**Accessibility audit**: grepped every `Pressable`/`TouchableOpacity` across `src/components/` and `app/`
+against `accessibilityRole`/`accessibilityLabel` presence - roughly 35 interactive elements across ~30 files
+had neither (only `Dropdown`'s option rows, `FilterChip`, `SearchField`, `PokemonHeroCard`'s calc button, and
+`OverflowMenu`'s trigger already had them, from §66-§69). Added `accessibilityRole="button"` (or `"switch"`
+for the 5 binary toggles, `"link"` for external/internal navigation-only rows) plus a descriptive
+`accessibilityLabel` to every one of them, covering both shared components (`Button`, `Chip`,
+`SegmentedControl`, `OverflowMenu`'s action rows, `ExpandableCard`, `RankingCard`, `InfoDisclosure`,
+`SuggestedPromptGrid`, `PokemonGridCard`, `PokemonListCard`, `DamageResultCard`'s KO-breakdown toggle,
+`StatStageControls`, `StatAllocationGroup`, `TeamRosterCard`, `TeamCard`, `AppShell`'s nav items,
+`FieldConditionsCard`'s toggles/suggestion, `NatureGrid`'s grid cells, `CommonBuildsCard`'s links,
+`ProposedEditCard`'s Accept/Reject, `MoveInfoButton`, `Dropdown`'s own trigger + Close button) and inline
+screen-level `Pressable`s (`assistant.tsx` Send, `team/[teamId]/analysis.tsx`'s Trick Room/Tailwind toggles +
+mechanics link, `meta/*` attribution links + pager buttons + team-member chips, `calculator.tsx` mechanics
+link, `team/[teamId]/index.tsx` toolbar buttons, `versions.tsx` revert, `battles.tsx` tally +/- and delete,
+`pokedex/[pokemonId].tsx` Open Calculator).
+
+**Two real bugs found and fixed during the a11y pass itself** (not in the original 9 phases' scope, surfaced
+only once the new props were live-tested):
+
+1. **Nested `<button>` elements** (`TeamRosterCard`, `TeamCard`): giving the row's own outer `Pressable`
+   `accessibilityRole="button"` makes react-native-web render it as a literal `<button>` - but both cards
+   already nest `OverflowMenu`'s own button-rendered trigger inside that row, and HTML forbids a `<button>`
+   containing another `<button>` (confirmed via a live React DOM-nesting console warning during Playwright
+   verification, not just linting). This is itself a nested-interactive-elements a11y violation, not just an
+   HTML-validity nicety. Fix: dropped `accessibilityRole="button"` from just these two outer rows (keeping
+   `accessibilityLabel` for a name), since every other 9-screen Pressable audited doesn't nest another
+   interactive Pressable inside it.
+2. **`accessibilityState={{checked/selected/expanded}}` is a no-op on web** in the installed
+   `react-native-web` version - confirmed by reading its `createDOMProps` source: it only reads flat
+   `accessibilityChecked`/`accessibilitySelected`/`accessibilityExpanded` (or raw `aria-*`) props, never the
+   nested `accessibilityState` object React Native's native platforms use. React Native's own `View.js`
+   merges `aria-checked`/`aria-selected`/`aria-expanded` into `accessibilityState` for native, so using the
+   flat `aria-*` props directly (instead of `accessibilityState`) is the one spelling that works on both
+   platforms - switched every toggle/selection-state Pressable added in this pass to that form and verified
+   `aria-checked` flips `false`→`true` live in the DOM on click.
+
+**Contrast fix** (`elementalTheme.ts`): measured actual WCAG contrast ratios (standard relative-luminance
+formula) for every `TYPE_COLORS`/status-tone value as rendered - full-saturation text color over its own
+`muteWithNavy(tint, 0.3)`-blended badge background (`TypeBadgeRow`, `StatusBadge`, `FilterChip`). 10 of 18
+types and 2 of 4 status tones fell below the 4.5:1 AA threshold for text that size (12px/10px bold doesn't
+qualify as "large text"), several badly - ghost 2.45:1, dragon 2.55:1, dark 2.27:1, poison 2.61:1, fighting
+2.66:1. Added `badgeTint(hex)` (blends 40% toward white) and applied it to the text/icon color (not the
+border, which isn't a text-legibility concern) in all three components; re-measured all 22 values at ≥4.5:1
+with margin, preserving each color's hue identity rather than genericizing them to a single "accessible"
+tint.
+
+**Responsiveness + regression**: real `expo start --web` + Playwright (never just typecheck/compile) at both
+390px and 1280px viewports across all 6 tabs, the 4 team-scoped nested routes (member editor, analysis,
+calculator, versions, battles), and pokedex/meta/meta-tournaments detail routes reached via their own
+accessibility-labelled rows (not synthetic `href` selectors, since react-native-web's programmatic
+`router.push` navigation doesn't render real anchor tags) - zero horizontal overflow, zero console
+errors/warnings, bundle ~7.2MB with `AppShell`/`Teams` symbols present (healthy, not a misrooted ~4MB).
+
+**Known-caveat re-check requested by the user, not silently resolved**: the AI Assistant's
+"keyboard doesn't obscure the composer" item (§72) remains structural-only - still needs a real
+device/simulator pass, unchanged this session.
+
+**Calculator cold-load race, fixed** (user chose "fix now" over deferring when asked): the known bug from
+§68 - `team/[teamId]/calculator.tsx`'s attacker/defender roster selection never resolved on a true cold page
+load - was root-caused and fixed. `attackerIndex`/`attackerMode`/`attackerMoveId`/`defenderIndex` were seeded
+from `useState`'s initial-value argument, which only evaluates once on the very first render; on a cold load
+`TeamsProvider`'s async SQLite fetch (`teamsContext.tsx`) hasn't resolved yet at that point (`teams=[]`,
+`isLoading=true`), so `team` is `undefined` and these all computed their empty-team fallback - then stayed
+stuck there forever once the real team data arrived, since nothing ever re-ran the selection logic. Fix:
+seed all four as empty/null and run the same default-selection logic once in a `useEffect` gated on
+`isLoading` transitioning to `false` (tracked via a `useRef` guard so it fires exactly once and never
+clobbers a later user-driven selection). Verified via a genuinely-cold Playwright page (first navigation of
+a fresh browser context goes directly to `/team/{id}/calculator`, no prior in-app navigation to warm the
+context): attacker now correctly resolves to the team's first eligible member (Heatran) with its first move,
+defender to a different member (Garchomp), and a real damage result computes - all previously stuck on
+"Manual build"/nothing-selected.
+
+**Verified**: `pnpm -r build/typecheck/test` green, 204 tests unchanged throughout (every fix above is
+UI/accessibility/state-timing, no schema or rules-engine surface touched).

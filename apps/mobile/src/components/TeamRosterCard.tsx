@@ -25,7 +25,12 @@ export function TeamRosterCard({ member, onPress, onRemove }: TeamRosterCardProp
 
   if (!form) {
     return (
-      <Pressable style={[styles.card, styles.emptyCard]} onPress={onPress}>
+      <Pressable
+        style={[styles.card, styles.emptyCard]}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel="Empty slot — tap to add a Pokémon"
+      >
         <Text style={styles.emptyText}>Empty slot — tap to add a Pokémon</Text>
       </Pressable>
     );
@@ -34,8 +39,12 @@ export function TeamRosterCard({ member, onPress, onRemove }: TeamRosterCardProp
   const item = member.itemId ? ITEMS_BY_ID[member.itemId] : null;
   const alignment = member.statAlignmentId ? STAT_ALIGNMENTS_BY_ID[member.statAlignmentId] : null;
 
+  // No accessibilityRole="button" here - it wraps OverflowMenu's own button,
+  // and react-native-web renders role="button" as a literal <button> element,
+  // which can't legally nest another <button> (invalid HTML + nested-interactive
+  // a11y violation). accessibilityLabel still gives it an accessible name.
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable style={styles.card} onPress={onPress} accessibilityLabel={`View ${form.name} details`}>
       <PokemonPortrait sprite={POKEMON_ICON_SPRITES[form.pokemonId]} tintType={form.types[0]} size="md" />
       <View style={styles.content}>
         <View style={styles.topRow}>

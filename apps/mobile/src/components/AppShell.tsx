@@ -86,6 +86,9 @@ export function AppShell({ active, children, header }: AppShellProps) {
                 key={destination.key}
                 style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
                 onPress={() => navigate(destination)}
+                accessibilityRole="button"
+                accessibilityLabel={destination.label}
+                aria-selected={isActive}
               >
                 <NavIcon destination={destination.key} color={iconColor} />
                 <Text style={[styles.sidebarItemText, isActive && styles.sidebarItemTextActive]}>
@@ -126,6 +129,9 @@ export function AppShell({ active, children, header }: AppShellProps) {
               key={destination.key}
               style={[styles.tabItem, isActive && styles.tabItemActive]}
               onPress={() => navigate(destination)}
+              accessibilityRole="button"
+              accessibilityLabel={destination.label}
+              aria-selected={isActive}
             >
               <NavIcon destination={destination.key} color={iconColor} />
               <Text style={[styles.tabItemText, isActive && styles.tabItemTextActive]} numberOfLines={1}>

@@ -20,7 +20,12 @@ export function MoveInfoButton({ move }: { move: Move | undefined }) {
 
   return (
     <>
-      <Pressable style={styles.button} onPress={() => setOpen(true)}>
+      <Pressable
+        style={styles.button}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${move.name} move details`}
+      >
         <Text style={styles.buttonText}>ⓘ</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -41,7 +46,7 @@ export function MoveInfoButton({ move }: { move: Move | undefined }) {
             <View style={styles.effectText}>
               <Text style={styles.effectTextBody}>{move.effectText}</Text>
             </View>
-            <Pressable style={styles.closeButton} onPress={() => setOpen(false)}>
+            <Pressable style={styles.closeButton} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.closeButtonText}>Close</Text>
             </Pressable>
           </Pressable>

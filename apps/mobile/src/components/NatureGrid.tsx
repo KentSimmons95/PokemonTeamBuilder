@@ -77,6 +77,9 @@ export function NatureGrid({
                   key={id}
                   style={[styles.cell, isNeutral && styles.cellNeutral, isSelected && styles.cellSelected]}
                   onPress={() => onSelect(id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={alignment.name}
+                  aria-selected={isSelected}
                 >
                   <Text
                     style={[

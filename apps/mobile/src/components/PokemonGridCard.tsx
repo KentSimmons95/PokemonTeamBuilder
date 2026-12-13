@@ -30,7 +30,7 @@ export interface PokemonGridCardProps {
 
 export function PokemonGridCard({ dexNumber, name, types, artwork, badge, trailingValue, onPress }: PokemonGridCardProps) {
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={`View ${name} details`}>
       <View style={styles.band}>
         <LinearGradient colors={typeGradientColors(types)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}

@@ -50,7 +50,11 @@ export function CommonBuildsCard({ pokemonId }: CommonBuildsCardProps) {
             Abilities: {topShares(ladderEntry.abilityUsage, (id) => ABILITIES_BY_ID[id]?.name ?? id)}
           </Text>
           <Text style={styles.row}>Moves: {topShares(ladderEntry.moveUsage, (id) => MOVES_BY_ID[id]?.name ?? id)}</Text>
-          <Pressable onPress={() => router.push(`/meta/${pokemonId}`)}>
+          <Pressable
+            onPress={() => router.push(`/meta/${pokemonId}`)}
+            accessibilityRole="link"
+            accessibilityLabel="View full ladder entry"
+          >
             <Text style={styles.link}>View full ladder entry →</Text>
           </Pressable>
         </View>
@@ -68,7 +72,11 @@ export function CommonBuildsCard({ pokemonId }: CommonBuildsCardProps) {
           <Text style={styles.row}>
             Abilities: {topShares(tournamentEntry.abilityUsage, (id) => ABILITIES_BY_ID[id]?.name ?? id)}
           </Text>
-          <Pressable onPress={() => router.push(`/meta/tournaments/${pokemonId}`)}>
+          <Pressable
+            onPress={() => router.push(`/meta/tournaments/${pokemonId}`)}
+            accessibilityRole="link"
+            accessibilityLabel="View full tournament entry"
+          >
             <Text style={styles.link}>View full tournament entry →</Text>
           </Pressable>
         </View>

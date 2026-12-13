@@ -68,7 +68,12 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance 
             {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
           </Text>
           {koChance && (
-            <Pressable onPress={() => setDetailsExpanded((prev) => !prev)}>
+            <Pressable
+              onPress={() => setDetailsExpanded((prev) => !prev)}
+              accessibilityRole="button"
+              aria-expanded={detailsExpanded}
+              accessibilityLabel={detailsExpanded ? "Hide KO chance details" : "Show KO chance details"}
+            >
               <Text style={styles.koBreakdown}>
                 {koChance.summary} <Text style={styles.koToggle}>{detailsExpanded ? "Hide details" : "Show details"}</Text>
               </Text>

@@ -34,7 +34,7 @@ function ToolbarButton({
   onPress: () => void;
 }) {
   return (
-    <Pressable style={styles.toolbarButton} onPress={onPress}>
+    <Pressable style={styles.toolbarButton} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <Feather name={icon} size={18} color={elementalColors.primary} />
       <Text style={styles.toolbarButtonText}>{label}</Text>
     </Pressable>

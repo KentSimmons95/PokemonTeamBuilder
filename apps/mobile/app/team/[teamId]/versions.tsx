@@ -91,7 +91,12 @@ export default function TeamVersionsScreen() {
                     {(versionBattles.winRate * 100).toFixed(1)}% win rate
                   </Text>
                 )}
-                <Pressable style={styles.revertButton} onPress={() => handleRevert(item)}>
+                <Pressable
+                  style={styles.revertButton}
+                  onPress={() => handleRevert(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Revert to this version"
+                >
                   <Text style={styles.revertButtonText}>Revert to this version</Text>
                 </Pressable>
               </View>

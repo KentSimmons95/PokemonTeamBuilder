@@ -20,7 +20,12 @@ export function ExpandableCard({ header, children }: ExpandableCardProps) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Pressable style={styles.card} onPress={() => setExpanded((prev) => !prev)}>
+    <Pressable
+      style={styles.card}
+      onPress={() => setExpanded((prev) => !prev)}
+      accessibilityRole="button"
+      aria-expanded={expanded}
+    >
       <View style={styles.headerRow}>
         <View style={styles.headerContent}>{header}</View>
         <Feather

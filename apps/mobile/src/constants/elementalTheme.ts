@@ -108,6 +108,17 @@ export function muteWithNavy(hex: string, amount = 0.28): string {
   return blend(hex, elementalColors.background, amount);
 }
 
+// Lightens a hex color toward white for use as the text/icon tint on a
+// muteWithNavy-blended badge background. The raw TYPE_COLORS/TONE_COLOR
+// values don't all clear WCAG AA's 4.5:1 text contrast against their own
+// muted background - measured as low as ~2.3:1 for ghost/dragon/dark types
+// - because those hues are already mid-to-low luminance before blending.
+// Blending 40% toward white clears 4.5:1 for every type/tone with margin
+// while keeping each color's hue identity intact.
+export function badgeTint(hex: string): string {
+  return blend(hex, "#FFFFFF", 0.6);
+}
+
 // Shared type-gradient look (primary type -> softer secondary-type stop ->
 // surface) - originally local to PokemonHeroCard.tsx (ARCHITECTURE.md §68),
 // moved here so other composites (PokemonGridCard, §69) can reuse the exact

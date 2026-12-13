@@ -119,6 +119,8 @@ export default function TournamentMetaListScreen() {
                       key={id}
                       style={styles.teamMemberChip}
                       onPress={() => router.push(`/meta/tournaments/${id}`)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View ${display.name} tournament usage`}
                     >
                       <PokemonPortrait sprite={POKEMON_ICON_SPRITES[display.iconId]} tintType={display.types[0]} size="sm" />
                       <Text style={styles.teamMemberText}>{display.name}</Text>
@@ -138,7 +140,12 @@ export default function TournamentMetaListScreen() {
 
 function AttributionFooter({ sourceUrl }: { sourceUrl: string }) {
   return (
-    <Pressable onPress={() => Linking.openURL(sourceUrl)} style={styles.attribution}>
+    <Pressable
+      onPress={() => Linking.openURL(sourceUrl)}
+      style={styles.attribution}
+      accessibilityRole="link"
+      accessibilityLabel="Tournament data via Pikalytics (pikalytics.com)"
+    >
       <Text style={styles.attributionText}>Tournament data via Pikalytics (pikalytics.com)</Text>
     </Pressable>
   );

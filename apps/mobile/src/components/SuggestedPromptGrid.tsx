@@ -42,7 +42,13 @@ export function SuggestedPromptGrid({ onSelect }: { onSelect: (message: string) 
   return (
     <View style={styles.grid}>
       {PROMPTS.map((prompt) => (
-        <Pressable key={prompt.label} style={styles.card} onPress={() => onSelect(prompt.message)}>
+        <Pressable
+          key={prompt.label}
+          style={styles.card}
+          onPress={() => onSelect(prompt.message)}
+          accessibilityRole="button"
+          accessibilityLabel={prompt.label}
+        >
           <Feather name={prompt.icon} size={20} color={elementalColors.primary} />
           <Text style={styles.label}>{prompt.label}</Text>
         </Pressable>

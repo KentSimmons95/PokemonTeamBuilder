@@ -112,16 +112,30 @@ export default function AnalysisScreen() {
         <Pressable
           style={[styles.toggle, trickRoom && styles.toggleActive]}
           onPress={() => setTrickRoom((v) => !v)}
+          accessibilityRole="switch"
+          accessibilityLabel="Trick Room"
+          aria-checked={trickRoom}
         >
           <Text style={[styles.toggleText, trickRoom && styles.toggleTextActive]}>Trick Room</Text>
         </Pressable>
-        <Pressable style={[styles.toggle, tailwind && styles.toggleActive]} onPress={() => setTailwind((v) => !v)}>
+        <Pressable
+          style={[styles.toggle, tailwind && styles.toggleActive]}
+          onPress={() => setTailwind((v) => !v)}
+          accessibilityRole="switch"
+          accessibilityLabel="Tailwind"
+          aria-checked={tailwind}
+        >
           <Text style={[styles.toggleText, tailwind && styles.toggleTextActive]}>Tailwind</Text>
         </Pressable>
       </View>
       <SpeedTierChart entries={speedTiers} />
 
-      <Pressable style={styles.mechanicsLink} onPress={() => router.push("/mechanics")}>
+      <Pressable
+        style={styles.mechanicsLink}
+        onPress={() => router.push("/mechanics")}
+        accessibilityRole="link"
+        accessibilityLabel="Mechanics reference"
+      >
         <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
       </Pressable>
 

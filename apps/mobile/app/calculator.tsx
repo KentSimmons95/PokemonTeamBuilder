@@ -395,7 +395,12 @@ export default function StandaloneCalculatorScreen() {
         koChance={koChance}
       />
 
-      <Pressable style={styles.mechanicsLink} onPress={() => router.push("/mechanics")}>
+      <Pressable
+        style={styles.mechanicsLink}
+        onPress={() => router.push("/mechanics")}
+        accessibilityRole="link"
+        accessibilityLabel="Mechanics reference"
+      >
         <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
       </Pressable>
 

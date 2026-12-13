@@ -7,7 +7,7 @@ import {
   type Weather,
 } from "@pokemon-champions/rules-engine";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "../../../src/components/AppShell";
 import { CalculatorCaveat } from "../../../src/components/CalculatorCaveat";
@@ -50,7 +50,7 @@ const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
 
 export default function DamageCalculatorScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
-  const { getTeam } = useTeams();
+  const { getTeam, isLoading } = useTeams();
   const team = getTeam(teamId);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
@@ -64,10 +64,17 @@ export default function DamageCalculatorScreen() {
     [team],
   );
 
-  const [attackerMode, setAttackerMode] = useState<"team" | "manual">(membersWithMoves.length > 0 ? "team" : "manual");
-  const [attackerIndex, setAttackerIndex] = useState<number | null>(membersWithMoves[0]?.index ?? null);
+  // Can't resolve a default attacker/defender from useState's initial-value
+  // argument - it only runs on the very first render, and on a cold load
+  // TeamsProvider hasn't finished its async SQLite fetch yet (teams=[],
+  // isLoading=true), so `team` is still undefined at that point. The
+  // useEffect below re-runs the same default-selection logic once loading
+  // actually finishes, instead of leaving these stuck at their empty-team
+  // placeholder values forever.
+  const [attackerMode, setAttackerMode] = useState<"team" | "manual">("manual");
+  const [attackerIndex, setAttackerIndex] = useState<number | null>(null);
   const attackerEntry = membersWithMoves.find((entry) => entry.index === attackerIndex) ?? membersWithMoves[0];
-  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(attackerEntry?.member.moveIds[0] ?? null);
+  const [attackerMoveId, setAttackerMoveId] = useState<string | null>(null);
   const [manualAttackerBuild, setManualAttackerBuild] = useState(EMPTY_MANUAL_POKEMON_BUILD);
 
   const handleManualAttackerChange = (next: typeof manualAttackerBuild) => {
@@ -85,11 +92,24 @@ export default function DamageCalculatorScreen() {
   );
 
   const [defenderMode, setDefenderMode] = useState<"team" | "manual">("team");
-  const [defenderIndex, setDefenderIndex] = useState<number | null>(
-    defendableMembers.find((entry) => entry.index !== attackerIndex)?.index ?? defendableMembers[0]?.index ?? null,
-  );
+  const [defenderIndex, setDefenderIndex] = useState<number | null>(null);
 
   const [manualBuild, setManualBuild] = useState(EMPTY_MANUAL_POKEMON_BUILD);
+
+  const didInitFromTeam = useRef(false);
+  useEffect(() => {
+    if (didInitFromTeam.current || isLoading) return;
+    didInitFromTeam.current = true;
+    const defaultAttacker = membersWithMoves[0];
+    if (defaultAttacker) {
+      setAttackerMode("team");
+      setAttackerIndex(defaultAttacker.index);
+      setAttackerMoveId(defaultAttacker.member.moveIds[0] ?? null);
+    }
+    const defaultDefender =
+      defendableMembers.find((entry) => entry.index !== defaultAttacker?.index) ?? defendableMembers[0];
+    if (defaultDefender) setDefenderIndex(defaultDefender.index);
+  }, [isLoading, membersWithMoves, defendableMembers]);
 
   const [weather, setWeather] = useState<Weather>("none");
   const [terrain, setTerrain] = useState<Terrain>("none");

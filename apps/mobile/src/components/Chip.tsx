@@ -13,7 +13,13 @@ export function Chip({
   size?: "sm" | "md";
 }) {
   return (
-    <Pressable style={[styles.chip, size === "sm" && styles.chipSm, selected && styles.chipSelected]} onPress={onPress}>
+    <Pressable
+      style={[styles.chip, size === "sm" && styles.chipSm, selected && styles.chipSelected]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      aria-selected={selected}
+    >
       <Text style={[styles.chipText, size === "sm" && styles.chipTextSm, selected && styles.chipTextSelected]}>
         {label}
       </Text>

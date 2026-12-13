@@ -37,7 +37,7 @@ export function RankingCard({
   onPress,
 }: RankingCardProps) {
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={`View ${name} ranking details`}>
       <Text style={styles.rank}>{rank}</Text>
       <PokemonPortrait sprite={sprite} tintType={types[0]} size="md" />
       <View style={styles.body}>

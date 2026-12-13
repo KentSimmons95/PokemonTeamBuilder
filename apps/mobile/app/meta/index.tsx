@@ -69,6 +69,8 @@ export default function LadderMetaListScreen() {
           style={[styles.pagerButton, clampedPage === 0 && styles.pagerButtonDisabled]}
           onPress={() => setPage((p) => Math.max(0, p - 1))}
           disabled={clampedPage === 0}
+          accessibilityRole="button"
+          accessibilityLabel="Previous page"
         >
           <Text style={styles.pagerButtonText}>◀ Prev</Text>
         </Pressable>
@@ -80,6 +82,8 @@ export default function LadderMetaListScreen() {
           style={[styles.pagerButton, clampedPage >= pageCount - 1 && styles.pagerButtonDisabled]}
           onPress={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
           disabled={clampedPage >= pageCount - 1}
+          accessibilityRole="button"
+          accessibilityLabel="Next page"
         >
           <Text style={styles.pagerButtonText}>Next ▶</Text>
         </Pressable>
@@ -106,7 +110,12 @@ export default function LadderMetaListScreen() {
           );
         }}
         ListFooterComponent={
-          <Pressable onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)} style={styles.attribution}>
+          <Pressable
+            onPress={() => Linking.openURL(snapshot.provenance.sourceUrl)}
+            style={styles.attribution}
+            accessibilityRole="link"
+            accessibilityLabel="Ladder usage data via Pokemon Champions Battle Data (championsbattledata.com)"
+          >
             <Text style={styles.attributionText}>
               Ladder usage data via Pokemon Champions Battle Data (championsbattledata.com)
             </Text>

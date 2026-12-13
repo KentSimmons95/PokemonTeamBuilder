@@ -5,15 +5,16 @@
 // removable pill rather than doubling as the control itself.
 import Feather from "@expo/vector-icons/Feather";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { elementalColors, fontFamily, radius } from "../constants/elementalTheme";
+import { badgeTint, elementalColors, fontFamily, radius } from "../constants/elementalTheme";
 
 export function FilterChip({ label, onClear, accentColor }: { label: string; onClear: () => void; accentColor?: string }) {
   const tint = accentColor ?? elementalColors.primary;
+  const textTint = badgeTint(tint);
   return (
     <View style={[styles.chip, { backgroundColor: elementalColors.primarySoft, borderColor: tint }]}>
-      <Text style={[styles.label, { color: tint }]}>{label}</Text>
+      <Text style={[styles.label, { color: textTint }]}>{label}</Text>
       <Pressable onPress={onClear} hitSlop={8} accessibilityLabel={`Clear ${label} filter`} accessibilityRole="button">
-        <Feather name="x" size={13} color={tint} />
+        <Feather name="x" size={13} color={textTint} />
       </Pressable>
     </View>
   );

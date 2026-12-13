@@ -92,6 +92,8 @@ export function Dropdown<T>({
         <Pressable
           style={[styles.trigger, styles.triggerFlex, compact && styles.triggerCompact]}
           onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}: ${triggerLabel}`}
         >
           <View style={styles.triggerLabelRow}>
             {selected && getIcon && getIcon(selected) && (
@@ -186,7 +188,7 @@ export function Dropdown<T>({
               ))}
               {filtered.length === 0 && <Text style={styles.empty}>No matches.</Text>}
             </ScrollView>
-            <Pressable style={styles.closeButton} onPress={close}>
+            <Pressable style={styles.closeButton} onPress={close} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.closeButtonText}>Close</Text>
             </Pressable>
           </Pressable>
