@@ -260,6 +260,23 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["intimidate", "flash-fire", "justified"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/arcanine/"),
   },
+  // A distinct regional form, sharing the "arcanine" species record, per
+  // the Champions dex page's own "Hisuian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // arcanine-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76) - this is the exact
+  // species the user originally asked about.
+  {
+    id: "arcanine-hisui",
+    pokemonId: "arcanine",
+    name: "Arcanine-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["fire", "rock"] as PokemonForm["types"],
+    baseStats: {"hp":95,"attack":115,"defense":80,"specialAttack":95,"specialDefense":80,"speed":90},
+    abilityIds: ["intimidate", "flash-fire", "rock-head"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/arcanine/"),
+  },
   {
     id: "archaludon-base",
     pokemonId: "archaludon",
@@ -348,6 +365,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["own-tempo", "ice-body", "sturdy"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/avalugg/"),
   },
+  // A distinct regional form, sharing the "avalugg" species record, per the
+  // Champions dex page's own "Hisuian Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // avalugg-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "avalugg-hisui",
+    pokemonId: "avalugg",
+    name: "Avalugg-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["ice", "rock"] as PokemonForm["types"],
+    baseStats: {"hp":95,"attack":127,"defense":184,"specialAttack":34,"specialDefense":36,"speed":38},
+    abilityIds: ["strong-jaw", "ice-body", "sturdy"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/avalugg/"),
+  },
   {
     id: "azumarill-base",
     pokemonId: "azumarill",
@@ -411,6 +444,20 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     baseFormId: null,
     types: ["water", "ghost"] as PokemonForm["types"],
     baseStats: {"hp":120,"attack":112,"defense":65,"specialAttack":80,"specialDefense":75,"speed":78},
+    abilityIds: ["swift-swim", "adaptability", "mold-breaker"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/basculegion/"),
+  },
+  // Gender form with distinct base stats (lower Attack, higher Sp. Atk than
+  // the male form above) - same shared movepool, verified via the
+  // Champions dex page's own "Gender Differences" stat tables.
+  {
+    id: "basculegion-f",
+    pokemonId: "basculegion",
+    name: "Basculegion-F",
+    isMega: false,
+    baseFormId: null,
+    types: ["water", "ghost"] as PokemonForm["types"],
+    baseStats: {"hp":120,"attack":92,"defense":65,"specialAttack":100,"specialDefense":75,"speed":78},
     abilityIds: ["swift-swim", "adaptability", "mold-breaker"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/basculegion/"),
   },
@@ -808,6 +855,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["grass", "ghost"] as PokemonForm["types"],
     baseStats: {"hp":78,"attack":107,"defense":75,"specialAttack":100,"specialDefense":100,"speed":70},
     abilityIds: ["overgrow", "long-reach"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/decidueye/"),
+  },
+  // A distinct regional form, sharing the "decidueye" species record, per
+  // the Champions dex page's own "Hisuian Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // decidueye-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "decidueye-hisui",
+    pokemonId: "decidueye",
+    name: "Decidueye-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["grass", "fighting"] as PokemonForm["types"],
+    baseStats: {"hp":88,"attack":112,"defense":80,"specialAttack":95,"specialDefense":95,"speed":60},
+    abilityIds: ["overgrow", "scrappy"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/decidueye/"),
   },
   {
@@ -1514,6 +1577,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["sap-sipper", "hydration", "gooey"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/goodra/"),
   },
+  // A distinct regional form, sharing the "goodra" species record, per the
+  // Champions dex page's own "Hisuian Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // goodra-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "goodra-hisui",
+    pokemonId: "goodra",
+    name: "Goodra-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["steel", "dragon"] as PokemonForm["types"],
+    baseStats: {"hp":80,"attack":100,"defense":100,"specialAttack":110,"specialDefense":150,"speed":60},
+    abilityIds: ["sap-sipper", "shell-armor", "gooey"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/goodra/"),
+  },
   {
     id: "gourgeist-base",
     pokemonId: "gourgeist",
@@ -1789,6 +1868,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["inner-focus", "synchronize", "psychic-surge"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/indeedee/"),
   },
+  // Gender form with distinct base stats/ability (bulkier, Own Tempo
+  // instead of Inner Focus) - its learnset was already present in this
+  // fixture file (accidentally merged into indeedee-base's moveIds
+  // instead of split into its own entry); fixed alongside this form
+  // addition (ARCHITECTURE.md §76).
+  {
+    id: "indeedee-f",
+    pokemonId: "indeedee",
+    name: "Indeedee-F",
+    isMega: false,
+    baseFormId: null,
+    types: ["psychic", "normal"] as PokemonForm["types"],
+    baseStats: {"hp":70,"attack":55,"defense":65,"specialAttack":95,"specialDefense":105,"speed":85},
+    abilityIds: ["own-tempo", "synchronize", "psychic-surge"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/indeedee/"),
+  },
   {
     id: "infernape-base",
     pokemonId: "infernape",
@@ -2051,6 +2146,33 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["rock"] as PokemonForm["types"],
     baseStats: {"hp":75,"attack":115,"defense":65,"specialAttack":55,"specialDefense":65,"speed":112},
     abilityIds: ["keen-eye", "sand-rush", "steadfast"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lycanroc/"),
+  },
+  // Two further distinct forms (Midday above is the default), each with
+  // their own stats/ability - their learnsets were already present in this
+  // fixture file (accidentally merged into lycanroc-base's moveIds instead
+  // of split into their own entries); fixed alongside this form addition
+  // (ARCHITECTURE.md §76).
+  {
+    id: "lycanroc-midnight",
+    pokemonId: "lycanroc",
+    name: "Lycanroc-Midnight",
+    isMega: false,
+    baseFormId: null,
+    types: ["rock"] as PokemonForm["types"],
+    baseStats: {"hp":85,"attack":115,"defense":75,"specialAttack":55,"specialDefense":75,"speed":82},
+    abilityIds: ["keen-eye", "vital-spirit", "no-guard"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lycanroc/"),
+  },
+  {
+    id: "lycanroc-dusk",
+    pokemonId: "lycanroc",
+    name: "Lycanroc-Dusk",
+    isMega: false,
+    baseFormId: null,
+    types: ["rock"] as PokemonForm["types"],
+    baseStats: {"hp":75,"attack":117,"defense":65,"specialAttack":55,"specialDefense":65,"speed":110},
+    abilityIds: ["tough-claws"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/lycanroc/"),
   },
   {
@@ -2489,6 +2611,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["limber", "technician", "unnerve"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/persian/"),
   },
+  // A distinct regional form, sharing the "persian" species record, per
+  // the Champions dex page's own "Alola Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // persian-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "persian-alola",
+    pokemonId: "persian",
+    name: "Persian-Alola",
+    isMega: false,
+    baseFormId: null,
+    types: ["dark"] as PokemonForm["types"],
+    baseStats: {"hp":65,"attack":60,"defense":60,"specialAttack":75,"specialDefense":65,"speed":115},
+    abilityIds: ["fur-coat", "technician", "rattled"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/persian/"),
+  },
   {
     id: "pidgeot-base",
     pokemonId: "pidgeot",
@@ -2652,6 +2790,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["electric"] as PokemonForm["types"],
     baseStats: {"hp":60,"attack":90,"defense":55,"specialAttack":90,"specialDefense":80,"speed":110},
     abilityIds: ["static", "lightning-rod"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/raichu/"),
+  },
+  // A distinct regional form, sharing the "raichu" species record, per the
+  // Champions dex page's own "Alola Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // raichu-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "raichu-alola",
+    pokemonId: "raichu",
+    name: "Raichu-Alola",
+    isMega: false,
+    baseFormId: null,
+    types: ["electric", "psychic"] as PokemonForm["types"],
+    baseStats: {"hp":60,"attack":85,"defense":50,"specialAttack":95,"specialDefense":85,"speed":110},
+    abilityIds: ["surge-surfer"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/raichu/"),
   },
   {
@@ -2883,6 +3037,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["water"] as PokemonForm["types"],
     baseStats: {"hp":95,"attack":100,"defense":85,"specialAttack":108,"specialDefense":70,"speed":70},
     abilityIds: ["torrent", "shell-armor"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/samurott/"),
+  },
+  // A distinct regional form, sharing the "samurott" species record, per
+  // the Champions dex page's own "Hisuian Form" section - its learnset was
+  // already present in this fixture file (accidentally merged into
+  // samurott-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "samurott-hisui",
+    pokemonId: "samurott",
+    name: "Samurott-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["water", "dark"] as PokemonForm["types"],
+    baseStats: {"hp":90,"attack":108,"defense":80,"specialAttack":100,"specialDefense":65,"speed":85},
+    abilityIds: ["torrent", "sharpness"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/samurott/"),
   },
   {
@@ -3149,6 +3319,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["oblivious", "own-tempo", "regenerator"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowbro/"),
   },
+  // A distinct regional form, sharing the "slowbro" species record, per
+  // the Champions dex page's own "Galarian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // slowbro-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "slowbro-galar",
+    pokemonId: "slowbro",
+    name: "Slowbro-Galar",
+    isMega: false,
+    baseFormId: null,
+    types: ["poison", "psychic"] as PokemonForm["types"],
+    baseStats: {"hp":95,"attack":100,"defense":95,"specialAttack":100,"specialDefense":70,"speed":30},
+    abilityIds: ["quick-draw", "own-tempo", "regenerator"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowbro/"),
+  },
   {
     id: "slowbro-mega",
     pokemonId: "slowbro",
@@ -3169,6 +3355,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["water", "psychic"] as PokemonForm["types"],
     baseStats: {"hp":95,"attack":75,"defense":80,"specialAttack":100,"specialDefense":110,"speed":30},
     abilityIds: ["oblivious", "own-tempo", "regenerator"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowking/"),
+  },
+  // A distinct regional form, sharing the "slowking" species record, per
+  // the Champions dex page's own "Galarian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // slowking-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "slowking-galar",
+    pokemonId: "slowking",
+    name: "Slowking-Galar",
+    isMega: false,
+    baseFormId: null,
+    types: ["poison", "psychic"] as PokemonForm["types"],
+    baseStats: {"hp":95,"attack":65,"defense":80,"specialAttack":110,"specialDefense":110,"speed":30},
+    abilityIds: ["curious-medicine", "own-tempo", "regenerator"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/slowking/"),
   },
   {
@@ -3303,6 +3505,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     abilityIds: ["static", "limber", "sand-veil"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/stunfisk/"),
   },
+  // A distinct regional form, sharing the "stunfisk" species record, per
+  // the Champions dex page's own "Galarian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // stunfisk-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "stunfisk-galar",
+    pokemonId: "stunfisk",
+    name: "Stunfisk-Galar",
+    isMega: false,
+    baseFormId: null,
+    types: ["ground", "steel"] as PokemonForm["types"],
+    baseStats: {"hp":109,"attack":81,"defense":99,"specialAttack":66,"specialDefense":84,"speed":32},
+    abilityIds: ["mimicry"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/stunfisk/"),
+  },
   {
     id: "swalot-base",
     pokemonId: "swalot",
@@ -3389,6 +3607,44 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["normal"] as PokemonForm["types"],
     baseStats: {"hp":75,"attack":100,"defense":95,"specialAttack":40,"specialDefense":70,"speed":110},
     abilityIds: ["intimidate", "anger-point", "sheer-force"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tauros/"),
+  },
+  // Three Paldean breeds, each a distinct form (identical stats/abilities,
+  // differing secondary type) - their learnsets were already present in
+  // this fixture file (accidentally merged into tauros-base's moveIds
+  // instead of split into their own entries); fixed alongside this form
+  // addition (ARCHITECTURE.md §76).
+  {
+    id: "tauros-paldea-combat",
+    pokemonId: "tauros",
+    name: "Tauros-Paldea-Combat",
+    isMega: false,
+    baseFormId: null,
+    types: ["fighting"] as PokemonForm["types"],
+    baseStats: {"hp":75,"attack":110,"defense":105,"specialAttack":30,"specialDefense":70,"speed":100},
+    abilityIds: ["intimidate", "anger-point", "cud-chew"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tauros/"),
+  },
+  {
+    id: "tauros-paldea-blaze",
+    pokemonId: "tauros",
+    name: "Tauros-Paldea-Blaze",
+    isMega: false,
+    baseFormId: null,
+    types: ["fighting", "fire"] as PokemonForm["types"],
+    baseStats: {"hp":75,"attack":110,"defense":105,"specialAttack":30,"specialDefense":70,"speed":100},
+    abilityIds: ["intimidate", "anger-point", "cud-chew"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tauros/"),
+  },
+  {
+    id: "tauros-paldea-aqua",
+    pokemonId: "tauros",
+    name: "Tauros-Paldea-Aqua",
+    isMega: false,
+    baseFormId: null,
+    types: ["fighting", "water"] as PokemonForm["types"],
+    baseStats: {"hp":75,"attack":110,"defense":105,"specialAttack":30,"specialDefense":70,"speed":100},
+    abilityIds: ["intimidate", "anger-point", "cud-chew"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/tauros/"),
   },
   {
@@ -3521,6 +3777,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     types: ["fire"] as PokemonForm["types"],
     baseStats: {"hp":78,"attack":84,"defense":78,"specialAttack":109,"specialDefense":85,"speed":100},
     abilityIds: ["blaze", "flash-fire"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/typhlosion/"),
+  },
+  // A distinct regional form, sharing the "typhlosion" species record, per
+  // the Champions dex page's own "Hisuian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // typhlosion-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "typhlosion-hisui",
+    pokemonId: "typhlosion",
+    name: "Typhlosion-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["fire", "ghost"] as PokemonForm["types"],
+    baseStats: {"hp":73,"attack":84,"defense":78,"specialAttack":119,"specialDefense":85,"speed":95},
+    abilityIds: ["blaze", "frisk"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/typhlosion/"),
   },
   {
@@ -3751,6 +4023,22 @@ export const POKEMON_FORM_FIXTURE: PokemonForm[] = [
     baseFormId: null,
     types: ["dark"] as PokemonForm["types"],
     baseStats: {"hp":60,"attack":105,"defense":60,"specialAttack":120,"specialDefense":60,"speed":105},
+    abilityIds: ["illusion"],
+    provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/zoroark/"),
+  },
+  // A distinct regional form, sharing the "zoroark" species record, per
+  // the Champions dex page's own "Hisuian Form" section - its learnset
+  // was already present in this fixture file (accidentally merged into
+  // zoroark-base's moveIds instead of split into its own entry); fixed
+  // alongside this form addition (ARCHITECTURE.md §76).
+  {
+    id: "zoroark-hisui",
+    pokemonId: "zoroark",
+    name: "Zoroark-Hisui",
+    isMega: false,
+    baseFormId: null,
+    types: ["normal", "ghost"] as PokemonForm["types"],
+    baseStats: {"hp":55,"attack":100,"defense":60,"specialAttack":125,"specialDefense":60,"speed":110},
     abilityIds: ["illusion"],
     provenance: scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/zoroark/"),
   },

@@ -248,4 +248,12 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "compoundeyes", name: "Compoundeyes", effects: [], provenance: SCRAPE_SOURCE },
   { id: "toxic-boost", name: "Toxic Boost", effects: [], provenance: SCRAPE_SOURCE },
   { id: "illusion", name: "Illusion", effects: [], provenance: SCRAPE_SOURCE },
+  // Added for the regional-form seeding pass (ARCHITECTURE.md §76) -
+  // unmodeled like the vast majority of this fixture, per AbilitySchema's
+  // own doc comment.
+  { id: "rattled", name: "Rattled", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "surge-surfer", name: "Surge Surfer", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "quick-draw", name: "Quick Draw", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "curious-medicine", name: "Curious Medicine", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "mimicry", name: "Mimicry", effects: [], provenance: SCRAPE_SOURCE },
 ];

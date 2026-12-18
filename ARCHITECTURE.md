@@ -5065,3 +5065,67 @@ result, both entry points), Pokédex entry (action-row alignment, ability popups
 ability (Huge Power) and an unmodeled one (Overgrow), Ninetales form switch), Import Team (the
 user's exact original Showdown text, now resolving fully), and the Pokémon Editor (moves/stats/
 ability all correctly populated post-import).
+
+## 76. §75 follow-up: the §75 Ninetales bug was systemic - 16 species, 19 new forms (implemented)
+
+User asked what it would take to add more regional forms (naming Hisuian Arcanine). Rather than
+treat Ninetales as a one-off, scanned every `learnsets.ts` entry for the same signature (a form's
+moveIds array containing each move duplicated, from the original scrape concatenating two forms'
+move tables off one Champions dex page without splitting them into separate form entries). Found
+**16 species** affected, not one - the exact same bug class, at real scale.
+
+**Species fixed this pass** (19 new `PokemonForm` entries total): Arcanine (Hisuian - the species
+the user actually named), Avalugg (Hisuian), Decidueye (Hisuian), Goodra (Hisuian), Indeedee
+(female - distinct stats/ability from male), Persian (Alolan), Raichu (Alolan), Samurott (Hisuian),
+Slowbro (Galarian), Slowking (Galarian), Stunfisk (Galarian), Typhlosion (Hisuian), Zoroark
+(Hisuian), Basculegion (female - found to share an *identical* movepool with the male form already
+in the fixture, once deduplicated), Lycanroc (two extra forms beyond the already-seeded Midday:
+Midnight and Dusk), and Tauros (three Paldean breeds - Combat/Blaze/Aqua - alongside the already-
+seeded Kantonian form).
+
+**Verification discipline, same standard as §75's Ninetales fix, applied to every single one**:
+- Fetched each species' real Champions dex page live (not recalled from training data) for the new
+  form's types/base stats/abilities.
+- A first attempt to algorithmically split each merged array (new-form's real movepool subtracted
+  from the merged total = "whatever's left must be the base form's real movepool") was caught and
+  discarded before being applied to any file: subtracting a new form's moves also removes every
+  move the *base* form legitimately shares with it (Protect, Substitute, Rest, ...), silently
+  stripping real move access from already-existing, already-used forms. Re-fetched each base form's
+  own real movepool directly from Serebii instead, same as the new forms, then verified `base ∪
+  all-new-forms = the original merged array exactly` (not off by any move in either direction)
+  before writing anything - this caught one real gap (Lycanroc's merged array had `thunder-punch`
+  unaccounted for by any of the three forms' fetched lists; a targeted follow-up fetch confirmed it
+  belongs to Midnight only, added there).
+- Every fetched move cross-checked against the existing `MOVES` fixture (zero needed adding - the
+  full ~900-move pool already covered every regional form's kit) and against the pre-existing
+  merged array (zero moves asserted that weren't already sitting in the fixture somewhere,
+  confirming every fix is a genuine re-split of already-scraped data, not newly-asserted content).
+- 5 new ability ids needed adding (`rattled`, `surge-surfer`, `quick-draw`, `curious-medicine`,
+  `mimicry`) - all unmodeled (`effects: []`), consistent with the vast majority of this fixture;
+  `scrappy`, `sap-sipper`, `snow-warning`-style already-modeled abilities some of these new forms
+  also use required no changes, they just now apply to a form that can actually be selected.
+- Artwork: extended `downloadSprites.ts`'s `OTHER_DISTINCT_ART_FORM_IDS` list (added in §75) with
+  all 19 new form ids. Two PokeAPI slug mismatches found and fixed with an explicit
+  `POKEAPI_SLUG_OVERRIDES` map rather than guessed: this project's ids follow Showdown's convention
+  (`indeedee-f`, `tauros-paldea-combat`) but PokeAPI uses its own (`indeedee-female`,
+  `basculegion-female`, `tauros-paldea-combat-breed` / `-blaze-breed` / `-aqua-breed`) - each
+  confirmed via a live PokeAPI fetch before relying on it. Ran the real script (not hand-edited the
+  auto-generated `sprites.ts`) - 105/105 Mega+other-form artwork hits (up from 86/86 in §75),
+  254/254 species icons/artwork unchanged.
+- Does not change the 254-species count or "Regulation M-D species" scope language - every new form
+  is a second (or third/fourth) `PokemonForm` under an already-seeded species, same relationship
+  Mega forms already have to their base species.
+
+**Caught by a live end-to-end test before declaring done, not just the fixture-level checks above**:
+an import-flow verification script exercising Arcanine-Hisui and Tauros-Paldea-Blaze revealed
+Arcanine itself - the species the user originally asked about by name - had been left out of the
+initial "16 species" implementation pass entirely, despite having been flagged in the very first
+duplicate-scan. Added it in a follow-up round using the identical process above before running the
+final verification pass. Worth remembering: cross-check a worked list against the user's own
+original example before calling a systemic fix complete, not just against your own derived scope.
+
+**Verified**: `pnpm -r build/typecheck/test` green (still 204 tests, `packages/data`'s referential-
+integrity test passing with zero new move fixtures needed across all 19 new forms). Live-verified
+via Playwright: Showdown-text import of both Arcanine-Hisui and Tauros-Paldea-Blaze in one team
+(both resolved cleanly), and all three Lycanroc forms' Pokédex entries (distinct artwork/stats
+confirmed per form via form-selector switching).

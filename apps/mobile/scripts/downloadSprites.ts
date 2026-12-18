@@ -86,6 +86,20 @@ async function fetchArtworkUrlForPokemon(pokeApiSlug: string): Promise<string | 
   return data?.sprites?.other?.["official-artwork"]?.front_default ?? null;
 }
 
+// This project's form ids follow Showdown's naming (for import-text
+// matching, see teamTextFormat.ts) - PokeAPI's own slugs occasionally
+// differ for the same form (gender suffix "-f" vs "-female"; Paldean
+// Tauros breeds have no bare "-combat"/"-blaze"/"-aqua" slug, only
+// "-combat-breed" etc). Each entry here is confirmed against a live
+// PokeAPI fetch (not guessed) - see ARCHITECTURE.md §76.
+const POKEAPI_SLUG_OVERRIDES: Record<string, string> = {
+  "indeedee-f": "indeedee-female",
+  "basculegion-f": "basculegion-female",
+  "tauros-paldea-combat": "tauros-paldea-combat-breed",
+  "tauros-paldea-blaze": "tauros-paldea-blaze-breed",
+  "tauros-paldea-aqua": "tauros-paldea-aqua-breed",
+};
+
 // Some species (e.g. Meowstic's male/female, Tatsugiri's Curly/Droopy/
 // Stretchy) have PokeAPI "varieties" whose Mega form is namespaced under
 // the *variety's* name, not the bare species name - "meowstic-mega" 404s,
@@ -93,7 +107,7 @@ async function fetchArtworkUrlForPokemon(pokeApiSlug: string): Promise<string | 
 // re-derive the slug from the species' default variety name instead of
 // assuming a genuine Champions-exclusive gap.
 async function fetchMegaArtworkUrl(pokemonId: string, formId: string): Promise<string | null> {
-  const direct = await fetchArtworkUrlForPokemon(formId);
+  const direct = await fetchArtworkUrlForPokemon(POKEAPI_SLUG_OVERRIDES[formId] ?? formId);
   if (direct) return direct;
 
   const species = await fetchJson<PokeApiSpecies>(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}`);
@@ -134,12 +148,33 @@ async function main() {
     await sleep(REQUEST_DELAY_MS);
   }
 
-  // Non-Mega forms that still need their own distinct artwork (currently
-  // just the one seeded regional form) - same PokeAPI-slug lookup as Mega
-  // forms below, folded into the same hit/miss list and
-  // MEGA_FORM_ARTWORK_SPRITES map rather than renaming that export for one
-  // additional form.
-  const OTHER_DISTINCT_ART_FORM_IDS = ["ninetales-alola"];
+  // Non-Mega forms that still need their own distinct artwork (regional/
+  // gender/breed forms seeded in ARCHITECTURE.md §75-76) - same PokeAPI-
+  // slug lookup as Mega forms below, folded into the same hit/miss list
+  // and MEGA_FORM_ARTWORK_SPRITES map rather than renaming that export
+  // for these additional forms.
+  const OTHER_DISTINCT_ART_FORM_IDS = [
+    "ninetales-alola",
+    "arcanine-hisui",
+    "avalugg-hisui",
+    "decidueye-hisui",
+    "goodra-hisui",
+    "indeedee-f",
+    "persian-alola",
+    "raichu-alola",
+    "samurott-hisui",
+    "slowbro-galar",
+    "slowking-galar",
+    "stunfisk-galar",
+    "typhlosion-hisui",
+    "zoroark-hisui",
+    "basculegion-f",
+    "lycanroc-midnight",
+    "lycanroc-dusk",
+    "tauros-paldea-combat",
+    "tauros-paldea-blaze",
+    "tauros-paldea-aqua",
+  ];
 
   const megaForms = POKEMON_FORM_FIXTURE.filter(
     (form) => form.isMega || OTHER_DISTINCT_ART_FORM_IDS.includes(form.id),
