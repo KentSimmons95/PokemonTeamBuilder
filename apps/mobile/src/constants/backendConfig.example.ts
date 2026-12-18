@@ -1,17 +1,16 @@
 // Template for apps/mobile/src/constants/backendConfig.ts (gitignored - this
-// repo is public, so the real tunnel URL and shared secret must never be
-// committed). Copy this file to backendConfig.ts and fill in real values.
+// repo is public, so the real shared secret must never be committed).
+// Copy this file to backendConfig.ts and fill in real values.
 //
 // apps/server's base URL for the AI Assistant screen's POST /api/chat calls.
 //
-// Currently a Cloudflare quick tunnel (`cloudflared tunnel --url
-// http://localhost:3000`) in front of a locally-run apps/server process -
-// the free-hosting POC agreed for Phase C. Quick-tunnel URLs are randomly
-// generated and change every time that cloudflared process restarts, so
-// this constant needs updating by hand each dev session until a longer-
-// lived hosting choice (named tunnel + a real domain, Fly.io, Azure
-// Container Apps) replaces it.
-export const BACKEND_URL = "https://REPLACE-ME.trycloudflare.com";
+// Hosted on Azure Container Apps (resource group pokemon-champions-rg,
+// eastus2), auto-deployed on every push to main via the GitHub Actions
+// workflow az containerapp up --repo generated. Stable URL - replace the
+// placeholder below with the real one from `az containerapp show --name
+// pokemon-champions-server -g pokemon-champions-rg --query
+// properties.configuration.ingress.fqdn`.
+export const BACKEND_URL = "https://REPLACE-ME.azurecontainerapps.io";
 
 // Must match apps/server's ASSISTANT_SHARED_SECRET (.env). Sent as a Bearer
 // token on every /api/chat request so the public tunnel URL alone isn't
