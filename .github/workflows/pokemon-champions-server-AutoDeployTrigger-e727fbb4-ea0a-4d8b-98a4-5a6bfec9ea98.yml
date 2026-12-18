@@ -30,16 +30,10 @@ jobs:
         uses: azure/container-apps-deploy-action@v2
         with:
           appSourcePath: ${{ github.workspace }}
-          _dockerfilePathKey_: _dockerfilePath_
-          _targetLabelKey_: _targetLabel_
           registryUrl: ca6ba5f7c876acr.azurecr.io
           registryUsername: ${{ secrets.POKEMONCHAMPIONSSERVER_REGISTRY_USERNAME }}
           registryPassword: ${{ secrets.POKEMONCHAMPIONSSERVER_REGISTRY_PASSWORD }}
           containerAppName: pokemon-champions-server
           resourceGroup: pokemon-champions-rg
           imageToBuild: ca6ba5f7c876acr.azurecr.io/pokemon-champions-server:${{ github.sha }}
-          
-            
-
-     
 
