@@ -23,14 +23,16 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 ## Backlog (not started)
 
 - `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
-  5) — gated on both the damage calculator (done) and the AI assistant
-  (foundations now done, §40) having real conversational UI first.
+  5) — both prerequisites (damage calculator, AI assistant chat UI) are
+  now done; this is the actual next buildable feature, not blocked on
+  anything else.
 - `[ ]` **`calculate_damage` AI tool** — the one rules-engine capability the
-  §40 tool set doesn't expose yet; needs computed stats threaded through
-  (stat allocation + alignment), more involved than the other four tools.
-- `[ ]` **Mobile chat screen + network client for the AI assistant** —
-  `apps/server`'s `/api/chat` has nothing in `apps/mobile` calling it yet;
-  no chat UI, no multi-turn history (today's endpoint is single-turn).
+  assistant's tool set (`validate_team`, `analyze_team`, `search_pokedex`,
+  `get_learnset`, `propose_team_edit`) doesn't expose yet; needs computed
+  stats threaded through (stat allocation + alignment), more involved than
+  the other tools. The EV-deduction feature above likely needs this tool
+  built first (deduce a spread *from* a damage result implies the
+  assistant must be able to compute damage for candidate spreads).
 
 - `[x]` **Team import/export** — JSON + copy/paste Showdown-text export/
   import, with an EV-to-Stat-Point conversion (documented heuristic, no
@@ -46,6 +48,16 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   hand-written tool-use loop over four tools (`validate_team`,
   `analyze_team`, `search_pokedex`, `get_learnset`). See `ARCHITECTURE.md`
   §40.
+- `[x]` **Mobile chat screen + network client for the AI assistant** —
+  `/assistant` screen (UI_UX_Redesign.txt §8), multi-turn chat history,
+  team-aware active-team card, suggested-prompt grid, tool-result-specific
+  display components (defense/offense/speed matrix, validation, Pokédex/
+  learnset results) instead of leaving the model to restate tool output as
+  prose. See `ARCHITECTURE.md` §48/§72.
+- `[x]` **`propose_team_edit` AI tool + reviewable diff card** — a 5th
+  assistant tool letting the model suggest a roster change, rendered as an
+  Accept/Reject diff card; nothing touches the saved team until the user
+  taps Accept. See `ARCHITECTURE.md` §48.
 
 - `[x]` **Extend ability-effects model further (auto-weather, Mega
   abilities)** — auto-weather abilities (Drought/Drizzle/Sand Stream/Snow
