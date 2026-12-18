@@ -9,7 +9,7 @@ RUN npm install -g pnpm@9.15.0
 WORKDIR /repo
 
 FROM base AS build
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/schemas/package.json packages/schemas/
 COPY packages/data/package.json packages/data/
 COPY packages/rules-engine/package.json packages/rules-engine/
