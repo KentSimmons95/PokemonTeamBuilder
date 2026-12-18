@@ -20,7 +20,7 @@ const port = Number(process.env.PORT ?? 3000);
 
 const app = buildApp({ anthropicClient: new Anthropic(), sharedSecret: process.env.ASSISTANT_SHARED_SECRET });
 
-app.listen({ port }, (err) => {
+app.listen({ port, host: "0.0.0.0" }, (err) => {
   if (err) {
     app.log.error(err);
     process.exit(1);
