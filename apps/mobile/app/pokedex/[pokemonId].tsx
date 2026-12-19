@@ -3,16 +3,20 @@ import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type MoveCategory, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AbilityInfoButton } from "../../src/components/AbilityInfoButton";
-import { CategoryBadge } from "../../src/components/CategoryBadge";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
 import { Dropdown } from "../../src/components/Dropdown";
+import { InfoDisclosure } from "../../src/components/InfoDisclosure";
+import { MoveColumnHeader } from "../../src/components/MoveRow";
+import { MoveTypeGroup } from "../../src/components/MoveTypeGroup";
 import { ResponsiveScreen } from "../../src/components/ResponsiveScreen";
 import { SearchField } from "../../src/components/SearchField";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius, spacing } from "../../src/constants/elementalTheme";
+import { MOVE_TYPE_GROUP_ORDER } from "../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { effectivenessColors } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
@@ -47,11 +51,54 @@ const STAT_BAR_MAX = 200;
 // small identity summary on scrolled sections").
 const STICKY_IDENTITY_THRESHOLD = 260;
 
-const CATEGORY_OPTIONS: Array<{ id: MoveCategory; label: string }> = [
+// Fallback height for the pinned identity bar before its real onLayout
+// measurement lands (first scrolled frame only) - used to stack the
+// learnset controls bar underneath it without overlap.
+const IDENTITY_BAR_FALLBACK_HEIGHT = 56;
+
+type CategoryFilterOption = "all" | MoveCategory;
+
+const CATEGORY_SEGMENT_OPTIONS: Array<{ id: CategoryFilterOption; label: string }> = [
+  { id: "all", label: "All" },
   { id: "physical", label: "Physical" },
   { id: "special", label: "Special" },
   { id: "status", label: "Status" },
 ];
+
+type MoveSortKey = "learn" | "name" | "power" | "accuracy" | "pp";
+
+const SORT_OPTIONS: Array<{ id: MoveSortKey; label: string }> = [
+  { id: "learn", label: "Default" },
+  { id: "name", label: "Name" },
+  { id: "power", label: "Power" },
+  { id: "accuracy", label: "Accuracy" },
+  { id: "pp", label: "PP" },
+];
+
+// Nulls (status moves have no power/accuracy) always sort after any real
+// value, regardless of sort direction - a null "wins" neither a high nor a
+// low comparison.
+function compareNullableDesc(a: number | null, b: number | null): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return b - a;
+}
+
+function compareMoves(a: { name: string; power: number | null; accuracy: number | null; pp: number }, b: typeof a, sortKey: MoveSortKey): number {
+  switch (sortKey) {
+    case "name":
+      return a.name.localeCompare(b.name);
+    case "power":
+      return compareNullableDesc(a.power, b.power) || a.name.localeCompare(b.name);
+    case "accuracy":
+      return compareNullableDesc(a.accuracy, b.accuracy) || a.name.localeCompare(b.name);
+    case "pp":
+      return b.pp - a.pp || a.name.localeCompare(b.name);
+    default:
+      return 0; // "Default" - Array.prototype.sort is stable, so this keeps learnset order.
+  }
+}
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -64,6 +111,7 @@ const TYPE_ABBREVIATION: Record<PokemonType, string> = Object.fromEntries(
 export default function PokedexDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { teams, updateMember } = useTeams();
   const pokemon = POKEMON_BY_ID[pokemonId];
   const forms = FORMS_BY_POKEMON_ID[pokemonId] ?? [];
@@ -71,10 +119,13 @@ export default function PokedexDetailScreen() {
   const form = FORMS_BY_ID[selectedFormId ?? ""] ?? forms[0];
 
   const [activeTab, setActiveTab] = useState<"overview" | "abilities" | "learnset">("overview");
-  const [showStickyIdentity, setShowStickyIdentity] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [identityBarHeight, setIdentityBarHeight] = useState(IDENTITY_BAR_FALLBACK_HEIGHT);
+  const [controlsBlockY, setControlsBlockY] = useState<number | null>(null);
   const [moveSearch, setMoveSearch] = useState("");
   const [moveTypeFilter, setMoveTypeFilter] = useState<PokemonType | null>(null);
-  const [moveCategoryFilter, setMoveCategoryFilter] = useState<MoveCategory | null>(null);
+  const [moveCategoryFilter, setMoveCategoryFilter] = useState<CategoryFilterOption>("all");
+  const [moveSortKey, setMoveSortKey] = useState<MoveSortKey>("learn");
 
   if (!pokemon || !form) {
     return (
@@ -110,29 +161,67 @@ export default function PokedexDetailScreen() {
   const artworkIsFallback = form.isMega && !MEGA_FORM_ARTWORK_SPRITES[form.id];
 
   const learnset = LEARNSETS_BY_FORM_ID[form.id];
-  const learnableMoves = (learnset?.moveIds ?? []).map((id) => MOVES_BY_ID[id]).filter((m) => !!m);
+  const rawLearnableMoves = (learnset?.moveIds ?? []).map((id) => MOVES_BY_ID[id]).filter((m) => !!m);
+  // A handful of learnset entries list the same move id twice (e.g.
+  // concatenated male/female movesets) - consolidate to one row per move id
+  // for display. The app's Learnset data has no per-move acquisition-method
+  // field to lose by doing this (see packages/schemas/src/learnset.ts), so
+  // nothing distinct is being discarded here.
+  const seenMoveIds = new Set<string>();
+  const learnableMoves = rawLearnableMoves.filter((move) => {
+    if (seenMoveIds.has(move.id)) return false;
+    seenMoveIds.add(move.id);
+    return true;
+  });
   const filteredMoves = learnableMoves.filter(
     (move) =>
       (!moveSearch || move.name.toLowerCase().includes(moveSearch.toLowerCase())) &&
       (!moveTypeFilter || move.type === moveTypeFilter) &&
-      (!moveCategoryFilter || move.category === moveCategoryFilter),
+      (moveCategoryFilter === "all" || move.category === moveCategoryFilter),
   );
-  const movesByType = new Map<string, typeof learnableMoves>();
+  const movesByType = new Map<PokemonType, typeof learnableMoves>();
   for (const move of filteredMoves) {
-    const key = capitalize(move.type);
-    const list = movesByType.get(key);
+    const list = movesByType.get(move.type);
     if (list) list.push(move);
-    else movesByType.set(key, [move]);
+    else movesByType.set(move.type, [move]);
+  }
+  // STAB types (the Pokémon's own type(s)) are surfaced first, since those
+  // moves are usually the most competitively relevant; remaining type
+  // groups fall back to MOVE_TYPE_GROUP_ORDER, the same canonical
+  // Champions move-list order the move-picker dropdowns elsewhere in the
+  // app already use (src/constants/moveTypeOrder.ts), rather than a
+  // one-off alphabetical order invented just for this screen.
+  const ownTypeOrder = new Map(form.types.map((t, i) => [t, i]));
+  const canonicalTypeOrder = new Map(MOVE_TYPE_GROUP_ORDER.map((label, i) => [label.toLowerCase(), i]));
+  const moveGroups = [...movesByType.entries()].sort(([aType], [bType]) => {
+    const aOwn = ownTypeOrder.get(aType);
+    const bOwn = ownTypeOrder.get(bType);
+    if (aOwn !== undefined || bOwn !== undefined) {
+      if (aOwn === undefined) return 1;
+      if (bOwn === undefined) return -1;
+      return aOwn - bOwn;
+    }
+    return (canonicalTypeOrder.get(aType) ?? 0) - (canonicalTypeOrder.get(bType) ?? 0);
+  });
+  for (const [, moves] of moveGroups) {
+    moves.sort((a, b) => compareMoves(a, b, moveSortKey));
   }
 
+  const showStickyIdentity = scrollY > STICKY_IDENTITY_THRESHOLD;
+  const showMoveControlsBar = activeTab === "learnset" && controlsBlockY !== null && scrollY > controlsBlockY;
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setShowStickyIdentity(event.nativeEvent.contentOffset.y > STICKY_IDENTITY_THRESHOLD);
+    setScrollY(event.nativeEvent.contentOffset.y);
   };
 
   return (
     <ResponsiveScreen maxWidth={740}>
     <View style={styles.container}>
-    <ScrollView contentContainerStyle={styles.content} onScroll={handleScroll} scrollEventThrottle={32}>
+    <ScrollView
+      contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
+      onScroll={handleScroll}
+      scrollEventThrottle={32}
+    >
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
         <Text style={styles.dexNumber}>#{String(pokemon.dexNumber).padStart(3, "0")}</Text>
@@ -262,82 +351,76 @@ export default function PokedexDetailScreen() {
 
       {activeTab === "learnset" && (
         <>
-          <Text style={styles.sectionTitle}>Learnset ({learnableMoves.length} moves)</Text>
-          <Text style={styles.note}>
-            Filtered to this Pokémon's verified Champions learnset - a representative subset, not guaranteed exhaustive
-            (see ARCHITECTURE.md).
-          </Text>
-          <SearchField placeholder="Search moves…" value={moveSearch} onChangeText={setMoveSearch} />
-          <View style={styles.moveFilterRow}>
-            <View style={styles.moveFilterItem}>
-              <Dropdown
-                label="Type"
-                compact
-                options={[...ALL_POKEMON_TYPES]}
-                selectedId={moveTypeFilter}
-                getId={(t) => t}
-                getLabel={(t) => capitalize(t)}
-                getAccentColor={(t) => TYPE_COLORS[t]}
-                getIcon={(t) => TYPE_ICON_SPRITES[t]}
-                allowNone
-                noneLabel="All"
-                onSelect={(t) => setMoveTypeFilter(t as PokemonType | null)}
-              />
+          <Text style={styles.sectionTitle}>Learnset</Text>
+          <InfoDisclosure
+            summary={`${learnableMoves.length} moves · verified representative subset, not exhaustive.`}
+            detail="Filtered to this Pokémon's verified Champions learnset, scraped from Serebii's Champions dex. Egg-move sub-pages aren't published on Serebii yet, so this list may still be non-exhaustive, and per-move acquisition method (level-up/TM/tutor/egg) isn't tracked by this app - see ARCHITECTURE.md for the full data-coverage notes."
+          />
+
+          <View onLayout={(e) => setControlsBlockY(e.nativeEvent.layout.y)}>
+            <View style={styles.moveControlsGap}>
+              <SearchField placeholder="Search moves…" value={moveSearch} onChangeText={setMoveSearch} />
             </View>
-            <View style={styles.moveFilterItem}>
-              <Dropdown
-                label="Category"
-                compact
-                options={CATEGORY_OPTIONS}
+            <View style={styles.moveControlsGap}>
+              <SegmentedControl
+                options={CATEGORY_SEGMENT_OPTIONS}
                 selectedId={moveCategoryFilter}
-                getId={(o) => o.id}
-                getLabel={(o) => o.label}
-                searchable={false}
-                allowNone
-                noneLabel="All"
-                onSelect={(id) => setMoveCategoryFilter(id as MoveCategory | null)}
+                onSelect={setMoveCategoryFilter}
+                variant="subtle"
               />
             </View>
+            <View style={[styles.moveFilterRow, styles.moveControlsGap]}>
+              <View style={styles.moveFilterItem}>
+                <Dropdown
+                  label="Type"
+                  compact
+                  options={[...ALL_POKEMON_TYPES]}
+                  selectedId={moveTypeFilter}
+                  getId={(t) => t}
+                  getLabel={(t) => capitalize(t)}
+                  getAccentColor={(t) => TYPE_COLORS[t]}
+                  getIcon={(t) => TYPE_ICON_SPRITES[t]}
+                  allowNone
+                  noneLabel="All"
+                  onSelect={(t) => setMoveTypeFilter(t as PokemonType | null)}
+                />
+              </View>
+              <View style={styles.moveFilterItem}>
+                <Dropdown
+                  label="Sort"
+                  compact
+                  options={SORT_OPTIONS}
+                  selectedId={moveSortKey}
+                  getId={(o) => o.id}
+                  getLabel={(o) => o.label}
+                  searchable={false}
+                  onSelect={(id) => setMoveSortKey((id as MoveSortKey) ?? "learn")}
+                />
+              </View>
+            </View>
+            <MoveColumnHeader />
           </View>
 
           {filteredMoves.length === 0 ? (
             <Text style={styles.note}>No moves match this search/filter.</Text>
           ) : (
-            <>
-              <View style={styles.moveHeaderRow}>
-                <Text style={styles.moveHeaderName}>Move / category</Text>
-                <Text style={styles.moveHeaderStat}>POW</Text>
-                <Text style={styles.moveHeaderStat}>ACC</Text>
-                <Text style={styles.moveHeaderStat}>PP</Text>
-              </View>
-              {[...movesByType.entries()].map(([typeLabel, moves]) => (
-                <View key={typeLabel} style={styles.moveGroup}>
-                  <Text style={[styles.moveGroupHeader, { color: TYPE_COLORS[moves[0].type] }]}>{typeLabel}</Text>
-                  {moves.map((move) => (
-                    <View key={move.id} style={styles.moveRow}>
-                      <View style={[styles.moveSwatch, { backgroundColor: TYPE_COLORS[move.type] }]} />
-                      <CategoryBadge category={move.category} size="sm" />
-                      <Text style={styles.moveName} numberOfLines={1}>
-                        {move.name}
-                      </Text>
-                      <Text style={styles.moveStat}>{move.power ?? "—"}</Text>
-                      <Text style={styles.moveStat}>{move.accuracy ?? "—"}</Text>
-                      <Text style={styles.moveStat}>{move.pp}</Text>
-                    </View>
-                  ))}
-                </View>
-              ))}
-            </>
+            moveGroups.map(([type, moves]) => <MoveTypeGroup key={type} type={type} moves={moves} />)
           )}
         </>
       )}
     </ScrollView>
     {showStickyIdentity && (
-      <View style={styles.stickyIdentity} pointerEvents="none">
+      <View style={styles.stickyIdentity} onLayout={(e) => setIdentityBarHeight(e.nativeEvent.layout.height)} pointerEvents="none">
         <Text style={styles.stickyIdentityName} numberOfLines={1}>
           {form.name}
         </Text>
         <TypeBadgeRow types={form.types} />
+      </View>
+    )}
+    {showMoveControlsBar && (
+      <View style={[styles.stickyMoveControls, { top: showStickyIdentity ? identityBarHeight : 0 }]}>
+        <SearchField placeholder="Search moves…" value={moveSearch} onChangeText={setMoveSearch} />
+        <MoveColumnHeader />
       </View>
     )}
     </View>
@@ -347,7 +430,7 @@ export default function PokedexDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: 16 },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: { marginBottom: 12, gap: 6 },
   actionRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginBottom: 8 },
@@ -406,23 +489,9 @@ const styles = StyleSheet.create({
   multiplierWeak: { color: effectivenessColors.weak },
   multiplierResist: { color: effectivenessColors.resist },
   multiplierImmune: { color: elementalColors.textMuted },
-  moveFilterRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm, marginBottom: spacing.sm },
+  moveControlsGap: { marginBottom: spacing.sm },
+  moveFilterRow: { flexDirection: "row", gap: spacing.sm },
   moveFilterItem: { flex: 1 },
-  moveHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 4, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: elementalColors.border },
-  moveHeaderName: { flex: 1, fontSize: 11, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
-  moveHeaderStat: { width: 36, fontSize: 11, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted, textAlign: "right" },
-  moveGroup: { marginBottom: 10 },
-  moveGroupHeader: {
-    fontSize: 12,
-    fontWeight: "700",
-    fontFamily: fontFamily.bold,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  moveRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  moveSwatch: { width: 8, height: 8, borderRadius: 4 },
-  moveName: { fontSize: 13, flex: 1, color: elementalColors.text },
-  moveStat: { width: 36, fontSize: 12, color: elementalColors.textMuted, textAlign: "right" },
   stickyIdentity: {
     position: "absolute",
     top: 0,
@@ -438,4 +507,16 @@ const styles = StyleSheet.create({
     borderBottomColor: elementalColors.border,
   },
   stickyIdentityName: { flexShrink: 1, fontSize: 15, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  stickyMoveControls: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 6,
+    backgroundColor: elementalColors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: elementalColors.border,
+  },
 });
