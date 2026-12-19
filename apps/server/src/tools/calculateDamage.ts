@@ -1,0 +1,123 @@
+import {
+  calculateDamage,
+  calculateKOChances,
+  calculateStats,
+  getDamageRolls,
+  type DamageCombatant,
+  type DamageRelevantStatKey,
+} from "@pokemon-champions/rules-engine";
+import { StatAllocationSchema } from "@pokemon-champions/schemas";
+import { z } from "zod";
+import { ABILITIES_BY_ID, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "../lookups.js";
+import { defineTool } from "./types.js";
+
+// Mirrors apps/mobile's manual Calculator screen (src/state/damageCalculator.ts's
+// buildCombatant) so the assistant's numbers come from the exact same engine
+// a user would get by filling in the Calculator UI by hand - no separate
+// "AI version" of the formula to keep in sync.
+const statStagesSchema = z
+  .object({
+    attack: z.number().int().min(-6).max(6).optional(),
+    defense: z.number().int().min(-6).max(6).optional(),
+    specialAttack: z.number().int().min(-6).max(6).optional(),
+    specialDefense: z.number().int().min(-6).max(6).optional(),
+  })
+  .optional();
+
+const combatantSchema = z.object({
+  formId: z.string().min(1).describe("A PokemonForm id, e.g. \"garchomp-base\" (from search_pokedex)."),
+  abilityId: z.string().min(1).nullable().optional().describe("From search_pokedex's abilityIds for this form."),
+  itemId: z
+    .string()
+    .min(1)
+    .nullable()
+    .optional()
+    .describe("Only pass this if you know the exact item id for certain - there's no item-lookup tool yet, so a guessed id is rejected rather than silently ignored."),
+  statAllocation: StatAllocationSchema,
+  statAlignmentId: z.string().min(1).describe("A StatAlignment (nature) id, e.g. \"adamant\"."),
+  statStages: statStagesSchema.describe("Stat-stage changes (-6..6) already in effect this turn, if any."),
+});
+
+const inputSchema = z.object({
+  moveId: z.string().min(1).describe("A Move id, e.g. \"draco-meteor\" (from get_learnset)."),
+  attacker: combatantSchema,
+  defender: combatantSchema,
+  weather: z.enum(["none", "sun", "rain", "sand", "snow"]).optional(),
+  terrain: z.enum(["none", "electric", "grass", "psychic", "misty"]).optional(),
+  screens: z
+    .enum(["none", "reflect", "light-screen", "aurora-veil"])
+    .optional()
+    .describe("Screen in effect on the defender's side, if any."),
+  isCriticalHit: z.boolean().optional(),
+  isSpreadMove: z.boolean().optional().describe("Whether the move is hitting more than one target this turn (doubles spread-move power cut)."),
+  isAttackerBurned: z.boolean().optional(),
+});
+
+type CombatantInput = z.infer<typeof combatantSchema>;
+
+function resolveCombatant(input: CombatantInput, role: "attacker" | "defender"): DamageCombatant {
+  const form = FORMS_BY_ID[input.formId];
+  if (!form) throw new Error(`Unknown ${role} formId "${input.formId}".`);
+
+  const alignment = STAT_ALIGNMENTS_BY_ID[input.statAlignmentId];
+  if (!alignment) throw new Error(`Unknown ${role} statAlignmentId "${input.statAlignmentId}".`);
+
+  let ability;
+  if (input.abilityId) {
+    ability = ABILITIES_BY_ID[input.abilityId];
+    if (!ability) throw new Error(`Unknown ${role} abilityId "${input.abilityId}".`);
+  }
+
+  let item;
+  if (input.itemId) {
+    item = ITEMS_BY_ID[input.itemId];
+    if (!item) throw new Error(`Unknown ${role} itemId "${input.itemId}".`);
+  }
+
+  return {
+    types: form.types,
+    ability,
+    item,
+    pokemonId: form.pokemonId,
+    stats: calculateStats(form.baseStats, input.statAllocation, alignment),
+    statStages: input.statStages as Partial<Record<DamageRelevantStatKey, number>> | undefined,
+  };
+}
+
+export const calculateDamageTool = defineTool({
+  name: "calculate_damage",
+  description:
+    "Calculate the min-max damage range (and KO chance over up to 4 hits) one move deals from an attacker to a defender, using the same formula as the app's manual Calculator screen - real base stats, stat allocation, nature, ability and item effects (where modeled), type effectiveness, and optional weather/terrain/screens/crit/burn/spread-move conditions. Use this whenever the user asks whether a move KOs, how much damage it deals, or to compare two sets/items/spreads - don't estimate damage from training knowledge.",
+  inputSchema,
+  handler: (input: z.infer<typeof inputSchema>) => {
+    const move = MOVES_BY_ID[input.moveId];
+    if (!move) throw new Error(`Unknown moveId "${input.moveId}".`);
+
+    const attacker = resolveCombatant(input.attacker, "attacker");
+    const defender = resolveCombatant(input.defender, "defender");
+
+    const options = {
+      weather: input.weather,
+      terrain: input.terrain,
+      screens: input.screens,
+      isCriticalHit: input.isCriticalHit,
+      isSpreadMove: input.isSpreadMove,
+      isAttackerBurned: input.isAttackerBurned,
+    };
+
+    const damage = calculateDamage(move, attacker, defender, TYPE_CHART, options);
+    if (damage === null) {
+      return { move: { moveId: move.id, name: move.name, category: move.category }, result: "This move has no power (status move) and deals no direct damage." };
+    }
+
+    const rolls = getDamageRolls(move, attacker, defender, TYPE_CHART, options) ?? [];
+    const koChances = calculateKOChances(rolls, defender.stats.hp);
+
+    return {
+      move: { moveId: move.id, name: move.name, type: move.type, category: move.category, power: move.power },
+      defenderMaxHp: defender.stats.hp,
+      damage,
+      koChances,
+    };
+  },
+});

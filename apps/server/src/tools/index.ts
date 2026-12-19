@@ -1,4 +1,5 @@
 import { analyzeTeamTool } from "./analyzeTeam.js";
+import { calculateDamageTool } from "./calculateDamage.js";
 import { getLearnsetTool } from "./getLearnset.js";
 import { proposeTeamEditTool } from "./proposeTeamEdit.js";
 import { reviewBattleNotesTool } from "./reviewBattleNotes.js";
@@ -11,12 +12,14 @@ export const AGENT_TOOLS: AgentTool<any>[] = [
   analyzeTeamTool,
   searchPokedexTool,
   getLearnsetTool,
+  calculateDamageTool,
   proposeTeamEditTool,
   reviewBattleNotesTool,
 ];
 
 export {
   analyzeTeamTool,
+  calculateDamageTool,
   getLearnsetTool,
   proposeTeamEditTool,
   reviewBattleNotesTool,

@@ -1,7 +1,8 @@
-import type { BattleRecord, Team, TeamMember } from "@pokemon-champions/schemas";
+import type { BattleRecord, StatAllocation, Team, TeamMember } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import {
   analyzeTeamTool,
+  calculateDamageTool,
   getLearnsetTool,
   proposeTeamEditTool,
   reviewBattleNotesTool,
@@ -9,6 +10,8 @@ import {
   validateTeamTool,
 } from "../tools/index.js";
 import { DEFAULT_REGULATION } from "../lookups.js";
+
+const NEUTRAL_ALLOCATION: StatAllocation = { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 };
 
 function member(overrides: Partial<TeamMember>): TeamMember {
   return {
@@ -187,6 +190,96 @@ describe("review_battle_notes tool", () => {
     };
     expect(result.notes).toHaveLength(1);
     expect(result.notes[0].notes).toBe("Lost to a Flutter Mane lead");
+  });
+});
+
+describe("calculate_damage tool", () => {
+  const garchomp = {
+    formId: "garchomp-base",
+    abilityId: "rough-skin",
+    itemId: null,
+    statAllocation: NEUTRAL_ALLOCATION,
+    statAlignmentId: "hardy",
+  };
+  const heatran = {
+    formId: "heatran-base",
+    abilityId: "flash-fire",
+    itemId: null,
+    statAllocation: NEUTRAL_ALLOCATION,
+    statAlignmentId: "hardy",
+  };
+
+  it("returns a damage range and KO chances for a super-effective hit", () => {
+    const result = calculateDamageTool.handler({
+      moveId: "earthquake",
+      attacker: garchomp,
+      defender: heatran,
+    }) as {
+      damage: { minDamage: number; maxDamage: number; typeEffectivenessMultiplier: number };
+      koChances: { summary: string };
+      defenderMaxHp: number;
+    };
+
+    // Heatran is Fire/Steel - Ground is 2x vs both, so Earthquake quad-hits it.
+    expect(result.damage.typeEffectivenessMultiplier).toBe(4);
+    expect(result.damage.minDamage).toBeGreaterThan(0);
+    expect(result.damage.maxDamage).toBeGreaterThanOrEqual(result.damage.minDamage);
+    expect(result.koChances.summary).toMatch(/HKO|OHKO/);
+  });
+
+  it("returns zero damage for a move the defender is immune to", () => {
+    const latias = {
+      formId: "latias-base",
+      abilityId: "levitate",
+      itemId: null,
+      statAllocation: NEUTRAL_ALLOCATION,
+      statAlignmentId: "hardy",
+    };
+    const result = calculateDamageTool.handler({
+      moveId: "earthquake",
+      attacker: garchomp,
+      defender: latias,
+    }) as { damage: { minDamage: number; maxDamage: number; typeEffectivenessMultiplier: number } };
+
+    expect(result.damage.typeEffectivenessMultiplier).toBe(0);
+    expect(result.damage.minDamage).toBe(0);
+    expect(result.damage.maxDamage).toBe(0);
+  });
+
+  it("reports a status move as dealing no direct damage instead of crashing", () => {
+    const result = calculateDamageTool.handler({
+      moveId: "protect",
+      attacker: garchomp,
+      defender: heatran,
+    }) as { result: string };
+
+    expect(result.result).toMatch(/status move/);
+  });
+
+  it("throws for an unknown moveId", () => {
+    expect(() =>
+      calculateDamageTool.handler({ moveId: "not-a-real-move", attacker: garchomp, defender: heatran }),
+    ).toThrow(/Unknown moveId/);
+  });
+
+  it("throws for an unknown attacker formId", () => {
+    expect(() =>
+      calculateDamageTool.handler({
+        moveId: "earthquake",
+        attacker: { ...garchomp, formId: "not-a-real-form" },
+        defender: heatran,
+      }),
+    ).toThrow(/Unknown attacker formId/);
+  });
+
+  it("throws for an unknown itemId rather than silently ignoring it", () => {
+    expect(() =>
+      calculateDamageTool.handler({
+        moveId: "earthquake",
+        attacker: { ...garchomp, itemId: "not-a-real-item" },
+        defender: heatran,
+      }),
+    ).toThrow(/Unknown attacker itemId/);
   });
 });
 
