@@ -22,17 +22,16 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
 
 ## Backlog (not started)
 
-- `[ ]` **Guided EV-spread deduction from a damage description** (§15 item
-  5) — both prerequisites (damage calculator, AI assistant chat UI) are
-  now done; this is the actual next buildable feature, not blocked on
-  anything else.
-- `[ ]` **`calculate_damage` AI tool** — the one rules-engine capability the
-  assistant's tool set (`validate_team`, `analyze_team`, `search_pokedex`,
-  `get_learnset`, `propose_team_edit`) doesn't expose yet; needs computed
-  stats threaded through (stat allocation + alignment), more involved than
-  the other tools. The EV-deduction feature above likely needs this tool
-  built first (deduce a spread *from* a damage result implies the
-  assistant must be able to compute damage for candidate spreads).
+- `[x]` **`calculate_damage` AI tool** — a 6th assistant tool exposing the
+  manual Calculator's exact damage formula (stat allocation + alignment,
+  ability/item effects, weather/terrain/screens/crit/burn/spread-move) so
+  the model can answer "does this KO" without estimating. See
+  `ARCHITECTURE.md`'s `calculate_damage` milestone.
+- `[x]` **Guided EV-spread deduction from a damage description** (§15 item
+  5) — new `deduce_stat_points` AI tool (7th), reusing `calculate_damage`'s
+  formula in reverse: given an observed %HP range, finds which Stat Point
+  values (0-32) for one named stat are consistent with it. See
+  `ARCHITECTURE.md` §79.
 
 - `[x]` **Team import/export** — JSON + copy/paste Showdown-text export/
   import, with an EV-to-Stat-Point conversion (documented heuristic, no

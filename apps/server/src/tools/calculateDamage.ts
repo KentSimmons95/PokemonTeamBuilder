@@ -15,7 +15,10 @@ import { defineTool } from "./types.js";
 // buildCombatant) so the assistant's numbers come from the exact same engine
 // a user would get by filling in the Calculator UI by hand - no separate
 // "AI version" of the formula to keep in sync.
-const statStagesSchema = z
+//
+// Exported for reuse by deduceStatPoints.ts, which solves the same formula
+// in reverse and needs the identical combatant/options shapes.
+export const statStagesSchema = z
   .object({
     attack: z.number().int().min(-6).max(6).optional(),
     defense: z.number().int().min(-6).max(6).optional(),
@@ -24,7 +27,7 @@ const statStagesSchema = z
   })
   .optional();
 
-const combatantSchema = z.object({
+export const combatantSchema = z.object({
   formId: z.string().min(1).describe("A PokemonForm id, e.g. \"garchomp-base\" (from search_pokedex)."),
   abilityId: z.string().min(1).nullable().optional().describe("From search_pokedex's abilityIds for this form."),
   itemId: z
@@ -38,10 +41,7 @@ const combatantSchema = z.object({
   statStages: statStagesSchema.describe("Stat-stage changes (-6..6) already in effect this turn, if any."),
 });
 
-const inputSchema = z.object({
-  moveId: z.string().min(1).describe("A Move id, e.g. \"draco-meteor\" (from get_learnset)."),
-  attacker: combatantSchema,
-  defender: combatantSchema,
+export const damageOptionsSchema = z.object({
   weather: z.enum(["none", "sun", "rain", "sand", "snow"]).optional(),
   terrain: z.enum(["none", "electric", "grass", "psychic", "misty"]).optional(),
   screens: z
@@ -53,7 +53,15 @@ const inputSchema = z.object({
   isAttackerBurned: z.boolean().optional(),
 });
 
-type CombatantInput = z.infer<typeof combatantSchema>;
+const inputSchema = z
+  .object({
+    moveId: z.string().min(1).describe("A Move id, e.g. \"draco-meteor\" (from get_learnset)."),
+    attacker: combatantSchema,
+    defender: combatantSchema,
+  })
+  .merge(damageOptionsSchema);
+
+export type CombatantInput = z.infer<typeof combatantSchema>;
 
 function resolveCombatant(input: CombatantInput, role: "attacker" | "defender"): DamageCombatant {
   const form = FORMS_BY_ID[input.formId];

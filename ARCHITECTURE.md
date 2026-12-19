@@ -5275,3 +5275,50 @@ had no description field at all, so the info popup could only ever show modeled 
   correctness. Baseline test count is now 210 (schemas 30, data 38, rules-engine 111, server 31) -
   the rules-engine/server growth above the previously-documented 99/25 predates this session and
   isn't part of this change; noted here since this milestone is what next surfaced the staleness.
+
+## 79. Guided EV-spread (Stat Point) deduction from a described damage result (implemented)
+
+The last item from the original §15 backlog: the user describes a damage result they saw (their
+own hit, or one they took) and the assistant works out what Stat Points on the relevant stat would
+produce it - unblocked by §(calculate_damage, `a813d1d`) since this reuses that exact formula in
+reverse rather than building a second one.
+
+- New `deduceStatPoints` in `packages/rules-engine/src/evDeduction.ts`: given a move, both sides'
+  builds, which side's offense/defense stat is unknown (`solveForSide`), and an observed `%HP`
+  range, it recomputes `calculateDamage` at every legal Stat Point value (0-32) for that one stat
+  and returns which ones produce a damage range overlapping the observation. Deliberately solves
+  for exactly one stat at a time rather than attempting a full 6-stat spread - with more than one
+  unknown the problem is underdetermined (many different spreads could explain the same number),
+  so this models the one well-posed real use case: everything else about a build is knowable or
+  assumable, and the actual question is "how much did they invest in this one stat."
+  `PreStatCombatant` (baseStats + StatAllocation + StatAlignment kept separate, unlike
+  `DamageCombatant`'s single pre-computed `ComputedStats`) exists because the solved stat has to be
+  recomputed at each candidate value.
+- The result set is always a contiguous Stat Point range, never scattered - relied on and verified
+  by test, not just assumed: damage is monotonic in the solved stat (non-decreasing on the attacker
+  side, non-increasing on the defender side, since more Defense/Sp. Def can only reduce damage),
+  so the matching/non-matching boundary only crosses once across 0-32. A null `matchingRange` means
+  no value is consistent with the observation given everything else assumed - surfaced explicitly
+  (see below), not papered over with a closest-guess.
+- Also flags, per candidate, whether that Stat Point value would push that side's 6-stat total over
+  `MAX_TOTAL_STAT_POINTS` (66) given the rest of the allocation as provided - lets the assistant
+  narrow "mathematically consistent" down to "also a legal build."
+- New `deduce_stat_points` AI tool (`apps/server/src/tools/deduceStatPoints.ts`), wired into
+  `AGENT_TOOLS` and the system prompt. Shares `combatantSchema`/`statStagesSchema`/
+  `damageOptionsSchema` with `calculateDamage.ts` (now exported from there) rather than duplicating
+  them, so both tools stay byte-for-byte aligned on what a "combatant" and "conditions" look like.
+  System prompt tells the assistant to ask the user (or state an assumption explicitly) for
+  anything else needed to build both sides, and to treat a null `matchingRange` as a signal to
+  reconsider those assumptions rather than presenting the nearest candidate as if it were the
+  answer - the tool can't distinguish "your assumption about their nature was wrong" from "you
+  misremembered the %HP," so it stays honest about surfacing the contradiction rather than
+  resolving it silently.
+- Tests: `packages/rules-engine/src/__tests__/evDeduction.test.ts` (4 - round-trip reconstruction of
+  a known Stat Point value from its own real damage output, monotonic-direction check on the
+  defender side, the impossible-observation null case, and the Stat Point cap flag) plus
+  `apps/server/src/__tests__/tools.test.ts`'s new `deduce_stat_points tool` block (5 - a real-data
+  round trip through the tool layer via `MOVES_BY_ID`/`FORMS_BY_ID`/etc., status-move/unknown-move/
+  inverted-range error cases). No mobile UI changes needed - like `calculate_damage`, this tool has
+  no client-side special-casing in `assistantContext.tsx` (only `propose_team_edit` does, for its
+  Accept/Reject diff), so nothing to verify visually beyond typecheck.
+- Baseline test count is now 219 (schemas 30, data 38, rules-engine 115, server 36).

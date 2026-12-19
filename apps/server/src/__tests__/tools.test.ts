@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   analyzeTeamTool,
   calculateDamageTool,
+  deduceStatPointsTool,
   getLearnsetTool,
   proposeTeamEditTool,
   reviewBattleNotesTool,
@@ -280,6 +281,100 @@ describe("calculate_damage tool", () => {
         defender: heatran,
       }),
     ).toThrow(/Unknown attacker itemId/);
+  });
+});
+
+describe("deduce_stat_points tool", () => {
+  const garchomp = {
+    formId: "garchomp-base",
+    abilityId: "rough-skin",
+    itemId: null,
+    statAllocation: NEUTRAL_ALLOCATION,
+    statAlignmentId: "hardy",
+  };
+  const heatran = {
+    formId: "heatran-base",
+    abilityId: "flash-fire",
+    itemId: null,
+    statAllocation: NEUTRAL_ALLOCATION,
+    statAlignmentId: "hardy",
+  };
+
+  it("finds a Stat Point range consistent with a real calculate_damage result (round trip)", () => {
+    const trueAttacker = { ...garchomp, statAllocation: { ...NEUTRAL_ALLOCATION, attack: 17 } };
+    const observed = calculateDamageTool.handler({
+      moveId: "earthquake",
+      attacker: trueAttacker,
+      defender: heatran,
+    }) as { damage: { minPercent: number; maxPercent: number } };
+
+    const result = deduceStatPointsTool.handler({
+      moveId: "earthquake",
+      attacker: garchomp,
+      defender: heatran,
+      solveFor: "attacker",
+      observedMinPercent: observed.damage.minPercent,
+      observedMaxPercent: observed.damage.maxPercent,
+    }) as { solvedStatKey: string; matchingRange: { min: number; max: number } | null };
+
+    expect(result.solvedStatKey).toBe("attack");
+    expect(result.matchingRange).not.toBeNull();
+    expect(result.matchingRange!.min).toBeLessThanOrEqual(17);
+    expect(result.matchingRange!.max).toBeGreaterThanOrEqual(17);
+  });
+
+  it("returns a null matchingRange when the observation is impossible given everything else assumed", () => {
+    const result = deduceStatPointsTool.handler({
+      moveId: "earthquake",
+      attacker: garchomp,
+      defender: heatran,
+      solveFor: "attacker",
+      observedMinPercent: 0.1,
+      observedMaxPercent: 0.1,
+    }) as { matchingRange: { min: number; max: number } | null };
+
+    // Earthquake is 4x on Heatran - even 0 Attack Stat Points deals more
+    // than 0.1% of its HP, so no candidate can match this low an observation.
+    expect(result.matchingRange).toBeNull();
+  });
+
+  it("throws for a status move", () => {
+    expect(() =>
+      deduceStatPointsTool.handler({
+        moveId: "protect",
+        attacker: garchomp,
+        defender: heatran,
+        solveFor: "attacker",
+        observedMinPercent: 10,
+        observedMaxPercent: 10,
+      }),
+    ).toThrow(/status move/);
+  });
+
+  it("throws for an unknown moveId", () => {
+    expect(() =>
+      deduceStatPointsTool.handler({
+        moveId: "not-a-real-move",
+        attacker: garchomp,
+        defender: heatran,
+        solveFor: "attacker",
+        observedMinPercent: 10,
+        observedMaxPercent: 10,
+      }),
+    ).toThrow(/Unknown moveId/);
+  });
+
+  it("throws when observedMinPercent exceeds observedMaxPercent", () => {
+    expect(() =>
+      deduceStatPointsTool.handler({
+        moveId: "earthquake",
+        attacker: garchomp,
+        defender: heatran,
+        solveFor: "attacker",
+        observedMinPercent: 50,
+        observedMaxPercent: 10,
+      }),
+    ).toThrow(/observedMinPercent cannot be greater/);
   });
 });
 

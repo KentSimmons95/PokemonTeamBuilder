@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 210 tests across `packages/schemas` (30),
-  `packages/data` (38), `packages/rules-engine` (111), `apps/server` (31).
+- Current baseline: 219 tests across `packages/schemas` (30),
+  `packages/data` (38), `packages/rules-engine` (115), `apps/server` (36).
 
 ## Working style
 
