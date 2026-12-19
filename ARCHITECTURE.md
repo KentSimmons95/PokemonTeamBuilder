@@ -5129,3 +5129,106 @@ integrity test passing with zero new move fixtures needed across all 19 new form
 via Playwright: Showdown-text import of both Arcanine-Hisui and Tauros-Paldea-Blaze in one team
 (both resolved cleanly), and all three Lycanroc forms' Pokédex entries (distinct artwork/stats
 confirmed per form via form-selector switching).
+
+## 77. Real hosting: Azure Container Apps backend + installable Android build (implemented)
+
+Resolves the two hosting gaps §44/§57 deliberately deferred as "billable/infra work": the AI
+assistant previously only worked while the dev PC ran `apps/server` locally behind a Cloudflare
+quick tunnel (random URL, expired on every `cloudflared` restart), and the mobile app only ran via
+`expo start` dev server/dev client, never as a real installed app. User created a fresh Azure
+subscription and an EAS/Expo account for this session specifically to resolve both.
+
+**Backend → Azure Container Apps** (resource group `pokemon-champions-rg`, region `eastus2`,
+Consumption plan, container app `pokemon-champions-server`):
+
+- New root-level `Dockerfile` (not `apps/server/Dockerfile` - has to sit at the repo root because
+  `az containerapp up --source .` only looks for a Dockerfile at the root of the given source
+  directory, and the build needs repo-root context anyway for the sibling `packages/*` workspace
+  deps) plus a root `.dockerignore`.
+- Deployment is **GitHub Actions**, not Azure's ACR Tasks remote build - `az containerapp up
+  --source` hit `(TasksOperationsNotAllowed)`, a documented anti-abuse restriction Azure applies to
+  brand-new subscriptions with no fixed lift timeline. `az containerapp up --repo
+  <github-url> --branch main` set up `.github/workflows/pokemon-champions-server-
+  AutoDeployTrigger-*.yml` instead - builds on GitHub's runners, pushes to the ACR instance the
+  first attempt had already created, deploys to the Container App. Every push to `main` touching
+  the backend now redeploys automatically; no manual redeploy step exists anymore.
+- The extension's own `--repo` service-principal auto-creation is broken in this preview build
+  (`containerapp` extension `1.3.0b6`) - silently fails with no real error surfaced ("Failed to
+  create service principal"). Worked around by creating the SP manually (`az ad sp
+  create-for-rbac`, Contributor role scoped to the resource group) and passing it explicitly via
+  `--service-principal-client-id/-secret/-tenant-id`.
+- The generated workflow also had its own bug: literal unsubstituted template placeholders
+  (`_dockerfilePathKey_: _dockerfilePath_`, `_targetLabelKey_: _targetLabel_`) instead of being
+  omitted when not needed. Deleted both lines by hand in the committed workflow file.
+- Three real application bugs only this clean, isolated build environment exposed (none were CI
+  flukes - each reproduced locally by staging the exact Docker build context, `apps/mobile`
+  excluded, in a scratch directory, confirming the failure then the fix):
+  1. `tsconfig.base.json` wasn't copied into the Docker build stage - `packages/schemas/data/
+     rules-engine` and `apps/server` all `extends` it, so `tsc` silently fell back to default
+     compiler options, which cascaded into dozens of unrelated-looking `zod`/`Map`/`Set` type
+     errors. Fixed by adding it to the Dockerfile's `COPY`.
+  2. `packages/data`'s `ladderUsageLive.ts`/`tournamentUsageLive.ts` use `fetch`/`setTimeout`/
+     `AbortController`/`console`/`clearTimeout` but never declared `@types/node` - only worked
+     locally because `apps/mobile`'s dependency tree happens to hoist `@types/node` into the
+     shared root `node_modules`, and Docker's build context excludes `apps/mobile` entirely. Fixed
+     by adding the real, previously-missing devDependency.
+  3. `apps/server`'s Fastify instance bound to its default host, `127.0.0.1` - fine on a dev
+     machine (same-host access), but unreachable from outside its own container, so Azure's
+     ingress proxy got connection-refused against an app that was in fact running and had passed
+     its own `/health` check from inside the container. Fixed with `host: "0.0.0.0"`.
+- Verified live: `/health` returns real data (254 Pokémon loaded) and `POST /api/chat` correctly
+  401s without the Bearer secret and reaches real Zod validation with it - at
+  `https://pokemon-champions-server.wonderfulpond-48cab135.eastus2.azurecontainerapps.io`.
+- Cost: configured `min-replicas 0, max-replicas 1` (scale-to-zero) initially. User reported slow
+  first-message latency after any idle gap; live request logs (`az containerapp logs show`) showed
+  the inherent per-request cost separately from the cold-start cost - real warm-request response
+  times were 7-20s on their own (multi-turn tool-calling, each tool round-trips to Claude - not a
+  hosting problem), with cold start adding on top of that after the 5-minute idle cooldown. Pulled
+  live rates from Azure's public retail-prices API (not memorized/guessed figures) for the
+  Standard/Consumption vCPU+memory meters in `eastus2`: keeping `min-replicas: 1` (always-warm)
+  would cost roughly **$11-15/month** at this app's 0.5 vCPU/1Gi size and this user's light usage
+  level, versus near-$0 scaled-to-zero. Left as an open decision for the user, not yet changed from
+  scale-to-zero as of this entry.
+
+**Mobile → real installable Android build, via EAS Build** (not just `expo start` dev client):
+
+- `apps/mobile/app.json`: added the missing `android.package` (`com.kentsimmons95.
+  pokemonteambuilder`) - required before EAS can build a real app identity; none was set before.
+- New `apps/mobile/eas.json`: a `preview` build profile (`distribution: internal`, `android.
+  buildType: apk`) - a directly-sideloadable APK, not a Play-Store-only AAB.
+- `npm install -g eas-cli` instead of the documented `npx eas-cli` - the npx-cached install hit a
+  corrupted-module error (`Cannot find module './stringify'`) on this machine; the global install
+  avoided it entirely and is also faster for the many repeat `eas` invocations this session needed.
+- Two more build-only bugs, each exposed only by EAS's from-scratch git checkout (neither
+  reproducible from a normal local dev session, same "clean environment exposes real bugs" pattern
+  as the backend fixes above):
+  1. EAS Build runs a fresh `pnpm install` but never runs this repo's own `pnpm -r run build` step
+     - so `packages/schemas/data/rules-engine`'s `dist/` (what their `package.json` `main` fields
+       point to) didn't exist, and Metro failed resolving `@pokemon-champions/rules-engine` from
+       `import-team.tsx`. Fixed with a new `eas-build-post-install` lifecycle script in `apps/
+       mobile/package.json` (`pnpm --filter "@pokemon-champions/mobile^..." --if-present run
+       build`, run from the repo root) - EAS automatically runs this script, if present, right
+       after `pnpm install`.
+  2. `apps/mobile/src/constants/backendConfig.ts` was gitignored (deliberate - this repo is public,
+     real tunnel URL/secret couldn't be committed, per §44) - meaning EAS's clean git checkout
+     never had it at all, breaking Metro resolution from `assistantClient.ts`. Replaced the whole
+     gitignored-file pattern with Expo's standard `EXPO_PUBLIC_*` env var inlining instead:
+     `backendConfig.ts` is now just a committed wrapper around `process.env.EXPO_PUBLIC_
+     BACKEND_URL`/`...ASSISTANT_SHARED_SECRET`, with real values coming from `apps/mobile/.env`
+     locally (gitignored, `.env.example` committed) and from an EAS "preview" environment (`eas
+     env:set preview --name ... --value ...`, wired into `eas.json`'s `preview` profile via
+     `"environment": "preview"`) for cloud builds. Removes the old hand-maintained-every-session
+     file entirely, not just patches around it.
+- First successful APK: `eas build --platform android --profile preview --no-wait`, polled via
+  `eas build:view <id> --json` rather than letting `eas build` block in the foreground - builds
+  take 15-20 min and several background-task attempts got silently killed by unrelated session
+  restarts during this session, so `--no-wait` + manual polling proved more reliable than a single
+  long-lived foreground/background wait.
+- Installed on the user's own Android phone (Play Protect initially blocked the unsigned/
+  non-Store APK - resolved by the user allowing the install manually) and confirmed working over
+  cellular data, not the dev machine's network.
+
+**Deferred, not forgotten**: iOS build (user has Android only, no Apple Developer account);
+`min-replicas` cost/latency tradeoff above, left at scale-to-zero; EAS Update for OTA JS-only
+pushes without a full rebuild+reinstall cycle, raised as a possible future convenience but not
+scoped or built.
