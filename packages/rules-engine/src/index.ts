@@ -3,6 +3,7 @@ export * from "./statAllocation.js";
 export * from "./teamValidation.js";
 export * from "./typeEffectiveness.js";
 export * from "./teamAnalysis.js";
+export * from "./teamMatchup.js";
 export * from "./damageCalculator.js";
 export * from "./evDeduction.js";
 export * from "./koChance.js";

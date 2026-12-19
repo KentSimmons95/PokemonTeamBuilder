@@ -5322,3 +5322,43 @@ reverse rather than building a second one.
   no client-side special-casing in `assistantContext.tsx` (only `propose_team_edit` does, for its
   Accept/Reject diff), so nothing to verify visually beyond typecheck.
 - Baseline test count is now 219 (schemas 30, data 38, rules-engine 115, server 36).
+
+## 80. Opponent/matchup scouting screen (implemented)
+
+User-proposed feature (asked for brainstorming, picked this from several options via
+`AskUserQuestion`, then specified the design via four follow-up choices - all four of my
+recommendations, see the conversation): paste an opponent's team and see how it matches up against
+your own, without saving anything.
+
+- New `analyzeMatchup` in `packages/rules-engine/src/teamMatchup.ts` - unlike
+  `teamAnalysis.ts`'s `analyzeTeamDefense`/`analyzeTeamOffense` (each team evaluated against the 18
+  generic single types in isolation), this takes two real rosters (`TeamMember[]`, not a full
+  `Team` - the opponent side is an ephemeral, never-saved roster, not a real `Team` record) and
+  computes every actual-move-vs-actual-Pokemon multiplier in both directions via `getEffectiveness`,
+  ability-aware on both sides (defender's own defensive ability effects, attacker's own effects
+  like Scrappy). Returns `incomingThreats` (one entry per *my* member, their moves ranked worst-
+  first) and `outgoingCoverage` (one entry per *opponent* member, my moves ranked best-first) -
+  deliberately real per-member dual-typing rather than `analyzeTeamOffense`'s single-type
+  abstraction, since a concrete opponent roster makes the precise version just as cheap (at most
+  6×4 = 24 `getEffectiveness` calls per direction) and more informative. Status moves are skipped,
+  same convention as `analyzeTeamOffense`.
+- New `/team/[teamId]/scout` screen, a sibling to `analysis.tsx` (not a mode inside it - the
+  opponent-input step is a distinct enough concern to earn its own screen), reachable via a new
+  "Scout" button in the team detail toolbar (5th, alongside Analysis/Calculator/History/Battles).
+  Paste box reuses `parseShowdownTeamText` exactly as `import-team.tsx` does, but the parsed roster
+  is never saved and isn't padded/bound to this app's 6-roster rule - a partial paste (e.g. 3
+  Pokemon actually revealed mid-battle) is valid input, trailing blank/unresolved slots are just
+  filtered out rather than kept as empty slots the way a real team import needs them. Multiplier
+  badges reuse the existing `effectivenessDisplay.ts` helpers (red-toned `cellBackgroundColor`/
+  `cellTextColor` for incoming threats, green-toned `offenseCellBackgroundColor`/
+  `offenseCellTextColor` for outgoing coverage) rather than inventing new colors.
+- Tests: `packages/rules-engine/src/__tests__/teamMatchup.test.ts` (6 - real seeded Garchomp-vs-
+  Heatran 4x threat, symmetry of the two directions, Levitate blocking a defender's own Ground
+  weakness, status moves skipped, a blank roster slot handled without throwing, worst-first
+  sorting across multiple attackers). Verified live via `expo start --web` + Playwright (not just
+  typecheck): the 5-button toolbar renders without clipping, and pasting a real Showdown team
+  reproduces the exact expected type-chart numbers by hand-check (Heatran 4x Ground, Latias/Latios'
+  Levitate 0x Ground, Tatsugiri 4x from Ice via Icy Wind) - the seeded "Example Team" happened to
+  provide broad-enough type/ability coverage that this doubled as a correctness spot-check, not
+  just a renders-without-crashing check.
+- Baseline test count is now 225 (schemas 30, data 38, rules-engine 121, server 36).

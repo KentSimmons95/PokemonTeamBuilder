@@ -32,6 +32,10 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   formula in reverse: given an observed %HP range, finds which Stat Point
   values (0-32) for one named stat are consistent with it. See
   `ARCHITECTURE.md` §79.
+- `[x]` **Opponent/matchup scouting** — new `/team/[teamId]/scout` screen:
+  paste an opponent's Showdown-format team (not saved) and see incoming
+  threats/outgoing coverage against your own roster, real per-Pokemon
+  dual-typing and movesets in both directions. See `ARCHITECTURE.md` §80.
 
 - `[x]` **Team import/export** — JSON + copy/paste Showdown-text export/
   import, with an EV-to-Stat-Point conversion (documented heuristic, no

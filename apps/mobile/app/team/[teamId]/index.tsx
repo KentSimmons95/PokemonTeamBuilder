@@ -146,6 +146,7 @@ export default function TeamDetailScreen() {
           <ToolbarButton icon="grid" label="Calculator" onPress={() => router.push(`/team/${team.id}/calculator`)} />
           <ToolbarButton icon="clock" label="History" onPress={() => router.push(`/team/${team.id}/versions`)} />
           <ToolbarButton icon="flag" label="Battles" onPress={() => router.push(`/team/${team.id}/battles`)} />
+          <ToolbarButton icon="target" label="Scout" onPress={() => router.push(`/team/${team.id}/scout`)} />
         </View>
       </View>
 
