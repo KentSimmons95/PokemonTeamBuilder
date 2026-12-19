@@ -30,8 +30,36 @@ export const ALL_ROLE_TAGS: RoleTag[] = [
   "priority-support",
 ];
 
+// Priority-move ids beyond Fake Out are real cartridge-priority moves (+1
+// or higher) - this project's Move schema has no `priority` field at all
+// (see damageCalculator.ts's doc comment), so this hand-curated list is the
+// only way to recognize "this build can act before a faster Pokémon" at
+// all. Kept to moves whose priority is unconditional or near-unconditional
+// in practice (Grassy Glide only gets +1 under Grassy Terrain, Upper Hand
+// only triggers in response to the target's own priority move - both still
+// real, named priority mechanics, not a guess).
+const PRIORITY_MOVE_IDS = [
+  "fake-out",
+  "extreme-speed",
+  "quick-attack",
+  "aqua-jet",
+  "ice-shard",
+  "mach-punch",
+  "bullet-punch",
+  "shadow-sneak",
+  "sucker-punch",
+  "vacuum-wave",
+  "accelerock",
+  "first-impression",
+  "jet-punch",
+  "water-shuriken",
+  "feint",
+  "upper-hand",
+  "grassy-glide",
+] as const;
+
 export const MOVE_ROLE_TAGS: Partial<Record<string, RoleTag[]>> = {
-  "fake-out": ["priority-pressure"],
+  ...Object.fromEntries(PRIORITY_MOVE_IDS.map((id) => [id, ["priority-pressure"] as RoleTag[]])),
   tailwind: ["speed-control"],
   "trick-room": ["speed-control"],
   "follow-me": ["redirection"],
@@ -51,7 +79,7 @@ export const ABILITY_ROLE_TAGS: Partial<Record<string, RoleTag[]>> = {
 };
 
 export const ROLE_TAG_LABELS: Record<RoleTag, string> = {
-  "priority-pressure": "Priority pressure (Fake Out) disrupts the opponent's first move.",
+  "priority-pressure": "A priority move (e.g. Fake Out/Sucker Punch/Extreme Speed) can act before slower threats regardless of Speed.",
   "speed-control": "Speed control (Tailwind/Trick Room) changes who acts first this turn.",
   redirection: "Redirection (Follow Me/Rage Powder) draws attacks away from a teammate.",
   setup: "A setup move (Calm Mind/Swords Dance/Dragon Dance) can turn this Pokemon into a sweeper.",

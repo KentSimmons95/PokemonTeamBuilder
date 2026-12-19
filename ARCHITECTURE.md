@@ -5413,3 +5413,130 @@ explicit ask that the assistant be able to drive this later.
   without a saved opponent, and the paste-and-parse sub-flow resolves a real pasted Pokemon
   (Garchomp) before generating leads against it.
 - Baseline test count is now 245 (schemas 30, data 38, rules-engine 138, server 39).
+
+## 82. Learnset tab redesign: collapsible type groups, expandable moves (implemented)
+
+User-supplied spec plus two reference screenshots (`UI_DesignV2/moves_ui.png`, `moves_ui2.png`) -
+the learnset tab on `/pokedex/[pokemonId]` was rebuilt around two new components instead of its
+previous flat `View`/`Text` rows.
+
+- New `src/components/MoveTypeGroup.tsx` - collapsible per-move-type section (own expand state,
+  same standalone-state precedent as `ExpandableCard`/`InfoDisclosure`), type-tinted header via
+  `muteWithNavy`/`badgeTint`.
+- New `src/components/MoveRow.tsx` - expandable row: collapsed shows name + category icon/label (no
+  redundant type dot, since the group header already carries type) + fixed-width tabular POW/ACC/PP
+  columns; expanded reveals `effectText` + `makesContact` in stat tiles. `priority`/`target` aren't
+  shown at all - confirmed via grep that `Move` schema has neither field, so nothing is fabricated.
+- Category filter is a `SegmentedControl` (All/Physical/Special/Status); added a sort `Dropdown`
+  (Default/Name/Power/Accuracy/PP, nulls-last); a sticky search+column-header bar stacks under the
+  existing scrolled-identity bar while scrolling; `InfoDisclosure` replaces the old inline
+  disclaimer paragraph (visible summary + collapsible full text).
+- Adopted `src/constants/moveTypeOrder.ts`'s existing `MOVE_TYPE_GROUP_ORDER` (the move-picker
+  dropdowns' canonical type order) as the fallback group order for non-own-type groups, instead of
+  inventing a new alphabetical order - own type(s) still sort first (STAB moves surfaced before the
+  canonical order kicks in).
+- Real data bug found and fixed: `packages/data/src/fixtures/learnsets.ts` had 6 forms
+  (`meowstic-base`/`-mega`, `raichu-mega-x`/`-y`, `slowbro-mega`, `toxtricity-base`) whose
+  `moveIds` were two concatenated near-duplicate lists (an old merge-script bug) - deduped in place
+  (e.g. Toxtricity 136→70 entries). Display layer also defensively dedupes by move id.
+- `useSafeAreaInsets` now pads the bottom of the content so Android nav never obscures the last row.
+- Verified live via `expo start --web` + Playwright: search, category filter, type-group collapse,
+  sort-by-power, row-expand-to-effect-text, sticky-bar stacking with the identity bar, and the
+  Toxtricity dedup fix all screenshotted and confirmed.
+- Baseline test count unchanged at 245 (this was a display-layer + one fixture-data fix, no new
+  rules-engine logic).
+
+## 83. Battle Strategy Planner: Best Leads / Matchups / Opponent Scout (implemented)
+
+Full redesign of the old type-core-only "Lead Suggestions" screen (§81) into a doubles battle
+strategy planner that reasons about the team's actual saved builds. Scoped via `EnterPlanMode` +
+`AskUserQuestion` given the size (one shared scoring engine, 3 tabs, a new curated data fixture),
+then corrected after a checkpoint review surfaced real mechanical bugs before any UI was built.
+
+- **One shared engine, not three.** New `packages/rules-engine/src/battleStrategy.ts`:
+  `rankAllLeadPairs(team, opponent, context, weights?)` takes an `OpponentContext` union (`"none"`
+  for Best Leads, `"archetype"` for Matchups, `"type-core"`/`"specific"` for Opponent Scout) and is
+  the only recommendation path all three tabs call - "reuse the same recommendation engine across
+  all three tabs instead of building three independent systems" was an explicit user requirement.
+  Evaluates every 2-of-resolved-roster pair (`scoreLeadPair`), returns the single best pair per
+  `StrategyCategory` that actually earns one (never pads out a category the team doesn't support),
+  plus a `suggestBackline` pick (top 2 remaining members by defensive-complement + offensive-gap +
+  role-tag-gap scoring) and template-built reasoning (`whyThisWorks`/`openingPlan`/
+  `threatsAndWeaknesses`/`winCondition`) - every sentence cites a real move/ability/item name off
+  that member's own build, never a fabricated one.
+- **Two deliberately separate completeness axes**, not one conflated "confidence": `opponentInfoCompleteness`
+  (`null`/low/medium/high - how much is known about the *opponent*) and `buildCompleteness`
+  (low/medium/high - how filled-in the *evaluated pair's own* ability/item/moves are). A
+  user-requested correction after the first review - conflating them hid the real signal when e.g.
+  Latias on the seeded "Example Team" has no held item (`buildCompleteness: "medium"`) even against
+  a fully-known opponent (`opponentInfoCompleteness: "high"`).
+- **Configurable, named scoring weights** (`BattleStrategyScoringWeights`/`DEFAULT_SCORING_WEIGHTS`)
+  instead of inline magic numbers - every weight/category threshold is a first-pass heuristic,
+  explicitly not tuned, overridable without touching scoring logic.
+- **Correctness fixes from the checkpoint review** (user caught these from real engine output
+  before UI was built): friendly-fire detection originally flagged *every* "foe-only" spread move
+  (Heat Wave, Rock Slide, Dazzling Gleam, etc. - these never hit an ally in the real games) as
+  friendly fire; narrowed `ALLY_HITTING_SPREAD_MOVE_IDS` to the real "all adjacent Pokémon" move
+  set (Earthquake, Surf, Discharge, Eruption, Water Spout, Explosion, Self-Destruct, Bulldoze,
+  Muddy Water) and added regression tests pinning both directions. Unburden's speed-ramp bonus is
+  now conditional on the holder's item actually being a real single-use consumable (`isConsumableItem`
+  checks the live `effectText` for "after a single use" rather than hardcoding an id list) -
+  previously credited it even for a Life Orb/Choice Scarf holder that can never realistically
+  trigger it.
+- `rankTeamSpeed` (`teamAnalysis.ts`, §81-adjacent, not new this pass) gained an optional
+  `itemsById` on `TeamAnalysisContext` and now applies a held item's real speed stat-multiplier
+  (Choice Scarf 1.5x) on top of base-stat speed - a genuine accuracy improvement for every existing
+  caller too (backward-compatible: optional field, `apps/mobile/src/state/analysis.ts`'s shared
+  context is the only populator so far).
+- Extended `roleTags.ts`'s existing curated-lookup convention (not a new mechanism) with real named
+  priority moves beyond Fake Out (Extreme Speed, Sucker Punch, Bullet Punch, Mach Punch, Aqua Jet,
+  Ice Shard, Shadow Sneak, Vacuum Wave, Accelerock, First Impression, Jet Punch, Water Shuriken,
+  Feint, Upper Hand, Grassy Glide) - the `Move` schema still has no `priority` field at all
+  (confirmed via grep), so this curated list remains the only way to recognize "can act regardless
+  of Speed."
+- **New curated archetype library**: `ArchetypeDefinitionSchema`/`ArchetypeRepresentativeSchema`
+  (`packages/schemas/src/archetype.ts`) + `ARCHETYPE_FIXTURE` (`packages/data/src/fixtures/
+  archetypes.ts`) - Sun/Rain/Trick Room/Tailwind/Hyper Offense/Setup/Balanced, each with 2
+  representative *builds* (never a bare species - "a Pokémon can fit multiple archetypes depending
+  on its build" was explicit), `commonRoles`/`typicalObjectives`/`potentialWeaknesses`, and a
+  `source: "verified-usage" | "curated"` + `sourceDetail` per representative. 12 of 14
+  representatives are copied verbatim from `CURRENT_META_SNAPSHOT` (§-adjacent real tournament
+  data, e.g. Pelipper/Whimsicott/Farigiraf/Sneasler/Incineroar) with their real placement cited;
+  only Sun has zero real backing in that 8-team sample, so both Sun representatives are explicitly
+  `"curated"` with a note to replace them once a verified sample has one. A new `fixtures.test.ts`
+  check cross-validates every representative's ability/item/moves against that specific form's real
+  data (not just "id exists somewhere") - caught and fixed a pre-existing bug in `CURRENT_META_SNAPSHOT`
+  itself (`chandelure-mega`'s sampled `abilityId: "flash-fire"` isn't a real ability this form can
+  have; swapped to its one real ability, `infiltrator`, in the archetype entry and left a note to
+  revisit the snapshot).
+- New `/team/[teamId]/leads` screen (nav title overridden to "Battle Strategy" in `_layout.tsx`),
+  rebuilt around a 3-tab `SegmentedControl` (Best Leads/Matchups/Opponent Scout):
+  - `src/components/battleStrategy/LeadPairHeader.tsx` + `LeadRecommendationCard.tsx` - two
+    `PokemonPortrait`s + "+" + per-member role caption, expandable card (why-this-works/opening-
+    plan/backline always visible when expanded; win-condition/full-threats/negative-interactions/
+    score-breakdown tucked into a nested `ExpandableCard` "Tactical details" section).
+  - `RecommendationList.tsx` - shared by all 3 tabs (first recommendation expanded as "Recommended
+    default", rest collapsed "Alternative lead" rows), per the "reuse the same engine" requirement
+    extending to the UI layer too.
+  - Matchups tab: archetype rows (new `StrategyIcon.tsx`, Feather-first per `NavIcon.tsx`'s
+    convention, one `MaterialCommunityIcons` "sword-cross" exception for Hyper Offense) drill into
+    an in-tab adapted recommendation (local `selectedArchetypeId` state, not a route push) plus a
+    shortcut row into Opponent Scout.
+  - Opponent Scout tab: 3 input sub-modes - `OpponentRosterBuilder.tsx` (6 fixed slots, species
+    `Dropdown` first, an expandable per-slot section adds ability/item/4 moves - deliberately one
+    unified flow rather than separate "Pokédex select" and "manual entry" modes, since the latter
+    is really just the former plus optional depth), `parseShowdownTeamText` paste (reused verbatim
+    from §80/§81), and the old screen's type-core picker retained as the "lower-confidence, no real
+    roster" option.
+  - A real bug found via Playwright (not just typecheck/tests): the expanded card's whole-card
+    `Pressable` wrapped the inner "Tactical details" `ExpandableCard`'s own `Pressable`, rendering
+    nested `<button>` elements on web (invalid DOM nesting, a hydration-error console warning) -
+    fixed by scoping the outer collapse-trigger to just the header row, not the whole card body.
+- Tests: `packages/rules-engine/src/__tests__/battleStrategy.test.ts` (16, including the friendly-
+  fire/Unburden regression tests), `packages/data`'s archetype fixture/referential-integrity checks
+  (+2 tests). Baseline test count is now 263 (schemas 30, data 40, rules-engine 154, server 39).
+- Verified live via `expo start --web` + Playwright against the seeded "Example Team": all 3 tabs,
+  archetype drill-down, all 3 Opponent Scout input modes (including expanding a slot's ability/item/
+  move fields and confirming `opponentInfoCompleteness` reads low/medium/high correctly per input
+  depth), the Matchups→Opponent Scout shortcut, and both nested-expand interactions (Tactical
+  details, an alternative-lead row) - zero console errors after the nested-button fix.

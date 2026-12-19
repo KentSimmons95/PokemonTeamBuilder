@@ -1,6 +1,7 @@
 import {
   ALL_POKEMON_TYPES,
   type Ability,
+  type Item,
   type Move,
   type PokemonForm,
   type PokemonType,
@@ -16,6 +17,12 @@ export interface TeamAnalysisContext {
   statAlignmentsById: Record<string, StatAlignment>;
   abilitiesById: Record<string, Ability>;
   typeChart: TypeChart;
+  // Optional, and not yet supplied by most existing callers (this app's
+  // damage-calculator-adjacent modules predate held-item modeling here) -
+  // when present, rankTeamSpeed applies a held item's own real speed
+  // stat-multiplier (Choice Scarf: 1.5x) on top of the base-stat speed
+  // formula, instead of base-stat speed alone.
+  itemsById?: Record<string, Item>;
 }
 
 export interface MemberDefensiveProfile {
@@ -114,12 +121,17 @@ export function rankTeamSpeed(
   context: TeamAnalysisContext,
   options: SpeedTierOptions = {},
 ): SpeedTierEntry[] {
-  const { formsById, statAlignmentsById } = context;
+  const { formsById, statAlignmentsById, itemsById } = context;
 
   const entries = team.members.map((member, memberIndex): SpeedTierEntry => {
     const form = member.formId ? formsById[member.formId] : undefined;
     const alignment = member.statAlignmentId ? statAlignmentsById[member.statAlignmentId] : undefined;
     let speed = form && alignment ? calculateStats(form.baseStats, member.statAllocation, alignment).speed : 0;
+
+    const item = member.itemId ? itemsById?.[member.itemId] : undefined;
+    const itemSpeedEffect = item?.effects.find((effect) => effect.kind === "stat-multiplier" && effect.stat === "speed");
+    if (itemSpeedEffect?.kind === "stat-multiplier") speed = Math.floor(speed * itemSpeedEffect.multiplier);
+
     if (options.tailwind) speed *= 2;
     return { memberIndex, formId: member.formId, speed };
   });

@@ -12,5 +12,6 @@ export * from "./fixtures/learnsets.js";
 export * from "./fixtures/metaSnapshot.js";
 export * from "./fixtures/ladderUsageSnapshot.js";
 export * from "./fixtures/tournamentUsageSnapshot.js";
+export * from "./fixtures/archetypes.js";
 export * from "./ladderUsageLive.js";
 export * from "./tournamentUsageLive.js";

@@ -1,5 +1,6 @@
 import {
   ABILITY_FIXTURE,
+  ARCHETYPE_FIXTURE,
   CURRENT_LADDER_USAGE_SNAPSHOT,
   CURRENT_META_SNAPSHOT,
   ITEM_FIXTURE,
@@ -74,6 +75,8 @@ export const LEARNSETS_BY_FORM_ID: Record<string, Learnset> = indexBy(
 );
 
 export { CURRENT_META_SNAPSHOT, CURRENT_LADDER_USAGE_SNAPSHOT };
+
+export const ARCHETYPES = ARCHETYPE_FIXTURE;
 
 export interface PokemonOrFormDisplay {
   name: string;

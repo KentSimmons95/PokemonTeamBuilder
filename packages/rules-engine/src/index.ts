@@ -13,3 +13,4 @@ export * from "./teamJsonFormat.js";
 export * from "./roleTags.js";
 export * from "./leadSuggestions.js";
 export * from "./teamSynergy.js";
+export * from "./battleStrategy.js";

@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 245 tests across `packages/schemas` (30),
-  `packages/data` (38), `packages/rules-engine` (138), `apps/server` (39).
+- Current baseline: 263 tests across `packages/schemas` (30),
+  `packages/data` (40), `packages/rules-engine` (154), `apps/server` (39).
 
 ## Working style
 
@@ -108,12 +108,21 @@ Surface these when relevant — don't silently resolve them:
   setting, redirection, and most Mega abilities remain unmodeled - add a
   mechanic only once a concrete ability needs it, verified against a
   primary source). The screen already notes this to the user.
-- `packages/rules-engine/src/roleTags.ts` (ARCHITECTURE.md §81, feeding the
-  `/team/[teamId]/leads` screen and the `suggest_leads`/
-  `analyze_team_synergy` AI tools) only tags a small hand-picked set of
-  moves/abilities by role (Fake Out, Tailwind, Trick Room, Follow Me, Rage
-  Powder, Calm Mind, Swords Dance, Dragon Dance, Helping Hand, Protect,
-  Intimidate, Unburden, Speed Boost, Prankster) - it's a curated lookup for
-  generating reasoning text, not a simulated mechanic. Lead-pair ranking
-  itself is type-matchup multipliers only, same no-speed-tier/no-item/no-
-  stat-spread caveat as the Scout screen above.
+- `packages/rules-engine/src/roleTags.ts` (ARCHITECTURE.md §81/§83) tags a
+  hand-picked set of moves/abilities by role (speed control, setup,
+  redirection, support, intimidate/speed-ramp/priority-support abilities,
+  plus ~17 named real priority moves as of §83) - it's a curated lookup for
+  generating reasoning text, not a simulated mechanic (the `Move` schema
+  still has no `priority`/`target` field at all). Two different consumers
+  now have two different scoring depths, and they should not be assumed to
+  match: the `suggest_leads`/`analyze_team_synergy` AI tools still call the
+  original `leadSuggestions.ts`/`teamSynergy.ts` (type-matchup multipliers
+  only, no speed tiers/items/stat spreads - left untouched by §83). The
+  `/team/[teamId]/leads` ("Battle Strategy") screen was rebuilt in §83 onto
+  a new, separate `battleStrategy.ts` engine that *does* factor in real
+  speed tiers (including a held item's speed stat-multiplier), items,
+  damage-calc-backed offensive pressure against a real/representative
+  opponent, and negative-interaction detection (conflicting weather,
+  real ally-hitting spread moves, competing speed control) - still a
+  transparent heuristic with first-pass, not-yet-tuned weights
+  (`DEFAULT_SCORING_WEIGHTS`), never a win-probability claim.

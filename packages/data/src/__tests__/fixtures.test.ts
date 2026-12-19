@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AbilitySchema,
   ALL_POKEMON_TYPES,
+  ArchetypeDefinitionSchema,
   ItemSchema,
   LadderUsageSnapshotSchema,
   LearnsetSchema,
@@ -16,6 +17,7 @@ import {
 } from "@pokemon-champions/schemas";
 import {
   ABILITY_FIXTURE,
+  ARCHETYPE_FIXTURE,
   CURRENT_LADDER_USAGE_SNAPSHOT,
   CURRENT_META_SNAPSHOT,
   CURRENT_TOURNAMENT_USAGE_SNAPSHOT,
@@ -49,6 +51,7 @@ describe("seed data conforms to its schemas", () => {
     expect(() => LadderUsageSnapshotSchema.parse(CURRENT_LADDER_USAGE_SNAPSHOT)).not.toThrow());
   it("current tournament usage snapshot", () =>
     expect(() => TournamentUsageSnapshotSchema.parse(CURRENT_TOURNAMENT_USAGE_SNAPSHOT)).not.toThrow());
+  it("archetypes", () => ARCHETYPE_FIXTURE.forEach((a) => expect(() => ArchetypeDefinitionSchema.parse(a)).not.toThrow()));
 });
 
 describe("referential integrity", () => {
@@ -151,6 +154,40 @@ describe("referential integrity", () => {
     }
     for (const team of CURRENT_TOURNAMENT_USAGE_SNAPSHOT.publishedTeams) {
       for (const pokemonId of team.pokemonIds) expect(pokemonOrFormIds.has(pokemonId)).toBe(true);
+    }
+  });
+
+  it("every archetype representative is a real, legal build for its form", () => {
+    const formsById = new Map(POKEMON_FORM_FIXTURE.map((f) => [f.id, f]));
+    const itemIds = new Set(ITEM_FIXTURE.map((i) => i.id));
+    const learnsetMovesByFormId = new Map(LEARNSET_FIXTURE.map((l) => [l.formId, new Set(l.moveIds)]));
+
+    for (const archetype of ARCHETYPE_FIXTURE) {
+      for (const rep of archetype.representatives) {
+        const form = formsById.get(rep.formId);
+        expect(form, `${archetype.id}: unknown formId ${rep.formId}`).toBeDefined();
+        if (!form) continue;
+
+        if (rep.exampleAbilityId !== null) {
+          expect(
+            form.abilityIds.includes(rep.exampleAbilityId),
+            `${archetype.id}/${rep.formId}: ${rep.exampleAbilityId} is not one of this form's real abilities`,
+          ).toBe(true);
+        }
+        if (rep.exampleItemId !== null) {
+          expect(itemIds.has(rep.exampleItemId), `${archetype.id}/${rep.formId}: unknown itemId ${rep.exampleItemId}`).toBe(
+            true,
+          );
+        }
+        const learnableMoves = learnsetMovesByFormId.get(rep.formId);
+        expect(learnableMoves, `${archetype.id}/${rep.formId}: no learnset exists for this form`).toBeDefined();
+        for (const moveId of rep.exampleMoveIds) {
+          expect(
+            learnableMoves?.has(moveId),
+            `${archetype.id}/${rep.formId}: ${moveId} is not in this form's real learnset`,
+          ).toBe(true);
+        }
+      }
     }
   });
 });
