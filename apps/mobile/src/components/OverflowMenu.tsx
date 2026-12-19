@@ -5,6 +5,7 @@
 // list of one-shot actions.
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
 
 export interface OverflowMenuAction {
@@ -15,6 +16,7 @@ export interface OverflowMenuAction {
 
 export function OverflowMenu({ actions }: { actions: OverflowMenuAction[] }) {
   const [open, setOpen] = useState(false);
+  const insets = useSafeAreaInsets();
 
   return (
     <>
@@ -34,7 +36,11 @@ export function OverflowMenu({ actions }: { actions: OverflowMenuAction[] }) {
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
+          {/* A fixed paddingBottom alone left this sheet's last row sitting
+              under a gesture/3-button nav bar on a real device (insets.bottom
+              is 0 on web, which is why this never showed up there) - take
+              whichever of the two is larger. */}
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
             {actions.map((action) => (
               <Pressable
                 key={action.label}
@@ -66,8 +72,7 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.raisedSurface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    paddingVertical: spacing.sm,
-    paddingBottom: spacing.xl,
+    paddingTop: spacing.sm,
   },
   actionRow: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
   actionText: { fontSize: 15, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },

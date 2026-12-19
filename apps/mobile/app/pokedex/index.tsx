@@ -11,7 +11,7 @@ import { PokemonListCard } from "../../src/components/PokemonListCard";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { SearchField } from "../../src/components/SearchField";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
-import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
 import { elementalColors, fontFamily } from "../../src/constants/elementalTheme";
@@ -171,7 +171,15 @@ export default function PokedexListScreen() {
             const form = FORMS_BY_POKEMON_ID[pokemon.id]?.[0];
             const forms = FORMS_BY_POKEMON_ID[pokemon.id] ?? [];
             if (!form) return null;
-            const badge = forms.some((f) => f.isMega) ? "mega" : forms.length > 1 ? "forms" : null;
+            const megaForm = forms.find((f) => f.isMega);
+            const badge = megaForm ? "mega" : forms.length > 1 ? "forms" : null;
+            // While "Mega only" is active, every visible row already has a
+            // Mega form (that's the filter) - show it instead of the base
+            // sprite so the list actually reflects what's being filtered on.
+            // No dedicated small Mega icon spritesheet exists, so the list
+            // view reuses the same full-artwork source the grid/hero cards
+            // already fall back to elsewhere.
+            const megaArtwork = megaOnly && megaForm ? MEGA_FORM_ARTWORK_SPRITES[megaForm.id] : undefined;
 
             if (viewMode === "grid") {
               return (
@@ -179,7 +187,7 @@ export default function PokedexListScreen() {
                   dexNumber={pokemon.dexNumber}
                   name={pokemon.name}
                   types={form.types}
-                  artwork={POKEMON_ARTWORK_SPRITES[pokemon.id]}
+                  artwork={megaArtwork ?? POKEMON_ARTWORK_SPRITES[pokemon.id]}
                   badge={badge}
                   trailingValue={trailingValueFor(pokemon)}
                   onPress={() => router.push(`/pokedex/${pokemon.id}`)}
@@ -191,7 +199,7 @@ export default function PokedexListScreen() {
               <PokemonListCard
                 dexNumber={pokemon.dexNumber}
                 name={pokemon.name}
-                sprite={POKEMON_ICON_SPRITES[pokemon.id]}
+                sprite={megaArtwork ?? POKEMON_ICON_SPRITES[pokemon.id]}
                 types={form.types}
                 trailingValue={trailingValueFor(pokemon)}
                 onPress={() => router.push(`/pokedex/${pokemon.id}`)}
@@ -208,7 +216,12 @@ export default function PokedexListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   filters: { padding: 16, paddingBottom: 4, gap: 8 },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 8, columnGap: 8, alignItems: "flex-end" },
+  // "center", not "flex-end" - Dropdown's own root View carries a
+  // marginBottom:12 (for vertical stacking elsewhere) that isn't part of
+  // its visible content, so flex-end here was aligning the bare "Mega
+  // only" Chip to that invisible trailing margin instead of to the
+  // dropdowns' actual trigger boxes, making it sit ~12px too low.
+  filterRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 8, columnGap: 8, alignItems: "center" },
   filterItem: { minWidth: 100, flexGrow: 1 },
   activeFilterRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },

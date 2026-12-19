@@ -2,6 +2,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ValidationIssue } from "@pokemon-champions/schemas";
 import { OverflowMenu } from "../../../src/components/OverflowMenu";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
@@ -44,9 +45,11 @@ function ToolbarButton({
 export default function TeamDetailScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { getTeam, renameTeam, deleteTeam, duplicateTeam, updateMember } = useTeams();
   const team = getTeam(teamId);
   const [nameDraft, setNameDraft] = useState(team?.name ?? "");
+  const [isEditingName, setIsEditingName] = useState(false);
 
   if (!team) {
     return (
@@ -87,20 +90,41 @@ export default function TeamDetailScreen() {
   return (
     <ResponsiveScreen maxWidth={720}>
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
         <View style={styles.headerTopRow}>
           <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backButton} accessibilityLabel="Back" accessibilityRole="button">
             <Feather name="chevron-left" size={24} color={elementalColors.text} />
           </Pressable>
-          <TextInput
-            style={styles.nameInput}
-            value={nameDraft}
-            onChangeText={setNameDraft}
-            onBlur={() => {
-              if (nameDraft.trim().length > 0) renameTeam(team.id, nameDraft.trim());
-              else setNameDraft(team.name);
-            }}
-          />
+          {isEditingName ? (
+            <TextInput
+              autoFocus
+              style={styles.nameInput}
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              onBlur={() => {
+                setIsEditingName(false);
+                if (nameDraft.trim().length > 0) renameTeam(team.id, nameDraft.trim());
+                else setNameDraft(team.name);
+              }}
+            />
+          ) : (
+            // Tap-to-edit instead of an always-live TextInput - a long
+            // default name (e.g. "Imported Team 3:16:42 PM") has nowhere to
+            // go in an uncontrolled single-line input: web clips its tail
+            // silently, native Android auto-scrolls to the caret and shows
+            // the tail instead, cutting the start off entirely. A plain
+            // Text with ellipsizeMode truncates predictably on both.
+            <Pressable
+              style={styles.nameTextWrap}
+              onPress={() => setIsEditingName(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit team name, currently ${nameDraft}`}
+            >
+              <Text style={styles.nameText} numberOfLines={1} ellipsizeMode="tail">
+                {nameDraft}
+              </Text>
+            </Pressable>
+          )}
           <OverflowMenu
             actions={[
               { label: "Duplicate team", onPress: handleDuplicate },
@@ -156,7 +180,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   header: {
-    padding: spacing.lg,
+    // paddingTop is supplied inline (insets.top + spacing.lg) so the title
+    // row clears a real device's status bar/notch instead of a fixed
+    // spacing.lg that only ever worked on a zero-inset (e.g. web) viewport.
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
     gap: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: elementalColors.border,
@@ -168,6 +196,8 @@ const styles = StyleSheet.create({
   // floor and refuses to shrink to share the row with its siblings,
   // pushing the trailing OverflowMenu off-screen on narrow viewports.
   nameInput: { flex: 1, minWidth: 0, fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, padding: 0, color: elementalColors.text },
+  nameTextWrap: { flex: 1, minWidth: 0 },
+  nameText: { fontSize: 22, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   headerMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   headerMetaText: { flex: 1, fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   toolbar: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },

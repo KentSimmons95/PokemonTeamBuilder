@@ -198,7 +198,13 @@ export function CalculatorBody({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  // Explicit fill rather than relying on an ancestor's background - the
+  // standalone Calculator screen gets one for free from AppShell, but the
+  // team-scoped route (app/team/[teamId]/calculator.tsx) only wraps this in
+  // ResponsiveScreen, which is a no-op below the desktop breakpoint. Without
+  // this, the gap around the Attacker/Defender SegmentedControl (and any
+  // other uncovered margin) showed the native screen's default white.
+  root: { flex: 1, backgroundColor: elementalColors.background },
   scroll: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: spacing.lg },
   desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
