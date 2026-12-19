@@ -5232,3 +5232,46 @@ Consumption plan, container app `pokemon-champions-server`):
 `min-replicas` cost/latency tradeoff above, left at scale-to-zero; EAS Update for OTA JS-only
 pushes without a full rebuild+reinstall cycle, raised as a possible future convenience but not
 scoped or built.
+
+## 78. Ability flavor text for all 228 seeded abilities (implemented)
+
+Closes the gap `AbilityInfoButton.tsx` had been honest about since its own creation: `AbilitySchema`
+had no description field at all, so the info popup could only ever show modeled mechanical effects
+(16 of 228 abilities) and said flavor text "isn't seeded anywhere" for everything else.
+
+- New `description: z.string().min(1)` field on `AbilitySchema`, mirroring how `MoveSchema` already
+  has `effectText`.
+- Source: each ability's own Serebii AbilityDex page (`serebii.net/abilitydex/<slug>.shtml`)
+  "Game's Text" line - the game's own official ability description, not Serebii's own "In-Depth
+  Effect" elaboration (which was left unscraped; description is flavor text, not a second mechanics
+  field). No single all-abilities table exists there the way moves had `/pokemonchampions/
+  moves.shtml` - abilities needed one fetch per ability (228 total), via new
+  `scrapeChampionsAbilityDescriptions.ts`. Slugs are derived from each ability's name (lowercased,
+  punctuation other than apostrophes stripped) rather than trusting the `<select>` jump-menu
+  embedded on every AbilityDex page, which turned out to be missing at least two real, live pages
+  (Fire Mane, Eelevate) - every fetch is verified by checking the page's own `<title>` echoes the
+  expected name, catching a wrong-slug false-positive rather than just trusting HTTP 200. A handful
+  of this project's custom/Champions-exclusive-sounding ability names (Mega Sol, Dragon's Maw, Fire
+  Mane, Eelevate, Piercing Drill, Dragonize, Aura Guard) turned out to have real AbilityDex pages
+  too - Serebii tracks Pokemon Champions-exclusive abilities there alongside mainline ones, not on
+  a separate Champions-specific sub-site the way moves/items are. Scraped 228/228 cleanly, 0
+  failures.
+- `mergeScrapedAbilityDescriptions.ts` applies the new field via a targeted text splice on
+  `abilities.ts`'s source (matched by `id`, inserted after each entry's `name` field) rather than a
+  full regenerate (unlike `mergeScrapedMoves.ts`/`addMoveContactFlag.ts`) - this fixture's entries
+  reference four different shared provenance constants and have per-entry `effects` arrays of
+  varying shape, plus inline comments spanning multiple entries; reserializing from the imported
+  array would have lost those.
+- `AbilityInfoButton.tsx` now shows `ability.description` above the existing modeled-effects list
+  (which still says so honestly when an ability has no modeled mechanic - that part is unchanged).
+- Verified via the real app, not just typecheck: ran `expo start --web`, confirmed the bundle
+  contains both the component and the actual scraped description text (e.g. Fire Mane's "Boosts the
+  power of the Pokémon's Fire-type moves by 50%"), no `UnableToResolveError`.
+- Test-suite fallout fixed along the way: `packages/schemas`' own `AbilitySchema.parse(...)` unit
+  tests and `packages/rules-engine`'s synthetic `Ability` test fixtures (`damageCalculator.test.ts`,
+  `typeEffectiveness.test.ts`) all predate this field and needed a `description` added - the latter
+  don't go through `AbilitySchema.parse` and aren't type-checked (`__tests__` is excluded from
+  `tsc`), so they'd have kept passing at runtime even unfixed, but were fixed anyway for type
+  correctness. Baseline test count is now 210 (schemas 30, data 38, rules-engine 111, server 31) -
+  the rules-engine/server growth above the previously-documented 99/25 predates this session and
+  isn't part of this change; noted here since this milestone is what next surfaced the staleness.

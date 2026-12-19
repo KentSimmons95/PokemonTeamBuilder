@@ -30,7 +30,9 @@
     "diff:tournament-usage": "tsx scripts/diffTournamentUsage.ts",
     "audit:tournament-accuracy": "tsx scripts/fetchTournamentUsage.ts && tsx scripts/diffTournamentUsage.ts",
     "merge:tournament-usage": "tsx scripts/mergeTournamentUsage.ts",
-    "add:move-contact-flag": "tsx scripts/addMoveContactFlag.ts"
+    "add:move-contact-flag": "tsx scripts/addMoveContactFlag.ts",
+    "scrape:champions-abilities": "tsx scripts/scrapeChampionsAbilityDescriptions.ts",
+    "merge:scraped-abilities": "tsx scripts/mergeScrapedAbilityDescriptions.ts"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"

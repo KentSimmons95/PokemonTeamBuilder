@@ -13,6 +13,7 @@ const PROVENANCE = {
 const LEVITATE: Ability = {
   id: "levitate",
   name: "Levitate",
+  description: "Test description.",
   effects: [{ kind: "type-immunity", type: "ground" }],
   provenance: PROVENANCE,
 };
@@ -20,6 +21,7 @@ const LEVITATE: Ability = {
 const THICK_FAT: Ability = {
   id: "thick-fat",
   name: "Thick Fat",
+  description: "Test description.",
   effects: [
     { kind: "type-resistance", type: "fire", multiplier: 0.5 },
     { kind: "type-resistance", type: "ice", multiplier: 0.5 },
@@ -30,6 +32,7 @@ const THICK_FAT: Ability = {
 const DRY_SKIN: Ability = {
   id: "dry-skin",
   name: "Dry Skin",
+  description: "Test description.",
   effects: [
     { kind: "type-immunity", type: "water" },
     { kind: "type-weakness-multiplier", type: "fire", multiplier: 1.25 },
@@ -40,6 +43,7 @@ const DRY_SKIN: Ability = {
 const FILTER: Ability = {
   id: "filter",
   name: "Filter",
+  description: "Test description.",
   effects: [{ kind: "resist-super-effective", multiplier: 0.75 }],
   provenance: PROVENANCE,
 };
@@ -47,6 +51,7 @@ const FILTER: Ability = {
 const SCRAPPY: Ability = {
   id: "scrappy",
   name: "Scrappy",
+  description: "Test description.",
   effects: [{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }],
   provenance: PROVENANCE,
 };
@@ -125,6 +130,7 @@ describe("getEffectiveness", () => {
     const syntheticNormalImmunity: Ability = {
       id: "test-normal-immunity",
       name: "Test Normal Immunity",
+      description: "Test description.",
       effects: [{ kind: "type-immunity", type: "normal" }],
       provenance: PROVENANCE,
     };

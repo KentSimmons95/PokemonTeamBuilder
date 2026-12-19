@@ -51,6 +51,7 @@ const ROCK_DEFENDER: DamageCombatant = { types: ["rock"], stats: STATS };
 const WATER_ABSORB: Ability = {
   id: "water-absorb",
   name: "Water Absorb",
+  description: "Test description.",
   effects: [{ kind: "type-immunity", type: "water" }],
   provenance: PROVENANCE,
 };
@@ -58,6 +59,7 @@ const WATER_ABSORB: Ability = {
 const SAND_FORCE: Ability = {
   id: "sand-force",
   name: "Sand Force",
+  description: "Test description.",
   effects: [{ kind: "weather-move-power-boost", weather: "sand", moveTypes: ["ground", "rock", "steel"], multiplier: 1.3 }],
   provenance: PROVENANCE,
 };
@@ -65,6 +67,7 @@ const SAND_FORCE: Ability = {
 const SCRAPPY: Ability = {
   id: "scrappy",
   name: "Scrappy",
+  description: "Test description.",
   effects: [{ kind: "ignore-type-immunity", attackingTypes: ["normal", "fighting"] }],
   provenance: PROVENANCE,
 };
@@ -179,6 +182,7 @@ const EXPERT_BELT: Item = {
 const DROUGHT: Ability = {
   id: "drought",
   name: "Drought",
+  description: "Test description.",
   effects: [{ kind: "auto-weather", weather: "sun" }],
   provenance: PROVENANCE,
 };
@@ -186,6 +190,7 @@ const DROUGHT: Ability = {
 const HUGE_POWER: Ability = {
   id: "huge-power",
   name: "Huge Power",
+  description: "Test description.",
   effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }],
   provenance: PROVENANCE,
 };
@@ -193,6 +198,7 @@ const HUGE_POWER: Ability = {
 const TOUGH_CLAWS: Ability = {
   id: "tough-claws",
   name: "Tough Claws",
+  description: "Test description.",
   effects: [{ kind: "contact-move-power-boost", multiplier: 1.3 }],
   provenance: PROVENANCE,
 };
@@ -200,6 +206,7 @@ const TOUGH_CLAWS: Ability = {
 const AERILATE: Ability = {
   id: "aerilate",
   name: "Aerilate",
+  description: "Test description.",
   effects: [{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }],
   provenance: PROVENANCE,
 };

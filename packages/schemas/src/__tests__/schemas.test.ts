@@ -17,7 +17,7 @@ const PROVENANCE = {
 
 describe("AbilitySchema", () => {
   it("defaults effects to an empty array when omitted", () => {
-    const ability = AbilitySchema.parse({ id: "intimidate", name: "Intimidate", provenance: PROVENANCE });
+    const ability = AbilitySchema.parse({ id: "intimidate", name: "Intimidate", description: "Test description.", provenance: PROVENANCE });
     expect(ability.effects).toEqual([]);
   });
 
@@ -25,6 +25,7 @@ describe("AbilitySchema", () => {
     const ability = AbilitySchema.parse({
       id: "levitate",
       name: "Levitate",
+      description: "Test description.",
       effects: [{ kind: "type-immunity", type: "ground" }],
       provenance: PROVENANCE,
     });
@@ -36,6 +37,7 @@ describe("AbilitySchema", () => {
       AbilitySchema.parse({
         id: "bad",
         name: "Bad",
+        description: "Test description.",
         effects: [{ kind: "not-a-real-effect" }],
         provenance: PROVENANCE,
       }),
@@ -46,6 +48,7 @@ describe("AbilitySchema", () => {
     const ability = AbilitySchema.parse({
       id: "drought",
       name: "Drought",
+      description: "Test description.",
       effects: [{ kind: "auto-weather", weather: "sun" }],
       provenance: PROVENANCE,
     });
@@ -56,6 +59,7 @@ describe("AbilitySchema", () => {
     const ability = AbilitySchema.parse({
       id: "huge-power",
       name: "Huge Power",
+      description: "Test description.",
       effects: [{ kind: "stat-multiplier", stat: "attack", multiplier: 2 }],
       provenance: PROVENANCE,
     });
@@ -66,6 +70,7 @@ describe("AbilitySchema", () => {
     const ability = AbilitySchema.parse({
       id: "tough-claws",
       name: "Tough Claws",
+      description: "Test description.",
       effects: [{ kind: "contact-move-power-boost", multiplier: 1.3 }],
       provenance: PROVENANCE,
     });
@@ -76,6 +81,7 @@ describe("AbilitySchema", () => {
     const ability = AbilitySchema.parse({
       id: "aerilate",
       name: "Aerilate",
+      description: "Test description.",
       effects: [{ kind: "normal-type-override", toType: "flying", multiplier: 1.2 }],
       provenance: PROVENANCE,
     });

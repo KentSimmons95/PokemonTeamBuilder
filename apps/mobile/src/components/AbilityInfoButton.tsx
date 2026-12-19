@@ -47,12 +47,12 @@ function describeEffect(effect: AbilityEffect): string {
   }
 }
 
-// A small (i) button next to an ability selector, showing what this app
-// actually models for that ability (type-chart/calc-relevant mechanics) -
-// not flavor text, which isn't seeded anywhere for abilities (unlike
-// moves' effectText). Most seeded abilities have no modeled effect yet
-// (see AbilitySchema's own doc comment); the popup says so honestly rather
-// than fabricating a description.
+// A small (i) button next to an ability selector. The popup shows the
+// ability's real game text (ability.description, scraped from Serebii's
+// AbilityDex), then what this app actually models for it mechanically
+// (type-chart/calc-relevant effects) - most seeded abilities have no
+// modeled effect yet (see AbilitySchema's own doc comment); the popup says
+// so honestly rather than fabricating one.
 export function AbilityInfoButton({ ability }: { ability: Ability | undefined }) {
   const [open, setOpen] = useState(false);
   if (!ability) return null;
@@ -76,6 +76,7 @@ export function AbilityInfoButton({ ability }: { ability: Ability | undefined })
               <Text style={styles.cardTitle}>{ability.name}</Text>
             </View>
             <View style={styles.cardBody}>
+              <Text style={styles.effectLine}>{ability.description}</Text>
               {lines.length > 0 ? (
                 lines.map((line, index) => (
                   <Text key={index} style={styles.effectLine}>

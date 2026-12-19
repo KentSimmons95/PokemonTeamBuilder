@@ -64,6 +64,10 @@ export type AbilityEffect = z.infer<typeof AbilityEffectSchema>;
 export const AbilitySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  // Serebii AbilityDex's own "Game's Text" line for this ability - flavor/
+  // mechanic text, not this project's own invention. See
+  // scrapeChampionsAbilityDescriptions.ts/mergeScrapedAbilityDescriptions.ts.
+  description: z.string().min(1),
   // Empty means "no type-chart-relevant effect modeled yet", not "verified
   // to have no effect" - most seeded abilities (e.g. Intimidate, Prankster)
   // simply aren't modeled yet because the Analysis screen doesn't need them.
