@@ -5540,3 +5540,65 @@ then corrected after a checkpoint review surfaced real mechanical bugs before an
   move fields and confirming `opponentInfoCompleteness` reads low/medium/high correctly per input
   depth), the Matchups→Opponent Scout shortcut, and both nested-expand interactions (Tactical
   details, an alternative-lead row) - zero console errors after the nested-button fix.
+
+## 84. Pokémon Editor redesign: Stat Alignment + Stat Points sections (implemented)
+
+Visual/layout redesign of the Pokémon Editor's nature and stat-point-allocation sections, scoped
+from two mockups dropped in `UI_DesignV2/` (`Stats.png`, `stat allocation.png`). Shared between the
+Editor (`app/team/[teamId]/member/[memberIndex].tsx`) and the Calculator's manual-build fields
+(`src/components/ManualPokemonFields.tsx`), same as the components they replaced.
+
+- **New `StatAlignmentCard.tsx`** replaces the always-visible 25-nature `NatureGrid` as the
+  Editor/Calculator's default view: a compact summary (nature name + its ↑/↓ 10% effect chips, or
+  "Neutral - no stat changes") with a "Change nature" bottom sheet. The sheet offers direct
+  increase/decrease-stat selection (5 buttons each) with a live-resolved preview name, plus the full
+  `NatureGrid` matrix retained unchanged as an optional "View all natures" expand - tapping a grid
+  cell there also just updates the sheet's draft selection, not an immediate apply, so both paths
+  go through the same "Apply nature" confirmation step.
+- **New `utils/statAlignmentGrid.ts`** factors `NatureGrid.tsx`'s previously-private `AXIS_STATS`/
+  `GRID_IDS` (the hand-fixed diagonal-neutral-name mapping from §-prior) out into
+  `alignmentIdForStatPair`/`statPairForAlignmentId` - a bijective stat-pair ⇄ alignment-id lookup
+  that both the bottom sheet (resolving a user's two taps to a name) and the expanded matrix
+  (resolving a tapped cell back to a stat pair) now share, rather than duplicating the mapping.
+- **`StatAllocationGroup.tsx` rewritten**: one big per-stat slider+row each → a compact 6-row table
+  (progress bar under each stat's label, -/+ steppers, a numeric `TextInput` for direct entry, a
+  right-aligned Final column) plus a header showing total/max, a remaining-points pill, and an
+  overall progress bar. Dropped the `isDesktop` 2-column variant - the new rows are already compact
+  enough single-column on desktop, so that prop (and the screen's now-dead `useWindowDimensions`/
+  `DESKTOP_BREAKPOINT` usage) was removed rather than kept unused.
+- **Reset + Undo**: Reset routes through the existing `state/confirm.ts` (`confirmDestructiveAction`
+  - the same web/native-dialog-branching helper team/member deletion already uses) rather than a new
+  mechanism. A successful reset (or quick-allocation-preset apply, see below) snapshots the prior
+  `StatAllocation` and shows a transient "`<action>` · Undo" bar for 6s; tapping Undo at any point
+  restores that exact snapshot - verified this correctly chains (applying a second preset after the
+  first still undoes back to the *first preset's* result, not all the way to zero).
+- **Quick-allocation presets** (`STAT_PRESETS`): 4 fixed, generic 66-point archetype templates
+  (Physical/Special/Defensive/Trick Room) - explicitly *not* sourced from any verified meta-build
+  data (no per-Pokémon usage data exists in this app's data model; the spec's "preview verified meta
+  builds" ask was scoped out for that reason, user-confirmed). Labeled "Generic starting points, not
+  verified meta builds" in the UI itself so this isn't silently presented as sourced.
+- Both `onChange` (single-stat) and a new `onReplaceAllocation` (bulk) prop are threaded from each
+  call site - `onChange` still backs the +/-/typed-input path, `onReplaceAllocation` backs Reset/
+  Undo/presets, since those need to swap the whole `StatAllocation` object atomically.
+- `NatureGrid.tsx` itself: unchanged mechanically, only gained explicit green/red axis-header tinting
+  and an `axisCaption` rewrite ("↑ Rows raise… · ↓ Columns lower…") per the spec's "clearly label and
+  align the increase/decrease axes" ask.
+- **Real bug found via Playwright, not typecheck**: the new steppers used `onPressIn`/`onPressOut`
+  for press-and-hold support, but `react-native-web`'s `Pressable` defaults `onPressIn` to a 50ms
+  press-disambiguation delay (`DEFAULT_PRESS_DELAY_MS` in its `PressResponder.js`) - any tap shorter
+  than that (confirmed via both a Playwright `.click()` and a 30ms raw mouse-down/up) never fired
+  `onPressIn` at all, silently dropping ordinary quick taps and only responding to a sustained hold.
+  Fixed with explicit `delayPressIn={0}` on both buttons - note `react-native`'s own generated types
+  don't declare this prop at all (it's only read by the web implementation), so the fix casts
+  `Pressable` once locally (`ComponentType<ComponentProps<typeof Pressable> & { delayPressIn?:
+  number }>`) rather than `as any`-ing each call site. Worth checking for if any other
+  `onPressIn`/`onPressOut`-based control gets added elsewhere in this app.
+- Verified live via `expo start --web` + Playwright (reusing the cached `chromium-1259` full build,
+  since the npm-version-matched headless-shell revision wasn't cached locally): full nature-sheet
+  flow (stat-pair selection, neutral/tied-stat resolution, matrix expand+tap, apply), stepper taps
+  (both before and after the above fix), typed numeric entry, Reset+Undo, and chained preset
+  apply+undo - all against the seeded "Example Team"'s Heatran, plus a smoke-check that the
+  Calculator's `ManualPokemonFields` renders the same components with no console errors. Baseline
+  test count unchanged at 263 (no new unit tests - this was a UI-layer redesign with no new rules-
+  engine logic; `alignmentIdForStatPair`/`statPairForAlignmentId` are pure lookups directly exercised
+  by every nature-sheet interaction above, not independently unit-tested).

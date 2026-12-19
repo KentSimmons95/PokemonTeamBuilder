@@ -77,6 +77,18 @@ don't regress them:
   `runAsync`/`getAllAsync`) throughout, never the sync API — the web
   platform runs SQLite in a worker and the sync API assumes it's already
   loaded.
+- A `Pressable` using `onPressIn`/`onPressOut` (e.g. a press-and-hold
+  stepper) needs explicit `delayPressIn={0}` on web. `react-native-web`'s
+  `Pressable` defaults `onPressIn` to a 50ms press-disambiguation delay
+  (`DEFAULT_PRESS_DELAY_MS` in its `PressResponder.js`); a tap shorter than
+  that — confirmed via Playwright with both `.click()` and a 30ms raw
+  mouse-down/up — never fires `onPressIn` at all, silently dropping
+  ordinary quick taps (only a sustained hold ≥~50ms registers). `react-
+  native`'s generated types don't declare `delayPressIn` (only the web
+  implementation reads it), so fix it by casting `Pressable` once per file
+  (`ComponentType<ComponentProps<typeof Pressable> & { delayPressIn?:
+  number }>`) rather than `as any`-ing each call site (see
+  `StatAllocationGroup.tsx`, ARCHITECTURE.md §84).
 
 ## Known open caveats
 

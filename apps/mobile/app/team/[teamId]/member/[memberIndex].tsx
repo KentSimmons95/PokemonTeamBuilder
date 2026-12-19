@@ -1,17 +1,16 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { calculateStats } from "@pokemon-champions/rules-engine";
 import type { StatKey } from "@pokemon-champions/schemas";
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { DESKTOP_BREAKPOINT } from "../../../../src/components/AppShell";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { AbilityInfoButton } from "../../../../src/components/AbilityInfoButton";
 import { CategoryBadge } from "../../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../../src/components/ChipRow";
 import { Dropdown } from "../../../../src/components/Dropdown";
 import { MoveInfoButton } from "../../../../src/components/MoveInfoButton";
-import { NatureGrid } from "../../../../src/components/NatureGrid";
 import { PokemonHeroCard } from "../../../../src/components/PokemonHeroCard";
 import { ResponsiveScreen } from "../../../../src/components/ResponsiveScreen";
 import { SectionCard } from "../../../../src/components/SectionCard";
+import { StatAlignmentCard } from "../../../../src/components/StatAlignmentCard";
 import { StatAllocationGroup } from "../../../../src/components/StatAllocationGroup";
 import { elementalColors, fontFamily, radius } from "../../../../src/constants/elementalTheme";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
@@ -51,8 +50,6 @@ export default function PokemonEditorScreen() {
   const team = getTeam(teamId);
   const index = Number(memberIndex);
   const member = team?.members[index];
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   if (!team || !member) {
     return (
@@ -142,6 +139,10 @@ export default function PokemonEditorScreen() {
       ...prev,
       statAllocation: { ...prev.statAllocation, [key]: value },
     }));
+  };
+
+  const replaceStatAllocation = (allocation: typeof member.statAllocation) => {
+    updateMember(team.id, index, (prev) => ({ ...prev, statAllocation: allocation }));
   };
 
   return (
@@ -273,7 +274,7 @@ export default function PokemonEditorScreen() {
           note={member.itemId ? ITEMS_BY_ID[member.itemId]?.effectText : undefined}
         />
 
-        <NatureGrid
+        <StatAlignmentCard
           label="Stat Alignment"
           alignments={STAT_ALIGNMENTS}
           selectedId={member.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID}
@@ -287,7 +288,7 @@ export default function PokemonEditorScreen() {
           statAllocation={member.statAllocation}
           computed={computed}
           onChange={setStat}
-          isDesktop={isDesktop}
+          onReplaceAllocation={replaceStatAllocation}
           increasedStat={alignment?.increasedStat}
           decreasedStat={alignment?.decreasedStat}
         />

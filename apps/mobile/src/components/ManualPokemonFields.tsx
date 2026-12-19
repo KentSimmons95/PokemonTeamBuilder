@@ -3,8 +3,8 @@ import type { StatAllocation, StatKey } from "@pokemon-champions/schemas";
 import { AbilityInfoButton } from "./AbilityInfoButton";
 import { ChipRow } from "./ChipRow";
 import { Dropdown } from "./Dropdown";
-import { NatureGrid } from "./NatureGrid";
 import { PokemonHeroCard } from "./PokemonHeroCard";
+import { StatAlignmentCard } from "./StatAlignmentCard";
 import { SectionCard } from "./SectionCard";
 import { StatAllocationGroup } from "./StatAllocationGroup";
 import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
@@ -136,7 +136,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
               onSelect={(itemId) => onChange({ ...value, itemId })}
               note={value.itemId ? ITEMS_BY_ID[value.itemId]?.effectText : undefined}
             />
-            <NatureGrid
+            <StatAlignmentCard
               label="Stat Alignment"
               alignments={STAT_ALIGNMENTS}
               selectedId={value.alignmentId}
@@ -148,6 +148,7 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
               statAllocation={value.statAllocation}
               computed={computed}
               onChange={setStat}
+              onReplaceAllocation={(statAllocation) => onChange({ ...value, statAllocation })}
               increasedStat={alignment?.increasedStat}
               decreasedStat={alignment?.decreasedStat}
             />

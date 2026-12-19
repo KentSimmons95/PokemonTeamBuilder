@@ -1,6 +1,7 @@
-import type { BoostableStatKey, StatAlignment } from "@pokemon-champions/schemas";
+import type { StatAlignment } from "@pokemon-champions/schemas";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily } from "../constants/elementalTheme";
+import { AXIS_LABELS, AXIS_STATS, GRID_IDS } from "../utils/statAlignmentGrid";
 
 // The 25 Stat Alignments laid out as the same 5x5 grid Champions itself
 // shows: rows = the stat it increases, columns = the stat it decreases,
@@ -11,23 +12,8 @@ import { elementalColors, fontFamily } from "../constants/elementalTheme";
 // decrease would be the same stat) is where the 5 neutral alignments go
 // instead - that positioning isn't recoverable from the data alone (every
 // neutral alignment has increasedStat/decreasedStat both null), so it's
-// fixed here to match Champions' own layout.
-const AXIS_STATS: BoostableStatKey[] = ["attack", "defense", "specialAttack", "specialDefense", "speed"];
-const AXIS_LABELS: Record<BoostableStatKey, string> = {
-  attack: "Atk",
-  defense: "Def",
-  specialAttack: "SpA",
-  specialDefense: "SpD",
-  speed: "Spe",
-};
-
-const GRID_IDS: string[][] = [
-  ["hardy", "lonely", "adamant", "naughty", "brave"],
-  ["bold", "docile", "impish", "lax", "relaxed"],
-  ["modest", "mild", "bashful", "rash", "quiet"],
-  ["calm", "gentle", "careful", "quirky", "sassy"],
-  ["timid", "hasty", "jolly", "naive", "serious"],
-];
+// fixed here to match Champions' own layout. Grid data now lives in
+// utils/statAlignmentGrid.ts, shared with StatAlignmentCard's bottom sheet.
 
 export function NatureGrid({
   label,
@@ -51,21 +37,26 @@ export function NatureGrid({
         <Text style={styles.label}>{label}</Text>
         {selected && <Text style={styles.selectedName}>{selected.name}</Text>}
       </View>
-      <Text style={styles.axisCaption}>Rows raise a stat 10%, columns lower a stat 10%.</Text>
+      <Text style={styles.axisCaption}>
+        <Text style={styles.axisCaptionUp}>↑ Rows</Text> raise a stat 10% ·{" "}
+        <Text style={styles.axisCaptionDown}>↓ Columns</Text> lower a stat 10%
+      </Text>
 
       <View style={styles.grid}>
         <View style={styles.row}>
-          <View style={styles.cornerCell} />
+          <View style={styles.cornerCell}>
+            <Text style={styles.cornerCellText}>+/−</Text>
+          </View>
           {AXIS_STATS.map((colStat) => (
             <View key={colStat} style={styles.headerCell}>
-              <Text style={styles.headerCellText}>{AXIS_LABELS[colStat]}</Text>
+              <Text style={[styles.headerCellText, styles.headerCellTextDown]}>{AXIS_LABELS[colStat]}</Text>
             </View>
           ))}
         </View>
         {AXIS_STATS.map((rowStat, rowIndex) => (
           <View key={rowStat} style={styles.row}>
             <View style={styles.headerCell}>
-              <Text style={styles.headerCellText}>{AXIS_LABELS[rowStat]}</Text>
+              <Text style={[styles.headerCellText, styles.headerCellTextUp]}>{AXIS_LABELS[rowStat]}</Text>
             </View>
             {GRID_IDS[rowIndex].map((id, colIndex) => {
               const alignment = byId[id];
@@ -107,12 +98,17 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: 2 },
   selectedName: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
   axisCaption: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginBottom: 6 },
+  axisCaptionUp: { color: elementalColors.success, fontFamily: fontFamily.semiBold, fontWeight: "600" },
+  axisCaptionDown: { color: elementalColors.danger, fontFamily: fontFamily.semiBold, fontWeight: "600" },
   note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 6 },
   grid: { gap: 3 },
   row: { flexDirection: "row", gap: 3 },
-  cornerCell: { width: 32 },
+  cornerCell: { width: 32, alignItems: "center", justifyContent: "center" },
+  cornerCellText: { fontSize: 9, fontFamily: fontFamily.medium, color: elementalColors.textFaint },
   headerCell: { width: 32, alignItems: "center", justifyContent: "center" },
   headerCellText: { fontSize: 11, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.textMuted },
+  headerCellTextUp: { color: elementalColors.success },
+  headerCellTextDown: { color: elementalColors.danger },
   cell: {
     flex: 1,
     paddingVertical: 8,
