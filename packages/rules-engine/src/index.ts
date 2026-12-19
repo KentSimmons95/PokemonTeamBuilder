@@ -10,3 +10,6 @@ export * from "./koChance.js";
 export * from "./battleStats.js";
 export * from "./teamTextFormat.js";
 export * from "./teamJsonFormat.js";
+export * from "./roleTags.js";
+export * from "./leadSuggestions.js";
+export * from "./teamSynergy.js";

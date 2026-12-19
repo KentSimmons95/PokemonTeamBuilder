@@ -36,6 +36,13 @@ Status markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` bl
   paste an opponent's Showdown-format team (not saved) and see incoming
   threats/outgoing coverage against your own roster, real per-Pokemon
   dual-typing and movesets in both directions. See `ARCHITECTURE.md` §80.
+- `[x]` **Lead suggestions + team synergy** — new `/team/[teamId]/leads`
+  screen: ranks 2-of-6 lead pairs against either an abstract type-core or
+  a scouted/partial opponent (type-matchup multipliers only, plus curated
+  role-aware reasoning), and a synergy section flagging redundant shared
+  weaknesses and role-coverage gaps. Also exposed as two new AI tools
+  (`suggest_leads`, `analyze_team_synergy`), 8th/9th assistant tools. See
+  `ARCHITECTURE.md` §81.
 
 - `[x]` **Team import/export** — JSON + copy/paste Showdown-text export/
   import, with an EV-to-Stat-Point conversion (documented heuristic, no

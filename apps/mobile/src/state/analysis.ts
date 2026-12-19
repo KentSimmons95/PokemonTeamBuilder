@@ -1,4 +1,13 @@
-import { analyzeMatchup, analyzeTeamDefense, analyzeTeamOffense, rankTeamSpeed, type SpeedTierOptions } from "@pokemon-champions/rules-engine";
+import {
+  analyzeMatchup,
+  analyzeTeamDefense,
+  analyzeTeamOffense,
+  analyzeTeamSynergy,
+  rankTeamSpeed,
+  suggestLeads,
+  type OpponentInput,
+  type SpeedTierOptions,
+} from "@pokemon-champions/rules-engine";
 import type { Team, TeamMember } from "@pokemon-champions/schemas";
 import { ABILITIES_BY_ID, FORMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "./lookups";
 
@@ -24,4 +33,12 @@ export function getTeamSpeedTiers(team: Team, options?: SpeedTierOptions) {
 
 export function getTeamMatchup(myMembers: TeamMember[], opponentMembers: TeamMember[]) {
   return analyzeMatchup(myMembers, opponentMembers, context);
+}
+
+export function getLeadSuggestions(team: Team, opponent: OpponentInput, topN?: number) {
+  return suggestLeads(team, opponent, context, topN);
+}
+
+export function getTeamSynergy(team: Team) {
+  return analyzeTeamSynergy(team, context);
 }

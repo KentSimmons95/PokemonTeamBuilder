@@ -1,6 +1,7 @@
 import type { BattleRecord, StatAllocation, Team, TeamMember } from "@pokemon-champions/schemas";
 import { describe, expect, it } from "vitest";
 import {
+  analyzeTeamSynergyTool,
   analyzeTeamTool,
   calculateDamageTool,
   deduceStatPointsTool,
@@ -8,6 +9,7 @@ import {
   proposeTeamEditTool,
   reviewBattleNotesTool,
   searchPokedexTool,
+  suggestLeadsTool,
   validateTeamTool,
 } from "../tools/index.js";
 import { DEFAULT_REGULATION } from "../lookups.js";
@@ -69,6 +71,41 @@ describe("analyze_team tool", () => {
     expect(result.defense).toHaveLength(6);
     expect(result.offense).toHaveLength(18);
     expect(result.speed).toHaveLength(6);
+  });
+});
+
+describe("suggest_leads tool", () => {
+  it("ranks lead pairs against an abstract type-core opponent", () => {
+    const result = suggestLeadsTool.handler({
+      team: buildValidTeam(),
+      opponent: { kind: "type-core", types: ["ground"] },
+    }) as Array<{ memberIndexes: [number, number]; netScore: number }>;
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.length).toBeLessThanOrEqual(5);
+    // Heatran (index 0, 4x weak to Ground) shouldn't rank as the top lead here.
+    expect(result[0]!.memberIndexes).not.toContain(0);
+  });
+
+  it("ranks lead pairs against a scouted/partial opposing team", () => {
+    const opponentMembers: TeamMember[] = [member({ formId: "garchomp-base", abilityId: "rough-skin", moveIds: ["earthquake"] })];
+    const result = suggestLeadsTool.handler({
+      team: buildValidTeam(),
+      opponent: { kind: "team", members: opponentMembers },
+      topN: 3,
+    }) as unknown[];
+    expect(result).toHaveLength(3);
+  });
+});
+
+describe("analyze_team_synergy tool", () => {
+  it("returns redundantWeaknesses and roleCoverage for a built team", () => {
+    const result = analyzeTeamSynergyTool.handler({ team: buildValidTeam() }) as {
+      redundantWeaknesses: unknown[];
+      roleCoverage: Array<{ tag: string; present: boolean }>;
+    };
+    expect(Array.isArray(result.redundantWeaknesses)).toBe(true);
+    const speedControl = result.roleCoverage.find((entry) => entry.tag === "speed-control");
+    expect(speedControl?.present).toBe(true); // fixture team's Latios carries Tailwind
   });
 });
 

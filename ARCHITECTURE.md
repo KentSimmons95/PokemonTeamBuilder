@@ -5362,3 +5362,54 @@ your own, without saving anything.
   provide broad-enough type/ability coverage that this doubled as a correctness spot-check, not
   just a renders-without-crashing check.
 - Baseline test count is now 225 (schemas 30, data 38, rules-engine 121, server 36).
+
+## 81. Lead suggestions + team synergy (implemented)
+
+User-proposed feature (brainstormed via `AskUserQuestion`, then narrowed by a free-text example of
+desired *tone* - a ChatGPT-style write-up naming specific support moves/abilities in its reasoning):
+rank 2-of-6 lead pairs against an opponent, and surface what's structurally good/missing in the
+team itself, both exposed to the AI assistant as tools (not just manual UI), per the user's
+explicit ask that the assistant be able to drive this later.
+
+- New curated registry `packages/rules-engine/src/roleTags.ts` - `MOVE_ROLE_TAGS`/
+  `ABILITY_ROLE_TAGS` map a small, hand-picked set of real seeded move/ability ids to one of 8
+  `RoleTag`s (`priority-pressure`: fake-out; `speed-control`: tailwind, trick-room; `redirection`:
+  follow-me, rage-powder; `setup`: calm-mind, swords-dance, dragon-dance; `support`: helping-hand,
+  protect; `intimidate-pressure`: intimidate; `speed-ramp`: unburden, speed-boost;
+  `priority-support`: prankster), each with a `ROLE_TAG_LABELS` human sentence. This is explicitly
+  **not** a simulated mechanic - it doesn't compute stat-stage math, speed doubling, or redirection
+  odds the way the damage calculator does; it only recognizes "this moveset/ability includes id X"
+  and attaches a label. None of the four tagged abilities have any modeled `AbilityEffectSchema`
+  entry, so this doesn't touch or contradict that existing (separate, simulated) effects system.
+- New `suggestLeads` in `packages/rules-engine/src/leadSuggestions.ts` - enumerates every 2-of-
+  resolved-roster pair, scores each by type-matchup multipliers only (no speed tiers, items, or
+  stat spreads - explicit user call), against either an abstract `{kind: "type-core", types}` (1-2
+  types, no real opponent roster known) via `analyzeTeamDefense`/`analyzeTeamOffense` on an
+  ephemeral 2-member `Team`, or a concrete/partial `{kind: "team", members}` via the existing
+  `analyzeMatchup` (§80) - same ephemeral-roster convention scouting already established. Ranks by
+  `netScore` (outgoing minus incoming), attaches `roleTags.ts`-derived reasoning text, and surfaces
+  the rest of the resolved roster as `backline` unranked (deliberately not a second ranking
+  subsystem).
+- New `analyzeTeamSynergy` in `packages/rules-engine/src/teamSynergy.ts` - no opponent needed.
+  `redundantWeaknesses`: reuses `analyzeTeamDefense`'s per-member data to flag any attacking type
+  where 2+ resolved members share the same 4x or 2x multiplier, sorted worst-first.
+  `roleCoverage`: one entry per `RoleTag`, present/absent plus which members provide it, from the
+  same curated lookup.
+- Two new AI tools, mirroring `analyze_team`'s existing convention (whole `team: TeamSchema` object
+  passed inline, not a `teamId` lookup): `suggest_leads` (`apps/server/src/tools/suggestLeads.ts`)
+  and `analyze_team_synergy` (`apps/server/src/tools/analyzeTeamSynergy.ts`), registered in
+  `tools/index.ts` and described in `ai/agent.ts`'s system prompt alongside the existing tools.
+- New `/team/[teamId]/leads` screen, a sibling to `scout.tsx`/`analysis.tsx`, reachable via a new
+  "Leads" toolbar button (6th, alongside Analysis/Calculator/History/Battles/Scout). A mode toggle
+  switches between a type-core chip picker (new - no existing selectable type-chip component,
+  `TypeBadgeRow` is display-only) and `scout.tsx`'s paste-and-parse flow reused verbatim. Results
+  render as cards reusing `effectivenessDisplay.ts`'s existing color helpers; a synergy section
+  below computes immediately on load (no opponent needed).
+- Tests: `roleTags.test.ts` (5), `leadSuggestions.test.ts` (6), `teamSynergy.test.ts` (6) in
+  `packages/rules-engine`; 3 new `describe` blocks in `apps/server/src/__tests__/tools.test.ts`.
+  Verified live via `expo start --web` + Playwright against the seeded "Example Team": both
+  opponent-input modes produce ranked candidate cards with incoming/outgoing multiplier badges and
+  role-tag reasoning text, the synergy section's redundant-weakness and role-coverage lists render
+  without a saved opponent, and the paste-and-parse sub-flow resolves a real pasted Pokemon
+  (Garchomp) before generating leads against it.
+- Baseline test count is now 245 (schemas 30, data 38, rules-engine 138, server 39).

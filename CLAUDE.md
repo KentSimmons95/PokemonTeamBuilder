@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 225 tests across `packages/schemas` (30),
-  `packages/data` (38), `packages/rules-engine` (121), `apps/server` (36).
+- Current baseline: 245 tests across `packages/schemas` (30),
+  `packages/data` (38), `packages/rules-engine` (138), `apps/server` (39).
 
 ## Working style
 
@@ -108,3 +108,12 @@ Surface these when relevant — don't silently resolve them:
   setting, redirection, and most Mega abilities remain unmodeled - add a
   mechanic only once a concrete ability needs it, verified against a
   primary source). The screen already notes this to the user.
+- `packages/rules-engine/src/roleTags.ts` (ARCHITECTURE.md §81, feeding the
+  `/team/[teamId]/leads` screen and the `suggest_leads`/
+  `analyze_team_synergy` AI tools) only tags a small hand-picked set of
+  moves/abilities by role (Fake Out, Tailwind, Trick Room, Follow Me, Rage
+  Powder, Calm Mind, Swords Dance, Dragon Dance, Helping Hand, Protect,
+  Intimidate, Unburden, Speed Boost, Prankster) - it's a curated lookup for
+  generating reasoning text, not a simulated mechanic. Lead-pair ranking
+  itself is type-matchup multipliers only, same no-speed-tier/no-item/no-
+  stat-spread caveat as the Scout screen above.
