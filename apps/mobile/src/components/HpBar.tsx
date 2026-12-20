@@ -32,6 +32,7 @@ export function HpBar({ maxHp, minDamage, maxDamage }: HpBarProps) {
   const guaranteedRemainingPercent = clampPercent(((maxHp - maxDamage) / maxHp) * 100);
   const possibleRemainingPercent = clampPercent(((maxHp - minDamage) / maxHp) * 100);
   const uncertainBandPercent = Math.max(0, possibleRemainingPercent - guaranteedRemainingPercent);
+  const lostPercent = Math.max(0, 100 - possibleRemainingPercent);
   const color = hpColor(possibleRemainingPercent);
 
   return (
@@ -43,6 +44,7 @@ export function HpBar({ maxHp, minDamage, maxDamage }: HpBarProps) {
       <View style={styles.track}>
         <View style={[styles.fill, { width: `${guaranteedRemainingPercent}%`, backgroundColor: color }]} />
         <View style={[styles.fillBand, { width: `${uncertainBandPercent}%`, backgroundColor: color }]} />
+        <View style={[styles.lostFill, { width: `${lostPercent}%` }]} />
       </View>
       <Text style={styles.caption}>defender's HP remaining</Text>
     </View>
@@ -62,5 +64,10 @@ const styles = StyleSheet.create({
   },
   fill: { height: "100%" },
   fillBand: { height: "100%", opacity: 0.4 },
+  // The portion of HP that's definitely gone - a dim danger tint instead of
+  // leaving it as bare track background, so the bar reads as a single
+  // three-zone whole (safe / uncertain / lost) rather than a fill-then-blank
+  // meter (UI_DesignV2/calculator.png).
+  lostFill: { height: "100%", backgroundColor: elementalColors.dangerSoft },
   caption: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: spacing.xs },
 });

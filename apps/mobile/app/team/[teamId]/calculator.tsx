@@ -13,16 +13,15 @@ import { CalculatorBody } from "../../../src/components/CalculatorBody";
 import { CategoryBadge } from "../../../src/components/CategoryBadge";
 import { ChipRow } from "../../../src/components/ChipRow";
 import { Dropdown } from "../../../src/components/Dropdown";
-import { PokemonHeroCard } from "../../../src/components/PokemonHeroCard";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields } from "../../../src/components/ManualPokemonFields";
+import { TeamMemberSourcePicker } from "../../../src/components/TeamMemberSourcePicker";
 import { elementalColors } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
-import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
 import { buildCombatant, getDamage, getRolls } from "../../../src/state/damageCalculator";
-import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../../../src/state/lookups";
+import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
 
 function capitalize(value: string): string {
@@ -200,47 +199,14 @@ export default function DamageCalculatorScreen() {
       />
 
       {attackerMode === "team" ? (
-        <PokemonHeroCard
-          name={attackerEntry?.form?.name ?? null}
-          dexNumber={attackerEntry?.form ? POKEMON_BY_ID[attackerEntry.form.pokemonId]?.dexNumber : undefined}
-          types={attackerEntry?.form?.types}
-          artwork={
-            attackerEntry?.form
-              ? MEGA_FORM_ARTWORK_SPRITES[attackerEntry.form.id] ?? POKEMON_ARTWORK_SPRITES[attackerEntry.form.pokemonId]
-              : undefined
-          }
-        >
-          <Dropdown
-            label="Pokémon"
-            options={membersWithMoves}
-            selectedId={attackerIndex !== null ? String(attackerIndex) : null}
-            getId={(entry) => String(entry.index)}
-            getLabel={(entry) => entry.form!.name}
-            getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-            getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-            searchable={false}
-            onSelect={(id) => {
-              const index = id !== null ? Number(id) : null;
-              setAttackerIndex(index);
-              const entry = membersWithMoves.find((e) => e.index === index);
-              setAttackerMoveId(entry?.member.moveIds[0] ?? null);
-            }}
-          />
-          {attackerEntry && (
-            <Dropdown
-              label="Move"
-              options={attackerEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
-              selectedId={attackerMoveId}
-              getId={(m) => m.id}
-              getLabel={(m) => m.name}
-              getAccentColor={(m) => TYPE_COLORS[m.type]}
-              getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-              renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-              searchable={false}
-              onSelect={setAttackerMoveId}
-            />
-          )}
-        </PokemonHeroCard>
+        <TeamMemberSourcePicker
+          teamId={teamId}
+          memberIndex={attackerIndex}
+          onSelectMember={setAttackerIndex}
+          requireMoves
+          moveId={attackerMoveId}
+          onMoveSelect={setAttackerMoveId}
+        />
       ) : (
         <>
           <ManualPokemonFields value={manualAttackerBuild} onChange={handleManualAttackerChange} />
@@ -279,28 +245,7 @@ export default function DamageCalculatorScreen() {
       />
 
       {defenderMode === "team" ? (
-        <PokemonHeroCard
-          name={teamDefenderEntry?.form?.name ?? null}
-          dexNumber={teamDefenderEntry?.form ? POKEMON_BY_ID[teamDefenderEntry.form.pokemonId]?.dexNumber : undefined}
-          types={teamDefenderEntry?.form?.types}
-          artwork={
-            teamDefenderEntry?.form
-              ? MEGA_FORM_ARTWORK_SPRITES[teamDefenderEntry.form.id] ?? POKEMON_ARTWORK_SPRITES[teamDefenderEntry.form.pokemonId]
-              : undefined
-          }
-        >
-          <Dropdown
-            label="Pokémon"
-            options={defendableMembers}
-            selectedId={defenderIndex !== null ? String(defenderIndex) : null}
-            getId={(entry) => String(entry.index)}
-            getLabel={(entry) => entry.form!.name}
-            getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form!.pokemonId]}
-            getAccentColor={(entry) => TYPE_COLORS[entry.form!.types[0]]}
-            searchable={false}
-            onSelect={(id) => setDefenderIndex(id !== null ? Number(id) : null)}
-          />
-        </PokemonHeroCard>
+        <TeamMemberSourcePicker teamId={teamId} memberIndex={defenderIndex} onSelectMember={setDefenderIndex} />
       ) : (
         <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
       )}

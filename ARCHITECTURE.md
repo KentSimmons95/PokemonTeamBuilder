@@ -5602,3 +5602,64 @@ Editor (`app/team/[teamId]/member/[memberIndex].tsx`) and the Calculator's manua
   test count unchanged at 263 (no new unit tests - this was a UI-layer redesign with no new rules-
   engine logic; `alignmentIdForStatPair`/`statPairForAlignmentId` are pure lookups directly exercised
   by every nature-sheet interaction above, not independently unit-tested).
+
+## 85. Calculator redesign: Field tab, collapsing header, shared team-member picker (implemented)
+
+Extends §84's Editor redesign to both Calculator screens, scoped from two further mockups in
+`UI_DesignV2/` (`calculator.png`, `calctools.png`). Confirmed before starting that `StatAlignmentCard`/
+`StatAllocationGroup` were already shared with both Calculators via `ManualPokemonFields` - so the
+"extract into reusable components" ask was already satisfied by §84; this pass is a Calculator-
+specific UX layer on top of that shared foundation. The `calctools.png` benchmark/optimization tools
+(min offensive investment, survival/speed thresholds, build compare) were explicitly deferred to a
+follow-up per user decision - not built here.
+
+- **Field tab**: `CalculatorBody.tsx`'s mobile segmented control gained a third "Field" option
+  alongside Attacker/Defender; `FieldConditionsCard` is now gated behind
+  `(isDesktop || activePane === "field")` instead of always rendering below both build panes. Desktop
+  layout (≥768px) is unchanged - no tab there, both columns plus field conditions all visible at once,
+  confirmed via a 1280px-viewport Playwright screenshot showing zero "Field" tab text.
+- **Collapsing decorative header** (standalone Calculator only - the team-scoped Calculator has no
+  illustrated header): reused the exact scroll-threshold pattern already in
+  `app/pokedex/[pokemonId].tsx` (`onScroll` + a boolean threshold) rather than inventing an
+  `Animated`-interpolated collapse - confirmed via exploration that no `react-native-reanimated` or
+  scroll-driven height/opacity interpolation exists anywhere in this app. `CalculatorBody` gained an
+  optional `onScrollPastThreshold?: (past: boolean) => void` prop (fires only on actual boolean
+  transitions, via a ref, not every scroll frame); `app/calculator.tsx` uses it to pass
+  `header={headerCollapsed ? undefined : header}` to `AppShell`, falling back to `AppShell`'s existing
+  plain-text title row - zero new header markup needed. Verified live: scrolling the attacker panel
+  ~300px hides the illustrated banner and leaves the "Calc" title row pinned; scrolling back to top
+  restores the full banner.
+- **New `TeamMemberSourcePicker.tsx`**: a shared "pick a team, then pick a member" build source,
+  extracted so the standalone and team-scoped Calculators don't each carry their own copy of this UI.
+  Takes controlled `teamId`/`memberIndex` plus `onSelectMember`; `onSelectTeam` is **optional** - when
+  omitted, the "Team" dropdown itself isn't rendered and `teamId` acts as a locked scope, which is how
+  `app/team/[teamId]/calculator.tsx` uses it (that screen is already scoped to one team by its route
+  and has no business letting a user browse other teams from there). An optional `moveId`/
+  `onMoveSelect` pair (attacker-only) renders a Move dropdown restricted to the selected member's own
+  `moveIds`, not its full learnset. A separate exported `resolveTeamMemberEntry(teams, teamId,
+  memberIndex, requireMoves)` helper lets a screen resolve the actual `TeamMember`/form to build a
+  combatant from, without re-implementing the component's internal team-lookup+filter logic.
+- **Team-scoped Calculator refactor**: `app/team/[teamId]/calculator.tsx`'s inline
+  team-Dropdown/member-Dropdown/move-Dropdown JSX (both attacker and defender "team" modes) replaced
+  with `TeamMemberSourcePicker` calls; `buildCombatant` wiring and the existing default-attacker/
+  defender-selection `useEffect` were left untouched - only the picker UI moved.
+- **Standalone Calculator gains team-member loading** (previously: meta-preset dropdown + manual build
+  only, no roster picker): attacker/defender source is now a `ChipRow` ("Meta preset / manual" vs
+  "My teams"), the latter rendering `TeamMemberSourcePicker` with `useTeams().teams` (the full list,
+  not a single `getTeam(id)`) so any saved team's member can be loaded as either side. Edits in this
+  mode stay local component state only, same as every other build source - never written back to the
+  `Team` via `useTeams`, preserving "Calculator modifications are temporary unless applied to a saved
+  team."
+- **`HpBar.tsx` three-zone polish**: the portion of HP that's definitely gone is now a dim
+  `dangerSoft`-tinted segment instead of bare track background, so the bar reads as one continuous
+  safe/uncertain/lost meter matching `calculator.png`'s mockup, instead of a fill-then-blank bar.
+- Independent attacker/defender state, immediate recalculation, and Points/Final/Stages separation
+  (`StatAllocationGroup`'s two columns vs. the separately-labeled "Stat Stages" `StatStageControls`
+  section) were already true before this pass - confirmed, not rebuilt.
+- Verified live via `expo start --web` + Playwright (reusing the cached `chromium-1259` build, same
+  as §84): Field tab visibility/content on mobile width, hidden on desktop width; header collapse and
+  restore on scroll; the seeded "Example Team"'s Heatran loaded as attacker (hero card, types, move
+  dropdown restricted to its own moveset, damage recalculating immediately) and Garchomp loaded as
+  defender; cascading team→member dropdown behavior; scrolling the Field tab to its full extent with
+  no sticky-result/bottom-nav-bar overlap on any content. Baseline test count unchanged at 263 (UI-
+  layer work only, no new rules-engine logic to unit-test).

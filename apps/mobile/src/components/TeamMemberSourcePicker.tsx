@@ -1,0 +1,131 @@
+// Shared "pick a team, then pick a member from it" build source - extracted
+// so the standalone Calculator (app/calculator.tsx) and the team-scoped
+// Calculator (app/team/[teamId]/calculator.tsx) share one implementation
+// instead of two parallel team/member-picker UIs. Caller owns the
+// teamId/memberIndex state and is responsible for building the actual
+// combatant from the resolved TeamMember (same as before this extraction) -
+// this component only owns the picker UI, the PokemonHeroCard identity
+// display, and (optionally, for attacker use) a Move dropdown restricted to
+// the selected member's own moveset.
+import type { Team, TeamMember } from "@pokemon-champions/schemas";
+import { CategoryBadge } from "./CategoryBadge";
+import { Dropdown } from "./Dropdown";
+import { PokemonHeroCard } from "./PokemonHeroCard";
+import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
+import { TYPE_COLORS } from "../constants/typeColors";
+import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
+import { useTeams } from "../state/teamsContext";
+import { FORMS_BY_ID, MOVES_BY_ID, POKEMON_BY_ID } from "../state/lookups";
+
+function membersWithForms(team: Team | undefined, requireMoves: boolean) {
+  return (team?.members ?? [])
+    .map((member, index) => ({ member, index, form: member.formId ? FORMS_BY_ID[member.formId] : undefined }))
+    .filter((entry): entry is { member: TeamMember; index: number; form: NonNullable<typeof entry.form> } =>
+      Boolean(entry.form) && (!requireMoves || entry.member.moveIds.length > 0),
+    );
+}
+
+// Lets a screen resolve the actual selected TeamMember/form (to build a
+// combatant from) without re-implementing the same team-lookup + filter
+// logic TeamMemberSourcePicker itself uses internally.
+export function resolveTeamMemberEntry(teams: Team[], teamId: string | null, memberIndex: number | null, requireMoves = false) {
+  const team = teams.find((t) => t.id === teamId);
+  return membersWithForms(team, requireMoves).find((entry) => entry.index === memberIndex) ?? null;
+}
+
+export interface TeamMemberSourcePickerProps {
+  teamId: string | null;
+  memberIndex: number | null;
+  // Omit to lock the picker to `teamId` (no "Team" dropdown rendered) - used
+  // by the team-scoped Calculator, which is already scoped to one team by
+  // its route and has no business letting a user browse other teams there.
+  onSelectTeam?: (teamId: string | null) => void;
+  onSelectMember: (memberIndex: number | null) => void;
+  // Attacker-only: a member with zero moves can't be an attacker, so it's
+  // filtered out of the member list entirely rather than shown disabled.
+  requireMoves?: boolean;
+  // Attacker-only: when provided, renders a Move dropdown restricted to the
+  // selected member's own moveIds (not its full learnset).
+  moveId?: string | null;
+  onMoveSelect?: (moveId: string | null) => void;
+}
+
+export function TeamMemberSourcePicker({
+  teamId,
+  memberIndex,
+  onSelectTeam,
+  onSelectMember,
+  requireMoves,
+  moveId,
+  onMoveSelect,
+}: TeamMemberSourcePickerProps) {
+  const { teams } = useTeams();
+  const selectedTeam = teams.find((t) => t.id === teamId);
+  const entries = membersWithForms(selectedTeam, !!requireMoves);
+  const selectedEntry = entries.find((entry) => entry.index === memberIndex);
+
+  return (
+    <PokemonHeroCard
+      name={selectedEntry?.form.name ?? null}
+      dexNumber={selectedEntry?.form ? POKEMON_BY_ID[selectedEntry.form.pokemonId]?.dexNumber : undefined}
+      types={selectedEntry?.form.types}
+      artwork={
+        selectedEntry?.form
+          ? (MEGA_FORM_ARTWORK_SPRITES[selectedEntry.form.id] ?? POKEMON_ARTWORK_SPRITES[selectedEntry.form.pokemonId])
+          : undefined
+      }
+    >
+      {onSelectTeam && (
+        <Dropdown
+          label="Team"
+          options={teams}
+          selectedId={teamId}
+          getId={(t) => t.id}
+          getLabel={(t) => t.name}
+          allowNone
+          noneLabel="Pick a team"
+          searchable={false}
+          onSelect={(id) => {
+            onSelectTeam(id);
+            onSelectMember(null);
+            onMoveSelect?.(null);
+          }}
+        />
+      )}
+      {selectedTeam && (
+        <Dropdown
+          label="Team member"
+          options={entries}
+          selectedId={memberIndex !== null ? String(memberIndex) : null}
+          getId={(entry) => String(entry.index)}
+          getLabel={(entry) => entry.form.name}
+          getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form.pokemonId]}
+          getAccentColor={(entry) => TYPE_COLORS[entry.form.types[0]]}
+          searchable={false}
+          allowNone
+          noneLabel="Pick a team member"
+          onSelect={(id) => {
+            const index = id !== null ? Number(id) : null;
+            onSelectMember(index);
+            const entry = entries.find((e) => e.index === index);
+            onMoveSelect?.(entry?.member.moveIds[0] ?? null);
+          }}
+        />
+      )}
+      {selectedEntry && onMoveSelect && (
+        <Dropdown
+          label="Move"
+          options={selectedEntry.member.moveIds.map((id) => MOVES_BY_ID[id]).filter((m): m is NonNullable<typeof m> => !!m)}
+          selectedId={moveId ?? null}
+          getId={(m) => m.id}
+          getLabel={(m) => m.name}
+          getAccentColor={(m) => TYPE_COLORS[m.type]}
+          getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+          renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+          searchable={false}
+          onSelect={onMoveSelect}
+        />
+      )}
+    </PokemonHeroCard>
+  );
+}

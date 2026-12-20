@@ -12,9 +12,11 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { CalculatorBody } from "../src/components/CalculatorBody";
 import { CategoryBadge } from "../src/components/CategoryBadge";
+import { ChipRow } from "../src/components/ChipRow";
 import { Dropdown } from "../src/components/Dropdown";
 import { ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
 import { ScreenHeader } from "../src/components/ScreenHeader";
+import { resolveTeamMemberEntry, TeamMemberSourcePicker } from "../src/components/TeamMemberSourcePicker";
 import { elementalColors, fontFamily } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
@@ -23,6 +25,7 @@ import { TYPE_ICON_SPRITES } from "../src/constants/typeIcons";
 import { useLadderUsage } from "../src/state/ladderUsageContext";
 import { buildCombatant, getDamage, getRolls } from "../src/state/damageCalculator";
 import { FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID, POKEMON_BY_ID } from "../src/state/lookups";
+import { useTeams } from "../src/state/teamsContext";
 import { useTournamentUsage } from "../src/state/tournamentUsageContext";
 
 const header = (
@@ -173,7 +176,16 @@ export default function StandaloneCalculatorScreen() {
   const [metronomeUses, setMetronomeUses] = useState(1);
   const [attackerPresetId, setAttackerPresetId] = useState<string | null>(null);
   const [defenderPresetId, setDefenderPresetId] = useState<string | null>(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
+  const [attackerSourceMode, setAttackerSourceMode] = useState<"build" | "team">("build");
+  const [attackerTeamId, setAttackerTeamId] = useState<string | null>(null);
+  const [attackerTeamMemberIndex, setAttackerTeamMemberIndex] = useState<number | null>(null);
+  const [defenderSourceMode, setDefenderSourceMode] = useState<"build" | "team">("build");
+  const [defenderTeamId, setDefenderTeamId] = useState<string | null>(null);
+  const [defenderTeamMemberIndex, setDefenderTeamMemberIndex] = useState<number | null>(null);
+
+  const { teams } = useTeams();
   const metaPresets = useMetaPresets();
 
   const handleAttackerBuildChange = (next: ManualPokemonBuild) => {
@@ -200,33 +212,65 @@ export default function StandaloneCalculatorScreen() {
     if (preset) setDefenderBuild(preset.build);
   };
 
-  const attackerForm = attackerBuild.formId ? FORMS_BY_ID[attackerBuild.formId] : undefined;
-  const defenderForm = defenderBuild.formId ? FORMS_BY_ID[defenderBuild.formId] : undefined;
+  const attackerTeamEntry =
+    attackerSourceMode === "team" ? resolveTeamMemberEntry(teams, attackerTeamId, attackerTeamMemberIndex, true) : null;
+  const defenderTeamEntry =
+    defenderSourceMode === "team" ? resolveTeamMemberEntry(teams, defenderTeamId, defenderTeamMemberIndex, false) : null;
 
-  const learnset = attackerForm ? LEARNSETS_BY_FORM_ID[attackerForm.id] : undefined;
+  const attackerBuildForm = attackerBuild.formId ? FORMS_BY_ID[attackerBuild.formId] : undefined;
+  const defenderBuildForm = defenderBuild.formId ? FORMS_BY_ID[defenderBuild.formId] : undefined;
+
+  // Only the "build" source (meta preset / manual) needs a full-learnset
+  // Move dropdown - "team" mode's move choice is restricted to the member's
+  // own moveIds and rendered by TeamMemberSourcePicker itself.
+  const learnset = attackerSourceMode === "build" && attackerBuildForm ? LEARNSETS_BY_FORM_ID[attackerBuildForm.id] : undefined;
   const learnableMoves = learnset ? MOVES.filter((m) => learnset.moveIds.includes(m.id)) : [];
 
-  const attackerCombatant = attackerForm
-    ? buildCombatant(
-        attackerForm,
-        attackerBuild.abilityId,
-        attackerBuild.statAllocation,
-        attackerBuild.alignmentId,
-        attackerBuild.itemId,
-        attackerStages,
-      )
-    : null;
+  const attackerCombatant =
+    attackerSourceMode === "team"
+      ? attackerTeamEntry
+        ? buildCombatant(
+            attackerTeamEntry.form,
+            attackerTeamEntry.member.abilityId,
+            attackerTeamEntry.member.statAllocation,
+            attackerTeamEntry.member.statAlignmentId,
+            attackerTeamEntry.member.itemId,
+            attackerStages,
+          )
+        : null
+      : attackerBuildForm
+        ? buildCombatant(
+            attackerBuildForm,
+            attackerBuild.abilityId,
+            attackerBuild.statAllocation,
+            attackerBuild.alignmentId,
+            attackerBuild.itemId,
+            attackerStages,
+          )
+        : null;
 
-  const defenderCombatant = defenderForm
-    ? buildCombatant(
-        defenderForm,
-        defenderBuild.abilityId,
-        defenderBuild.statAllocation,
-        defenderBuild.alignmentId,
-        defenderBuild.itemId,
-        defenderStages,
-      )
-    : null;
+  const defenderCombatant =
+    defenderSourceMode === "team"
+      ? defenderTeamEntry
+        ? buildCombatant(
+            defenderTeamEntry.form,
+            defenderTeamEntry.member.abilityId,
+            defenderTeamEntry.member.statAllocation,
+            defenderTeamEntry.member.statAlignmentId,
+            defenderTeamEntry.member.itemId,
+            defenderStages,
+          )
+        : null
+      : defenderBuildForm
+        ? buildCombatant(
+            defenderBuildForm,
+            defenderBuild.abilityId,
+            defenderBuild.statAllocation,
+            defenderBuild.alignmentId,
+            defenderBuild.itemId,
+            defenderStages,
+          )
+        : null;
 
   const move = attackerMoveId ? MOVES_BY_ID[attackerMoveId] : undefined;
   const isMetronomeHeld = attackerCombatant?.item?.id === "metronome";
@@ -258,58 +302,106 @@ export default function StandaloneCalculatorScreen() {
 
   const attackerSource = (
     <>
-      <Dropdown
-        label="Load popular build"
-        options={metaPresets}
-        selectedId={attackerPresetId}
-        getId={(p) => p.id}
-        getLabel={(p) => p.label}
-        groupBy={(p) => p.group}
-        groupOrder={["Ladder", "Tournament"]}
-        allowNone
-        noneLabel="Manual build"
-        onSelect={applyAttackerPreset}
+      <ChipRow
+        label="Source"
+        options={[
+          { id: "build", label: "Meta preset / manual" },
+          { id: "team", label: "My teams" },
+        ]}
+        selectedId={attackerSourceMode}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => setAttackerSourceMode((id as "build" | "team") ?? "build")}
       />
-      <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
-      {attackerForm && (
-        <Dropdown
-          label="Move"
-          options={learnableMoves}
-          selectedId={attackerMoveId}
-          getId={(m) => m.id}
-          getLabel={(m) => m.name}
-          getAccentColor={(m) => TYPE_COLORS[m.type]}
-          getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
-          groupBy={(m) => capitalize(m.type)}
-          groupOrder={MOVE_TYPE_GROUP_ORDER}
-          renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
-          onSelect={setAttackerMoveId}
+      {attackerSourceMode === "team" ? (
+        <TeamMemberSourcePicker
+          teamId={attackerTeamId}
+          memberIndex={attackerTeamMemberIndex}
+          onSelectTeam={setAttackerTeamId}
+          onSelectMember={setAttackerTeamMemberIndex}
+          requireMoves
+          moveId={attackerMoveId}
+          onMoveSelect={setAttackerMoveId}
         />
+      ) : (
+        <>
+          <Dropdown
+            label="Load popular build"
+            options={metaPresets}
+            selectedId={attackerPresetId}
+            getId={(p) => p.id}
+            getLabel={(p) => p.label}
+            groupBy={(p) => p.group}
+            groupOrder={["Ladder", "Tournament"]}
+            allowNone
+            noneLabel="Manual build"
+            onSelect={applyAttackerPreset}
+          />
+          <ManualPokemonFields value={attackerBuild} onChange={handleAttackerBuildChange} />
+          {attackerBuildForm && (
+            <Dropdown
+              label="Move"
+              options={learnableMoves}
+              selectedId={attackerMoveId}
+              getId={(m) => m.id}
+              getLabel={(m) => m.name}
+              getAccentColor={(m) => TYPE_COLORS[m.type]}
+              getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
+              groupBy={(m) => capitalize(m.type)}
+              groupOrder={MOVE_TYPE_GROUP_ORDER}
+              renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
+              onSelect={setAttackerMoveId}
+            />
+          )}
+        </>
       )}
     </>
   );
 
   const defenderSource = (
     <>
-      <Dropdown
-        label="Load popular build"
-        options={metaPresets}
-        selectedId={defenderPresetId}
-        getId={(p) => p.id}
-        getLabel={(p) => p.label}
-        groupBy={(p) => p.group}
-        groupOrder={["Ladder", "Tournament"]}
-        allowNone
-        noneLabel="Manual build"
-        onSelect={applyDefenderPreset}
+      <ChipRow
+        label="Source"
+        options={[
+          { id: "build", label: "Meta preset / manual" },
+          { id: "team", label: "My teams" },
+        ]}
+        selectedId={defenderSourceMode}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => setDefenderSourceMode((id as "build" | "team") ?? "build")}
       />
-      <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
+      {defenderSourceMode === "team" ? (
+        <TeamMemberSourcePicker
+          teamId={defenderTeamId}
+          memberIndex={defenderTeamMemberIndex}
+          onSelectTeam={setDefenderTeamId}
+          onSelectMember={setDefenderTeamMemberIndex}
+        />
+      ) : (
+        <>
+          <Dropdown
+            label="Load popular build"
+            options={metaPresets}
+            selectedId={defenderPresetId}
+            getId={(p) => p.id}
+            getLabel={(p) => p.label}
+            groupBy={(p) => p.group}
+            groupOrder={["Ladder", "Tournament"]}
+            allowNone
+            noneLabel="Manual build"
+            onSelect={applyDefenderPreset}
+          />
+          <ManualPokemonFields value={defenderBuild} onChange={setDefenderBuild} />
+        </>
+      )}
     </>
   );
 
   return (
-    <AppShell active="calculator" header={header}>
+    <AppShell active="calculator" header={headerCollapsed ? undefined : header}>
       <CalculatorBody
+        onScrollPastThreshold={setHeaderCollapsed}
         attackerSource={attackerSource}
         attackerStages={attackerStages}
         onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}

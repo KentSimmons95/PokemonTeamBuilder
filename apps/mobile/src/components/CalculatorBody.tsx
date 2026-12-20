@@ -15,8 +15,8 @@
 // to see it.
 import type { DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
-import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 import { CalculatorCaveat } from "./CalculatorCaveat";
 import { ChipRow } from "./ChipRow";
@@ -35,6 +35,13 @@ export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
   { id: 5, label: "5th (+80%)" },
   { id: 6, label: "6th+ (+100%)" },
 ];
+
+// How far the user has to scroll before the standalone Calculator's
+// illustrated header collapses to AppShell's plain title row (team-scoped
+// Calculator has no illustrated header and ignores this). Small on purpose -
+// just enough to distinguish "starting to scroll" from "at the very top",
+// same spirit as app/pokedex/[pokemonId].tsx's STICKY_IDENTITY_THRESHOLD.
+const HEADER_COLLAPSE_THRESHOLD = 32;
 
 export interface CalculatorBodyProps {
   attackerSource: ReactNode;
@@ -71,6 +78,11 @@ export interface CalculatorBodyProps {
   // Standalone-only "Mechanics reference" link; team calculator passes
   // nothing, matching each screen's existing, differing footer content.
   footer?: ReactNode;
+
+  // Standalone-only: lets the screen collapse its illustrated ScreenHeader
+  // once the user scrolls into the controls (see HEADER_COLLAPSE_THRESHOLD).
+  // Fires only on actual boolean transitions, not every scroll frame.
+  onScrollPastThreshold?: (past: boolean) => void;
 }
 
 export function CalculatorBody({
@@ -102,20 +114,37 @@ export function CalculatorBody({
   maxHp,
   koChance,
   footer,
+  onScrollPastThreshold,
 }: CalculatorBodyProps) {
-  const [activePane, setActivePane] = useState<"attacker" | "defender">("attacker");
+  const [activePane, setActivePane] = useState<"attacker" | "defender" | "field">("attacker");
   const [resultExpanded, setResultExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
 
+  const isPastThresholdRef = useRef(false);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!onScrollPastThreshold) return;
+    const past = event.nativeEvent.contentOffset.y > HEADER_COLLAPSE_THRESHOLD;
+    if (past !== isPastThresholdRef.current) {
+      isPastThresholdRef.current = past;
+      onScrollPastThreshold(past);
+    }
+  };
+
   return (
     <View style={styles.root}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={onScrollPastThreshold ? handleScroll : undefined}
+        scrollEventThrottle={32}
+      >
         {!isDesktop && (
           <SegmentedControl
             options={[
               { id: "attacker", label: "Attacker" },
               { id: "defender", label: "Defender" },
+              { id: "field", label: "Field" },
             ]}
             selectedId={activePane}
             onSelect={setActivePane}
@@ -162,21 +191,23 @@ export function CalculatorBody({
           )}
         </View>
 
-        <FieldConditionsCard
-          weather={weather}
-          onWeatherChange={onWeatherChange}
-          terrain={terrain}
-          onTerrainChange={onTerrainChange}
-          screens={screens}
-          onScreensChange={onScreensChange}
-          isCriticalHit={isCriticalHit}
-          onCriticalHitChange={onCriticalHitChange}
-          isSpreadMove={isSpreadMove}
-          onSpreadMoveChange={onSpreadMoveChange}
-          isAttackerBurned={isAttackerBurned}
-          onAttackerBurnedChange={onAttackerBurnedChange}
-          weatherSuggestion={weatherSuggestion}
-        />
+        {(isDesktop || activePane === "field") && (
+          <FieldConditionsCard
+            weather={weather}
+            onWeatherChange={onWeatherChange}
+            terrain={terrain}
+            onTerrainChange={onTerrainChange}
+            screens={screens}
+            onScreensChange={onScreensChange}
+            isCriticalHit={isCriticalHit}
+            onCriticalHitChange={onCriticalHitChange}
+            isSpreadMove={isSpreadMove}
+            onSpreadMoveChange={onSpreadMoveChange}
+            isAttackerBurned={isAttackerBurned}
+            onAttackerBurnedChange={onAttackerBurnedChange}
+            weatherSuggestion={weatherSuggestion}
+          />
+        )}
 
         {footer}
         <CalculatorCaveat />
