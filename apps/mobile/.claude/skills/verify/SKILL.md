@@ -35,14 +35,42 @@ npm init -y && npm install playwright@<that version> --no-save
 
 Installing the *same* version as the cached CLI lets the JS API
 (`require("playwright")`) find the existing browser binary instead of
-re-downloading it. Then launch normally:
+re-downloading it. `chromium.launch()` with no options defaults to the
+headless-shell binary, which may not be the revision actually cached
+(`ls ~/AppData/Local/ms-playwright` to see what's there) - if launch fails
+with "Executable doesn't exist", pass `executablePath` pointing at the
+cached `chromium-<rev>/chrome-win64/chrome.exe` instead:
 
 ```js
 const { chromium } = require("playwright");
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: "C:\\Users\\<you>\\AppData\\Local\\ms-playwright\\chromium-<rev>\\chrome-win64\\chrome.exe",
+});
 const page = await browser.newPage({ viewport: { width: 420, height: 1000 } });
 await page.goto("http://localhost:<port>", { waitUntil: "networkidle" });
 ```
+
+## Gotcha: `page.goto()` between steps masks provider-cache bugs
+
+This app's providers (`TeamsProvider`, `BattleStrategyProvider`, etc.) load
+their data once on mount and cache it in React state; some mutations
+(e.g. `TeamsContext.importTeamWithStrategy`) write straight to storage
+without updating every other context's cache. Driving a multi-step flow
+with `page.goto()` between every step (as opposed to clicking in-app links/
+buttons) causes a full reload each time, which remounts every provider and
+re-fetches fresh data from storage - silently curing exactly this class of
+bug instead of exercising it. A real missed-cache-sync bug (ARCHITECTURE.md
+§86's follow-up fix: a just-imported team's strategy was invisible on the
+Battle Strategy screen until an app reload) passed every `page.goto()`-based
+Playwright check during that build and only showed up on a real device.
+
+**Rule**: when verifying a flow that spans multiple screens after a
+mutation (import, duplicate, delete, any cross-context write), do the
+navigation by clicking the actual in-app link/button
+(`page.getByText("Leads").click()`, not `page.goto(".../leads")`) for at
+least one pass, so React state - not a fresh reload - is what's actually
+under test. Reserve `page.goto()` for the very first navigation to the
+app and for deliberately-isolated single-screen checks.
 
 ## Gotcha: stale off-screen Dropdown option nodes
 

@@ -5756,3 +5756,19 @@ count: 263 → **292** (`packages/schemas` 30→43, `packages/rules-engine` 154�
 `apps/server` unchanged). `apps/mobile` still has no unit-test runner - its new storage/UI logic is
 Playwright-verified rather than unit-tested, consistent with this project's existing convention for that
 app.
+
+**Follow-up fix (same day, commit `1128ca1`)**: real-device testing after the initial ship found a
+just-imported team's strategy was invisible on the Battle Strategy screen until the whole app was
+reloaded. Root cause: `BattleStrategyContext` loads its `team_id -> strategy` cache once at app
+startup, but `TeamsContext`'s `importTeamWithStrategy`/`duplicateTeam`/`deleteTeam` wrote straight to
+`storage.ts` (the atomic `saveTeamWithStrategy` transaction, or a direct delete) without that cache ever
+learning about it - a newly-created team's strategy existed correctly in SQLite but was never surfaced
+in-session. Every one of this feature's own Playwright checks happened to use `page.goto()` for each
+navigation step, which fully reloads the page and remounts every provider - silently re-fetching fresh
+data and masking exactly this bug class. Fixed by flipping `_layout.tsx`'s provider nesting
+(`BattleStrategyProvider` now wraps `TeamsProvider`, not the other way around) and adding
+`BattleStrategyContext.syncCachedStrategy(teamId, doc | null)` - a cache-only update with no
+persistence call - which `TeamsContext` now calls right after its own atomic storage writes. Re-verified
+with an in-app-only navigation path (clicking the real "Leads" button, never `page.goto`) reproducing
+the exact bug and confirming the fix; `apps/mobile/.claude/skills/verify/SKILL.md` gained a new gotcha
+section about this `page.goto()`-masks-cache-bugs trap for future sessions.
