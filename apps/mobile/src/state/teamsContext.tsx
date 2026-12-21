@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useBattleStrategies } from "./battleStrategyContext";
 import { DEFAULT_REGULATION } from "./lookups";
 import { createSeedTeam, createTeam } from "./seedData";
 import {
@@ -68,6 +69,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 }
 
 export function TeamsProvider({ children }: { children: ReactNode }) {
+  const { syncCachedStrategy } = useBattleStrategies();
   const [teams, setTeams] = useState<Team[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -116,11 +118,15 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
     return team;
   }, []);
 
-  const deleteTeam = useCallback((teamId: string) => {
-    deleteTeamRow(teamId).catch((error) => console.error(`Failed to delete team "${teamId}"`, error));
-    deleteBattleStrategy(teamId).catch((error) => console.error(`Failed to delete battle strategy for team "${teamId}"`, error));
-    setTeams((prev) => prev.filter((team) => team.id !== teamId));
-  }, []);
+  const deleteTeam = useCallback(
+    (teamId: string) => {
+      deleteTeamRow(teamId).catch((error) => console.error(`Failed to delete team "${teamId}"`, error));
+      deleteBattleStrategy(teamId).catch((error) => console.error(`Failed to delete battle strategy for team "${teamId}"`, error));
+      syncCachedStrategy(teamId, null);
+      setTeams((prev) => prev.filter((team) => team.id !== teamId));
+    },
+    [syncCachedStrategy],
+  );
 
   const duplicateTeam = useCallback(
     (teamId: string) => {
@@ -142,13 +148,13 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       loadBattleStrategy(teamId)
         .then((sourceDoc) => {
           const copyDoc: BattleStrategyDocument | null = sourceDoc ? { ...sourceDoc, teamId: copy.id, updatedAt: now } : null;
-          return saveTeamWithStrategy(copy, copyDoc);
+          return saveTeamWithStrategy(copy, copyDoc).then(() => syncCachedStrategy(copy.id, copyDoc));
         })
         .catch((error) => console.error(`Failed to persist duplicated team "${copy.id}"`, error));
       setTeams((prev) => [...prev, copy]);
       return copy;
     },
-    [teams],
+    [teams, syncCachedStrategy],
   );
 
   const importTeamWithStrategy = useCallback(
@@ -166,10 +172,11 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       saveTeamWithStrategy(imported, strategyDoc).catch((error) =>
         console.error(`Failed to persist imported team "${imported.id}"`, error),
       );
+      if (strategyDoc) syncCachedStrategy(imported.id, strategyDoc);
       setTeams((prev) => [...prev, imported]);
       return imported;
     },
-    [],
+    [syncCachedStrategy],
   );
 
   const importTeam = useCallback(

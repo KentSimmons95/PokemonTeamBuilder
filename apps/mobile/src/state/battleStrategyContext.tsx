@@ -13,6 +13,12 @@ interface BattleStrategyContextValue {
   // just a new document saved through here).
   saveStrategy: (doc: BattleStrategyDocument) => void;
   removeStrategy: (teamId: string) => void;
+  // Updates only this context's in-memory cache, without persisting -
+  // for callers (TeamsContext's import/duplicate/delete) that already
+  // wrote the document to storage themselves (e.g. via the atomic
+  // saveTeamWithStrategy transaction) and just need this cache to catch
+  // up, since it's otherwise only loaded once at app startup.
+  syncCachedStrategy: (teamId: string, doc: BattleStrategyDocument | null) => void;
 }
 
 const BattleStrategyContext = createContext<BattleStrategyContextValue | undefined>(undefined);
@@ -41,22 +47,33 @@ export function BattleStrategyProvider({ children }: { children: ReactNode }) {
 
   const getStrategy = useCallback((teamId: string) => strategiesByTeamId[teamId], [strategiesByTeamId]);
 
-  const saveStrategy = useCallback((doc: BattleStrategyDocument) => {
-    saveBattleStrategy(doc).catch((error) => console.error(`Failed to persist battle strategy for team "${doc.teamId}"`, error));
-    setStrategiesByTeamId((prev) => ({ ...prev, [doc.teamId]: doc }));
-  }, []);
-
-  const removeStrategy = useCallback((teamId: string) => {
-    deleteBattleStrategy(teamId).catch((error) => console.error(`Failed to delete battle strategy for team "${teamId}"`, error));
+  const syncCachedStrategy = useCallback((teamId: string, doc: BattleStrategyDocument | null) => {
     setStrategiesByTeamId((prev) => {
+      if (doc) return { ...prev, [teamId]: doc };
       const { [teamId]: _removed, ...rest } = prev;
       return rest;
     });
   }, []);
 
+  const saveStrategy = useCallback(
+    (doc: BattleStrategyDocument) => {
+      saveBattleStrategy(doc).catch((error) => console.error(`Failed to persist battle strategy for team "${doc.teamId}"`, error));
+      syncCachedStrategy(doc.teamId, doc);
+    },
+    [syncCachedStrategy],
+  );
+
+  const removeStrategy = useCallback(
+    (teamId: string) => {
+      deleteBattleStrategy(teamId).catch((error) => console.error(`Failed to delete battle strategy for team "${teamId}"`, error));
+      syncCachedStrategy(teamId, null);
+    },
+    [syncCachedStrategy],
+  );
+
   const value = useMemo<BattleStrategyContextValue>(
-    () => ({ isLoading, getStrategy, saveStrategy, removeStrategy }),
-    [isLoading, getStrategy, saveStrategy, removeStrategy],
+    () => ({ isLoading, getStrategy, saveStrategy, removeStrategy, syncCachedStrategy }),
+    [isLoading, getStrategy, saveStrategy, removeStrategy, syncCachedStrategy],
   );
 
   return <BattleStrategyContext.Provider value={value}>{children}</BattleStrategyContext.Provider>;

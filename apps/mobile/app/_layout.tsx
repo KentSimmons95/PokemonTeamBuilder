@@ -42,8 +42,13 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <TeamsProvider>
-        <BattleStrategyProvider>
+      {/* BattleStrategyProvider wraps TeamsProvider (not the other way
+          around) so TeamsProvider's own import/duplicate/delete handlers
+          can call useBattleStrategies() to keep its strategy cache in
+          sync when they persist a team+strategy together - see
+          ARCHITECTURE.md §86's cache-staleness fix. */}
+      <BattleStrategyProvider>
+        <TeamsProvider>
           <LadderUsageProvider>
             <TournamentUsageProvider>
               <AssistantProvider>
@@ -84,8 +89,8 @@ export default function RootLayout() {
               </AssistantProvider>
             </TournamentUsageProvider>
           </LadderUsageProvider>
-        </BattleStrategyProvider>
-      </TeamsProvider>
+        </TeamsProvider>
+      </BattleStrategyProvider>
     </SafeAreaProvider>
   );
 }
