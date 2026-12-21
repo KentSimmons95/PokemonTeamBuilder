@@ -17,8 +17,8 @@ npx pnpm -r run build && npx pnpm -r run typecheck && npx pnpm -r run test
 
 - `pnpm` is not installed globally in this environment — always prefix with
   `npx`. Never use a bare `pnpm` command or `corepack enable`.
-- Current baseline: 263 tests across `packages/schemas` (30),
-  `packages/data` (40), `packages/rules-engine` (154), `apps/server` (39).
+- Current baseline: 292 tests across `packages/schemas` (43),
+  `packages/data` (40), `packages/rules-engine` (170), `apps/server` (39).
 
 ## Working style
 
@@ -125,16 +125,16 @@ Surface these when relevant — don't silently resolve them:
   redirection, support, intimidate/speed-ramp/priority-support abilities,
   plus ~17 named real priority moves as of §83) - it's a curated lookup for
   generating reasoning text, not a simulated mechanic (the `Move` schema
-  still has no `priority`/`target` field at all). Two different consumers
-  now have two different scoring depths, and they should not be assumed to
-  match: the `suggest_leads`/`analyze_team_synergy` AI tools still call the
-  original `leadSuggestions.ts`/`teamSynergy.ts` (type-matchup multipliers
-  only, no speed tiers/items/stat spreads - left untouched by §83). The
-  `/team/[teamId]/leads` ("Battle Strategy") screen was rebuilt in §83 onto
-  a new, separate `battleStrategy.ts` engine that *does* factor in real
-  speed tiers (including a held item's speed stat-multiplier), items,
-  damage-calc-backed offensive pressure against a real/representative
-  opponent, and negative-interaction detection (conflicting weather,
-  real ally-hitting spread moves, competing speed control) - still a
-  transparent heuristic with first-pass, not-yet-tuned weights
-  (`DEFAULT_SCORING_WEIGHTS`), never a win-probability claim.
+  still has no `priority`/`target` field at all). The chat AI Assistant's
+  `suggest_leads`/`analyze_team_synergy` tools still call the original
+  `leadSuggestions.ts`/`teamSynergy.ts` (type-matchup multipliers only, no
+  speed tiers/items/stat spreads) and are untouched/out of scope for the
+  Battle Strategy screen. The `/team/[teamId]/leads` ("Battle Strategy")
+  screen itself no longer computes any recommendation at all (§86 removed
+  `battleStrategy.ts`, the engine §83 built) - it now displays a
+  `BattleStrategyDocument` imported from an external AI (or created/edited
+  manually), validated against the real team/regulation but never scored
+  or ranked by this app. `analyzeTeamSynergy`/`roleTags.ts`'s own
+  deterministic type-chart facts (redundant weaknesses, role coverage) are
+  still shown on that screen as the one remaining computed widget, since
+  they're objective facts, not heuristic scoring.

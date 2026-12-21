@@ -1,91 +1,98 @@
 import Feather from "@expo/vector-icons/Feather";
-import { parseShowdownTeamText, ROLE_TAG_LABELS, type OpponentContext } from "@pokemon-champions/rules-engine";
-import { ALL_POKEMON_TYPES, type PokemonType, type StatAllocation, type TeamMember } from "@pokemon-champions/schemas";
-import { useLocalSearchParams } from "expo-router";
+import { normalizeName, ROLE_TAG_LABELS, parseShowdownTeamText } from "@pokemon-champions/rules-engine";
+import {
+  LeadCombinationSchema,
+  MatchupStrategySchema,
+  TeamVariationSchema,
+  ThreatEntrySchema,
+  type ArchetypeDefinition,
+  type LeadCombination,
+  type MatchupStrategy,
+  type StrategyContent,
+  type TeamVariation,
+  type ThreatEntry,
+} from "@pokemon-champions/schemas";
+import type { ZodError } from "zod";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../../src/components/Button";
 import { ExpandableCard } from "../../../src/components/ExpandableCard";
+import { PokemonPortrait } from "../../../src/components/PokemonPortrait";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
+import { EntryJsonEditor } from "../../../src/components/battleStrategy/EntryJsonEditor";
+import { EntryToolbar } from "../../../src/components/battleStrategy/EntryToolbar";
+import { LeadCombinationCard } from "../../../src/components/battleStrategy/LeadCombinationCard";
+import { MatchupCard } from "../../../src/components/battleStrategy/MatchupCard";
+import { resolveMemberDisplay } from "../../../src/components/battleStrategy/memberDisplay";
+import { TYPE_ABBREVIATION, cellBackgroundColor, cellTextColor } from "../../../src/constants/effectivenessDisplay";
+import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
+import { getStrategyValidation, getTeamSynergy } from "../../../src/state/analysis";
+import { useBattleStrategies } from "../../../src/state/battleStrategyContext";
 import {
-  OpponentRosterBuilder,
-  emptyOpponentSlot,
-  type OpponentSlot,
-} from "../../../src/components/battleStrategy/OpponentRosterBuilder";
-import { RecommendationList } from "../../../src/components/battleStrategy/RecommendationList";
-import { StrategyIcon } from "../../../src/components/battleStrategy/StrategyIcon";
-import { cellBackgroundColor, cellTextColor, TYPE_ABBREVIATION } from "../../../src/constants/effectivenessDisplay";
-import { elementalColors, fontFamily, muteWithNavy, radius, spacing } from "../../../src/constants/elementalTheme";
-import { TYPE_COLORS } from "../../../src/constants/typeColors";
-import { getBattleStrategy, getTeamSynergy } from "../../../src/state/analysis";
-import { ABILITIES, ARCHETYPES, FORMS, ITEMS, MOVES, STAT_ALIGNMENTS } from "../../../src/state/lookups";
+  moveArrayItem,
+  refreshLeadCombinationFingerprints,
+  refreshMatchupFingerprints,
+  refreshThreatFingerprints,
+  removeArrayItem,
+} from "../../../src/state/battleStrategyEditing";
+import { issuesForPath } from "../../../src/state/battleStrategyIssues";
+import { confirmDestructiveAction } from "../../../src/state/confirm";
+import { ARCHETYPES, DEFAULT_REGULATION, TEAM_TEXT_FIXTURES } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
 
-const OPPONENT_ROSTER_SIZE = 6;
-const MAX_TYPE_CORE_TYPES = 2;
+type TopTab = "best-leads" | "matchups" | "threats-plans";
+type EntryKind = "lead" | "matchup" | "threat" | "variation";
 
-const ZERO_ALLOCATION: StatAllocation = {
-  hp: 0,
-  attack: 0,
-  defense: 0,
-  specialAttack: 0,
-  specialDefense: 0,
-  speed: 0,
+const BLANK_TEMPLATE: Record<EntryKind, string> = {
+  lead: JSON.stringify(
+    {
+      isPrimary: false,
+      leadMembers: [],
+      backlineMembers: [],
+      alternativeMembers: [],
+      strategyCategory: "balanced-default",
+      synergyExplanation: "",
+      openingPlan: "",
+      openingActions: [],
+      alternativeActions: [],
+      contingencies: [],
+    },
+    null,
+    2,
+  ),
+  matchup: JSON.stringify({ opposingArchetype: "", relevantThreats: [], tacticalAdjustments: "", winCondition: "" }, null, 2),
+  threat: JSON.stringify({ description: "", defensiveAnswers: [] }, null, 2),
+  variation: JSON.stringify({ kind: "partial-change", name: "", description: "", changes: [] }, null, 2),
 };
 
-type TopTab = "best-leads" | "matchups" | "scout";
-type ScoutMode = "roster" | "paste" | "type-core";
+function formatZodError(error: ZodError): string {
+  const issue = error.issues[0];
+  return issue ? `${issue.path.join(".") || "(root)"}: ${issue.message}` : "Doesn't match the expected shape.";
+}
 
-function TypeChip({ type, selected, onPress }: { type: PokemonType; selected: boolean; onPress: () => void }) {
-  const tint = TYPE_COLORS[type];
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={type}
-      style={[
-        styles.typeChip,
-        {
-          backgroundColor: selected ? tint : muteWithNavy(tint, 0.3),
-          borderColor: selected ? tint : muteWithNavy(tint, 0.55),
-        },
-      ]}
-    >
-      <Text style={[styles.typeChipText, selected && styles.typeChipTextSelected]}>{TYPE_ABBREVIATION[type]}</Text>
-    </Pressable>
-  );
+function findArchetype(name: string): ArchetypeDefinition | null {
+  const normalized = normalizeName(name);
+  return ARCHETYPES.find((a) => normalizeName(a.id) === normalized || normalizeName(a.name) === normalized) ?? null;
 }
 
 export default function LeadsScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
-  const { getTeam } = useTeams();
+  const router = useRouter();
+  const { getTeam, importTeam, updateMember } = useTeams();
+  const { getStrategy, saveStrategy } = useBattleStrategies();
   const team = getTeam(teamId);
+  const strategy = team ? getStrategy(team.id) : undefined;
 
   const [activeTab, setActiveTab] = useState<TopTab>("best-leads");
-  const [selectedArchetypeId, setSelectedArchetypeId] = useState<string | null>(null);
-
-  const [scoutMode, setScoutMode] = useState<ScoutMode>("roster");
-  const [opponentSlots, setOpponentSlots] = useState<OpponentSlot[]>(() =>
-    Array.from({ length: OPPONENT_ROSTER_SIZE }, emptyOpponentSlot),
-  );
-  const [expandedSlotIndex, setExpandedSlotIndex] = useState<number | null>(null);
-  const [pasteText, setPasteText] = useState("");
-  const [pastedMembers, setPastedMembers] = useState<TeamMember[] | null>(null);
-  const [pasteWarnings, setPasteWarnings] = useState<string[]>([]);
-  const [selectedTypes, setSelectedTypes] = useState<PokemonType[]>([]);
-  const [scoutContext, setScoutContext] = useState<OpponentContext | null>(null);
+  const [editing, setEditing] = useState<{ kind: EntryKind; index: number | null } | null>(null);
 
   const synergy = useMemo(() => (team ? getTeamSynergy(team) : null), [team]);
-  const bestLeads = useMemo(() => (team ? getBattleStrategy(team, { kind: "none" }) : []), [team]);
-
-  const selectedArchetype = ARCHETYPES.find((a) => a.id === selectedArchetypeId) ?? null;
-  const matchupRecs = useMemo(() => {
-    if (!team || !selectedArchetype) return [];
-    return getBattleStrategy(team, { kind: "archetype", archetype: selectedArchetype });
-  }, [team, selectedArchetype]);
-
-  const scoutRecs = useMemo(() => (team && scoutContext ? getBattleStrategy(team, scoutContext) : []), [team, scoutContext]);
+  const strategyValidation = useMemo(
+    () => (team && strategy ? getStrategyValidation(strategy, team.members, DEFAULT_REGULATION) : null),
+    [team, strategy],
+  );
 
   if (!team) {
     return (
@@ -97,61 +104,168 @@ export default function LeadsScreen() {
     );
   }
 
-  const toggleType = (type: PokemonType) => {
-    setSelectedTypes((current) => {
-      if (current.includes(type)) return current.filter((t) => t !== type);
-      if (current.length >= MAX_TYPE_CORE_TYPES) return current;
-      return [...current, type];
+  if (!strategy) {
+    return (
+      <ResponsiveScreen maxWidth={880}>
+        <View style={styles.container}>
+          <View style={styles.emptyStateCard}>
+            <Feather name="compass" size={28} color={elementalColors.textMuted} />
+            <Text style={styles.emptyStateTitle}>No battle strategy yet</Text>
+            <Text style={styles.emptyStateBody}>
+              Battle Strategy now shows strategy imported from an external AI (ChatGPT, Claude) rather than
+              computing recommendations itself. Generate a prompt for an AI to build a team and strategy, or import
+              a strategy for this team.
+            </Text>
+            <Button label="Generate AI Prompt" onPress={() => router.push("/generate-prompt")} />
+            <Button label="Import a Strategy for This Team" onPress={() => router.push(`/team/${team.id}/reimport-strategy`)} variant="secondary" />
+          </View>
+        </View>
+      </ResponsiveScreen>
+    );
+  }
+
+  const issues = strategyValidation?.issues ?? [];
+
+  function updateStrategyField<K extends keyof StrategyContent>(key: K, value: StrategyContent[K]) {
+    if (!strategy) return;
+    saveStrategy({ ...strategy, [key]: value, updatedAt: new Date().toISOString() });
+  }
+
+  const startCreate = (kind: EntryKind) => setEditing({ kind, index: null });
+  const startEdit = (kind: EntryKind, index: number) => setEditing({ kind, index });
+  const cancelEdit = () => setEditing(null);
+
+  const editorInitialValue = (): string => {
+    if (!editing) return "";
+    if (editing.index === null) return BLANK_TEMPLATE[editing.kind];
+    switch (editing.kind) {
+      case "lead":
+        return JSON.stringify(strategy.leadCombinations[editing.index], null, 2);
+      case "matchup":
+        return JSON.stringify(strategy.matchups[editing.index], null, 2);
+      case "threat":
+        return JSON.stringify(strategy.threats[editing.index], null, 2);
+      case "variation":
+        return JSON.stringify(strategy.variations[editing.index], null, 2);
+    }
+  };
+
+  const handleSaveEntry = (text: string): string | null => {
+    if (!editing) return "Nothing to save.";
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return "That doesn't look like valid JSON.";
+    }
+
+    const withId = <T extends { id?: string }>(entry: T): T => (entry.id ? entry : { ...entry, id: `entry-${Date.now()}` });
+
+    switch (editing.kind) {
+      case "lead": {
+        const result = LeadCombinationSchema.safeParse(parsed);
+        if (!result.success) return formatZodError(result.error);
+        const entry = refreshLeadCombinationFingerprints(withId(result.data) as LeadCombination, team.members);
+        const arr =
+          editing.index === null
+            ? [...strategy.leadCombinations, entry]
+            : strategy.leadCombinations.map((e, i) => (i === editing.index ? entry : e));
+        updateStrategyField("leadCombinations", arr);
+        break;
+      }
+      case "matchup": {
+        const result = MatchupStrategySchema.safeParse(parsed);
+        if (!result.success) return formatZodError(result.error);
+        const entry = refreshMatchupFingerprints(withId(result.data) as MatchupStrategy, team.members);
+        const arr = editing.index === null ? [...strategy.matchups, entry] : strategy.matchups.map((e, i) => (i === editing.index ? entry : e));
+        updateStrategyField("matchups", arr);
+        break;
+      }
+      case "threat": {
+        const result = ThreatEntrySchema.safeParse(parsed);
+        if (!result.success) return formatZodError(result.error);
+        const entry = refreshThreatFingerprints(withId(result.data) as ThreatEntry, team.members);
+        const arr = editing.index === null ? [...strategy.threats, entry] : strategy.threats.map((e, i) => (i === editing.index ? entry : e));
+        updateStrategyField("threats", arr);
+        break;
+      }
+      case "variation": {
+        const result = TeamVariationSchema.safeParse(parsed);
+        if (!result.success) return formatZodError(result.error);
+        const entry = withId(result.data) as TeamVariation;
+        const arr = editing.index === null ? [...strategy.variations, entry] : strategy.variations.map((e, i) => (i === editing.index ? entry : e));
+        updateStrategyField("variations", arr);
+        break;
+      }
+    }
+    setEditing(null);
+    return null;
+  };
+
+  const handleRemove = (kind: EntryKind, index: number) => {
+    confirmDestructiveAction("Remove this entry?", "This can't be undone.", "Remove", () => {
+      switch (kind) {
+        case "lead":
+          updateStrategyField("leadCombinations", removeArrayItem(strategy.leadCombinations, index));
+          break;
+        case "matchup":
+          updateStrategyField("matchups", removeArrayItem(strategy.matchups, index));
+          break;
+        case "threat":
+          updateStrategyField("threats", removeArrayItem(strategy.threats, index));
+          break;
+        case "variation":
+          updateStrategyField("variations", removeArrayItem(strategy.variations, index));
+          break;
+      }
     });
   };
 
-  const handleParsePaste = () => {
-    setPastedMembers(null);
-    setPasteWarnings([]);
-    const trimmed = pasteText.trim();
-    if (!trimmed) return;
-    const result = parseShowdownTeamText(
-      trimmed,
-      { forms: FORMS, abilities: ABILITIES, items: ITEMS, moves: MOVES, statAlignments: STAT_ALIGNMENTS },
-      OPPONENT_ROSTER_SIZE,
-    );
-    setPastedMembers(result.members.filter((member) => member.formId !== null));
-    setPasteWarnings(result.warnings);
+  const handleMove = (kind: EntryKind, index: number, direction: -1 | 1) => {
+    switch (kind) {
+      case "lead":
+        updateStrategyField("leadCombinations", moveArrayItem(strategy.leadCombinations, index, direction));
+        break;
+      case "matchup":
+        updateStrategyField("matchups", moveArrayItem(strategy.matchups, index, direction));
+        break;
+      case "threat":
+        updateStrategyField("threats", moveArrayItem(strategy.threats, index, direction));
+        break;
+      case "variation":
+        updateStrategyField("variations", moveArrayItem(strategy.variations, index, direction));
+        break;
+    }
   };
 
-  const handleAnalyzeScout = () => {
-    if (scoutMode === "type-core") {
-      if (selectedTypes.length === 0) return;
-      setScoutContext({ kind: "type-core", types: selectedTypes });
-    } else if (scoutMode === "paste") {
-      if (!pastedMembers || pastedMembers.length === 0) return;
-      setScoutContext({ kind: "specific", members: pastedMembers });
-    } else {
-      const members: TeamMember[] = opponentSlots
-        .filter((slot) => slot.formId !== null)
-        .map((slot) => ({
-          formId: slot.formId,
-          abilityId: slot.abilityId,
-          itemId: slot.itemId,
-          statAlignmentId: null,
-          statAllocation: ZERO_ALLOCATION,
-          moveIds: slot.moveIds,
-        }));
-      if (members.length === 0) return;
-      setScoutContext({ kind: "specific", members });
-    }
+  const handleImportFullTeamVariation = (variation: Extract<TeamVariation, { kind: "full-team" }>) => {
+    const result = parseShowdownTeamText(variation.showdownText, TEAM_TEXT_FIXTURES, DEFAULT_REGULATION.rosterSize);
+    const imported = importTeam(result.members, variation.name);
+    router.push(`/team/${imported.id}`);
+  };
+
+  const handleApplyPartialChange = (change: { memberIndex: number; showdownText: string }) => {
+    const result = parseShowdownTeamText(change.showdownText, TEAM_TEXT_FIXTURES, 1);
+    const newMember = result.members[0];
+    if (!newMember) return;
+    updateMember(team.id, change.memberIndex, () => newMember);
   };
 
   return (
     <ResponsiveScreen maxWidth={880}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Text style={styles.pageSubtitle}>Suggested leads for your team</Text>
+        <View style={styles.headerRow}>
+          <Text style={styles.pageSubtitle}>Imported battle strategy for this team</Text>
+          <Text style={styles.headerLink} onPress={() => router.push(`/team/${team.id}/reimport-strategy`)}>
+            Re-import Strategy
+          </Text>
+        </View>
 
         <SegmentedControl
           options={[
-            { id: "best-leads", label: "Best leads" },
+            { id: "best-leads", label: "Best Leads" },
             { id: "matchups", label: "Matchups" },
-            { id: "scout", label: "Opponent Scout" },
+            { id: "threats-plans", label: "Threats & Plans" },
           ]}
           selectedId={activeTab}
           onSelect={setActiveTab}
@@ -159,11 +273,37 @@ export default function LeadsScreen() {
 
         {activeTab === "best-leads" && (
           <View style={styles.tabBody}>
-            <RecommendationList
-              recommendations={bestLeads}
-              team={team}
-              emptyText="Fill in at least 2 roster slots (form + moves) to get lead suggestions."
-            />
+            {strategy.leadCombinations.length === 0 ? (
+              <Text style={styles.helper}>This strategy has no lead combinations yet.</Text>
+            ) : (
+              strategy.leadCombinations.map((combo, index) => (
+                <View key={combo.id ?? index} style={styles.entryGroup}>
+                  <EntryToolbar
+                    onEdit={() => startEdit("lead", index)}
+                    onRemove={() => handleRemove("lead", index)}
+                    onMoveUp={index > 0 ? () => handleMove("lead", index, -1) : undefined}
+                    onMoveDown={index < strategy.leadCombinations.length - 1 ? () => handleMove("lead", index, 1) : undefined}
+                  />
+                  <LeadCombinationCard
+                    team={team}
+                    combo={combo}
+                    issues={issuesForPath(issues, ["leadCombinations", index])}
+                    badgeLabel={combo.isPrimary ? "Primary" : "Alternative"}
+                    defaultExpanded={index === 0}
+                  />
+                </View>
+              ))
+            )}
+            {editing?.kind === "lead" && (
+              <EntryJsonEditor
+                title={editing.index === null ? "New lead combination" : "Edit lead combination"}
+                initialValue={editorInitialValue()}
+                onSave={handleSaveEntry}
+                onCancel={cancelEdit}
+              />
+            )}
+            <Button label="Add Lead Combination" variant="secondary" onPress={() => startCreate("lead")} />
+
             {synergy && (
               <ExpandableCard header={<Text style={styles.expandableHeader}>Team weaknesses &amp; role coverage</Text>}>
                 <Text style={styles.subsectionTitle}>Redundant weaknesses</Text>
@@ -200,173 +340,187 @@ export default function LeadsScreen() {
 
         {activeTab === "matchups" && (
           <View style={styles.tabBody}>
-            {!selectedArchetype ? (
-              <View style={styles.archetypeList}>
-                {ARCHETYPES.map((archetype) => (
-                  <Pressable
-                    key={archetype.id}
-                    style={styles.archetypeRow}
-                    onPress={() => setSelectedArchetypeId(archetype.id)}
-                    accessibilityRole="button"
-                  >
-                    <View style={styles.archetypeIcon}>
-                      <StrategyIcon archetypeId={archetype.id} color={elementalColors.primary} />
-                    </View>
-                    <View style={styles.archetypeTextCol}>
-                      <Text style={styles.archetypeTitle}>{archetype.name}</Text>
-                      <Text style={styles.archetypeSubtitle}>{archetype.shortDescription}</Text>
-                    </View>
-                    <Feather name="chevron-right" size={18} color={elementalColors.textMuted} />
-                  </Pressable>
-                ))}
-                <Pressable
-                  style={styles.shortcutRow}
-                  onPress={() => setActiveTab("scout")}
-                  accessibilityRole="button"
-                >
-                  <Feather name="clipboard" size={16} color={elementalColors.primary} />
-                  <Text style={styles.shortcutText}>Analyse a specific opponent team</Text>
-                  <Feather name="chevron-right" size={18} color={elementalColors.textMuted} />
-                </Pressable>
-              </View>
+            {strategy.matchups.length === 0 ? (
+              <Text style={styles.helper}>No imported matchup strategies yet.</Text>
             ) : (
-              <View style={styles.tabBody}>
-                <Pressable
-                  style={styles.backRow}
-                  onPress={() => setSelectedArchetypeId(null)}
-                  accessibilityRole="button"
-                >
-                  <Feather name="chevron-left" size={16} color={elementalColors.primary} />
-                  <Text style={styles.backRowText}>All archetypes</Text>
-                </Pressable>
-                <View style={styles.archetypeHeaderRow}>
-                  <StrategyIcon archetypeId={selectedArchetype.id} size={20} color={elementalColors.primary} />
-                  <Text style={styles.archetypeHeading}>{selectedArchetype.name}</Text>
-                </View>
-                <RecommendationList
-                  recommendations={matchupRecs}
-                  team={team}
-                  emptyText="Fill in at least 2 roster slots (form + moves) to get a plan against this archetype."
-                />
-                <ExpandableCard header={<Text style={styles.expandableHeader}>About this archetype</Text>}>
-                  <Text style={styles.subsectionTitle}>Common roles</Text>
-                  {selectedArchetype.commonRoles.map((line, i) => (
-                    <Text key={i} style={styles.helper}>
-                      • {line}
-                    </Text>
-                  ))}
-                  <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Typical objectives</Text>
-                  {selectedArchetype.typicalObjectives.map((line, i) => (
-                    <Text key={i} style={styles.helper}>
-                      • {line}
-                    </Text>
-                  ))}
-                  <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Potential weaknesses</Text>
-                  {selectedArchetype.potentialWeaknesses.map((line, i) => (
-                    <Text key={i} style={styles.helper}>
-                      • {line}
-                    </Text>
-                  ))}
-                  <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Representative builds</Text>
-                  {selectedArchetype.representatives.map((rep, i) => (
-                    <Text key={i} style={styles.helper}>
-                      • {rep.role} ({rep.source === "verified-usage" ? "verified usage" : "curated"}): {rep.sourceDetail}
-                    </Text>
-                  ))}
-                </ExpandableCard>
-              </View>
+              strategy.matchups.map((matchup, index) => {
+                const archetype = findArchetype(matchup.opposingArchetype);
+                const linkedCombination = matchup.recommendedLeadId
+                  ? (strategy.leadCombinations.find((c) => c.id === matchup.recommendedLeadId) ?? null)
+                  : null;
+                return (
+                  <View key={matchup.id ?? index} style={styles.entryGroup}>
+                    <EntryToolbar
+                      onEdit={() => startEdit("matchup", index)}
+                      onRemove={() => handleRemove("matchup", index)}
+                      onMoveUp={index > 0 ? () => handleMove("matchup", index, -1) : undefined}
+                      onMoveDown={index < strategy.matchups.length - 1 ? () => handleMove("matchup", index, 1) : undefined}
+                    />
+                    <MatchupCard team={team} matchup={matchup} archetype={archetype} linkedCombination={linkedCombination} />
+                    {archetype && (
+                      <ExpandableCard header={<Text style={styles.expandableHeader}>About {archetype.name}</Text>}>
+                        <Text style={styles.subsectionTitle}>Common roles</Text>
+                        {archetype.commonRoles.map((line, i) => (
+                          <Text key={i} style={styles.helper}>
+                            • {line}
+                          </Text>
+                        ))}
+                        <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Potential weaknesses</Text>
+                        {archetype.potentialWeaknesses.map((line, i) => (
+                          <Text key={i} style={styles.helper}>
+                            • {line}
+                          </Text>
+                        ))}
+                      </ExpandableCard>
+                    )}
+                  </View>
+                );
+              })
             )}
+            {editing?.kind === "matchup" && (
+              <EntryJsonEditor
+                title={editing.index === null ? "New matchup" : "Edit matchup"}
+                initialValue={editorInitialValue()}
+                onSave={handleSaveEntry}
+                onCancel={cancelEdit}
+              />
+            )}
+            <Button label="Add Matchup" variant="secondary" onPress={() => startCreate("matchup")} />
+
+            <View style={styles.shortcutRow}>
+              <Feather name="clipboard" size={16} color={elementalColors.primary} />
+              <Text style={styles.shortcutText} onPress={() => router.push(`/team/${team.id}/scout`)}>
+                Analyse a specific opponent team (Opponent Scout)
+              </Text>
+              <Feather name="chevron-right" size={18} color={elementalColors.textMuted} />
+            </View>
           </View>
         )}
 
-        {activeTab === "scout" && (
+        {activeTab === "threats-plans" && (
           <View style={styles.tabBody}>
-            <SegmentedControl
-              variant="subtle"
-              options={[
-                { id: "roster", label: "Pick Pokémon" },
-                { id: "paste", label: "Paste team" },
-                { id: "type-core", label: "Type core" },
-              ]}
-              selectedId={scoutMode}
-              onSelect={setScoutMode}
-            />
+            <View style={styles.winConditionCard}>
+              <Text style={styles.subsectionTitle}>Primary win condition</Text>
+              <Text style={styles.helper}>{strategy.primaryWinCondition}</Text>
+              {strategy.secondaryWinCondition && (
+                <>
+                  <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Secondary win condition</Text>
+                  <Text style={styles.helper}>{strategy.secondaryWinCondition}</Text>
+                </>
+              )}
+            </View>
 
-            {scoutMode === "roster" && (
-              <OpponentRosterBuilder
-                slots={opponentSlots}
-                expandedIndex={expandedSlotIndex}
-                onToggleExpanded={(index) => setExpandedSlotIndex((current) => (current === index ? null : index))}
-                onChangeSlot={(index, next) =>
-                  setOpponentSlots((current) => current.map((slot, i) => (i === index ? next : slot)))
-                }
-              />
+            {strategy.memberRoles.length > 0 && (
+              <View>
+                <Text style={styles.subsectionTitle}>Roles</Text>
+                {strategy.memberRoles.map((entry, index) => {
+                  const display = resolveMemberDisplay(team.members[entry.member.memberIndex]?.formId ?? null);
+                  const entryIssues = issuesForPath(issues, ["memberRoles", index]);
+                  return (
+                    <View key={index} style={styles.roleEntryRow}>
+                      {display && <PokemonPortrait sprite={display.artwork} tintType={display.types[0]} size="sm" />}
+                      <View style={styles.roleEntryTextCol}>
+                        <Text style={styles.roleEntryName}>{display?.name ?? entry.member.expectedPokemonName}</Text>
+                        <Text style={styles.helper}>{entry.role}</Text>
+                        {entryIssues.map((issue, i) => (
+                          <Text key={i} style={styles.warningText}>
+                            ⚠ {issue.message}
+                          </Text>
+                        ))}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
             )}
 
-            {scoutMode === "paste" && (
-              <>
-                <Text style={styles.helper}>
-                  Paste a Showdown-format team for the opponent - a full export, or just what you've seen so far.
-                </Text>
-                <TextInput
-                  style={styles.textArea}
-                  value={pasteText}
-                  onChangeText={setPasteText}
-                  placeholder={"Garchomp @ Choice Band\nAbility: Rough Skin\n- Earthquake\n- Dragon Claw"}
-                  placeholderTextColor={elementalColors.textFaint}
-                  multiline
-                  autoCorrect={false}
-                  autoCapitalize="none"
-                  textAlignVertical="top"
-                />
-                <Button label="Parse opponent" onPress={handleParsePaste} variant="secondary" />
-                {pastedMembers && (
-                  <View style={styles.previewCard}>
-                    <Text style={styles.previewTitle}>
-                      {pastedMembers.length === 0 ? "No Pokémon resolved from this text" : `${pastedMembers.length} opponent Pokémon resolved`}
-                    </Text>
-                    {pastedMembers.map((member, index) => (
-                      <Text key={index} style={styles.previewRow}>
-                        {(member.formId && FORMS.find((f) => f.id === member.formId)?.name) || "Unresolved"}
-                      </Text>
-                    ))}
-                    {pasteWarnings.map((warning, index) => (
-                      <Text key={index} style={styles.warningText}>
-                        ⚠ {warning}
-                      </Text>
-                    ))}
-                  </View>
-                )}
-              </>
-            )}
-
-            {scoutMode === "type-core" && (
-              <>
-                <Text style={styles.helper}>
-                  Pick up to {MAX_TYPE_CORE_TYPES} types representing the opponent (e.g. Water/Ground) - a simplified,
-                  lower-confidence input when you don't know a specific roster.
-                </Text>
-                <View style={styles.typeGrid}>
-                  {ALL_POKEMON_TYPES.map((type) => (
-                    <TypeChip key={type} type={type} selected={selectedTypes.includes(type)} onPress={() => toggleType(type)} />
-                  ))}
+            <View>
+              <Text style={styles.subsectionTitle}>Key threats &amp; defensive answers</Text>
+              {strategy.threats.map((threat, index) => (
+                <View key={threat.id ?? index} style={styles.threatCard}>
+                  <EntryToolbar
+                    onEdit={() => startEdit("threat", index)}
+                    onRemove={() => handleRemove("threat", index)}
+                    onMoveUp={index > 0 ? () => handleMove("threat", index, -1) : undefined}
+                    onMoveDown={index < strategy.threats.length - 1 ? () => handleMove("threat", index, 1) : undefined}
+                  />
+                  <Text style={styles.helper}>{threat.description}</Text>
+                  {threat.defensiveAnswers.length > 0 && (
+                    <View style={styles.backlineRow}>
+                      {threat.defensiveAnswers.map((ref) => {
+                        const display = resolveMemberDisplay(team.members[ref.memberIndex]?.formId ?? null);
+                        if (!display) return null;
+                        return (
+                          <View key={ref.memberIndex} style={styles.memberChip}>
+                            <PokemonPortrait sprite={display.artwork} tintType={display.types[0]} size="sm" />
+                            <Text style={styles.memberChipName} numberOfLines={1}>
+                              {display.name}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  )}
+                  {threat.notes && <Text style={styles.helper}>{threat.notes}</Text>}
                 </View>
-              </>
-            )}
+              ))}
+              {editing?.kind === "threat" && (
+                <EntryJsonEditor
+                  title={editing.index === null ? "New threat" : "Edit threat"}
+                  initialValue={editorInitialValue()}
+                  onSave={handleSaveEntry}
+                  onCancel={cancelEdit}
+                />
+              )}
+              <Button label="Add Threat" variant="secondary" onPress={() => startCreate("threat")} />
+            </View>
 
-            <Button label="Analyze matchup" onPress={handleAnalyzeScout} />
-
-            <RecommendationList
-              recommendations={scoutRecs}
-              team={team}
-              emptyText="Set up an opponent above, then tap Analyze matchup."
-            />
+            <View>
+              <Text style={styles.subsectionTitle}>Alternative builds &amp; variations</Text>
+              {strategy.variations.map((variation, index) => (
+                <View key={variation.id ?? index} style={styles.threatCard}>
+                  <EntryToolbar
+                    onEdit={() => startEdit("variation", index)}
+                    onRemove={() => handleRemove("variation", index)}
+                    onMoveUp={index > 0 ? () => handleMove("variation", index, -1) : undefined}
+                    onMoveDown={index < strategy.variations.length - 1 ? () => handleMove("variation", index, 1) : undefined}
+                  />
+                  <Text style={styles.roleEntryName}>{variation.name}</Text>
+                  <Text style={styles.helper}>{variation.description}</Text>
+                  {variation.kind === "full-team" ? (
+                    <Button label="Import as New Team" variant="secondary" onPress={() => handleImportFullTeamVariation(variation)} />
+                  ) : (
+                    variation.changes.map((change, i) => {
+                      const display = resolveMemberDisplay(team.members[change.memberIndex]?.formId ?? null);
+                      return (
+                        <View key={i} style={styles.partialChangeRow}>
+                          <Text style={styles.helper}>
+                            Swap slot {change.memberIndex + 1} ({display?.name ?? "unknown"})
+                          </Text>
+                          <Button label="Apply to This Slot" variant="secondary" onPress={() => handleApplyPartialChange(change)} />
+                        </View>
+                      );
+                    })
+                  )}
+                </View>
+              ))}
+              {editing?.kind === "variation" && (
+                <EntryJsonEditor
+                  title={editing.index === null ? "New variation" : "Edit variation"}
+                  initialValue={editorInitialValue()}
+                  onSave={handleSaveEntry}
+                  onCancel={cancelEdit}
+                />
+              )}
+              <Button label="Add Variation" variant="secondary" onPress={() => startCreate("variation")} />
+            </View>
           </View>
         )}
 
         <Text style={styles.caveat}>
-          Heuristic compatibility scores for ranking lead pairs against each other - not predicted win rates. Built
-          from your saved builds' real moves/abilities/items/stats; nothing not on a build is ever assumed.
+          Imported strategic advice has not been independently verified - mechanical build legality is checked
+          against this app's real data (see any flagged references above), but tactical reasoning is the external
+          AI's own, not a simulated battle.
         </Text>
       </ScrollView>
     </ResponsiveScreen>
@@ -377,8 +531,23 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: spacing.lg, gap: spacing.md },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
+  emptyStateCard: {
+    backgroundColor: elementalColors.raisedSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    alignItems: "center",
+    marginTop: spacing.lg,
+  },
+  emptyStateTitle: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  emptyStateBody: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center", lineHeight: 18, marginBottom: spacing.sm },
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   pageSubtitle: { fontSize: 13, color: elementalColors.textMuted, marginBottom: spacing.xs },
+  headerLink: { fontSize: 12, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.primary },
   tabBody: { gap: spacing.sm },
+  entryGroup: { gap: 4 },
   helper: { fontSize: 13, color: elementalColors.textMuted, lineHeight: 18 },
   expandableHeader: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
   subsectionTitle: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
@@ -400,26 +569,6 @@ const styles = StyleSheet.create({
   rolePresent: { color: elementalColors.success },
   roleAbsent: { color: elementalColors.textFaint },
   roleLabel: { fontSize: 12, color: elementalColors.textMuted, flex: 1 },
-  archetypeList: { gap: spacing.sm },
-  archetypeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: elementalColors.raisedSurface,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-  },
-  archetypeIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: elementalColors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  archetypeTextCol: { flex: 1, minWidth: 0 },
-  archetypeTitle: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  archetypeSubtitle: { fontSize: 12, color: elementalColors.textMuted },
   shortcutRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -431,35 +580,30 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   shortcutText: { flex: 1, fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.primary },
-  backRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  backRowText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.primary },
-  archetypeHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  archetypeHeading: { fontSize: 17, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  typeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  typeChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1 },
-  typeChipText: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
-  typeChipTextSelected: { color: elementalColors.background },
-  textArea: {
-    minHeight: 120,
-    borderWidth: 1,
-    borderColor: elementalColors.border,
-    borderRadius: radius.md,
-    backgroundColor: elementalColors.surface,
-    color: elementalColors.text,
-    padding: spacing.sm,
-    fontSize: 13,
-    fontFamily: "monospace",
-  },
-  previewCard: {
+  winConditionCard: {
     backgroundColor: elementalColors.raisedSurface,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: elementalColors.border,
-    borderRadius: radius.md,
     padding: spacing.md,
-    gap: spacing.xs,
+    gap: 4,
   },
-  previewTitle: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text, marginBottom: spacing.xs },
-  previewRow: { fontSize: 13, color: elementalColors.text },
-  warningText: { fontSize: 12, color: elementalColors.warning },
+  roleEntryRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginTop: spacing.xs },
+  roleEntryTextCol: { flex: 1, minWidth: 0 },
+  roleEntryName: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },
+  threatCard: {
+    backgroundColor: elementalColors.raisedSurface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
+    padding: spacing.sm,
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  backlineRow: { flexDirection: "row", gap: spacing.md, flexWrap: "wrap" },
+  memberChip: { alignItems: "center", width: 64 },
+  memberChipName: { marginTop: 2, fontSize: 11, fontFamily: fontFamily.medium, color: elementalColors.text },
+  partialChangeRow: { gap: 4, marginTop: 4 },
+  warningText: { fontSize: 11, color: elementalColors.warning },
   caveat: { fontSize: 11, color: elementalColors.textFaint, marginTop: spacing.sm, marginBottom: 20 },
 });

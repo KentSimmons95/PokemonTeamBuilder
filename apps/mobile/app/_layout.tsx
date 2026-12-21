@@ -7,6 +7,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { elementalColors } from "../src/constants/elementalTheme";
 import { AssistantProvider } from "../src/state/assistantContext";
+import { BattleStrategyProvider } from "../src/state/battleStrategyContext";
 import { LadderUsageProvider } from "../src/state/ladderUsageContext";
 import { TeamsProvider } from "../src/state/teamsContext";
 import { TournamentUsageProvider } from "../src/state/tournamentUsageContext";
@@ -42,43 +43,48 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <TeamsProvider>
-        <LadderUsageProvider>
-          <TournamentUsageProvider>
-            <AssistantProvider>
-              {/* screenOptions sets the native back-header's colors for every
-                  nested/detail route below (team editing, Pokémon/meta detail,
-                  etc.) - the 6 primary tabs all set headerShown:false so this
-                  never applies to them. */}
-              <Stack
-                screenOptions={{
-                  headerStyle: { backgroundColor: elementalColors.surface },
-                  headerTintColor: elementalColors.text,
-                  headerTitleStyle: { color: elementalColors.text },
-                }}
-              >
-                <Stack.Screen name="index" options={{ title: "My Teams", headerShown: false }} />
-                <Stack.Screen name="import-team" options={{ title: "Import Team" }} />
-                <Stack.Screen name="calculator" options={{ title: "Damage Calculator", headerShown: false }} />
-                <Stack.Screen name="assistant" options={{ title: "AI Assistant", headerShown: false }} />
-                <Stack.Screen name="mechanics" options={{ title: "Mechanics Reference", headerShown: false }} />
-                <Stack.Screen name="team/[teamId]/index" options={{ headerShown: false }} />
-                <Stack.Screen name="team/[teamId]/member/[memberIndex]" options={{ title: "Pokémon Editor" }} />
-                <Stack.Screen name="team/[teamId]/analysis" options={{ title: "Analysis" }} />
-                <Stack.Screen name="team/[teamId]/leads" options={{ title: "Battle Strategy" }} />
-                <Stack.Screen name="team/[teamId]/calculator" options={{ title: "Damage Calculator" }} />
-                <Stack.Screen name="team/[teamId]/versions" options={{ title: "Version History" }} />
-                <Stack.Screen name="team/[teamId]/battles" options={{ title: "Battle Log" }} />
-                <Stack.Screen name="team/[teamId]/export" options={{ title: "Export Team" }} />
-                <Stack.Screen name="pokedex/index" options={{ title: "Pokédex", headerShown: false }} />
-                <Stack.Screen name="pokedex/[pokemonId]" options={{ title: "Pokédex Entry" }} />
-                <Stack.Screen name="meta/index" options={{ title: "Meta", headerShown: false }} />
-                <Stack.Screen name="meta/[pokemonId]" options={{ title: "Ladder Usage" }} />
-                <Stack.Screen name="meta/tournaments/index" options={{ title: "Meta", headerShown: false }} />
-                <Stack.Screen name="meta/tournaments/[pokemonId]" options={{ title: "Tournament Usage" }} />
-              </Stack>
-            </AssistantProvider>
-          </TournamentUsageProvider>
-        </LadderUsageProvider>
+        <BattleStrategyProvider>
+          <LadderUsageProvider>
+            <TournamentUsageProvider>
+              <AssistantProvider>
+                {/* screenOptions sets the native back-header's colors for every
+                    nested/detail route below (team editing, Pokémon/meta detail,
+                    etc.) - the 6 primary tabs all set headerShown:false so this
+                    never applies to them. */}
+                <Stack
+                  screenOptions={{
+                    headerStyle: { backgroundColor: elementalColors.surface },
+                    headerTintColor: elementalColors.text,
+                    headerTitleStyle: { color: elementalColors.text },
+                  }}
+                >
+                  <Stack.Screen name="index" options={{ title: "My Teams", headerShown: false }} />
+                  <Stack.Screen name="import-team" options={{ title: "Import Team" }} />
+                  <Stack.Screen name="generate-prompt" options={{ title: "Generate AI Prompt" }} />
+                  <Stack.Screen name="calculator" options={{ title: "Damage Calculator", headerShown: false }} />
+                  <Stack.Screen name="assistant" options={{ title: "AI Assistant", headerShown: false }} />
+                  <Stack.Screen name="mechanics" options={{ title: "Mechanics Reference", headerShown: false }} />
+                  <Stack.Screen name="team/[teamId]/index" options={{ headerShown: false }} />
+                  <Stack.Screen name="team/[teamId]/member/[memberIndex]" options={{ title: "Pokémon Editor" }} />
+                  <Stack.Screen name="team/[teamId]/analysis" options={{ title: "Analysis" }} />
+                  <Stack.Screen name="team/[teamId]/leads" options={{ title: "Battle Strategy" }} />
+                  <Stack.Screen name="team/[teamId]/reimport-strategy" options={{ title: "Re-import Strategy" }} />
+                  <Stack.Screen name="team/[teamId]/scout" options={{ title: "Opponent Scout" }} />
+                  <Stack.Screen name="team/[teamId]/calculator" options={{ title: "Damage Calculator" }} />
+                  <Stack.Screen name="team/[teamId]/versions" options={{ title: "Version History" }} />
+                  <Stack.Screen name="team/[teamId]/battles" options={{ title: "Battle Log" }} />
+                  <Stack.Screen name="team/[teamId]/export" options={{ title: "Export Team" }} />
+                  <Stack.Screen name="pokedex/index" options={{ title: "Pokédex", headerShown: false }} />
+                  <Stack.Screen name="pokedex/[pokemonId]" options={{ title: "Pokédex Entry" }} />
+                  <Stack.Screen name="meta/index" options={{ title: "Meta", headerShown: false }} />
+                  <Stack.Screen name="meta/[pokemonId]" options={{ title: "Ladder Usage" }} />
+                  <Stack.Screen name="meta/tournaments/index" options={{ title: "Meta", headerShown: false }} />
+                  <Stack.Screen name="meta/tournaments/[pokemonId]" options={{ title: "Tournament Usage" }} />
+                </Stack>
+              </AssistantProvider>
+            </TournamentUsageProvider>
+          </LadderUsageProvider>
+        </BattleStrategyProvider>
       </TeamsProvider>
     </SafeAreaProvider>
   );

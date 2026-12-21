@@ -5663,3 +5663,96 @@ follow-up per user decision - not built here.
   defender; cascading team→member dropdown behavior; scrolling the Field tab to its full extent with
   no sticky-result/bottom-nav-bar overlap on any content. Baseline test count unchanged at 263 (UI-
   layer work only, no new rules-engine logic to unit-test).
+
+## 86. Repurpose Battle Strategy into an External AI Team Import System (implemented)
+
+Full spec: `BattleStratDoc/doc.txt` (untracked - kept, not committed, per the brief's own instruction
+not to assume it's permanent but not to delete it either). Objective: stop generating battle strategy
+internally (§83's `battleStrategy.ts` heuristic engine) and instead let an external AI (ChatGPT/Claude,
+used manually) author a complete team + strategy as one structured document, which this app imports,
+mechanically validates, stores, and displays read-only/editable. A narrower same-day prototype
+(`scoutingNotes` blob) was found to be missing most of the real spec and was fully reverted before this
+build started - nothing from it survived except the observation that `teamTextFormat.ts` had unexported
+by-name resolution helpers worth reusing.
+
+Two scope decisions confirmed with the user before implementation: strategies reference team members by
+**roster-slot index** (not a new stable id - nothing in the app reorders members, and this matches
+`ProposedTeamEditSchema.memberIndex`'s existing precedent), and the chat AI Assistant
+(`apps/mobile/app/assistant.tsx` + `apps/server`'s live Anthropic integration) is **untouched** - only
+the dedicated Battle Strategy screen and its computed engine are in scope.
+
+A correctness review before coding caught real problems in the first draft's worked example and schema
+(a duplicate held item, an ambiguous multi-Mega assumption, Trick-Room-backwards item reasoning,
+contingencies referencing benched Pokémon, no regulation-derived bring/lead counts, a document-wide
+staleness map that could silently clear unrelated warnings) - all corrected before implementation; see
+the plan file this was built from for the full before/after. A later Playwright probe during build also
+caught a real bug in the worked example itself: a "partial-change" variation's `showdownText` was an
+abbreviated single-move diff, which silently wiped the target slot's EVs/nature/other moves when
+applied (the field is a full single-Pokémon replacement block, not a diff) - fixed in the fixture and
+the schema's own doc comment now says so explicitly.
+
+**New schemas** (`packages/schemas/src`): `battleStrategyContent.ts` (`MemberReference` - roster index +
+expected species name + an optional, never-AI-supplied `buildFingerprint`; `LeadCombination` - lead/
+backline/`alternativeMembers`/`plannedMegaMember`/nested `contingencies`; `MatchupStrategy`;
+`ThreatEntry`; a discriminated `TeamVariation` - `full-team` vs `partial-change`, each
+`changes[].showdownText` a complete block for that one slot; `StrategyContent`), `enhancedTeamImport.ts`
+(the wire format: `schemaVersion: 1`, `team` metadata, a plain Showdown `showdownText` block, and
+`strategy`), `battleStrategyDocument.ts` (the persisted, `teamId`-bound form).
+
+**New rules-engine modules**: `battleStrategyValidation.ts` (`getBroughtCounts` - 2 leads for doubles/1
+for singles, backline = `bringCount - leadCount`, kept out of the zod schema per the project's existing
+shape-vs-cross-field-rule split; `computeMemberBuildFingerprint`; `validateStrategyContent` - a second,
+clearly separate `ValidationResult` pass covering invalid/stale member references, wrong brought counts,
+duplicate members in one plan, `ambiguous-mega-evolution`/`invalid-planned-mega`, unequipped opening
+moves, and unrecognized archetypes) and `enhancedTeamImport.ts` (`parseEnhancedTeamImport` - a
+discriminated `not-enhanced | unsupported-version | invalid | success` result so a definite
+enhanced-import attempt never silently falls back to plain-Showdown parsing on failure; `stripJsonCodeFence`
+in `teamJsonFormat.ts`, applied to both import paths, so a raw fenced ChatGPT/Claude reply pastes
+cleanly; `finalizeStrategyContent` - fills in ids, preserves unique externally-supplied
+`LeadCombination` ids and remaps `matchups[].recommendedLeadId` through them, clearing/warning on a
+reference that was ambiguous or missing rather than guessing, and stamps a `buildFingerprint` onto every
+`MemberReference` individually). `normalizeName`/`buildNameIndex`/`resolveForm` and `isMegaCapable`
+were exported (previously private) for reuse here.
+
+**Storage** (`apps/mobile/src/state/storage.ts`): `battle_strategies` table with `team_id` as the
+**primary key** (one document per team enforced at the DB level, not just convention);
+`saveTeamWithStrategy` wraps a new team + its strategy in one `withTransactionAsync` call (not
+`withExclusiveTransactionAsync`, which throws on web) so an interrupted enhanced import can't orphan
+one without the other. Deliberately **no document-wide fingerprint map** - staleness lives on each
+`MemberReference` individually, so editing one `LeadCombination` can never silently clear a "needs
+review" flag on an unrelated `ThreatEntry` that happens to reference the same roster slot but hasn't
+itself been touched (verified by a dedicated rules-engine test). `teamsContext.tsx`'s `deleteTeam` now
+also deletes the team's strategy row; `duplicateTeam` copies it to the new team id (re-pointed `teamId`
+only - `memberIndex`/fingerprints stay valid since the roster copies verbatim at the same indices).
+New `battleStrategyContext.tsx` mirrors `TeamsProvider`'s eager-load-all-at-startup pattern.
+
+**UI**: `import-team.tsx` extended with a strict three-way branch (`not-enhanced` falls through to the
+existing plain-JSON/Showdown-text paths unchanged; `unsupported-version`/`invalid` show the real error
+and never fall back) and save-gating - a legality-error import can only be saved via an explicit "Save
+Anyway as Invalid Draft" confirm, never silently. The Battle Strategy screen's three tabs (Best Leads /
+Matchups / Threats & Team Plans, replacing the old Best Leads / Matchups / Opponent Scout) now render
+`LeadCombinationCard`/`MatchupCard` against a team's `BattleStrategyDocument` instead of computing
+anything; manual create/edit/remove/reorder lives per-entry via a generic `EntryJsonEditor` (JSON in, a
+zod `safeParse`, then only that one entry's own fingerprints refresh) plus `EntryToolbar`'s move-up/
+down/edit/remove buttons. A new `reimport-strategy.tsx` screen is the guarded re-import path doc §5
+asks for: per-section (win conditions/leads/matchups/threats/variations) Keep-current-vs-Replace
+choices, defaulting to Keep, confirmed correct via Playwright - replacing only Matchups left Threats/
+Variations/Lead Combinations byte-for-byte untouched. A new `generate-prompt.tsx` screen builds a
+copy-pasteable AI prompt embedding the real `Regulation` fixture's constraints (never hand-typed) and a
+complete, fixture-verified worked example as a few-shot sample (`enhancedImportExample.ts`) - that exact
+embedded example was round-tripped back through the real Import Team screen as part of verification.
+`scout.tsx` (the standalone Opponent Scout screen) and `analyzeTeamSynergy`/`roleTags.ts` (pure
+type-chart facts, not heuristic scoring) were untouched, already satisfying "retain Opponent Scout,
+don't make it AI-dependent" with zero changes. `battleStrategy.ts` and its three computed-recommendation
+components (`RecommendationList`, `OpponentRosterBuilder`, `LeadRecommendationCard`) were deleted.
+
+Verified via `expo start --web` + Playwright at every step: a full import→preview→save round trip
+(stat-point allocations shown per Pokémon, zero strategy warnings, correct `[info]`-only legality note
+for the deliberate two-Mega "flex" roster), actionable errors for an unsupported schema version and a
+broken import (no fallback either time), fenced-JSON import, all three Battle Strategy tabs rendering
+real imported content with correct matchup→lead-combination linking, expand/collapse interactions,
+reorder/remove/create/edit on live entries, and the guarded re-import's per-section isolation. Test
+count: 263 → **292** (`packages/schemas` 30→43, `packages/rules-engine` 154→170, `packages/data`/
+`apps/server` unchanged). `apps/mobile` still has no unit-test runner - its new storage/UI logic is
+Playwright-verified rather than unit-tested, consistent with this project's existing convention for that
+app.

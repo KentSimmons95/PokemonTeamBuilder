@@ -21,3 +21,6 @@ export * from "./proposedTeamEdit.js";
 export * from "./team.js";
 export * from "./teamVersion.js";
 export * from "./battleRecord.js";
+export * from "./battleStrategyContent.js";
+export * from "./enhancedTeamImport.js";
+export * from "./battleStrategyDocument.js";

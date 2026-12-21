@@ -19,7 +19,9 @@ export interface TeamValidationContext {
   learnsetsByFormId: Record<string, Learnset>;
 }
 
-function isMegaCapable(form: PokemonForm, itemId: string | null, itemsById: Record<string, Item>): boolean {
+// Exported for battleStrategyValidation.ts, which needs the same
+// mega-capability check to validate a LeadCombination's plannedMegaMember.
+export function isMegaCapable(form: PokemonForm, itemId: string | null, itemsById: Record<string, Item>): boolean {
   if (form.isMega) return true;
   if (itemId === null) return false;
   return itemsById[itemId]?.isMegaStone === true;

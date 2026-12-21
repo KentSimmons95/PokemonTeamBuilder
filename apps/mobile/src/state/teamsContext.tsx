@@ -1,4 +1,4 @@
-import type { Team, TeamMember } from "@pokemon-champions/schemas";
+import type { BattleStrategyDocument, Team, TeamMember } from "@pokemon-champions/schemas";
 import {
   createContext,
   useCallback,
@@ -10,7 +10,14 @@ import {
 } from "react";
 import { DEFAULT_REGULATION } from "./lookups";
 import { createSeedTeam, createTeam } from "./seedData";
-import { deleteTeamRow, loadTeams, saveTeam } from "./storage";
+import {
+  deleteBattleStrategy,
+  deleteTeamRow,
+  loadBattleStrategy,
+  loadTeams,
+  saveTeam,
+  saveTeamWithStrategy,
+} from "./storage";
 
 interface TeamsContextValue {
   teams: Team[];
@@ -26,6 +33,16 @@ interface TeamsContextValue {
   // carry (a JSON export re-imported on the same device, for example, would
   // otherwise collide with the team it came from).
   importTeam: (members: TeamMember[], name: string) => Team;
+  // Same as importTeam, but also saves a BattleStrategyDocument for the new
+  // team atomically (one SQLite transaction - see saveTeamWithStrategy) so
+  // an enhanced import can never produce an orphaned team with no strategy.
+  // buildStrategy receives the new team's freshly-generated id, since the
+  // document must be keyed to it. Pass null for a plain (non-enhanced) import.
+  importTeamWithStrategy: (
+    members: TeamMember[],
+    name: string,
+    buildStrategy: ((teamId: string) => BattleStrategyDocument) | null,
+  ) => Team;
   renameTeam: (teamId: string, name: string) => void;
   updateMember: (teamId: string, memberIndex: number, updater: (member: TeamMember) => TeamMember) => void;
   // Overwrites a team's full roster (and name/notes/tags) from a stored
@@ -101,6 +118,7 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
 
   const deleteTeam = useCallback((teamId: string) => {
     deleteTeamRow(teamId).catch((error) => console.error(`Failed to delete team "${teamId}"`, error));
+    deleteBattleStrategy(teamId).catch((error) => console.error(`Failed to delete battle strategy for team "${teamId}"`, error));
     setTeams((prev) => prev.filter((team) => team.id !== teamId));
   }, []);
 
@@ -116,27 +134,48 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
         createdAt: now,
         updatedAt: now,
       };
-      persist(copy);
+      // If the source team has an imported strategy, carry it over to the
+      // copy (re-pointed at the new team id only) rather than leaving it
+      // behind silently - the roster is copied verbatim at the same
+      // indices, so every memberIndex/expectedPokemonName/buildFingerprint
+      // reference in it stays valid unchanged.
+      loadBattleStrategy(teamId)
+        .then((sourceDoc) => {
+          const copyDoc: BattleStrategyDocument | null = sourceDoc ? { ...sourceDoc, teamId: copy.id, updatedAt: now } : null;
+          return saveTeamWithStrategy(copy, copyDoc);
+        })
+        .catch((error) => console.error(`Failed to persist duplicated team "${copy.id}"`, error));
       setTeams((prev) => [...prev, copy]);
       return copy;
     },
     [teams],
   );
 
-  const importTeam = useCallback((members: TeamMember[], name: string) => {
-    const now = new Date().toISOString();
-    const imported: Team = {
-      id: `team-${Date.now()}`,
-      name,
-      regulationId: DEFAULT_REGULATION.id,
-      members,
-      createdAt: now,
-      updatedAt: now,
-    };
-    persist(imported);
-    setTeams((prev) => [...prev, imported]);
-    return imported;
-  }, []);
+  const importTeamWithStrategy = useCallback(
+    (members: TeamMember[], name: string, buildStrategy: ((teamId: string) => BattleStrategyDocument) | null) => {
+      const now = new Date().toISOString();
+      const imported: Team = {
+        id: `team-${Date.now()}`,
+        name,
+        regulationId: DEFAULT_REGULATION.id,
+        members,
+        createdAt: now,
+        updatedAt: now,
+      };
+      const strategyDoc = buildStrategy ? buildStrategy(imported.id) : null;
+      saveTeamWithStrategy(imported, strategyDoc).catch((error) =>
+        console.error(`Failed to persist imported team "${imported.id}"`, error),
+      );
+      setTeams((prev) => [...prev, imported]);
+      return imported;
+    },
+    [],
+  );
+
+  const importTeam = useCallback(
+    (members: TeamMember[], name: string) => importTeamWithStrategy(members, name, null),
+    [importTeamWithStrategy],
+  );
 
   const renameTeam = useCallback((teamId: string, name: string) => {
     let updated: Team | undefined;
@@ -191,6 +230,7 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       deleteTeam,
       duplicateTeam,
       importTeam,
+      importTeamWithStrategy,
       renameTeam,
       updateMember,
       restoreTeamFromSnapshot,
@@ -205,6 +245,7 @@ export function TeamsProvider({ children }: { children: ReactNode }) {
       deleteTeam,
       duplicateTeam,
       importTeam,
+      importTeamWithStrategy,
       renameTeam,
       updateMember,
       restoreTeamFromSnapshot,

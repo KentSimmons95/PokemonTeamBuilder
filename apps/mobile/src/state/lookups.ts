@@ -24,6 +24,7 @@ import type {
   RegulationEligibility,
   StatAlignment,
 } from "@pokemon-champions/schemas";
+import type { TeamTextFixtures } from "@pokemon-champions/rules-engine";
 
 function indexBy<T>(records: T[], key: (record: T) => string): Record<string, T> {
   return Object.fromEntries(records.map((record) => [key(record), record]));
@@ -77,6 +78,17 @@ export const LEARNSETS_BY_FORM_ID: Record<string, Learnset> = indexBy(
 export { CURRENT_META_SNAPSHOT, CURRENT_LADDER_USAGE_SNAPSHOT };
 
 export const ARCHETYPES = ARCHETYPE_FIXTURE;
+
+// Shared by every screen that calls parseShowdownTeamText (Import Team,
+// Opponent Scout, Battle Strategy's variation-apply actions) - a single
+// source of truth rather than each screen re-assembling the same 5 fields.
+export const TEAM_TEXT_FIXTURES: TeamTextFixtures = {
+  forms: FORMS,
+  abilities: ABILITIES,
+  items: ITEMS,
+  moves: MOVES,
+  statAlignments: STAT_ALIGNMENTS,
+};
 
 export interface PokemonOrFormDisplay {
   name: string;

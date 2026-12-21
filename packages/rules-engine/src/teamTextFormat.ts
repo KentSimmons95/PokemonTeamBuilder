@@ -54,7 +54,11 @@ export function convertStatPointsToEvs(allocation: StatAllocation): Record<StatK
   return evs;
 }
 
-function normalizeName(raw: string): string {
+// Exported for battleStrategyValidation.ts, which needs the exact same
+// by-name resolution semantics for expectedPokemonName checks as this
+// parser uses for species/ability/item/move names, rather than re-deriving
+// matching logic.
+export function normalizeName(raw: string): string {
   return raw
     .toLowerCase()
     .replace(/[-_]/g, " ")
@@ -63,7 +67,7 @@ function normalizeName(raw: string): string {
     .trim();
 }
 
-function buildNameIndex<T>(records: T[], nameOf: (record: T) => string): Map<string, T> {
+export function buildNameIndex<T>(records: T[], nameOf: (record: T) => string): Map<string, T> {
   const index = new Map<string, T>();
   for (const record of records) {
     const key = normalizeName(nameOf(record));
@@ -87,7 +91,7 @@ function megaNameCandidates(speciesRaw: string): string[] {
   return candidates;
 }
 
-function resolveForm(speciesRaw: string, formsByName: Map<string, PokemonForm>): PokemonForm | undefined {
+export function resolveForm(speciesRaw: string, formsByName: Map<string, PokemonForm>): PokemonForm | undefined {
   for (const candidate of megaNameCandidates(speciesRaw)) {
     const form = formsByName.get(candidate);
     if (form) return form;

@@ -75,6 +75,11 @@ export default function TeamListScreen() {
         />
         <View style={styles.newTeamButton}>
           <View style={styles.newTeamButtonItem}>
+            <Button label="Generate AI Prompt" onPress={() => router.push("/generate-prompt")} variant="secondary" />
+          </View>
+        </View>
+        <View style={styles.newTeamButton}>
+          <View style={styles.newTeamButtonItem}>
             <Button label="Import Team" onPress={() => router.push("/import-team")} variant="secondary" />
           </View>
           <View style={styles.newTeamButtonItem}>

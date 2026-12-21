@@ -3,15 +3,14 @@ import {
   analyzeTeamDefense,
   analyzeTeamOffense,
   analyzeTeamSynergy,
-  rankAllLeadPairs,
   rankTeamSpeed,
   suggestLeads,
-  type OpponentContext,
+  validateStrategyContent,
   type OpponentInput,
   type SpeedTierOptions,
 } from "@pokemon-champions/rules-engine";
-import type { Team, TeamMember } from "@pokemon-champions/schemas";
-import { ABILITIES_BY_ID, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "./lookups";
+import type { Regulation, StrategyContent, Team, TeamMember } from "@pokemon-champions/schemas";
+import { ABILITIES_BY_ID, ARCHETYPES, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "./lookups";
 
 const context = {
   formsById: FORMS_BY_ID,
@@ -46,6 +45,10 @@ export function getTeamSynergy(team: Team) {
   return analyzeTeamSynergy(team, context);
 }
 
-export function getBattleStrategy(team: Team, opponent: OpponentContext) {
-  return rankAllLeadPairs(team, opponent, context);
+// Validates an (already-finalized, ids/fingerprints populated) imported
+// strategy document against the team's real roster and regulation - a
+// second, clearly separate pass from validate()/validateTeam's build-
+// legality checks (see import-team.tsx's "Strategy warnings" section).
+export function getStrategyValidation(content: StrategyContent, members: TeamMember[], regulation: Regulation) {
+  return validateStrategyContent(content, members, regulation, context, ARCHETYPES);
 }

@@ -1,10 +1,12 @@
 import {
   BattleRecordSchema,
+  BattleStrategyDocumentSchema,
   LadderUsageSnapshotSchema,
   TeamSchema,
   TeamVersionSchema,
   TournamentUsageSnapshotSchema,
   type BattleRecord,
+  type BattleStrategyDocument,
   type LadderUsageSnapshot,
   type Team,
   type TeamVersion,
@@ -85,6 +87,12 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
           result TEXT NOT NULL,
           notes TEXT,
           created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS battle_strategies (
+          team_id TEXT PRIMARY KEY NOT NULL,
+          data TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
         );
       `);
       return database;
@@ -224,6 +232,80 @@ export async function saveBattleRecord(record: BattleRecord): Promise<void> {
 export async function deleteBattleRecord(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync("DELETE FROM battle_records WHERE id = ?", [id]);
+}
+
+interface BattleStrategyRow {
+  team_id: string;
+  data: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// team_id is the table's own PRIMARY KEY, enforcing exactly one strategy
+// document per team at the storage layer rather than as an app-level
+// convention - see ARCHITECTURE.md's enhanced-import feature entry.
+// Loaded eagerly alongside loadTeams() at startup (see
+// battleStrategyContext.tsx), same convention as loadTeams/loadTeamVersions.
+export async function loadAllBattleStrategies(): Promise<BattleStrategyDocument[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<BattleStrategyRow>("SELECT * FROM battle_strategies ORDER BY created_at ASC");
+  const docs: BattleStrategyDocument[] = [];
+  for (const row of rows) {
+    const parsed = BattleStrategyDocumentSchema.safeParse(JSON.parse(row.data));
+    if (parsed.success) {
+      docs.push(parsed.data);
+    } else {
+      console.warn(`Skipping stored battle strategy for team "${row.team_id}": failed schema validation`, parsed.error.message);
+    }
+  }
+  return docs;
+}
+
+export async function loadBattleStrategy(teamId: string): Promise<BattleStrategyDocument | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<BattleStrategyRow>("SELECT * FROM battle_strategies WHERE team_id = ?", [teamId]);
+  if (!row) return null;
+  const parsed = BattleStrategyDocumentSchema.safeParse(JSON.parse(row.data));
+  if (!parsed.success) {
+    console.warn(`Discarding stored battle strategy for team "${teamId}": failed schema validation`, parsed.error.message);
+    return null;
+  }
+  return parsed.data;
+}
+
+export async function saveBattleStrategy(doc: BattleStrategyDocument): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO battle_strategies (team_id, data, created_at, updated_at) VALUES (?, ?, ?, ?)`,
+    [doc.teamId, JSON.stringify(doc), doc.createdAt, doc.updatedAt],
+  );
+}
+
+export async function deleteBattleStrategy(teamId: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync("DELETE FROM battle_strategies WHERE team_id = ?", [teamId]);
+}
+
+// Saves a newly-imported team and its strategy document together in one
+// SQLite transaction (withTransactionAsync, not withExclusiveTransactionAsync
+// - the latter throws on web) so an interrupted enhanced import can never
+// leave an orphaned team with no strategy, or vice versa. strategyDoc is
+// optional so this can also back a plain (non-enhanced) import that has no
+// strategy to save.
+export async function saveTeamWithStrategy(team: Team, strategyDoc: BattleStrategyDocument | null): Promise<void> {
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT OR REPLACE INTO teams (id, name, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
+      [team.id, team.name, JSON.stringify(team), team.createdAt, team.updatedAt],
+    );
+    if (strategyDoc) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO battle_strategies (team_id, data, created_at, updated_at) VALUES (?, ?, ?, ?)`,
+        [strategyDoc.teamId, JSON.stringify(strategyDoc), strategyDoc.createdAt, strategyDoc.updatedAt],
+      );
+    }
+  });
 }
 
 interface LadderUsageCacheRow {
