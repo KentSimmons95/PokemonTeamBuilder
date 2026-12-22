@@ -8,6 +8,7 @@ import { AbilityInfoButton } from "../../src/components/AbilityInfoButton";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
 import { Dropdown } from "../../src/components/Dropdown";
+import { EffectivenessLegend } from "../../src/components/EffectivenessLegend";
 import { InfoDisclosure } from "../../src/components/InfoDisclosure";
 import { MoveColumnHeader } from "../../src/components/MoveRow";
 import { MoveTypeGroup } from "../../src/components/MoveTypeGroup";
@@ -16,9 +17,9 @@ import { SearchField } from "../../src/components/SearchField";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius, spacing } from "../../src/constants/elementalTheme";
+import { TYPE_ABBREVIATION, cellBackgroundColor, cellLabel, cellTextColor } from "../../src/constants/effectivenessDisplay";
 import { MOVE_TYPE_GROUP_ORDER } from "../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
-import { effectivenessColors } from "../../src/constants/theme";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
 import { showAlert } from "../../src/state/confirm";
@@ -103,10 +104,6 @@ function compareMoves(a: { name: string; power: number | null; accuracy: number 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
-
-const TYPE_ABBREVIATION: Record<PokemonType, string> = Object.fromEntries(
-  ALL_POKEMON_TYPES.map((t) => [t, capitalize(t)]),
-) as Record<PokemonType, string>;
 
 export default function PokedexDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
@@ -308,30 +305,25 @@ export default function PokedexDetailScreen() {
           <CommonBuildsCard pokemonId={pokemon.id} />
 
           <Text style={styles.sectionTitle}>Type effectiveness (typing only, no ability modifiers)</Text>
-          <View style={styles.effectivenessList}>
+          <View style={styles.effectivenessGrid}>
             {ALL_POKEMON_TYPES.map((attackingType) => {
               const multiplier = getEffectiveness(attackingType, form.types, TYPE_CHART);
-              if (multiplier === 1) return null;
               return (
-                <View key={attackingType} style={styles.effectivenessRow}>
-                  <View style={[styles.effectivenessSwatch, { backgroundColor: TYPE_COLORS[attackingType] }]} />
-                  <Text style={styles.effectivenessType}>{TYPE_ABBREVIATION[attackingType]}</Text>
-                  <Text
-                    style={[
-                      styles.effectivenessMultiplier,
-                      multiplier === 0
-                        ? styles.multiplierImmune
-                        : multiplier >= 2
-                          ? styles.multiplierWeak
-                          : styles.multiplierResist,
-                    ]}
-                  >
-                    {multiplier}×
+                <View key={attackingType} style={[styles.effectivenessCell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
+                  {TYPE_ICON_SPRITES[attackingType] && (
+                    <Image source={TYPE_ICON_SPRITES[attackingType]} style={styles.effectivenessCellIcon} resizeMode="contain" />
+                  )}
+                  <Text style={[styles.effectivenessCellType, { color: cellTextColor(multiplier) }]}>
+                    {TYPE_ABBREVIATION[attackingType]}
+                  </Text>
+                  <Text style={[styles.effectivenessCellMultiplier, { color: cellTextColor(multiplier) }]}>
+                    {cellLabel(multiplier) || "1×"}
                   </Text>
                 </View>
               );
             })}
           </View>
+          <EffectivenessLegend compact />
         </>
       )}
 
@@ -478,17 +470,21 @@ const styles = StyleSheet.create({
   chipsList: { gap: 4 },
   abilityRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   abilityText: { fontSize: 14, color: elementalColors.text },
-  effectivenessList: { gap: 4 },
-  effectivenessRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  effectivenessSwatch: { width: 10, height: 10, borderRadius: 5 },
-  effectivenessType: { fontSize: 13, flex: 1, color: elementalColors.text },
-  effectivenessMultiplier: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, width: 40, textAlign: "right" },
-  // effectivenessColors (weak/resist) are left as the existing saturated
-  // text colors, not elementalColors - that palette is intentionally kept
-  // separate from app chrome (see theme.ts's header comment).
-  multiplierWeak: { color: effectivenessColors.weak },
-  multiplierResist: { color: effectivenessColors.resist },
-  multiplierImmune: { color: elementalColors.textMuted },
+  // Bulbapedia-style type-matchup grid: every type gets a cell (not just
+  // non-neutral ones), colored by cellBackgroundColor so weaknesses/
+  // resistances/immunities are scannable at a glance instead of reading a
+  // list of numbers.
+  effectivenessGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: spacing.sm },
+  effectivenessCell: {
+    width: 64,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+    alignItems: "center",
+    gap: 2,
+  },
+  effectivenessCellIcon: { width: 16, height: 16 },
+  effectivenessCellType: { fontSize: 10, fontWeight: "700", fontFamily: fontFamily.bold, textTransform: "uppercase" },
+  effectivenessCellMultiplier: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold },
   moveControlsGap: { marginBottom: spacing.sm },
   moveFilterRow: { flexDirection: "row", gap: spacing.sm },
   moveFilterItem: { flex: 1 },

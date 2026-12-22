@@ -5894,3 +5894,38 @@ real native auto-collapse behavior and the import textarea's real native multili
 platform behavior behind two of these reports - react-native-web's own `<textarea>`/scroll behavior already
 looked fine before either fix, unlike native RN) are inferred from the RN/RNW platform difference, not
 confirmed on-device.
+
+## 89. Pokédex detail: Bulbapedia-style type matrix + graphical Common Builds (implemented)
+
+Two more Pokédex detail (`app/pokedex/[pokemonId].tsx`) complaints: the type-effectiveness section was a
+plain filtered list (non-neutral multipliers only, one per line) rather than a scannable chart, and
+`CommonBuildsCard`'s items/abilities/moves were inline "Name 42% · Name 31%" text - hard to read at a glance.
+Also: the Tournament usage block in Common Builds was redundant clutter (it's still on its own Meta >
+Tournaments tab) and got removed.
+
+**Type effectiveness** (`pokedex/[pokemonId].tsx`): replaced the filtered list with a wrapping grid showing
+*every* type (not just non-1× ones, matching Bulbapedia's own species-page matrix), each cell showing the
+type's icon/abbreviation and multiplier, colored via the existing `cellBackgroundColor`/`cellTextColor`
+helpers (`effectivenessDisplay.ts`, already used by the team Analysis screen's defensive matrix and the
+assistant's `TeamAnalysisResultCard` - this reuses the same palette/legend rather than inventing a third).
+`EffectivenessLegend` (already shared) renders below it. The screen's own local, differently-formatted
+`TYPE_ABBREVIATION` (full capitalized names, e.g. "Fire") was deleted in favor of the shared 3-letter one
+(e.g. "FIR") now that this is the only remaining consumer-shape needed here.
+
+**`CommonBuildsCard.tsx`** (rewrite): Top 3 items and abilities now render as icon + name + a proportional
+percent bar (same `track`/`fill` bar pattern already used for base stats on this same screen and the Meta
+detail screen's `UsageRow`), replacing the inline-text list. Top 3 moves get their own treatment per the
+user's specific ask for "colour similar to the Learnset graphical style" - each move's name sits in a
+type-tinted chip (`muteWithNavy`/`badgeTint` over `TYPE_COLORS`, the same look `MoveTypeGroup`'s header uses
+on the Learnset tab) with its own type-colored percent bar, so a move's type reads at a glance instead of
+requiring a mental lookup. The Tournament usage block (`useTournamentUsage`) was deleted from this card
+entirely, not just hidden - that data is unchanged and still reachable from Meta > Tournaments, just no
+longer duplicated on the Pokédex detail screen.
+
+**Verified**: `expo start --web` + Playwright on Heatran (Fire/Steel, a dual-type with enough non-trivial
+multipliers - including a genuine 4× Ground weakness - to be a good visual check) at 375px. Confirmed via
+`getComputedStyle` in-page (not just eyeballing a screenshot, which can make a dark neutral cell misread as a
+color it isn't) that same-multiplier cells share the exact same background color (e.g. both 1× Fire and 1×
+Electric cells render identically), and manually re-derived Heatran's full chart against known real-game
+values to confirm every cell (0.25×/0.5×/1×/2×/4×/0×) matches. `pnpm -r run build/typecheck/test` all clean
+(294 tests, no logic changes - this is presentation-only).
