@@ -7,10 +7,15 @@
 // this component only owns the picker UI, the PokemonHeroCard identity
 // display, and (optionally, for attacker use) a Move dropdown restricted to
 // the selected member's own moveset.
-import type { Team, TeamMember } from "@pokemon-champions/schemas";
+import type { ComputedStats } from "@pokemon-champions/rules-engine";
+import type { StatAllocation, StatKey, Team, TeamMember } from "@pokemon-champions/schemas";
+import { Pressable, StyleSheet, Text } from "react-native";
 import { CategoryBadge } from "./CategoryBadge";
 import { Dropdown } from "./Dropdown";
 import { PokemonHeroCard } from "./PokemonHeroCard";
+import { SectionCard } from "./SectionCard";
+import { StatAllocationGroup } from "./StatAllocationGroup";
+import { elementalColors, fontFamily } from "../constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
 import { TYPE_COLORS } from "../constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
@@ -48,6 +53,15 @@ export interface TeamMemberSourcePickerProps {
   // selected member's own moveIds (not its full learnset).
   moveId?: string | null;
   onMoveSelect?: (moveId: string | null) => void;
+  // Quick-experiment Stat Points override: when provided (both of these
+  // together), renders a "this session only" Stat Points editor seeded from
+  // the selected member's real statAllocation. The caller owns the override
+  // value and is responsible for NOT writing it back to the saved team
+  // member - this component only displays/edits whatever it's given.
+  // `null` means "no override yet," i.e. show the member's real build.
+  statOverride?: StatAllocation | null;
+  onStatOverrideChange?: (allocation: StatAllocation) => void;
+  computed?: ComputedStats | null;
 }
 
 export function TeamMemberSourcePicker({
@@ -58,14 +72,20 @@ export function TeamMemberSourcePicker({
   requireMoves,
   moveId,
   onMoveSelect,
+  statOverride,
+  onStatOverrideChange,
+  computed,
 }: TeamMemberSourcePickerProps) {
   const { teams } = useTeams();
   const selectedTeam = teams.find((t) => t.id === teamId);
   const entries = membersWithForms(selectedTeam, !!requireMoves);
   const selectedEntry = entries.find((entry) => entry.index === memberIndex);
 
+  const statPoints = statOverride ?? selectedEntry?.member.statAllocation ?? null;
+
   return (
-    <PokemonHeroCard
+    <>
+      <PokemonHeroCard
       name={selectedEntry?.form.name ?? null}
       dexNumber={selectedEntry?.form ? POKEMON_BY_ID[selectedEntry.form.pokemonId]?.dexNumber : undefined}
       types={selectedEntry?.form.types}
@@ -127,5 +147,33 @@ export function TeamMemberSourcePicker({
         />
       )}
     </PokemonHeroCard>
+    {selectedEntry && onStatOverrideChange && statPoints && (
+      <SectionCard title="Stat Points (this session only)">
+        <Text style={styles.overrideNote}>
+          Adjust for quick experimentation - this won't change {selectedEntry.form.name}'s saved build.
+        </Text>
+        {statOverride && (
+          <Pressable
+            onPress={() => onStatOverrideChange(selectedEntry.member.statAllocation)}
+            accessibilityRole="button"
+            accessibilityLabel="Reset to saved build"
+          >
+            <Text style={styles.resetToSavedLink}>Reset to saved build</Text>
+          </Pressable>
+        )}
+        <StatAllocationGroup
+          statAllocation={statPoints}
+          computed={computed ?? null}
+          onChange={(key: StatKey, value: number) => onStatOverrideChange({ ...statPoints, [key]: value })}
+          onReplaceAllocation={onStatOverrideChange}
+        />
+      </SectionCard>
+    )}
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  overrideNote: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginBottom: 6 },
+  resetToSavedLink: { fontSize: 12, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary, marginBottom: 8 },
+});

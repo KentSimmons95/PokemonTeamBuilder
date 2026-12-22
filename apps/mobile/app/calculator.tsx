@@ -6,8 +6,9 @@ import {
   type Terrain,
   type Weather,
 } from "@pokemon-champions/rules-engine";
+import type { StatAllocation } from "@pokemon-champions/schemas";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { CalculatorBody } from "../src/components/CalculatorBody";
@@ -185,6 +186,16 @@ export default function StandaloneCalculatorScreen() {
   const [defenderTeamId, setDefenderTeamId] = useState<string | null>(null);
   const [defenderTeamMemberIndex, setDefenderTeamMemberIndex] = useState<number | null>(null);
 
+  // Quick-experiment Stat Points override for a "My teams" source - lets the
+  // user try a different spread without touching the saved team member.
+  // Reset to "no override" (null, falls back to the real build) whenever the
+  // selected team/member changes, so switching members doesn't carry over a
+  // stale override from a previous Pokémon.
+  const [attackerStatOverride, setAttackerStatOverride] = useState<StatAllocation | null>(null);
+  const [defenderStatOverride, setDefenderStatOverride] = useState<StatAllocation | null>(null);
+  useEffect(() => setAttackerStatOverride(null), [attackerTeamId, attackerTeamMemberIndex]);
+  useEffect(() => setDefenderStatOverride(null), [defenderTeamId, defenderTeamMemberIndex]);
+
   const { teams } = useTeams();
   const metaPresets = useMetaPresets();
 
@@ -232,7 +243,7 @@ export default function StandaloneCalculatorScreen() {
         ? buildCombatant(
             attackerTeamEntry.form,
             attackerTeamEntry.member.abilityId,
-            attackerTeamEntry.member.statAllocation,
+            attackerStatOverride ?? attackerTeamEntry.member.statAllocation,
             attackerTeamEntry.member.statAlignmentId,
             attackerTeamEntry.member.itemId,
             attackerStages,
@@ -255,7 +266,7 @@ export default function StandaloneCalculatorScreen() {
         ? buildCombatant(
             defenderTeamEntry.form,
             defenderTeamEntry.member.abilityId,
-            defenderTeamEntry.member.statAllocation,
+            defenderStatOverride ?? defenderTeamEntry.member.statAllocation,
             defenderTeamEntry.member.statAlignmentId,
             defenderTeamEntry.member.itemId,
             defenderStages,
@@ -322,6 +333,9 @@ export default function StandaloneCalculatorScreen() {
           requireMoves
           moveId={attackerMoveId}
           onMoveSelect={setAttackerMoveId}
+          statOverride={attackerStatOverride}
+          onStatOverrideChange={setAttackerStatOverride}
+          computed={attackerCombatant?.stats ?? null}
         />
       ) : (
         <>
@@ -377,6 +391,9 @@ export default function StandaloneCalculatorScreen() {
           memberIndex={defenderTeamMemberIndex}
           onSelectTeam={setDefenderTeamId}
           onSelectMember={setDefenderTeamMemberIndex}
+          statOverride={defenderStatOverride}
+          onStatOverrideChange={setDefenderStatOverride}
+          computed={defenderCombatant?.stats ?? null}
         />
       ) : (
         <>

@@ -5838,3 +5838,59 @@ as §65/§86) - the Playwright pass can't confirm real on-device safe-area/gestu
 that the same `useSafeAreaInsets()` pattern already proven elsewhere in this app is wired in correctly;
 worth a spot-check on a real device once installed. Test count unchanged at 294 (no new validation logic -
 the five fields are plain pass-through display data) aside from 2 new schema tests for the new fields.
+
+## 88. Import-preview noise, AI-prompt legality emphasis, Best Leads visual-fidelity pass, and a UX punch list (implemented)
+
+Three follow-up rounds of user feedback on §86/§87's shipped import system and Calculator, batched into one
+entry since none of it had been committed before the next round of feedback arrived.
+
+**Import preview / AI prompt** (`import-team.tsx`, `generate-prompt.tsx`): the "Strategy warnings" list no
+longer surfaces `info`-severity issues (currently only `unrecognized-archetype`) - those are non-actionable
+notes about how a matchup renders, not something worth a second look at import time. `generate-prompt.tsx`'s
+prompt template gained an explicit legality-check paragraph (naming Safety Goggles as a concrete
+non-existent-item example) after a real worked AI response invented an item not in this game and moves
+("Knock Off" on Incineroar, "Clear Smog" on Sinistcha) not in those Pokémon's real learnsets.
+
+**Best Leads visual-fidelity pass** (`LeadPairHeader.tsx`, `LeadCombinationCard.tsx`, `elementalTheme.ts`):
+§87's cards didn't match the user's own `BestLeads.png` mockup as closely as intended on a real phone -
+lead-pair portraits now sit inside type-tinted, bordered cards (name+role inside the tint, not floating
+below a bare icon), backline members switched from stacked icon-over-name to horizontal list rows, and the
+Caution tag bar got its own `warningSoft` token (amber) instead of blending into the card's own background.
+Also: the team detail toolbar (`team/[teamId]/index.tsx`) dropped the unused History/Battles/Scout buttons,
+keeping only Analysis/Calculator/Leads.
+
+**UX punch list** (same session, one batch):
+- Calculator header-collapse flicker (`CalculatorBody.tsx`): a single 32px scroll threshold flickered the
+  illustrated header on/off whenever touch-scroll momentum settled near the boundary - replaced with two
+  thresholds (collapse at 48, expand at 12) creating a dead zone so the header only flips once per
+  deliberate scroll direction.
+- Quick-experiment Stat Points override (`TeamMemberSourcePicker.tsx`, both Calculator screens): picking a
+  "My teams" member now shows an editable Stat Points section seeded from that member's real build, with a
+  "Reset to saved build" link - the override lives in local component state only (reset whenever the
+  team/member selection changes) and is never written back to the saved team.
+- KO% chance (already computed via `calculateKOChances`, Phase F) is now also shown in the Damage Result's
+  collapsed headline, not just behind an extra "View result" tap - directly surfaces the Showdown-style
+  "87.5% chance to 3HKO" line without requiring the user to dig for it.
+- Battle Strategy's Best Leads/Matchups/Threats & Plans tab control moved from above the scroll content to a
+  fixed bottom bar (`leads.tsx`), matching where the main app's own bottom nav lives, since the top placement
+  was hard to reach one-handed on a tall phone.
+- Import Team's paste textarea is now capped to half the window height (`maxHeight`) and stays
+  internally scrollable, so a long pasted document no longer pushes the Preview button and parsed results
+  far down the page.
+- Removed literal "(see ARCHITECTURE.md §N)" references from user-facing copy (Pokédex learnset note,
+  Pokémon Editor nature/move notes, Calculator caveat, three Mechanics Reference entries) - those are
+  internal dev-doc citations with no meaning to an end user viewing the app.
+
+**Verified** via `expo start --web` + Playwright at a 375px viewport: import-preview archetype-warning
+suppression, Best Leads card layout (tinted lead boxes, horizontal backline rows, amber caution bar), the
+team toolbar's reduced button set, the Calculator header surviving a simulated wobble scroll through the old
+flicker zone without toggling, the Stat Points override live-updating the Result card and reverting to the
+real saved build on reselection (confirmed via a fresh re-navigation), KO% appearing in the collapsed
+headline, the Battle Strategy bottom tab bar switching tabs correctly, and the Import Team textarea staying
+fixed-height with an internally-scrolled view. Full `pnpm -r run test` re-run clean at 294 (no logic changes
+in any tested package this round - everything above is `apps/mobile`-only UI). **Known gap, stated rather
+than silently skipped**: still no Android device/emulator in this environment, so the Calculator header's
+real native auto-collapse behavior and the import textarea's real native multiline auto-sizing (the actual
+platform behavior behind two of these reports - react-native-web's own `<textarea>`/scroll behavior already
+looked fine before either fix, unlike native RN) are inferred from the RN/RNW platform difference, not
+confirmed on-device.

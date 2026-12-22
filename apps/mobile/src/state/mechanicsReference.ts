@@ -90,7 +90,7 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     category: "status",
     title: "Fire-type Pokémon cannot be burned",
     summary: "Fire-type Pokémon are fully immune to the burn status condition.",
-    body: "A standard mainline status immunity. This app's own type-chart source check (ARCHITECTURE.md §9) found no Champions-specific type-matchup changes, but that check covered chart multipliers, not this status-immunity rule specifically - treated as likely-unchanged, not independently re-verified.",
+    body: "A standard mainline status immunity. This app's own type-chart source check found no Champions-specific type-matchup changes, but that check covered chart multipliers, not this status-immunity rule specifically - treated as likely-unchanged, not independently re-verified.",
     tier: "corroborated",
     relatedTypes: ["fire"],
   },
@@ -125,7 +125,7 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     category: "abilities",
     title: "Unaware ignores the opponent's stat stage changes",
     summary: "Unaware calculates damage as if the opponent's offensive/defensive stat stages were all zero.",
-    body: "The Unaware holder calculates damage as if the opposing Pokémon's Attack/Sp. Atk/Defense/Sp. Def stages (not its own) were all at zero. Not on Champions' documented ability-change list (ARCHITECTURE.md §25's ABILITY_EFFECT_SOURCE_EXTENDED: Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), so assumed unchanged - same reasoning already used for 14+ other abilities.",
+    body: "The Unaware holder calculates damage as if the opposing Pokémon's Attack/Sp. Atk/Defense/Sp. Def stages (not its own) were all at zero. Not on Champions' documented list of changed abilities, so assumed unchanged - same reasoning already used for 14+ other abilities.",
     tier: "corroborated",
   },
   {
@@ -175,7 +175,7 @@ export const MECHANICS_FACTS: MechanicsFact[] = [
     category: "doubles",
     title: "Regulation M-D is a doubles format: a 6-member roster, 4 brought into battle",
     summary: "Regulation M-D is a doubles format: a 6-member roster with 4 Pokémon brought into each battle.",
-    body: "Whether Species Clause and Item Clause apply across the full 6-member roster or only the 4 active members isn't confirmed against a primary source; this app enforces them across the full roster as its working assumption (ARCHITECTURE.md §7).",
+    body: "Whether Species Clause and Item Clause apply across the full 6-member roster or only the 4 active members isn't confirmed against a primary source; this app enforces them across the full roster as its working assumption.",
     tier: "unverified",
   },
   {

@@ -58,6 +58,11 @@ Important rules for the "strategy" section:
 - variations[] must be "kind": "full-team" (a complete, independently-importable Showdown block) or "kind": "partial-change" (changes[], each with the COMPLETE replacement Showdown block for that one roster slot - not just the move/item that changed, since it replaces the whole slot).
 - Do not invent Pokémon, moves, abilities, or items that don't exist, and do not claim a move is legal unless you're confident it's really in that Pokémon's learnset.
 
+Before returning your answer, double-check every item, ability, and move against the current Pokémon Champions ruleset (${DEFAULT_REGULATION.name}, Scarlet/Violet):
+- Some items, abilities, and moves from older generations or other formats are NOT present in this ruleset (for example, Safety Goggles does not exist in this game's item pool) - do not assume something is legal just because it existed in a past generation or a different game's format.
+- Verify each move is actually part of THAT SPECIFIC Pokémon's real learnset in this generation (including any form change, e.g. a Mega Evolution) - do not reuse a move from a similar-looking Pokémon or an older generation's learnset.
+- If you are not fully confident a specific item, ability, or move is both real and legal for that exact Pokémon in this ruleset, do not guess - either pick a build you are confident is legal, or explicitly flag the uncertainty in the team/strategy description so it can be checked.
+
 Here is a complete worked example in the exact format expected (a different team/strategy than what I'm asking for above - follow its structure, not its content):
 
 \`\`\`json

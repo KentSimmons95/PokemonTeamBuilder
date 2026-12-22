@@ -6,6 +6,7 @@ import {
   type Terrain,
   type Weather,
 } from "@pokemon-champions/rules-engine";
+import type { StatAllocation } from "@pokemon-champions/schemas";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -99,6 +100,14 @@ export default function DamageCalculatorScreen() {
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [metronomeUses, setMetronomeUses] = useState(1);
 
+  // Quick-experiment Stat Points override for "another team member" sources
+  // - lets the user try a different spread without touching the saved team
+  // member. Resets whenever the selected member changes.
+  const [attackerStatOverride, setAttackerStatOverride] = useState<StatAllocation | null>(null);
+  const [defenderStatOverride, setDefenderStatOverride] = useState<StatAllocation | null>(null);
+  useEffect(() => setAttackerStatOverride(null), [attackerIndex]);
+  useEffect(() => setDefenderStatOverride(null), [defenderIndex]);
+
   if (!team) {
     return (
       <ResponsiveScreen maxWidth={760}>
@@ -119,7 +128,7 @@ export default function DamageCalculatorScreen() {
         ? buildCombatant(
             attackerForm,
             attackerEntry.member.abilityId,
-            attackerEntry.member.statAllocation,
+            attackerStatOverride ?? attackerEntry.member.statAllocation,
             attackerEntry.member.statAlignmentId,
             attackerEntry.member.itemId,
             attackerStages,
@@ -146,7 +155,7 @@ export default function DamageCalculatorScreen() {
         ? buildCombatant(
             teamDefenderEntry.form,
             teamDefenderEntry.member.abilityId,
-            teamDefenderEntry.member.statAllocation,
+            defenderStatOverride ?? teamDefenderEntry.member.statAllocation,
             teamDefenderEntry.member.statAlignmentId,
             teamDefenderEntry.member.itemId,
             defenderStages,
@@ -206,6 +215,9 @@ export default function DamageCalculatorScreen() {
           requireMoves
           moveId={attackerMoveId}
           onMoveSelect={setAttackerMoveId}
+          statOverride={attackerStatOverride}
+          onStatOverrideChange={setAttackerStatOverride}
+          computed={attackerCombatant?.stats ?? null}
         />
       ) : (
         <>
@@ -245,7 +257,14 @@ export default function DamageCalculatorScreen() {
       />
 
       {defenderMode === "team" ? (
-        <TeamMemberSourcePicker teamId={teamId} memberIndex={defenderIndex} onSelectMember={setDefenderIndex} />
+        <TeamMemberSourcePicker
+          teamId={teamId}
+          memberIndex={defenderIndex}
+          onSelectMember={setDefenderIndex}
+          statOverride={defenderStatOverride}
+          onStatOverrideChange={setDefenderStatOverride}
+          computed={defenderCombatant?.stats ?? null}
+        />
       ) : (
         <ManualPokemonFields value={manualBuild} onChange={setManualBuild} />
       )}

@@ -279,7 +279,7 @@ export default function PokemonEditorScreen() {
           alignments={STAT_ALIGNMENTS}
           selectedId={member.statAlignmentId ?? DEFAULT_STAT_ALIGNMENT_ID}
           onSelect={(statAlignmentId) => updateMember(team.id, index, (prev) => ({ ...prev, statAlignmentId }))}
-          note="Real Champions nature names/pairs — see ARCHITECTURE.md §18 for the one conflicting source this was checked against."
+          note="Real Champions nature names/pairs, checked against a primary source."
         />
       </SectionCard>
 
@@ -297,7 +297,7 @@ export default function PokemonEditorScreen() {
       <SectionCard title="Moves">
         <Text style={styles.note}>
           Filtered to this Pokémon's verified Champions learnset — a representative subset, not guaranteed
-          exhaustive (see ARCHITECTURE.md).
+          exhaustive.
         </Text>
         {moveSlots.map((moveId, slot) => (
           <Dropdown

@@ -144,9 +144,8 @@ export default function TeamDetailScreen() {
         <View style={styles.toolbar}>
           <ToolbarButton icon="activity" label="Analysis" onPress={() => router.push(`/team/${team.id}/analysis`)} />
           <ToolbarButton icon="grid" label="Calculator" onPress={() => router.push(`/team/${team.id}/calculator`)} />
-          <ToolbarButton icon="clock" label="History" onPress={() => router.push(`/team/${team.id}/versions`)} />
-          <ToolbarButton icon="flag" label="Battles" onPress={() => router.push(`/team/${team.id}/battles`)} />
-          <ToolbarButton icon="target" label="Scout" onPress={() => router.push(`/team/${team.id}/scout`)} />
+          {/* History/Battles/Scout hidden for now (unused, ate toolbar
+              space) - routes still exist, just not linked from here. */}
           <ToolbarButton icon="users" label="Leads" onPress={() => router.push(`/team/${team.id}/leads`)} />
         </View>
       </View>

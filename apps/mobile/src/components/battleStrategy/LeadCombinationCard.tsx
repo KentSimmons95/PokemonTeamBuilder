@@ -31,20 +31,25 @@ function truncate(text: string, maxLength = 140): string {
   return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
 }
 
+// Compact list row (icon left, name/caption right) - matches the mockup's
+// backline presentation, deliberately lighter-weight than the lead pair's
+// own tinted cards since backline members are secondary information here.
 function MemberRow({ team, memberIndex, caption, highlight }: { team: Team; memberIndex: number; caption?: string; highlight?: boolean }) {
   const display = resolveMemberDisplay(team.members[memberIndex]?.formId ?? null);
   if (!display) return null;
   return (
     <View style={styles.memberChip}>
       <PokemonPortrait sprite={display.artwork} tintType={display.types[0]} size="sm" />
-      <Text style={styles.memberName} numberOfLines={2}>
-        {display.name}
-      </Text>
-      {caption && (
-        <Text style={[styles.memberCaption, highlight && styles.memberCaptionHighlight]} numberOfLines={1}>
-          {caption}
+      <View style={styles.memberTextCol}>
+        <Text style={styles.memberName} numberOfLines={1}>
+          {display.name}
         </Text>
-      )}
+        {caption && (
+          <Text style={[styles.memberCaption, highlight && styles.memberCaptionHighlight]} numberOfLines={1}>
+            {caption}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }
@@ -75,7 +80,7 @@ function TagBar({ tags, label, tone }: { tags: string[]; label: string; tone: "g
         size={12}
         color={tone === "good" ? elementalColors.success : elementalColors.warning}
       />
-      <Text style={[styles.tagBarText, tone === "caution" && styles.cautionText]} numberOfLines={1}>
+      <Text style={[styles.tagBarText, tone === "caution" && styles.cautionText]} numberOfLines={2}>
         {label}: {tags.join(", ")}
       </Text>
     </View>
@@ -289,7 +294,7 @@ const styles = StyleSheet.create({
   openingAction: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   altActionText: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginTop: 2 },
   goodBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: elementalColors.successSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6 },
-  cautionBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: elementalColors.raisedSurface, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6 },
+  cautionBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: elementalColors.warningSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6 },
   tagBarText: { flex: 1, fontSize: 12, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.success },
   cautionText: { color: elementalColors.warning },
   viewFullButton: {
@@ -303,9 +308,18 @@ const styles = StyleSheet.create({
   },
   viewFullText: { fontSize: 13, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.primary },
   expandedBlock: { gap: spacing.sm },
-  backlineRow: { flexDirection: "row", gap: spacing.sm },
-  memberChip: { flex: 1, minWidth: 0, alignItems: "center" },
-  memberName: { marginTop: 4, fontSize: 12, fontFamily: fontFamily.medium, color: elementalColors.text, textAlign: "center" },
+  backlineRow: { gap: 6 },
+  memberChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: elementalColors.raisedSurface,
+    borderRadius: radius.md,
+    paddingVertical: 6,
+    paddingHorizontal: spacing.sm,
+  },
+  memberTextCol: { flex: 1, minWidth: 0 },
+  memberName: { fontSize: 13, fontFamily: fontFamily.medium, color: elementalColors.text },
   memberCaption: { fontSize: 10, fontFamily: fontFamily.regular, color: elementalColors.textFaint },
   memberCaptionHighlight: { color: elementalColors.primary, fontFamily: fontFamily.semiBold, fontWeight: "600" },
   tacticalDetailsLabel: { fontSize: 12, fontFamily: fontFamily.bold, fontWeight: "700", color: elementalColors.primary },

@@ -65,6 +65,7 @@ export const elementalColors = {
   success: SUCCESS,
   successSoft: blend(SUCCESS, BACKGROUND, 0.22),
   warning: "#E9C46A",
+  warningSoft: blend("#E9C46A", BACKGROUND, 0.22),
   danger: DANGER,
   dangerSoft: blend(DANGER, BACKGROUND, 0.22),
 

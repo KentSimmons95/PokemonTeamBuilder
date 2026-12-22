@@ -256,6 +256,7 @@ export default function LeadsScreen() {
 
   return (
     <ResponsiveScreen maxWidth={880}>
+      <View style={styles.root}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
@@ -266,16 +267,6 @@ export default function LeadsScreen() {
             Re-import Strategy
           </Text>
         </View>
-
-        <SegmentedControl
-          options={[
-            { id: "best-leads", label: "Best Leads" },
-            { id: "matchups", label: "Matchups" },
-            { id: "threats-plans", label: "Threats & Plans" },
-          ]}
-          selectedId={activeTab}
-          onSelect={setActiveTab}
-        />
 
         {activeTab === "best-leads" && (
           <View style={styles.tabBody}>
@@ -540,13 +531,38 @@ export default function LeadsScreen() {
           AI's own, not a simulated battle.
         </Text>
       </ScrollView>
+
+      {/* Moved from above the scroll content to a fixed bottom bar - the
+          main app nav lives at the bottom (AppShell.tsx), and the top
+          placement made this hard to reach/tap on a tall phone. */}
+      <View style={[styles.bottomTabBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+        <SegmentedControl
+          options={[
+            { id: "best-leads", label: "Best Leads" },
+            { id: "matchups", label: "Matchups" },
+            { id: "threats-plans", label: "Threats & Plans" },
+          ]}
+          selectedId={activeTab}
+          onSelect={setActiveTab}
+        />
+      </View>
+      </View>
     </ResponsiveScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   container: { flex: 1, backgroundColor: elementalColors.background },
   content: { padding: spacing.lg, gap: spacing.md },
+  bottomTabBar: {
+    borderTopWidth: 1,
+    borderTopColor: elementalColors.border,
+    backgroundColor: elementalColors.surface,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    alignItems: "center",
+  },
   empty: { textAlign: "center", color: elementalColors.textMuted, marginTop: 40 },
   emptyStateCard: {
     backgroundColor: elementalColors.raisedSurface,

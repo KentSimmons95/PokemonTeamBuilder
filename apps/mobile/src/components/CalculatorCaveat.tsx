@@ -21,12 +21,12 @@ const DETAIL =
   "rule (ignoring stat-stage changes unfavorable to the attacker) are also manual toggles. Still unmodeled: move " +
   "redirection (Lightning Rod/Storm Drain's damage immunity is modeled, but not the doubles-only redirect), most " +
   "other Mega abilities, status conditions besides burn's damage halving, Weakness Policy's follow-up stat boost " +
-  "(simulate it by hand via Stat Stages instead), and Tera (Terastallization exists in this format per " +
-  "ARCHITECTURE.md §9, but isn't modeled yet). All modifiers above are combined and rounded once rather than " +
+  "(simulate it by hand via Stat Stages instead), and Tera (Terastallization exists in this format, but isn't " +
+  "modeled yet). All modifiers above are combined and rounded once rather than " +
   "per-stage like the exact in-game algorithm - expect results within ~1 HP of a cartridge-accurate calculator, " +
   "not bit-for-bit identical. KO-chance percentages are a single hit's 16 damage rolls repeated N times from " +
   "full HP - they don't account for residual damage (Leftovers, hazards, weather chip, recoil) across turns, " +
-  "since this calculator deliberately has no turn/battle-state concept (see ARCHITECTURE.md §49/§50).";
+  "since this calculator deliberately has no turn/battle-state concept.";
 
 export function CalculatorCaveat() {
   return (

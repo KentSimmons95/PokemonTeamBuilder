@@ -57,7 +57,7 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance,
   const [detailsExpanded, setDetailsExpanded] = useState(false);
 
   const headline = result
-    ? `${result.minDamage}–${result.maxDamage} dmg · ${result.minPercent}–${result.maxPercent}% HP`
+    ? `${result.minDamage}–${result.maxDamage} dmg · ${result.minPercent}–${result.maxPercent}% HP${koChance ? ` · ${koChance.summary}` : ""}`
     : !move
       ? "Pick an attacker with at least one move."
       : !defenderReady
@@ -76,7 +76,7 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance,
         <View style={styles.headerText}>
           <Text style={styles.cardTitle}>Result</Text>
           {!expanded && (
-            <Text style={styles.headline} numberOfLines={1}>
+            <Text style={styles.headline} numberOfLines={2}>
               {headline}
             </Text>
           )}

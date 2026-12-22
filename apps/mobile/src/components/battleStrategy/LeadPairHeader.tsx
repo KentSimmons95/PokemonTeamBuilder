@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
-import { elementalColors, fontFamily, spacing } from "../../constants/elementalTheme";
+import { elementalColors, fontFamily, muteWithNavy, radius, spacing } from "../../constants/elementalTheme";
+import { TYPE_COLORS } from "../../constants/typeColors";
 import { PokemonPortrait } from "../PokemonPortrait";
 import type { MemberDisplay } from "./memberDisplay";
 
@@ -18,35 +19,45 @@ export interface LeadPairHeaderMember {
 // push that column's role label to a different vertical offset than its
 // neighbor - `row`'s alignItems: "flex-start" keeps both columns anchored
 // at the same top edge regardless of how tall either one's content gets.
-export function LeadPairHeader({ members, size = "md" }: { members: LeadPairHeaderMember[]; size?: "md" | "lg" }) {
+export function LeadPairHeader({ members, size = "lg" }: { members: LeadPairHeaderMember[]; size?: "md" | "lg" }) {
   return (
     <View style={styles.row}>
-      {members.map((entry, index) => (
-        <View key={entry.display.formId} style={styles.memberColumn}>
-          <View style={styles.portraitWrap}>
+      {members.map((entry, index) => {
+        const tint = muteWithNavy(TYPE_COLORS[entry.display.types[0]], 0.3);
+        const border = muteWithNavy(TYPE_COLORS[entry.display.types[0]], 0.55);
+        return (
+          <View key={entry.display.formId} style={[styles.memberColumn, { backgroundColor: tint, borderColor: border }]}>
             <PokemonPortrait sprite={entry.display.artwork} tintType={entry.display.types[0]} size={size} />
+            <Text style={styles.name} numberOfLines={2}>
+              {entry.display.name}
+            </Text>
+            <Text style={styles.role} numberOfLines={1}>
+              {entry.role}
+            </Text>
+            {index === 0 && members.length > 1 && <Text style={styles.plus}>+</Text>}
           </View>
-          <Text style={styles.name} numberOfLines={2}>
-            {entry.display.name}
-          </Text>
-          <Text style={styles.role} numberOfLines={1}>
-            {entry.role}
-          </Text>
-          {index === 0 && members.length > 1 && <Text style={styles.plus}>+</Text>}
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center", gap: spacing.sm },
-  memberColumn: { flex: 1, minWidth: 0, alignItems: "center" },
-  portraitWrap: { position: "relative" },
+  memberColumn: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "center",
+    position: "relative",
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: 4,
+  },
   plus: {
     position: "absolute",
-    right: -(spacing.sm + 10),
-    top: "35%",
+    right: -(spacing.sm / 2 + 6),
+    top: "40%",
     fontSize: 18,
     fontFamily: fontFamily.bold,
     fontWeight: "700",

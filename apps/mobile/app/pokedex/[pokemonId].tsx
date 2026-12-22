@@ -354,7 +354,7 @@ export default function PokedexDetailScreen() {
           <Text style={styles.sectionTitle}>Learnset</Text>
           <InfoDisclosure
             summary={`${learnableMoves.length} moves · verified representative subset, not exhaustive.`}
-            detail="Filtered to this Pokémon's verified Champions learnset, scraped from Serebii's Champions dex. Egg-move sub-pages aren't published on Serebii yet, so this list may still be non-exhaustive, and per-move acquisition method (level-up/TM/tutor/egg) isn't tracked by this app - see ARCHITECTURE.md for the full data-coverage notes."
+            detail="Filtered to this Pokémon's verified Champions learnset, scraped from Serebii's Champions dex. Egg-move sub-pages aren't published on Serebii yet, so this list may still be non-exhaustive, and per-move acquisition method (level-up/TM/tutor/egg) isn't tracked by this app."
           />
 
           <View onLayout={(e) => setControlsBlockY(e.nativeEvent.layout.y)}>

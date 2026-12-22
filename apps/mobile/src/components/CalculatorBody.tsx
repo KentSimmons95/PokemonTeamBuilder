@@ -41,7 +41,14 @@ export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
 // Calculator has no illustrated header and ignores this). Small on purpose -
 // just enough to distinguish "starting to scroll" from "at the very top",
 // same spirit as app/pokedex/[pokemonId].tsx's STICKY_IDENTITY_THRESHOLD.
-const HEADER_COLLAPSE_THRESHOLD = 32;
+//
+// Two thresholds, not one: a single boundary flickers the header on/off
+// repeatedly whenever momentum/rubber-band scrolling settles near it (the
+// offset naturally wobbles by a few px across consecutive scroll events).
+// COLLAPSE_AT/EXPAND_AT create a dead zone between them so the header only
+// flips once per deliberate scroll direction, not on every small jitter.
+const HEADER_COLLAPSE_AT = 48;
+const HEADER_EXPAND_AT = 12;
 
 export interface CalculatorBodyProps {
   attackerSource: ReactNode;
@@ -124,10 +131,13 @@ export function CalculatorBody({
   const isPastThresholdRef = useRef(false);
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!onScrollPastThreshold) return;
-    const past = event.nativeEvent.contentOffset.y > HEADER_COLLAPSE_THRESHOLD;
-    if (past !== isPastThresholdRef.current) {
-      isPastThresholdRef.current = past;
-      onScrollPastThreshold(past);
+    const y = event.nativeEvent.contentOffset.y;
+    if (!isPastThresholdRef.current && y > HEADER_COLLAPSE_AT) {
+      isPastThresholdRef.current = true;
+      onScrollPastThreshold(true);
+    } else if (isPastThresholdRef.current && y < HEADER_EXPAND_AT) {
+      isPastThresholdRef.current = false;
+      onScrollPastThreshold(false);
     }
   };
 
