@@ -105,6 +105,19 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+// Groups the type-matchup grid by weakness tier (user ask: "4X on top, 2X,
+// 1X, 1/2x, 1/4x, Immunities") rather than plain type order - each tier is
+// its own labeled row, skipped entirely when this Pokémon has no types in
+// it (e.g. most Pokémon have no 4x weaknesses).
+const EFFECTIVENESS_TIERS: Array<{ label: string; matches: (multiplier: number) => boolean }> = [
+  { label: "4× weak", matches: (m) => m >= 4 },
+  { label: "2× weak", matches: (m) => m === 2 },
+  { label: "1× neutral", matches: (m) => m === 1 },
+  { label: "1/2× resist", matches: (m) => m === 0.5 },
+  { label: "1/4× resist", matches: (m) => m > 0 && m <= 0.25 },
+  { label: "Immune", matches: (m) => m === 0 },
+];
+
 export default function PokedexDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
   const router = useRouter();
@@ -305,24 +318,35 @@ export default function PokedexDetailScreen() {
           <CommonBuildsCard pokemonId={pokemon.id} />
 
           <Text style={styles.sectionTitle}>Type effectiveness (typing only, no ability modifiers)</Text>
-          <View style={styles.effectivenessGrid}>
-            {ALL_POKEMON_TYPES.map((attackingType) => {
-              const multiplier = getEffectiveness(attackingType, form.types, TYPE_CHART);
-              return (
-                <View key={attackingType} style={[styles.effectivenessCell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
-                  {TYPE_ICON_SPRITES[attackingType] && (
-                    <Image source={TYPE_ICON_SPRITES[attackingType]} style={styles.effectivenessCellIcon} resizeMode="contain" />
-                  )}
-                  <Text style={[styles.effectivenessCellType, { color: cellTextColor(multiplier) }]}>
-                    {TYPE_ABBREVIATION[attackingType]}
-                  </Text>
-                  <Text style={[styles.effectivenessCellMultiplier, { color: cellTextColor(multiplier) }]}>
-                    {cellLabel(multiplier) || "1×"}
-                  </Text>
+          {EFFECTIVENESS_TIERS.map((tier) => {
+            const typesInTier = ALL_POKEMON_TYPES.filter((attackingType) =>
+              tier.matches(getEffectiveness(attackingType, form.types, TYPE_CHART)),
+            );
+            if (typesInTier.length === 0) return null;
+            return (
+              <View key={tier.label} style={styles.effectivenessTier}>
+                <Text style={styles.effectivenessTierLabel}>{tier.label}</Text>
+                <View style={styles.effectivenessGrid}>
+                  {typesInTier.map((attackingType) => {
+                    const multiplier = getEffectiveness(attackingType, form.types, TYPE_CHART);
+                    return (
+                      <View key={attackingType} style={[styles.effectivenessCell, { backgroundColor: cellBackgroundColor(multiplier) }]}>
+                        {TYPE_ICON_SPRITES[attackingType] && (
+                          <Image source={TYPE_ICON_SPRITES[attackingType]} style={styles.effectivenessCellIcon} resizeMode="contain" />
+                        )}
+                        <Text style={[styles.effectivenessCellType, { color: cellTextColor(multiplier) }]}>
+                          {TYPE_ABBREVIATION[attackingType]}
+                        </Text>
+                        <Text style={[styles.effectivenessCellMultiplier, { color: cellTextColor(multiplier) }]}>
+                          {cellLabel(multiplier) || "1×"}
+                        </Text>
+                      </View>
+                    );
+                  })}
                 </View>
-              );
-            })}
-          </View>
+              </View>
+            );
+          })}
           <EffectivenessLegend compact />
         </>
       )}
@@ -470,11 +494,21 @@ const styles = StyleSheet.create({
   chipsList: { gap: 4 },
   abilityRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   abilityText: { fontSize: 14, color: elementalColors.text },
-  // Bulbapedia-style type-matchup grid: every type gets a cell (not just
-  // non-neutral ones), colored by cellBackgroundColor so weaknesses/
-  // resistances/immunities are scannable at a glance instead of reading a
-  // list of numbers.
-  effectivenessGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: spacing.sm },
+  // Bulbapedia-style type-matchup grid, grouped into weakness tiers (4x/2x/
+  // 1x/half/quarter/immune) rather than plain type order - every type still
+  // gets a cell (not just non-neutral ones), colored by cellBackgroundColor
+  // so weaknesses/resistances/immunities are scannable at a glance instead
+  // of reading a list of numbers.
+  effectivenessTier: { marginBottom: spacing.sm },
+  effectivenessTierLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    fontFamily: fontFamily.bold,
+    color: elementalColors.textMuted,
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
+  effectivenessGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   effectivenessCell: {
     width: 64,
     paddingVertical: 8,

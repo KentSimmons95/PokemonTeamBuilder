@@ -19,9 +19,12 @@ import { useLadderUsage } from "../state/ladderUsageContext";
 import { ABILITIES_BY_ID, ITEMS_BY_ID, MOVES_BY_ID } from "../state/lookups";
 
 const TOP_N = 3;
+// Moves get a deeper cut than items/abilities - the user found 3 too shallow
+// once these rendered as scannable rows instead of a truncated text blob.
+const MOVE_TOP_N = 5;
 
-function topShares(shares: LadderUsageShare[]): LadderUsageShare[] {
-  return [...shares].sort((a, b) => b.percent - a.percent).slice(0, TOP_N);
+function topShares(shares: LadderUsageShare[], count = TOP_N): LadderUsageShare[] {
+  return [...shares].sort((a, b) => b.percent - a.percent).slice(0, count);
 }
 
 // Shared bar row for items/abilities - a label, an icon when one exists, a
@@ -69,7 +72,7 @@ export function CommonBuildsCard({ pokemonId }: CommonBuildsCardProps) {
 
   const topItems = topShares(ladderEntry.itemUsage);
   const topAbilities = topShares(ladderEntry.abilityUsage);
-  const topMoves = topShares(ladderEntry.moveUsage);
+  const topMoves = topShares(ladderEntry.moveUsage, MOVE_TOP_N);
 
   return (
     <View style={styles.card}>
@@ -152,6 +155,7 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.surface,
     padding: spacing.md,
     gap: spacing.sm,
+    marginTop: spacing.md,
     marginBottom: 12,
   },
   title: { fontSize: 14, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },

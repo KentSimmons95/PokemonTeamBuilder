@@ -5929,3 +5929,42 @@ color it isn't) that same-multiplier cells share the exact same background color
 Electric cells render identically), and manually re-derived Heatran's full chart against known real-game
 values to confirm every cell (0.25×/0.5×/1×/2×/4×/0×) matches. `pnpm -r run build/typecheck/test` all clean
 (294 tests, no logic changes - this is presentation-only).
+
+## 90. §89 follow-up: weakness-tier grouping, top-5 moves, spacing/padding fixes (implemented)
+
+User feedback on the freshly-installed EAS build (not yet fully reflected in a device test when this landed -
+see §89's own installable-build gap note): the flat type grid should instead be grouped into explicit
+weakness tiers, Common Builds' top-3 cutoff felt shallow for moves specifically, the card needed more top
+breathing room next to Base Stats, and the Import Team screen's "Save Anyway as Invalid Draft" button had no
+bottom safe-area padding at all (a plain static `contentContainerStyle`, unlike every other scrollable screen
+in this app) so it could sit under a phone's gesture-nav bar.
+
+**Type effectiveness** (`pokedex/[pokemonId].tsx`): new `EFFECTIVENESS_TIERS` array (`4× weak` → `2× weak` →
+`1× neutral` → `1/2× resist` → `1/4× resist` → `Immune`, each a `{label, matches}` predicate over the
+multiplier) renders as six labeled sub-sections instead of one flat wrapped grid - a tier is skipped entirely
+when this Pokémon has none in it (most Pokémon have no 4× weakness, for instance). The six predicates are
+exhaustive and non-overlapping over the only six values two stacked single-type multipliers can ever produce
+(0, 0.25, 0.5, 1, 2, 4), so every type always lands in exactly one tier.
+
+**`CommonBuildsCard.tsx`**: `topShares` takes an optional count (`MOVE_TOP_N = 5`), moves only - items/
+abilities stay at the original `TOP_N = 3`, since the user's "top 5" ask was specifically about moves. The
+card's own style gained `marginTop: spacing.md` (there was previously no spacing at all between the end of
+the Base Stats bars and the top of this card - only a `marginBottom` existed, nothing above it).
+
+**`import-team.tsx`**: added `useSafeAreaInsets` (this screen had never imported it) and the same
+`paddingBottom: Math.max(40, insets.bottom + 24)` pattern already used on every other scrollable screen in
+this app (leads.tsx, etc.) - the "Save Anyway as Invalid Draft" button now clears a real device's gesture-nav
+bar instead of relying on luck.
+
+**Verified**: `expo start --web` + Playwright - all six tiers render in order with the legend still beneath
+them (screenshotted on Heatran again), Common Builds shows 5 move rows with a visible gap above the card, and
+the Import Team preview's invalid-draft button has clear space beneath it once scrolled fully into view (the
+RNW DOM doesn't reproduce a real gesture-nav bar to test against directly, but `insets.bottom` on a real
+device returns its actual height through the same `useSafeAreaInsets()` call already proven correct
+elsewhere in this app - same reasoning as every other "no Android device available" gap noted earlier).
+`pnpm -r run typecheck/test` clean (294 tests, no logic changes).
+
+**Tooling note, not app behavior**: mid-session, every tool call requiring a permission-prompt round-trip
+started failing with "AbortError: Stream closed" (Edit, some Bash commands) while simple reads kept working -
+resolved itself after the user restarted their editor/IDE session. Nothing in the repo caused or fixed this;
+noted here only in case the same symptom recurs in a future session and looks confusing out of context.
