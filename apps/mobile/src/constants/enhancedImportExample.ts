@@ -49,6 +49,11 @@ export const ENHANCED_IMPORT_EXAMPLE = `{
           { "memberIndex": 4, "expectedPokemonName": "Regieleki" },
           { "memberIndex": 5, "expectedPokemonName": "Mega Latias" }
         ],
+        "title": "Sun offense",
+        "shortSummary": "Fake Out opener into a Drought sun sweep.",
+        "openingSummary": "Fake Out their lead, then Protect or Eruption before Mega Evolving.",
+        "goodAgainst": ["Balance", "Slower offense"],
+        "cautionAgainst": ["Rain", "Dedicated weather removal"],
         "strategyCategory": "weather-control",
         "synergyExplanation": "Sneasler's Fake Out buys a free turn while Torkoal's Drought is already active from the moment it's sent out.",
         "openingPlan": "Fake Out the scarier opposing lead, then Protect or Eruption with Torkoal depending on the read, before bringing in Mega Charizard Y.",
@@ -80,6 +85,11 @@ export const ENHANCED_IMPORT_EXAMPLE = `{
           { "memberIndex": 0, "expectedPokemonName": "Torkoal" },
           { "memberIndex": 1, "expectedPokemonName": "Mega Charizard Y" }
         ],
+        "title": "Speed control offense",
+        "shortSummary": "Tailwind-supported Regieleki pressure.",
+        "openingSummary": "Tailwind turn 1 behind Electroweb pressure.",
+        "goodAgainst": ["Trick Room", "Slower teams"],
+        "cautionAgainst": ["Opposing Tailwind", "Priority-heavy teams"],
         "strategyCategory": "speed-control",
         "synergyExplanation": "Tailwind plus Regieleki's already-high Choice Scarf speed seizes the speed tier immediately, useful when leading sun is too risky; Mega Latias' Calm Mind doesn't depend on the weather at all.",
         "openingPlan": "Tailwind turn 1 behind Regieleki's Electroweb pressure, then let Mega Latias clean up once threats are reduced.",

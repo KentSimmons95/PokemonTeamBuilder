@@ -15,7 +15,8 @@ import {
 import type { ZodError } from "zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../../src/components/Button";
 import { ExpandableCard } from "../../../src/components/ExpandableCard";
 import { PokemonPortrait } from "../../../src/components/PokemonPortrait";
@@ -80,6 +81,7 @@ function findArchetype(name: string): ArchetypeDefinition | null {
 export default function LeadsScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { getTeam, importTeam, updateMember } = useTeams();
   const { getStrategy, saveStrategy } = useBattleStrategies();
   const team = getTeam(teamId);
@@ -87,6 +89,7 @@ export default function LeadsScreen() {
 
   const [activeTab, setActiveTab] = useState<TopTab>("best-leads");
   const [editing, setEditing] = useState<{ kind: EntryKind; index: number | null } | null>(null);
+  const [winConditionsExpanded, setWinConditionsExpanded] = useState(false);
 
   const synergy = useMemo(() => (team ? getTeamSynergy(team) : null), [team]);
   const strategyValidation = useMemo(
@@ -253,7 +256,10 @@ export default function LeadsScreen() {
 
   return (
     <ResponsiveScreen maxWidth={880}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
+      >
         <View style={styles.headerRow}>
           <Text style={styles.pageSubtitle}>Imported battle strategy for this team</Text>
           <Text style={styles.headerLink} onPress={() => router.push(`/team/${team.id}/reimport-strategy`)}>
@@ -277,21 +283,19 @@ export default function LeadsScreen() {
               <Text style={styles.helper}>This strategy has no lead combinations yet.</Text>
             ) : (
               strategy.leadCombinations.map((combo, index) => (
-                <View key={combo.id ?? index} style={styles.entryGroup}>
-                  <EntryToolbar
-                    onEdit={() => startEdit("lead", index)}
-                    onRemove={() => handleRemove("lead", index)}
-                    onMoveUp={index > 0 ? () => handleMove("lead", index, -1) : undefined}
-                    onMoveDown={index < strategy.leadCombinations.length - 1 ? () => handleMove("lead", index, 1) : undefined}
-                  />
-                  <LeadCombinationCard
-                    team={team}
-                    combo={combo}
-                    issues={issuesForPath(issues, ["leadCombinations", index])}
-                    badgeLabel={combo.isPrimary ? "Primary" : "Alternative"}
-                    defaultExpanded={index === 0}
-                  />
-                </View>
+                <LeadCombinationCard
+                  key={combo.id ?? index}
+                  team={team}
+                  combo={combo}
+                  issues={issuesForPath(issues, ["leadCombinations", index])}
+                  badgeLabel={combo.isPrimary ? "Primary Lead" : "Alternative Lead"}
+                  isPrimary={combo.isPrimary}
+                  teamWinConditions={{ primary: strategy.primaryWinCondition, secondary: strategy.secondaryWinCondition }}
+                  onEdit={() => startEdit("lead", index)}
+                  onRemove={() => handleRemove("lead", index)}
+                  onMoveUp={index > 0 ? () => handleMove("lead", index, -1) : undefined}
+                  onMoveDown={index < strategy.leadCombinations.length - 1 ? () => handleMove("lead", index, 1) : undefined}
+                />
               ))
             )}
             {editing?.kind === "lead" && (
@@ -350,13 +354,16 @@ export default function LeadsScreen() {
                   : null;
                 return (
                   <View key={matchup.id ?? index} style={styles.entryGroup}>
-                    <EntryToolbar
+                    <MatchupCard
+                      team={team}
+                      matchup={matchup}
+                      archetype={archetype}
+                      linkedCombination={linkedCombination}
                       onEdit={() => startEdit("matchup", index)}
                       onRemove={() => handleRemove("matchup", index)}
                       onMoveUp={index > 0 ? () => handleMove("matchup", index, -1) : undefined}
                       onMoveDown={index < strategy.matchups.length - 1 ? () => handleMove("matchup", index, 1) : undefined}
                     />
-                    <MatchupCard team={team} matchup={matchup} archetype={archetype} linkedCombination={linkedCombination} />
                     {archetype && (
                       <ExpandableCard header={<Text style={styles.expandableHeader}>About {archetype.name}</Text>}>
                         <Text style={styles.subsectionTitle}>Common roles</Text>
@@ -399,16 +406,26 @@ export default function LeadsScreen() {
 
         {activeTab === "threats-plans" && (
           <View style={styles.tabBody}>
-            <View style={styles.winConditionCard}>
-              <Text style={styles.subsectionTitle}>Primary win condition</Text>
-              <Text style={styles.helper}>{strategy.primaryWinCondition}</Text>
-              {strategy.secondaryWinCondition && (
+            <Pressable
+              style={styles.winConditionCard}
+              onPress={() => setWinConditionsExpanded((prev) => !prev)}
+              accessibilityRole="button"
+              aria-expanded={winConditionsExpanded}
+            >
+              <View style={styles.winConditionHeaderRow}>
+                <Text style={styles.subsectionTitle}>Team Win Conditions</Text>
+                <Feather name={winConditionsExpanded ? "chevron-up" : "chevron-down"} size={16} color={elementalColors.textMuted} />
+              </View>
+              <Text style={styles.helper} numberOfLines={winConditionsExpanded ? undefined : 1}>
+                {strategy.primaryWinCondition}
+              </Text>
+              {winConditionsExpanded && strategy.secondaryWinCondition && (
                 <>
                   <Text style={[styles.subsectionTitle, styles.roleCoverageSpacing]}>Secondary win condition</Text>
                   <Text style={styles.helper}>{strategy.secondaryWinCondition}</Text>
                 </>
               )}
-            </View>
+            </Pressable>
 
             {strategy.memberRoles.length > 0 && (
               <View>
@@ -588,6 +605,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 4,
   },
+  winConditionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   roleEntryRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginTop: spacing.xs },
   roleEntryTextCol: { flex: 1, minWidth: 0 },
   roleEntryName: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.text },

@@ -1,11 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
-import type { LeadCombination } from "@pokemon-champions/schemas";
-import type { Team, ValidationIssue } from "@pokemon-champions/schemas";
+import type { LeadCombination, Team, ValidationIssue } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily, radius, spacing } from "../../constants/elementalTheme";
 import { hasInvalidReference, hasStaleBuildWarning, humanizeSlug } from "../../state/battleStrategyIssues";
 import { ExpandableCard } from "../ExpandableCard";
+import { OverflowMenu, type OverflowMenuAction } from "../OverflowMenu";
 import { PokemonPortrait } from "../PokemonPortrait";
 import { LeadPairHeader } from "./LeadPairHeader";
 import { resolveMemberDisplay } from "./memberDisplay";
@@ -15,26 +15,29 @@ export interface LeadCombinationCardProps {
   combo: LeadCombination;
   issues: ValidationIssue[];
   badgeLabel: string;
-  defaultExpanded?: boolean;
+  isPrimary: boolean;
+  // Document-level win conditions, threaded down so the expanded view can
+  // show them as "Team Win Conditions" context without LeadCombination
+  // needing its own win-condition field - see the plan's interpretation
+  // note for why these are read-only props here, not part of `combo`.
+  teamWinConditions: { primary: string; secondary?: string };
+  onEdit: () => void;
+  onRemove: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
-function MemberRow({
-  team,
-  memberIndex,
-  caption,
-  highlight,
-}: {
-  team: Team;
-  memberIndex: number;
-  caption?: string;
-  highlight?: boolean;
-}) {
+function truncate(text: string, maxLength = 140): string {
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+}
+
+function MemberRow({ team, memberIndex, caption, highlight }: { team: Team; memberIndex: number; caption?: string; highlight?: boolean }) {
   const display = resolveMemberDisplay(team.members[memberIndex]?.formId ?? null);
   if (!display) return null;
   return (
     <View style={styles.memberChip}>
-      <PokemonPortrait sprite={display.artwork} tintType={display.types[0]} size="md" />
-      <Text style={styles.memberName} numberOfLines={1}>
+      <PokemonPortrait sprite={display.artwork} tintType={display.types[0]} size="sm" />
+      <Text style={styles.memberName} numberOfLines={2}>
         {display.name}
       </Text>
       {caption && (
@@ -46,8 +49,52 @@ function MemberRow({
   );
 }
 
-export function LeadCombinationCard({ team, combo, issues, badgeLabel, defaultExpanded = false }: LeadCombinationCardProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
+// Name above the action description, never a variable-width inline badge -
+// used both for the collapsed-mode fallback (when there's no
+// openingSummary) and the expanded detail view, so the shape is consistent
+// everywhere an opening action appears.
+function OpeningActionRow({ name, action, compact }: { name: string; action: string; compact?: boolean }) {
+  return (
+    <View style={styles.openingRow}>
+      <Text style={styles.openingName} numberOfLines={1}>
+        {name}
+      </Text>
+      <Text style={styles.openingAction} numberOfLines={compact ? 1 : undefined}>
+        {action}
+      </Text>
+    </View>
+  );
+}
+
+function TagBar({ tags, label, tone }: { tags: string[]; label: string; tone: "good" | "caution" }) {
+  if (tags.length === 0) return null;
+  return (
+    <View style={tone === "good" ? styles.goodBar : styles.cautionBar}>
+      <Feather
+        name={tone === "good" ? "check-circle" : "alert-triangle"}
+        size={12}
+        color={tone === "good" ? elementalColors.success : elementalColors.warning}
+      />
+      <Text style={[styles.tagBarText, tone === "caution" && styles.cautionText]} numberOfLines={1}>
+        {label}: {tags.join(", ")}
+      </Text>
+    </View>
+  );
+}
+
+export function LeadCombinationCard({
+  team,
+  combo,
+  issues,
+  badgeLabel,
+  isPrimary,
+  teamWinConditions,
+  onEdit,
+  onRemove,
+  onMoveUp,
+  onMoveDown,
+}: LeadCombinationCardProps) {
+  const [expanded, setExpanded] = useState(false);
 
   const leadMembers = combo.leadMembers
     .map((ref) => resolveMemberDisplay(team.members[ref.memberIndex]?.formId ?? null))
@@ -57,46 +104,29 @@ export function LeadCombinationCard({ team, combo, issues, badgeLabel, defaultEx
   const invalid = hasInvalidReference(issues);
   const stale = hasStaleBuildWarning(issues);
 
-  const headerRow = (
-    <View style={styles.headerRow}>
-      <View style={[styles.badge, badgeLabel === "Primary" ? styles.badgePrimary : styles.badgeNeutral]}>
-        <Text style={[styles.badgeText, badgeLabel === "Primary" && styles.badgeTextPrimary]}>{badgeLabel}</Text>
-      </View>
-      <Text style={styles.categoryText}>{humanizeSlug(combo.strategyCategory)}</Text>
-      {invalid && <Feather name="alert-triangle" size={14} color={elementalColors.danger} />}
-      {!invalid && stale && <Feather name="refresh-cw" size={13} color={elementalColors.warning} />}
-    </View>
-  );
-
-  if (!expanded) {
-    return (
-      <Pressable style={styles.collapsedCard} onPress={() => setExpanded(true)} accessibilityRole="button" aria-expanded={false}>
-        {headerRow}
-        <View style={styles.collapsedBody}>
-          <View style={styles.collapsedPortraits}>
-            {leadMembers.map((m, i) => (
-              <PokemonPortrait key={i} sprite={m.display.artwork} tintType={m.display.types[0]} size="md" />
-            ))}
-          </View>
-          <View style={styles.collapsedTextCol}>
-            <Text style={styles.collapsedTitle} numberOfLines={1}>
-              {leadMembers.map((m) => m.display.name).join(" + ")}
-            </Text>
-            <Text style={styles.collapsedSubtitle} numberOfLines={1}>
-              {combo.synergyExplanation}
-            </Text>
-          </View>
-          <Feather name="chevron-down" size={18} color={elementalColors.textMuted} />
-        </View>
-      </Pressable>
-    );
-  }
+  const overflowActions: OverflowMenuAction[] = [
+    ...(onMoveUp ? [{ label: "Move Up", onPress: onMoveUp }] : []),
+    ...(onMoveDown ? [{ label: "Move Down", onPress: onMoveDown }] : []),
+    { label: "Edit", onPress: onEdit },
+    { label: "Remove", onPress: onRemove, destructive: true },
+  ];
 
   return (
     <View style={styles.card}>
-      <Pressable onPress={() => setExpanded(false)} accessibilityRole="button" accessibilityLabel="Collapse" aria-expanded={true}>
-        {headerRow}
-      </Pressable>
+      <View style={styles.headerRow}>
+        <View style={[styles.badge, isPrimary ? styles.badgePrimary : styles.badgeNeutral]}>
+          <Text style={[styles.badgeText, isPrimary && styles.badgeTextPrimary]}>{badgeLabel}</Text>
+        </View>
+        {invalid && <Feather name="alert-triangle" size={14} color={elementalColors.danger} />}
+        {!invalid && stale && <Feather name="refresh-cw" size={13} color={elementalColors.warning} />}
+        <View style={styles.headerSpacer} />
+        <OverflowMenu actions={overflowActions} />
+      </View>
+
+      <Text style={styles.title}>{combo.title ?? humanizeSlug(combo.strategyCategory)}</Text>
+      <Text style={styles.shortSummary} numberOfLines={2}>
+        {combo.shortSummary ?? truncate(combo.synergyExplanation)}
+      </Text>
 
       {issues.length > 0 && (
         <View style={invalid ? styles.invalidBar : styles.staleBar}>
@@ -108,6 +138,7 @@ export function LeadCombinationCard({ team, combo, issues, badgeLabel, defaultEx
         </View>
       )}
 
+      <Text style={styles.sectionLabel}>Lead pair</Text>
       <LeadPairHeader members={leadMembers} />
 
       <View style={styles.section}>
@@ -125,73 +156,110 @@ export function LeadCombinationCard({ team, combo, issues, badgeLabel, defaultEx
         </View>
       </View>
 
+      {/* Deduplicated opening section: openingSummary (one line) when
+          present, since showing it alongside the full per-member breakdown
+          here would just repeat the same information twice in one card.
+          The full per-member breakdown always appears in the expanded
+          view regardless. */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Synergy</Text>
-        <Text style={styles.bodyText}>{combo.synergyExplanation}</Text>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Opening plan</Text>
-        <Text style={styles.bodyText}>{combo.openingPlan}</Text>
-        {combo.openingActions.map((action, i) => {
-          const display = resolveMemberDisplay(team.members[action.member.memberIndex]?.formId ?? null);
-          return (
-            <View key={i} style={styles.openingRow}>
-              <View style={styles.openingChip}>
-                <Text style={styles.openingChipText} numberOfLines={1}>
-                  {display?.name ?? action.member.expectedPokemonName}
-                </Text>
-              </View>
-              <Text style={styles.openingAction} numberOfLines={2}>
-                {action.action}
-              </Text>
-            </View>
-          );
-        })}
-        {combo.alternativeActions.map((line, i) => (
-          <Text key={i} style={styles.altActionText}>
-            Alternative: {line}
+        <Text style={styles.sectionLabel}>Opening</Text>
+        {combo.openingSummary ? (
+          <Text style={styles.bodyText} numberOfLines={2}>
+            {combo.openingSummary}
           </Text>
-        ))}
+        ) : (
+          combo.openingActions.map((action, i) => {
+            const display = resolveMemberDisplay(team.members[action.member.memberIndex]?.formId ?? null);
+            return (
+              <OpeningActionRow
+                key={i}
+                name={display?.name ?? action.member.expectedPokemonName}
+                action={action.action}
+                compact
+              />
+            );
+          })
+        )}
       </View>
 
-      {(combo.useWhen || combo.avoidWhen) && (
-        <View style={styles.section}>
-          {combo.useWhen && (
-            <Text style={styles.bodyText}>
-              <Text style={styles.conditionLabel}>Use when: </Text>
-              {combo.useWhen}
-            </Text>
-          )}
-          {combo.avoidWhen && (
-            <Text style={styles.bodyText}>
-              <Text style={styles.conditionLabel}>Avoid when: </Text>
-              {combo.avoidWhen}
-            </Text>
-          )}
-        </View>
-      )}
+      <TagBar tone="good" tags={combo.goodAgainst} label="Good against" />
+      <TagBar tone="caution" tags={combo.cautionAgainst} label="Caution" />
 
-      {combo.alternativeMembers.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Not brought this battle</Text>
-          <View style={styles.backlineRow}>
-            {combo.alternativeMembers.map((ref) => (
-              <MemberRow key={ref.memberIndex} team={team} memberIndex={ref.memberIndex} />
+      <Pressable
+        style={styles.viewFullButton}
+        onPress={() => setExpanded((prev) => !prev)}
+        accessibilityRole="button"
+        aria-expanded={expanded}
+      >
+        <Text style={styles.viewFullText}>{expanded ? "Hide Full Strategy" : "View Full Strategy"}</Text>
+        <Feather name={expanded ? "chevron-up" : "chevron-down"} size={16} color={elementalColors.primary} />
+      </Pressable>
+
+      {expanded && (
+        <View style={styles.expandedBlock}>
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Synergy</Text>
+            <Text style={styles.bodyText}>{combo.synergyExplanation}</Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Opening plan</Text>
+            <Text style={styles.bodyText}>{combo.openingPlan}</Text>
+            {combo.openingActions.map((action, i) => {
+              const display = resolveMemberDisplay(team.members[action.member.memberIndex]?.formId ?? null);
+              return <OpeningActionRow key={i} name={display?.name ?? action.member.expectedPokemonName} action={action.action} />;
+            })}
+            {combo.alternativeActions.map((line, i) => (
+              <Text key={i} style={styles.altActionText}>
+                Alternative: {line}
+              </Text>
             ))}
           </View>
-        </View>
-      )}
 
-      {combo.contingencies.length > 0 && (
-        <ExpandableCard header={<Text style={styles.tacticalDetailsLabel}>Contingencies</Text>}>
-          {combo.contingencies.map((c) => (
-            <View key={c.id} style={styles.tacticalSection}>
-              <Text style={styles.tacticalHeading}>{c.trigger}</Text>
-              <Text style={styles.bodyText}>{c.plan}</Text>
+          {(combo.useWhen || combo.avoidWhen) && (
+            <View style={styles.section}>
+              {combo.useWhen && (
+                <Text style={styles.bodyText}>
+                  <Text style={styles.conditionLabel}>Use when: </Text>
+                  {combo.useWhen}
+                </Text>
+              )}
+              {combo.avoidWhen && (
+                <Text style={styles.bodyText}>
+                  <Text style={styles.conditionLabel}>Avoid when: </Text>
+                  {combo.avoidWhen}
+                </Text>
+              )}
             </View>
-          ))}
-        </ExpandableCard>
+          )}
+
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Team Win Conditions</Text>
+            <Text style={styles.bodyText}>{teamWinConditions.primary}</Text>
+            {teamWinConditions.secondary && <Text style={styles.bodyText}>{teamWinConditions.secondary}</Text>}
+          </View>
+
+          {combo.alternativeMembers.length > 0 && (
+            <ExpandableCard header={<Text style={styles.tacticalDetailsLabel}>Not brought this battle</Text>}>
+              <View style={styles.backlineRow}>
+                {combo.alternativeMembers.map((ref) => (
+                  <MemberRow key={ref.memberIndex} team={team} memberIndex={ref.memberIndex} />
+                ))}
+              </View>
+            </ExpandableCard>
+          )}
+
+          {combo.contingencies.length > 0 && (
+            <ExpandableCard header={<Text style={styles.tacticalDetailsLabel}>Contingencies</Text>}>
+              {combo.contingencies.map((c) => (
+                <View key={c.id} style={styles.tacticalSection}>
+                  <Text style={styles.tacticalHeading}>{c.trigger}</Text>
+                  <Text style={styles.bodyText}>{c.plan}</Text>
+                </View>
+              ))}
+            </ExpandableCard>
+          )}
+        </View>
       )}
     </View>
   );
@@ -199,19 +267,15 @@ export function LeadCombinationCard({ team, combo, issues, badgeLabel, defaultEx
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, backgroundColor: elementalColors.surface, borderWidth: 1, borderColor: elementalColors.border, padding: spacing.md, gap: spacing.sm },
-  collapsedCard: { borderRadius: radius.lg, backgroundColor: elementalColors.surface, borderWidth: 1, borderColor: elementalColors.border, padding: spacing.sm, gap: 6 },
-  collapsedBody: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  collapsedPortraits: { flexDirection: "row" },
-  collapsedTextCol: { flex: 1, minWidth: 0 },
-  collapsedTitle: { fontSize: 14, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.text },
-  collapsedSubtitle: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  headerSpacer: { flex: 1 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.sm },
   badgeNeutral: { backgroundColor: elementalColors.raisedSurface },
   badgePrimary: { backgroundColor: elementalColors.successSoft },
   badgeText: { fontSize: 10, fontFamily: fontFamily.bold, fontWeight: "700", color: elementalColors.textMuted, textTransform: "uppercase" },
   badgeTextPrimary: { color: elementalColors.success },
-  categoryText: { fontSize: 11, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.textMuted, flex: 1 },
+  title: { fontSize: 16, fontFamily: fontFamily.bold, fontWeight: "700", color: elementalColors.text },
+  shortSummary: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted, lineHeight: 17 },
   invalidBar: { backgroundColor: elementalColors.dangerSoft, borderRadius: radius.sm, padding: spacing.sm, gap: 2 },
   invalidText: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.danger, lineHeight: 16 },
   staleBar: { backgroundColor: elementalColors.raisedSurface, borderRadius: radius.sm, padding: spacing.sm, gap: 2 },
@@ -220,14 +284,28 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 12, fontFamily: fontFamily.bold, fontWeight: "700", color: elementalColors.text },
   bodyText: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.text, lineHeight: 18 },
   conditionLabel: { fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.textMuted },
-  openingRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 2 },
-  openingChip: { backgroundColor: elementalColors.raisedSurface, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 110 },
-  openingChipText: { fontSize: 11, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.text },
-  openingAction: { flex: 1, fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
+  openingRow: { paddingVertical: 3 },
+  openingName: { fontSize: 12, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.text },
+  openingAction: { fontSize: 13, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
   altActionText: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginTop: 2 },
-  backlineRow: { flexDirection: "row", gap: spacing.md, flexWrap: "wrap" },
-  memberChip: { alignItems: "center", width: 80 },
-  memberName: { marginTop: 4, fontSize: 12, fontFamily: fontFamily.medium, color: elementalColors.text },
+  goodBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: elementalColors.successSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6 },
+  cautionBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: elementalColors.raisedSurface, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6 },
+  tagBarText: { flex: 1, fontSize: 12, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.success },
+  cautionText: { color: elementalColors.warning },
+  viewFullButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: elementalColors.raisedSurface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+  },
+  viewFullText: { fontSize: 13, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.primary },
+  expandedBlock: { gap: spacing.sm },
+  backlineRow: { flexDirection: "row", gap: spacing.sm },
+  memberChip: { flex: 1, minWidth: 0, alignItems: "center" },
+  memberName: { marginTop: 4, fontSize: 12, fontFamily: fontFamily.medium, color: elementalColors.text, textAlign: "center" },
   memberCaption: { fontSize: 10, fontFamily: fontFamily.regular, color: elementalColors.textFaint },
   memberCaptionHighlight: { color: elementalColors.primary, fontFamily: fontFamily.semiBold, fontWeight: "600" },
   tacticalDetailsLabel: { fontSize: 12, fontFamily: fontFamily.bold, fontWeight: "700", color: elementalColors.primary },

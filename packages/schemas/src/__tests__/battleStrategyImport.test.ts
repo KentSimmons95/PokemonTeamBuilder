@@ -25,6 +25,32 @@ describe("LeadCombinationSchema", () => {
     expect(parsed.contingencies).toEqual([]);
   });
 
+  it("parses cleanly without the five optional summary fields (backward compatibility)", () => {
+    const parsed = LeadCombinationSchema.parse(minimalLeadCombination());
+    expect(parsed.title).toBeUndefined();
+    expect(parsed.shortSummary).toBeUndefined();
+    expect(parsed.openingSummary).toBeUndefined();
+    expect(parsed.goodAgainst).toEqual([]);
+    expect(parsed.cautionAgainst).toEqual([]);
+  });
+
+  it("accepts the five optional summary fields when present", () => {
+    const parsed = LeadCombinationSchema.parse(
+      minimalLeadCombination({
+        title: "Speed control offense",
+        shortSummary: "Tailwind-supported pressure.",
+        openingSummary: "Mega Evolve and Tailwind if needed.",
+        goodAgainst: ["Balance", "Fast offense"],
+        cautionAgainst: ["Trick Room", "Fairy"],
+      }),
+    );
+    expect(parsed.title).toBe("Speed control offense");
+    expect(parsed.shortSummary).toBe("Tailwind-supported pressure.");
+    expect(parsed.openingSummary).toBe("Mega Evolve and Tailwind if needed.");
+    expect(parsed.goodAgainst).toEqual(["Balance", "Fast offense"]);
+    expect(parsed.cautionAgainst).toEqual(["Trick Room", "Fairy"]);
+  });
+
   it("accepts a nested contingency and a plannedMegaMember", () => {
     const parsed = LeadCombinationSchema.parse(
       minimalLeadCombination({

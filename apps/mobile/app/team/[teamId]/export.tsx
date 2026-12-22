@@ -5,21 +5,25 @@ import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../../src/components/Button";
 import { Chip } from "../../../src/components/Chip";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
+import { useBattleStrategies } from "../../../src/state/battleStrategyContext";
 import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
 import { ABILITIES_BY_ID, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
 import { showAlert } from "../../../src/state/confirm";
 import { useTeams } from "../../../src/state/teamsContext";
 
-type Format = "text" | "json";
+type Format = "text" | "json" | "strategy";
 
 export default function ExportTeamScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { getTeam } = useTeams();
+  const { getStrategy } = useBattleStrategies();
   const team = getTeam(teamId);
+  const strategy = team ? getStrategy(team.id) : undefined;
   const [format, setFormat] = useState<Format>("text");
 
   const text = useMemo(() => {
     if (!team) return "";
+    if (format === "strategy") return strategy ? JSON.stringify(strategy, null, 2) : "";
     if (format === "json") return exportTeamToJson(team);
     return serializeTeamToShowdownText(team, {
       formsById: FORMS_BY_ID,
@@ -28,7 +32,7 @@ export default function ExportTeamScreen() {
       movesById: MOVES_BY_ID,
       statAlignmentsById: STAT_ALIGNMENTS_BY_ID,
     });
-  }, [team, format]);
+  }, [team, strategy, format]);
 
   if (!team) {
     return (
@@ -57,10 +61,14 @@ export default function ExportTeamScreen() {
         <View style={styles.formatRow}>
           <Chip label="Showdown Text" selected={format === "text"} onPress={() => setFormat("text")} />
           <Chip label="JSON" selected={format === "json"} onPress={() => setFormat("json")} />
+          {strategy && <Chip label="Strategy JSON" selected={format === "strategy"} onPress={() => setFormat("strategy")} />}
         </View>
 
         <Text selectable style={styles.textBlock}>
-          {text || "(This team has no Pokémon to export yet.)"}
+          {text ||
+            (format === "strategy"
+              ? "(This team has no imported/manual battle strategy yet.)"
+              : "(This team has no Pokémon to export yet.)")}
         </Text>
 
         {canCopy ? (

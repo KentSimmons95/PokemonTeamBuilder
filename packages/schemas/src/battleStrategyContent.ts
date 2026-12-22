@@ -69,6 +69,17 @@ export const LeadCombinationSchema = z.object({
   alternativeActions: z.array(z.string()).default([]),
   useWhen: z.string().optional(),
   avoidWhen: z.string().optional(),
+  // Optional pre-written concise text for a compact card display - never
+  // required, and absent on any document saved before this field existed
+  // (backward compatible, no migration: an old document just renders its
+  // UI-derived fallback instead, e.g. humanizeSlug(strategyCategory) for a
+  // missing title). Keep these genuinely short - they're meant for a
+  // collapsed card, not a second copy of the full explanation.
+  title: z.string().min(1).optional(),
+  shortSummary: z.string().min(1).optional(),
+  openingSummary: z.string().min(1).optional(),
+  goodAgainst: z.array(z.string().min(1)).default([]),
+  cautionAgainst: z.array(z.string().min(1)).default([]),
   // Contingencies only make sense relative to THIS plan's already-locked
   // brought set (you can't switch in a benched Pokemon mid-battle) - kept
   // nested here rather than top-level, and validated to reference only

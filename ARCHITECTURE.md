@@ -5772,3 +5772,69 @@ persistence call - which `TeamsContext` now calls right after its own atomic sto
 with an in-app-only navigation path (clicking the real "Leads" button, never `page.goto`) reproducing
 the exact bug and confirming the fix; `apps/mobile/.claude/skills/verify/SKILL.md` gained a new gotcha
 section about this `page.goto()`-masks-cache-bugs trap for future sessions.
+
+## 87. Battle Strategy: compact Best Leads cards + progressive disclosure (implemented)
+
+§86's cards showed everything at once (full synergy text, every opening action, use/avoid, contingencies),
+making the Best Leads tab too tall to scan and compare lead options - the user supplied a target mockup
+(`BattleStratDoc/BestLeads.png`) and a precise spec for compact-by-default cards with full detail one tap
+away, plus five new optional "summary" fields on the import schema so an external AI can supply
+pre-written concise text instead of this app inventing truncations.
+
+**Schema** (`LeadCombinationSchema`): `title`/`shortSummary`/`openingSummary` (all optional strings) and
+`goodAgainst`/`cautionAgainst` (string arrays, default `[]`) - all backward compatible, no migration;
+missing fields fall back to UI-derived defaults (`humanizeSlug(strategyCategory)` for a missing title, a
+truncated `synergyExplanation` for a missing `shortSummary`).
+
+**`LeadCombinationCard.tsx`** (full rewrite): collapsed by default (always, not just non-primary) showing
+title, `shortSummary` (2-line cap), equal-width lead-pair/backline columns, a deduplicated opening section
+(`openingSummary` alone when present - never alongside the per-member breakdown, which would just repeat
+it - falling back to capped per-member rows only when absent), `goodAgainst`/`cautionAgainst` tag bars
+(1-line cap each, hidden when empty), and a "View Full Strategy" toggle. Expanded view shows primary
+tactical info (synergy, detailed opening plan, use/avoid, "Team Win Conditions" - the document-level
+`primaryWinCondition`/`secondaryWinCondition` threaded down as read-only props, since `LeadCombination`
+has no win-condition field of its own) as flat always-visible text, with only genuinely secondary info
+("Not brought this battle", contingencies) behind their own small nested `ExpandableCard` - avoiding the
+"too many nested collapses" trap a first pass at this fell into during review. Manual create/edit/remove/
+reorder moved from a separate `EntryToolbar` row into each card's own `OverflowMenu` (reusing the existing
+component, not building a new one). `MatchupCard.tsx` got the same treatment, additionally showing *both*
+lead and backline portraits collapsed (not lead-only) since knowing all 4 brought Pokémon matters as much
+as who leads.
+
+**`LeadPairHeader.tsx`**: columns changed from a fixed `width: 110` to `flex: 1` (genuinely equal-width,
+not just visually similar), name `numberOfLines` cap removed (long/Mega names wrap instead of truncating)
+with a fixed `minHeight` sized for 2 lines so a wrapped name on one side doesn't push that column's role
+label to a different vertical offset than its unwrapped neighbor, and default portrait `size` shrunk from
+`"lg"` to `"md"`.
+
+**Team Plans tab**: the always-visible Win Conditions block became a collapsed-by-default "Team Win
+Conditions" card (same heading text and underlying data the lead cards' own expanded section reuses).
+
+**Export/reimport preservation**: `app/team/[teamId]/export.tsx` gained a third "Strategy JSON" format
+(only shown when the team has a saved `BattleStrategyDocument`) - there was previously no way to export a
+strategy document at all, so this also closes a gap in doc §5's original "export a team together with its
+strategy" ask. Manual editing already preserved the five fields for free (`EntryJsonEditor` round-trips
+whatever's in the schema); `finalizeStrategyContent`/reimport needed no special-case code since the new
+fields have no member references to fingerprint.
+
+**AI prompt generator**: added a dedicated paragraph asking for genuinely concise values for the five
+fields (2-4 word title, one-sentence summary, ~3 short tags each) - rewritten after an initial pass just
+said "add these optional fields" without concrete brevity guidance. `enhancedImportExample.ts`'s worked
+example was updated with real, concise values for both lead combinations and re-verified end-to-end
+(schema parse, Showdown-text resolution, zero validation errors) - a plain regex-extraction-then-JSON.parse
+check on the raw `.ts` source falsely flagged this as broken (it doesn't evaluate the template literal's
+own backslash-escapes the way the real compiled app does); re-checked correctly via `new Function('return '
++ match)()` to actually evaluate it, confirming the update was fine.
+
+**Verified** via `expo start --web` + Playwright at a 375px viewport (closer to a real small Android phone
+than this project's usual 420px): collapsed-card layout and alignment (screenshotted), expand/collapse,
+the `OverflowMenu`-based edit/remove/reorder flow (which surfaced a second instance of the already-known
+stale-off-screen-Modal-node class - see the verify skill - this time on `OverflowMenu` triggers, not just
+`Dropdown`), backward compatibility with a stripped-down document missing all five new fields (confirmed
+every fallback), a deliberately-oversized `shortSummary`/tag list staying height-bounded, and a real
+export → reimport round trip onto a second team confirming all five fields survive unchanged. **Known
+gap, stated rather than silently skipped**: no Android device/emulator available in this environment (same
+as §65/§86) - the Playwright pass can't confirm real on-device safe-area/gesture-nav-bar behavior, only
+that the same `useSafeAreaInsets()` pattern already proven elsewhere in this app is wired in correctly;
+worth a spot-check on a real device once installed. Test count unchanged at 294 (no new validation logic -
+the five fields are plain pass-through display data) aside from 2 new schema tests for the new fields.

@@ -10,8 +10,15 @@ export interface LeadPairHeaderMember {
 
 // Two Pokémon side by side with a "+" between them, each with its name and
 // individual role caption underneath - the visual anchor of every
-// recommendation card (BattleStrat_Leads.png mockup).
-export function LeadPairHeader({ members, size = "lg" }: { members: LeadPairHeaderMember[]; size?: "md" | "lg" }) {
+// recommendation card (BattleStrat_Leads.png mockup). Columns are
+// genuinely equal-width (flex: 1, not a fixed pixel width) so a long/Mega
+// name has the same wrap budget on both sides; the name block has a fixed
+// minHeight sized for 2 lines (rather than just "allow wrapping") so a
+// one-line name on one side and a wrapped two-line name on the other don't
+// push that column's role label to a different vertical offset than its
+// neighbor - `row`'s alignItems: "flex-start" keeps both columns anchored
+// at the same top edge regardless of how tall either one's content gets.
+export function LeadPairHeader({ members, size = "md" }: { members: LeadPairHeaderMember[]; size?: "md" | "lg" }) {
   return (
     <View style={styles.row}>
       {members.map((entry, index) => (
@@ -19,7 +26,7 @@ export function LeadPairHeader({ members, size = "lg" }: { members: LeadPairHead
           <View style={styles.portraitWrap}>
             <PokemonPortrait sprite={entry.display.artwork} tintType={entry.display.types[0]} size={size} />
           </View>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {entry.display.name}
           </Text>
           <Text style={styles.role} numberOfLines={1}>
@@ -34,7 +41,7 @@ export function LeadPairHeader({ members, size = "lg" }: { members: LeadPairHead
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center", gap: spacing.sm },
-  memberColumn: { alignItems: "center", width: 110 },
+  memberColumn: { flex: 1, minWidth: 0, alignItems: "center" },
   portraitWrap: { position: "relative" },
   plus: {
     position: "absolute",
@@ -45,6 +52,15 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: elementalColors.textMuted,
   },
-  name: { marginTop: 6, fontSize: 13, fontFamily: fontFamily.semiBold, fontWeight: "600", color: elementalColors.text },
+  name: {
+    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 16,
+    minHeight: 32,
+    fontFamily: fontFamily.semiBold,
+    fontWeight: "600",
+    color: elementalColors.text,
+    textAlign: "center",
+  },
   role: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textMuted },
 });

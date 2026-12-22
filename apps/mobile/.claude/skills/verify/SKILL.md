@@ -72,6 +72,18 @@ least one pass, so React state - not a fresh reload - is what's actually
 under test. Reserve `page.goto()` for the very first navigation to the
 app and for deliberately-isolated single-screen checks.
 
+## Gotcha: stale off-screen nodes from any Modal-based component
+
+Not just `Dropdown.tsx` - `OverflowMenu.tsx`'s `Modal` has the same
+react-native-web quirk: a locator like `page.locator('[aria-label="More actions"]')`
+can return far more matches than there are live triggers on screen (seen:
+9 matches for 2 real cards), most with `boundingBox() === null`. Same fix
+as below - filter to the match with a real, in-viewport bounding box
+(`box && box.y >= 0 && box.y < viewportHeight`) and click via its center
+coordinates (`page.mouse.click(x, y)`), not a bare `.click()`/`.first()`.
+Treat this as a property of `Modal`-based components generally in this
+app, not a one-off bug in a single component.
+
 ## Gotcha: stale off-screen Dropdown option nodes
 
 `src/components/Dropdown.tsx`'s modal sheet does not fully unmount its
