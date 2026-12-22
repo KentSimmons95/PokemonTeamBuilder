@@ -16,14 +16,20 @@ export const AbilityEffectWeatherSchema = z.enum(["sun", "rain", "sand", "snow"]
 // and a weather-conditional move-power boost), a flat own-stat multiplier
 // (Huge Power/Pure Power), a contact-move power boost (Tough Claws), a
 // Normal-type-to-another-type conversion-plus-boost (the Aerilate family),
-// and a switch-in auto-weather suggestion (Drought/Drizzle/Sand Stream/Snow
-// Warning) - the last one is UI-advisory only (see getAutoWeather in
-// rules-engine): this calculator has no turn-counter, so it can't actually
-// apply/expire weather on its own, only suggest the toggle a real switch-in
-// would set. Move redirection, most other Mega abilities, and anything
-// stat-stage-change-based still aren't modeled; add variants here only once
-// a concrete ability needs them, verified against a primary/corroborated
-// source the same way as the rest of this ability's data.
+// a switch-in auto-weather suggestion (Drought/Drizzle/Sand Stream/Snow
+// Warning) - UI-advisory only (see getAutoWeather in rules-engine): this
+// calculator has no turn-counter, so it can't actually apply/expire weather
+// on its own, only suggest the toggle a real switch-in would set - and a
+// status-condition-dependent own-stat boost plus a burn-halving exception
+// (Guts: both together), gated on the calculator's attackerStatus option
+// rather than any turn-based status-infliction logic (this project doesn't
+// model status conditions actually being inflicted/cured over time - the
+// user states "my attacker currently has status X" as a manual toggle, same
+// spirit as isCriticalHit/isSpreadMove). Move redirection, most other Mega
+// abilities, and anything stat-stage-change-based still aren't modeled; add
+// variants here only once a concrete ability needs them, verified against a
+// primary/corroborated source the same way as the rest of this ability's
+// data.
 export const AbilityEffectSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("type-immunity"), type: PokemonTypeSchema }),
   z.object({ kind: z.literal("type-resistance"), type: PokemonTypeSchema, multiplier: z.number().positive().lt(1) }),
@@ -57,6 +63,17 @@ export const AbilityEffectSchema = z.discriminatedUnion("kind", [
   // power multiplied (Aerilate/Pixilate/Refrigerate/Galvanize). Only
   // triggers when the move's own type is Normal.
   z.object({ kind: z.literal("normal-type-override"), toType: PokemonTypeSchema, multiplier: z.number().gt(1) }),
+  // Attacker-side: a flat multiplier on the holder's own stat while it's
+  // affected by any status condition (burn/paralysis/poison/sleep/frozen) -
+  // Guts: Attack x1.5. Distinct from "stat-multiplier" (unconditional) since
+  // this one depends on the calculator's attackerStatus option, not just the
+  // holder's identity.
+  z.object({ kind: z.literal("status-stat-boost"), stat: BoostableStatKeySchema, multiplier: z.number().gt(1) }),
+  // Attacker-side: the holder's own burn does not halve its physical damage
+  // output the way it normally would (Guts' specific exception - it still
+  // gets "status-stat-boost" above for being burned, it just skips the
+  // separate burn-halving penalty every other Pokémon takes).
+  z.object({ kind: z.literal("ignore-burn-attack-drop") }),
 ]);
 
 export type AbilityEffect = z.infer<typeof AbilityEffectSchema>;

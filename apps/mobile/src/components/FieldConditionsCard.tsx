@@ -1,4 +1,4 @@
-import type { Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import type { Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChipRow } from "./ChipRow";
 import { elementalColors, fontFamily, radius } from "../constants/elementalTheme";
@@ -9,6 +9,19 @@ const WEATHER_OPTIONS: Array<{ id: Weather; label: string }> = [
   { id: "rain", label: "Rain" },
   { id: "sand", label: "Sandstorm" },
   { id: "snow", label: "Snow" },
+];
+
+// Manual "my attacker currently has status X" toggle - see StatusCondition's
+// own doc comment (rules-engine/damageCalculator.ts) for why this is a
+// direct user statement rather than a simulated status-infliction mechanic.
+const ATTACKER_STATUS_OPTIONS: Array<{ id: StatusCondition; label: string }> = [
+  { id: "none", label: "None" },
+  { id: "burn", label: "Burn" },
+  { id: "paralysis", label: "Paralysis" },
+  { id: "poison", label: "Poison" },
+  { id: "badly-poisoned", label: "Badly Poisoned" },
+  { id: "sleep", label: "Asleep" },
+  { id: "frozen", label: "Frozen" },
 ];
 
 const TERRAIN_OPTIONS: Array<{ id: Terrain; label: string }> = [
@@ -42,8 +55,8 @@ interface FieldConditionsCardProps {
   onCriticalHitChange: (isCriticalHit: boolean) => void;
   isSpreadMove: boolean;
   onSpreadMoveChange: (isSpreadMove: boolean) => void;
-  isAttackerBurned: boolean;
-  onAttackerBurnedChange: (isAttackerBurned: boolean) => void;
+  attackerStatus: StatusCondition;
+  onAttackerStatusChange: (status: StatusCondition) => void;
   weatherSuggestion?: WeatherSuggestion | null;
 }
 
@@ -58,8 +71,8 @@ export function FieldConditionsCard({
   onCriticalHitChange,
   isSpreadMove,
   onSpreadMoveChange,
-  isAttackerBurned,
-  onAttackerBurnedChange,
+  attackerStatus,
+  onAttackerStatusChange,
   weatherSuggestion,
 }: FieldConditionsCardProps) {
   return (
@@ -104,6 +117,16 @@ export function FieldConditionsCard({
         onSelect={(id) => onScreensChange((id as Screens) ?? "none")}
         wrap
       />
+      <ChipRow
+        label="Attacker status"
+        options={ATTACKER_STATUS_OPTIONS}
+        selectedId={attackerStatus}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => onAttackerStatusChange((id as StatusCondition) ?? "none")}
+        wrap
+        note="Burn halves physical damage; any status boosts Guts-style abilities - unless the attacker's own ability negates it."
+      />
       <View style={styles.toggleRow}>
         <Pressable
           style={[styles.toggle, isCriticalHit && styles.toggleActive]}
@@ -122,15 +145,6 @@ export function FieldConditionsCard({
           aria-checked={isSpreadMove}
         >
           <Text style={[styles.toggleText, isSpreadMove && styles.toggleTextActive]}>Spread move (hit 2+ targets)</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.toggle, isAttackerBurned && styles.toggleActive]}
-          onPress={() => onAttackerBurnedChange(!isAttackerBurned)}
-          accessibilityRole="switch"
-          accessibilityLabel="Attacker burned"
-          aria-checked={isAttackerBurned}
-        >
-          <Text style={[styles.toggleText, isAttackerBurned && styles.toggleTextActive]}>Attacker burned</Text>
         </Pressable>
       </View>
     </View>

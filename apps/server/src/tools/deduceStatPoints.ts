@@ -82,7 +82,7 @@ export const deduceStatPointsTool = defineTool({
       screens: input.screens,
       isCriticalHit: input.isCriticalHit,
       isSpreadMove: input.isSpreadMove,
-      isAttackerBurned: input.isAttackerBurned,
+      attackerStatus: input.attackerStatus,
     };
 
     const result = deduceStatPoints(

@@ -50,7 +50,10 @@ export const damageOptionsSchema = z.object({
     .describe("Screen in effect on the defender's side, if any."),
   isCriticalHit: z.boolean().optional(),
   isSpreadMove: z.boolean().optional().describe("Whether the move is hitting more than one target this turn (doubles spread-move power cut)."),
-  isAttackerBurned: z.boolean().optional(),
+  attackerStatus: z
+    .enum(["none", "burn", "paralysis", "poison", "badly-poisoned", "sleep", "frozen"])
+    .optional()
+    .describe("The attacker's current status condition, if any - affects burn's physical-damage halving and any status-dependent ability (e.g. Guts)."),
 });
 
 const inputSchema = z
@@ -110,7 +113,7 @@ export const calculateDamageTool = defineTool({
       screens: input.screens,
       isCriticalHit: input.isCriticalHit,
       isSpreadMove: input.isSpreadMove,
-      isAttackerBurned: input.isAttackerBurned,
+      attackerStatus: input.attackerStatus,
     };
 
     const damage = calculateDamage(move, attacker, defender, TYPE_CHART, options);

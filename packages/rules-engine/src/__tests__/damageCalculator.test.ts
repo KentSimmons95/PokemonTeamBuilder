@@ -195,6 +195,16 @@ const HUGE_POWER: Ability = {
   provenance: PROVENANCE,
 };
 
+const GUTS: Ability = {
+  id: "guts",
+  name: "Guts",
+  description: "Test description.",
+  effects: [{ kind: "status-stat-boost", stat: "attack", multiplier: 1.5 }, { kind: "ignore-burn-attack-drop" }],
+  provenance: PROVENANCE,
+};
+
+const GUTS_ATTACKER: DamageCombatant = { types: ["normal"], ability: GUTS, stats: STATS };
+
 const TOUGH_CLAWS: Ability = {
   id: "tough-claws",
   name: "Tough Claws",
@@ -550,15 +560,41 @@ describe("calculateDamage", () => {
   });
 
   it("halves a burned attacker's physical damage but not special damage", () => {
-    const physical = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isAttackerBurned: true });
+    const physical = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { attackerStatus: "burn" });
     expect(physical?.minDamage).toBe(29);
     expect(physical?.maxDamage).toBe(34);
 
     const special = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
-      isAttackerBurned: true,
+      attackerStatus: "burn",
     });
     const specialBaseline = calculateDamage(NEUTRAL_SPECIAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
     expect(special).toEqual(specialBaseline);
+  });
+
+  it("Guts: boosts Attack 1.5x while statused, from any status condition", () => {
+    const baseline = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    const paralyzed = calculateDamage(NORMAL_MOVE, GUTS_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      attackerStatus: "paralysis",
+    });
+    expect(paralyzed?.minDamage).toBeGreaterThan(baseline!.minDamage);
+    // No status at all: Guts' boost doesn't apply.
+    const healthy = calculateDamage(NORMAL_MOVE, GUTS_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    expect(healthy).toEqual(baseline);
+  });
+
+  it("Guts: ignores its own burn's physical-damage halving, but still gets the status boost", () => {
+    const burnedGuts = calculateDamage(NORMAL_MOVE, GUTS_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { attackerStatus: "burn" });
+    const paralyzedGuts = calculateDamage(NORMAL_MOVE, GUTS_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+      attackerStatus: "paralysis",
+    });
+    // Burn normally halves physical damage - Guts' ignore-burn-attack-drop
+    // means a burned Guts attacker hits exactly as hard as one with any
+    // other status (both just get the flat 1.5x Attack boost).
+    expect(burnedGuts).toEqual(paralyzedGuts);
+
+    // A non-Guts attacker's burn is still halved as normal.
+    const burnedPlain = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { attackerStatus: "burn" });
+    expect(burnedPlain?.minDamage).toBe(29);
   });
 
   it("ignores a lowered attack stage on a critical hit", () => {

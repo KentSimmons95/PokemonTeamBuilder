@@ -5968,3 +5968,54 @@ elsewhere in this app - same reasoning as every other "no Android device availab
 started failing with "AbortError: Stream closed" (Edit, some Bash commands) while simple reads kept working -
 resolved itself after the user restarted their editor/IDE session. Nothing in the repo caused or fixed this;
 noted here only in case the same symptom recurs in a future session and looks confusing out of context.
+
+## 91. Guts (status-dependent Attack boost) + dynamic top-ladder default Defender (implemented)
+
+Two Calculator requests: most abilities don't affect damage output at all, but some concretely do (user's own
+example: Guts) and were worth modeling; and both Calculator screens' Defender defaulted to a fixed hardcoded
+Pokémon (Snorlax/no item on the standalone screen, another of the team's own members on the team-scoped
+screen) instead of a real current meta threat.
+
+**Guts** (`AbilityEffectSchema`, `packages/schemas/src/ability.ts`): two new effect kinds - `status-stat-boost`
+(a flat own-stat multiplier gated on the attacker having *any* status condition, not just burn - distinct from
+the existing unconditional `stat-multiplier` used by Huge Power) and `ignore-burn-attack-drop` (the holder's
+own burn doesn't trigger the separate burn-halving penalty). Verified directly via Serebii's AbilityDex rather
+than assumed from memory: "Attack is increased by 50% when induced with a status (BURN, PARALYZE, SLEEP,
+POISON, FREEZE). Burn's effect of lowering Attack is not applied." - new `ABILITY_EFFECT_SOURCE_GUTS`
+provenance entry citing this. Not on Champions' own documented ability-changes list, so assumed unchanged
+(same reasoning as the other 29 already-modeled abilities). `damageCalculator.ts`'s `isAttackerBurned: boolean`
+option became `attackerStatus?: StatusCondition` (`"none" | "burn" | "paralysis" | "poison" | "badly-poisoned"
+| "sleep" | "frozen"`) - a manual "my attacker currently has status X" toggle, since this project has no
+turn-based status-infliction/cure mechanic (same spirit as `isCriticalHit`/`isSpreadMove`). Threaded through
+both Calculator screens' Field Conditions card as a new "Attacker status" ChipRow (replacing the old binary
+"Attacker burned" toggle) and through the AI Assistant's `calculate_damage`/`deduce_stat_points` server tools
+(`apps/server/src/tools/`) for parity - the assistant can now reason about the same status-dependent math a
+user gets from the manual Calculator. `scripts/mergeScrapedBatch.ts`'s `KNOWN_ABILITY_EFFECTS` map (re-applies
+hand-modeled ability effects across a full-dex re-scrape) got Guts added so a future re-scrape doesn't regress
+it - 30 abilities now have a modeled effect, up from 29.
+
+**Dynamic top-ladder default Defender** (`apps/mobile/src/state/metaPresets.ts`, new): extracted the existing
+`useMetaPresets` hook (ladder+tournament usage → `ManualPokemonBuild`, previously only in `app/calculator.tsx`)
+into its own shared module, and added `useTopLadderPreset()` - the #1-ranked ladder Pokémon's own most common
+item/ability/nature/Stat Point spread, reusing the exact same `buildFromLadderEntry` mapping function so there
+is no second, independently-written "ladder entry → build" logic to drift out of sync. Both Calculator
+screens now seed their Defender from this at mount (a lazy `useState` initializer, not a continuously-reactive
+value - `ladderUsageContext`'s `snapshot` is already synchronously available from a bundled fixture by the
+time a screen mounts, so no loading-state handling was needed, and a background daily-refresh completing
+mid-session deliberately does NOT swap a build out from under a user who's mid-edit). The standalone
+screen's old hardcoded `DEV_DEFAULT_DEFENDER` (Snorlax) was deleted entirely; the team-scoped screen's
+Defender default switched from "another of this team's own members" to "manual" mode seeded with the ladder
+pick, since the whole point of a team-scoped calculator is testing your attacker against a real external
+threat, not another of your own Pokémon by default (the user can still switch back to "Another team member"
+via the existing source ChipRow).
+
+**Verified**: 2 new rules-engine unit tests (`damageCalculator.test.ts`) directly assert the math - Guts
+boosts Attack 1.5x under any status but not when healthy, and a burned Guts attacker deals identical damage
+to a paralyzed one (both just get the flat boost) while a non-Guts attacker's burn is still halved as normal.
+Full `pnpm -r run build/typecheck/test` clean across every package (296 tests, up from 294). UI verified via
+`expo start --web` + Playwright: the standalone Calculator's Defender defaults to "#1 Rillaboom" with the
+"Load popular build" dropdown showing it selected, and scrolling down confirmed every field (Grassy Surge
+ability, Assault Vest item, Adamant nature, the 66-point HP/Attack/Sp.Def/Speed spread) exactly matches the
+real ladder snapshot's top-usage shares for each category. The new "Attacker status" ChipRow was confirmed
+rendering all 7 options plus its explanatory note, with selection/highlight working correctly when clicked.
+

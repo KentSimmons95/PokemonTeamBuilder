@@ -3,6 +3,7 @@ import {
   getAutoWeather,
   type DamageRelevantStatKey,
   type Screens,
+  type StatusCondition,
   type Terrain,
   type Weather,
 } from "@pokemon-champions/rules-engine";
@@ -23,6 +24,7 @@ import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
 import { buildCombatant, getDamage, getRolls } from "../../../src/state/damageCalculator";
 import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
+import { useTopLadderPreset } from "../../../src/state/metaPresets";
 import { useTeams } from "../../../src/state/teamsContext";
 
 function capitalize(value: string): string {
@@ -69,10 +71,17 @@ export default function DamageCalculatorScreen() {
     [team],
   );
 
-  const [defenderMode, setDefenderMode] = useState<"team" | "manual">("team");
+  // Defender defaults to "manual" seeded with the ladder's #1-ranked
+  // Pokémon's own most common build - a real current meta threat to test
+  // this team's attacker against, rather than another of the team's own
+  // members (see useTopLadderPreset's doc comment for why this is a
+  // one-time mount default). The user can still switch back to "Another
+  // team member" via the existing ChipRow below at any time.
+  const topLadderPreset = useTopLadderPreset();
+  const [defenderMode, setDefenderMode] = useState<"team" | "manual">("manual");
   const [defenderIndex, setDefenderIndex] = useState<number | null>(null);
 
-  const [manualBuild, setManualBuild] = useState(EMPTY_MANUAL_POKEMON_BUILD);
+  const [manualBuild, setManualBuild] = useState(() => topLadderPreset?.build ?? EMPTY_MANUAL_POKEMON_BUILD);
 
   const didInitFromTeam = useRef(false);
   useEffect(() => {
@@ -84,17 +93,14 @@ export default function DamageCalculatorScreen() {
       setAttackerIndex(defaultAttacker.index);
       setAttackerMoveId(defaultAttacker.member.moveIds[0] ?? null);
     }
-    const defaultDefender =
-      defendableMembers.find((entry) => entry.index !== defaultAttacker?.index) ?? defendableMembers[0];
-    if (defaultDefender) setDefenderIndex(defaultDefender.index);
-  }, [isLoading, membersWithMoves, defendableMembers]);
+  }, [isLoading, membersWithMoves]);
 
   const [weather, setWeather] = useState<Weather>("none");
   const [terrain, setTerrain] = useState<Terrain>("none");
   const [screens, setScreens] = useState<Screens>("none");
   const [isCriticalHit, setIsCriticalHit] = useState(false);
   const [isSpreadMove, setIsSpreadMove] = useState(false);
-  const [isAttackerBurned, setIsAttackerBurned] = useState(false);
+  const [attackerStatus, setAttackerStatus] = useState<StatusCondition>("none");
 
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
@@ -175,7 +181,7 @@ export default function DamageCalculatorScreen() {
     metronomeBoostMultiplier,
     screens,
     isSpreadMove,
-    isAttackerBurned,
+    attackerStatus,
   };
   const result =
     move && attackerCombatant && defenderCombatant ? getDamage(move, attackerCombatant, defenderCombatant, damageOptions) : null;
@@ -293,8 +299,8 @@ export default function DamageCalculatorScreen() {
         onCriticalHitChange={setIsCriticalHit}
         isSpreadMove={isSpreadMove}
         onSpreadMoveChange={setIsSpreadMove}
-        isAttackerBurned={isAttackerBurned}
-        onAttackerBurnedChange={setIsAttackerBurned}
+        attackerStatus={attackerStatus}
+        onAttackerStatusChange={setAttackerStatus}
         weatherSuggestion={weatherSuggestion}
         move={move}
         defenderReady={!!defenderCombatant}

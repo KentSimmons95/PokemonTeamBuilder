@@ -13,7 +13,7 @@
 // scrollable build-config area, visible regardless of which pane/tab is
 // open, instead of requiring a scroll past both builds + field conditions
 // to see it.
-import type { DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import type { DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
 import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -72,8 +72,8 @@ export interface CalculatorBodyProps {
   onCriticalHitChange: (value: boolean) => void;
   isSpreadMove: boolean;
   onSpreadMoveChange: (value: boolean) => void;
-  isAttackerBurned: boolean;
-  onAttackerBurnedChange: (value: boolean) => void;
+  attackerStatus: StatusCondition;
+  onAttackerStatusChange: (status: StatusCondition) => void;
   weatherSuggestion?: { weather: Weather; label: string } | null;
 
   move: Move | undefined;
@@ -112,8 +112,8 @@ export function CalculatorBody({
   onCriticalHitChange,
   isSpreadMove,
   onSpreadMoveChange,
-  isAttackerBurned,
-  onAttackerBurnedChange,
+  attackerStatus,
+  onAttackerStatusChange,
   weatherSuggestion,
   move,
   defenderReady,
@@ -213,8 +213,8 @@ export function CalculatorBody({
             onCriticalHitChange={onCriticalHitChange}
             isSpreadMove={isSpreadMove}
             onSpreadMoveChange={onSpreadMoveChange}
-            isAttackerBurned={isAttackerBurned}
-            onAttackerBurnedChange={onAttackerBurnedChange}
+            attackerStatus={attackerStatus}
+            onAttackerStatusChange={onAttackerStatusChange}
             weatherSuggestion={weatherSuggestion}
           />
         )}

@@ -3,6 +3,7 @@ import {
   ABILITY_EFFECT_SOURCE,
   ABILITY_EFFECT_SOURCE_ATTACKER,
   ABILITY_EFFECT_SOURCE_EXTENDED,
+  ABILITY_EFFECT_SOURCE_GUTS,
   ABILITY_EFFECT_SOURCE_MEGA,
   scrapedChampionsDexSource,
 } from "./provenanceSources.js";
@@ -13,15 +14,16 @@ import {
 // relevant defensive mechanic (full immunity, a flat resistance/weakness
 // multiplier, or a Filter/Solid-Rock-style super-effective reduction),
 // Scrappy and Sand Force (attacker-side, added alongside the Mega-stone
-// auto-form-switch session), and 11 more added for Mega-ability/auto-
+// auto-form-switch session), 11 more added for Mega-ability/auto-
 // weather coverage: the 4 auto-weather abilities (Drought/Drizzle/Sand
 // Stream/Snow Warning - UI-advisory only, see AbilityEffectSchema's doc
 // comment), Huge Power/Pure Power (flat Attack x2), Tough Claws (contact-
 // move power boost), and Aerilate/Pixilate/Refrigerate (Normal-type move
 // conversion + power boost; Galvanize isn't carried by any species in this
-// dex, so it's skipped). See ARCHITECTURE.md's ability-effects milestones;
-// KNOWN_ABILITY_EFFECTS in scripts/mergeScrapedBatch.ts re-applies all 29
-// across re-scrapes.
+// dex, so it's skipped), and Guts (Attack x1.5 while statused, plus its own
+// burn ignores the normal burn-halving penalty). See ARCHITECTURE.md's
+// ability-effects milestones; KNOWN_ABILITY_EFFECTS in
+// scripts/mergeScrapedBatch.ts re-applies all 30 across re-scrapes.
 //
 // description is scraped separately, from each ability's own Serebii
 // AbilityDex page's "Game's Text" line - see
@@ -113,7 +115,7 @@ export const ABILITY_FIXTURE: Ability[] = [
   { id: "cute-charm", name: "Cute Charm", description: "Contact with the Pokémon may cause infatuation.", effects: [], provenance: SCRAPE_SOURCE },
   { id: "unaware", name: "Unaware", description: "When attacking, the Pokémon ignores the target Pokémon's stat changes.", effects: [], provenance: SCRAPE_SOURCE },
   { id: "mummy", name: "Mummy", description: "Contact with the Pokémon changes the attacker's Ability to Mummy.", effects: [], provenance: SCRAPE_SOURCE },
-  { id: "guts", name: "Guts", description: "It's so gutsy that having a status condition boosts the Pokémon's Attack stat.", effects: [], provenance: SCRAPE_SOURCE },
+  { id: "guts", name: "Guts", description: "It's so gutsy that having a status condition boosts the Pokémon's Attack stat.", effects: [{ kind: "status-stat-boost", stat: "attack", multiplier: 1.5 }, { kind: "ignore-burn-attack-drop" }], provenance: ABILITY_EFFECT_SOURCE_GUTS },
   { id: "iron-fist", name: "Iron Fist", description: "Powers up punching moves.", effects: [], provenance: SCRAPE_SOURCE },
   { id: "mirror-armor", name: "Mirror Armor", description: "Bounces back only the stat-lowering effects that the Pokémon receives.", effects: [], provenance: SCRAPE_SOURCE },
   { id: "hyper-cutter", name: "Hyper Cutter", description: "The Pokémon's proud of its powerful pincers. They prevent other Pokémon from lowering its Attack stat.", effects: [], provenance: SCRAPE_SOURCE },

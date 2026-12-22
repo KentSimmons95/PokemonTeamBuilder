@@ -223,6 +223,30 @@ export const ABILITY_EFFECT_SOURCE_ATTACKER: SourceProvenance = {
  * Healer/Unseen Fist/Run Away/Flash Fire/Stalwart only), so the mainline
  * mechanic and values are assumed to carry over unchanged.
  */
+/**
+ * Guts, directly fetched from Serebii's AbilityDex (same primary-source
+ * pattern as ABILITY_EFFECT_SOURCE_ATTACKER/_MEGA): the only ability using
+ * the new "status-stat-boost"/"ignore-burn-attack-drop" effect kinds, added
+ * on user request (2026-12-23) to model a concrete case where an ability
+ * meaningfully changes Calculator output depending on the attacker's status
+ * condition. Not on Champions' own documented ability-changes list
+ * (re-checked against the same pokemondb pokebase page as
+ * ABILITY_EFFECT_SOURCE_EXTENDED - Healer/Unseen Fist/Run Away/Flash Fire/
+ * Stalwart only), so the mainline mechanic and value are assumed to carry
+ * over unchanged.
+ */
+export const ABILITY_EFFECT_SOURCE_GUTS: SourceProvenance = {
+  sourceUrl: "https://www.serebii.net/abilitydex/guts.shtml",
+  retrievedAt: "2026-12-23",
+  effectiveVersion: "Regulation M-D",
+  verified: true,
+  notes:
+    "In-Depth Effect: 'Attack is increased by 50% when induced with a " +
+    "status (BURN, PARALYZE, SLEEP, POISON, FREEZE). Burn's effect of " +
+    "lowering Attack is not applied.' Fetched directly, not assumed from " +
+    "memory.",
+};
+
 export const ABILITY_EFFECT_SOURCE_MEGA: SourceProvenance = {
   sourceUrl: "https://www.serebii.net/abilitydex/toughclaws.shtml",
   retrievedAt: "2026-12-09",

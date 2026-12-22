@@ -16,6 +16,14 @@ export type Terrain = "none" | "electric" | "grass" | "psychic" | "misty";
 // limited to at most one of these three at a time.
 export type Screens = "none" | "reflect" | "light-screen" | "aurora-veil";
 
+// A manual "my attacker currently has status X" toggle - this project has
+// no turn-based status-infliction/cure mechanic (see AbilityEffectSchema's
+// header comment), so the user states it directly, same spirit as
+// isCriticalHit/isSpreadMove. "badly-poisoned" (Toxic) is its own value
+// since some future mechanic could care about the distinction, but nothing
+// in this calculator currently treats it differently from "poison".
+export type StatusCondition = "none" | "burn" | "paralysis" | "poison" | "badly-poisoned" | "sleep" | "frozen";
+
 // The only stat stages this formula consumes - HP/Speed never feed the
 // damage formula itself, so they're deliberately excluded (same "only
 // model what's needed" rule the ability effects follow).
@@ -50,11 +58,13 @@ export interface DamageCalculatorOptions {
   // per-hit toggle, same shape as isCriticalHit - this calculator has no
   // concept of "how many targets" a move actually has.
   isSpreadMove?: boolean;
-  // Whether the attacker is burned - halves physical damage (not the
-  // Attack stat applied elsewhere; it's its own stage in the real formula,
-  // see the simplification note below). Guts' exception (negates the
-  // halving) isn't modeled - no AbilityEffectSchema kind for it yet.
-  isAttackerBurned?: boolean;
+  // The attacker's current status condition, if any. Burn halves physical
+  // damage (not the Attack stat applied elsewhere; it's its own stage in
+  // the real formula, see the simplification note below) unless the
+  // attacker's ability has "ignore-burn-attack-drop" (Guts). Any status
+  // (not just burn) can also trigger an ability's "status-stat-boost"
+  // (Guts again: Attack x1.5). Defaults to "none".
+  attackerStatus?: StatusCondition;
 }
 
 export interface DamageResult {
@@ -103,6 +113,21 @@ export function getAutoWeather(ability: Ability | undefined): Weather | null {
 function abilityStatMultiplier(ability: Ability | undefined, stat: DamageRelevantStatKey): number {
   const effect = ability?.effects.find((e) => e.kind === "stat-multiplier" && e.stat === stat);
   return effect?.kind === "stat-multiplier" ? effect.multiplier : 1;
+}
+
+// Guts: a flat multiplier on the holder's own stat, but only while affected
+// by any status condition (unlike abilityStatMultiplier above, which is
+// unconditional).
+function abilityStatusStatMultiplier(ability: Ability | undefined, stat: DamageRelevantStatKey, hasStatus: boolean): number {
+  if (!hasStatus) return 1;
+  const effect = ability?.effects.find((e) => e.kind === "status-stat-boost" && e.stat === stat);
+  return effect?.kind === "status-stat-boost" ? effect.multiplier : 1;
+}
+
+// Guts: the holder's own burn doesn't halve its physical damage the way it
+// normally would.
+function abilityIgnoresBurnAttackDrop(ability: Ability | undefined): boolean {
+  return ability?.effects.some((e) => e.kind === "ignore-burn-attack-drop") ?? false;
 }
 
 // Tough Claws: a flat power boost for moves that make physical contact.
@@ -280,8 +305,9 @@ function calculateRawDamage(
     metronomeBoostMultiplier = 1,
     screens = "none",
     isSpreadMove = false,
-    isAttackerBurned = false,
+    attackerStatus = "none",
   } = options;
+  const attackerHasStatus = attackerStatus !== "none";
 
   const attackerItem = activeItem(attacker.item, attacker.pokemonId);
   const defenderItem = activeItem(defender.item, defender.pokemonId);
@@ -317,7 +343,8 @@ function calculateRawDamage(
   const attackStat = Math.floor(
     attackStatStaged *
       itemStatMultiplier(attackerItem, attackStatKey) *
-      abilityStatMultiplier(attacker.ability, attackStatKey),
+      abilityStatMultiplier(attacker.ability, attackStatKey) *
+      abilityStatusStatMultiplier(attacker.ability, attackStatKey, attackerHasStatus),
   );
 
   const defenderStage = defender.statStages?.[defenseStatKey] ?? 0;
@@ -354,7 +381,7 @@ function calculateRawDamage(
     itemSuperEffectiveMultiplier(attackerItem, typeEffectivenessMultiplier) *
     itemTypeResistMultiplier(defenderItem, effectiveMoveType, typeEffectivenessMultiplier) *
     screensMultiplier(screens, move.category, isCriticalHit) *
-    (isAttackerBurned && move.category === "physical" ? 0.5 : 1);
+    (attackerStatus === "burn" && move.category === "physical" && !abilityIgnoresBurnAttackDrop(attacker.ability) ? 0.5 : 1);
 
   return { rawBase, modifier, typeEffectivenessMultiplier, isImmune: false };
 }

@@ -16,11 +16,14 @@ const DETAIL =
   "and the Aerilate/Pixilate/Refrigerate family. Auto-weather abilities (Drought/Drizzle/Sand Stream/Snow " +
   "Warning) only suggest the Weather toggle, since there's no turn-counter to apply/expire it automatically; " +
   "Metronome's streak boost is a manual selector for the same reason. Reflect/Light Screen/Aurora Veil " +
-  "(doubles-format 2732/4096, ignored on a crit), a spread move's flat 25% power cut, a burned attacker's " +
-  "physical-damage halving (Guts' exception isn't modeled - no ability effect for it yet), and the exact crit " +
-  "rule (ignoring stat-stage changes unfavorable to the attacker) are also manual toggles. Still unmodeled: move " +
-  "redirection (Lightning Rod/Storm Drain's damage immunity is modeled, but not the doubles-only redirect), most " +
-  "other Mega abilities, status conditions besides burn's damage halving, Weakness Policy's follow-up stat boost " +
+  "(doubles-format 2732/4096, ignored on a crit), a spread move's flat 25% power cut, and the exact crit rule " +
+  "(ignoring stat-stage changes unfavorable to the attacker) are also manual toggles. The attacker's status " +
+  "condition is its own manual selector too, since this calculator has no turn-based status-infliction " +
+  "mechanic: burn halves physical damage, and Guts' Attack x1.5 boost plus its own burn-halving exception are " +
+  "both modeled - but no other status-dependent ability or move (Facade, Hex, Quick Feet, Marvel Scale, or " +
+  "poison/paralysis/sleep/freeze's own non-damage effects) is yet. Still unmodeled: move redirection " +
+  "(Lightning Rod/Storm Drain's damage immunity is modeled, but not the doubles-only redirect), most other " +
+  "Mega abilities, Weakness Policy's follow-up stat boost " +
   "(simulate it by hand via Stat Stages instead), and Tera (Terastallization exists in this format, but isn't " +
   "modeled yet). All modifiers above are combined and rounded once rather than " +
   "per-stage like the exact in-game algorithm - expect results within ~1 HP of a cartridge-accurate calculator, " +
