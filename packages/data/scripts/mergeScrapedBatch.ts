@@ -333,12 +333,12 @@ export function unverifiedBaseStatsSource(`,
     `} from "./provenanceSources.js";\n\n` +
     `// Union of every ability referenced by POKEMON_FORM_FIXTURE, scraped from\n` +
     `// Serebii's Champions dex alongside the species that carry them. effects is\n` +
-    `// [] (not modeled) for everything except the 30 abilities with a modeled\n` +
+    `// [] (not modeled) for everything except the 29 abilities with a modeled\n` +
     `// mechanic (16 type-chart-relevant defensive ones, Scrappy/Sand Force's\n` +
     `// attacker-side ones, 11 more Mega-ability/auto-weather ones, and Guts'\n` +
     `// status-dependent Attack boost/burn exception) - see ARCHITECTURE.md's\n` +
     `// ability-effects milestones; KNOWN_ABILITY_EFFECTS in\n` +
-    `// scripts/mergeScrapedBatch.ts re-applies all 30 across re-scrapes.\n` +
+    `// scripts/mergeScrapedBatch.ts re-applies all 29 across re-scrapes.\n` +
     `const SCRAPE_SOURCE = scrapedChampionsDexSource("https://www.serebii.net/pokedex-champions/");\n\n` +
     `export const ABILITY_FIXTURE: Ability[] = [\n${abilityLines}\n];\n`;
   await writeFile(join(FIXTURES_DIR, "abilities.ts"), abilitiesContent, "utf-8");

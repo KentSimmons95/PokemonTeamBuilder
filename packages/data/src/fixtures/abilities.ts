@@ -23,7 +23,9 @@ import {
 // dex, so it's skipped), and Guts (Attack x1.5 while statused, plus its own
 // burn ignores the normal burn-halving penalty). See ARCHITECTURE.md's
 // ability-effects milestones; KNOWN_ABILITY_EFFECTS in
-// scripts/mergeScrapedBatch.ts re-applies all 30 across re-scrapes.
+// scripts/mergeScrapedBatch.ts re-applies all 29 across re-scrapes (count
+// verified directly via `grep -c "effects: \[{"`, not re-derived by hand -
+// a prior version of this comment had drifted one off from the real count).
 //
 // description is scraped separately, from each ability's own Serebii
 // AbilityDex page's "Game's Text" line - see

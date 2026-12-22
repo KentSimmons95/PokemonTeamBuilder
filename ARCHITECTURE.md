@@ -5992,7 +5992,18 @@ both Calculator screens' Field Conditions card as a new "Attacker status" ChipRo
 (`apps/server/src/tools/`) for parity - the assistant can now reason about the same status-dependent math a
 user gets from the manual Calculator. `scripts/mergeScrapedBatch.ts`'s `KNOWN_ABILITY_EFFECTS` map (re-applies
 hand-modeled ability effects across a full-dex re-scrape) got Guts added so a future re-scrape doesn't regress
-it - 30 abilities now have a modeled effect, up from 29.
+it - 29 abilities now have a modeled effect, up from 28 (count verified via `grep -c`, not re-derived by
+hand - a prior version of this doc's running tally had already drifted one off from the real number).
+**Scope check (see the follow-up conversation this same session): Guts is the only ability added this
+pass.** Of the 228 seeded abilities, 29 have any modeled effect at all, and most of those are defensive
+(type immunity/resistance) or UI-advisory (auto-weather), not an attacker's own damage output. Only 6 boost
+the holder's own offense: Huge Power/Pure Power (Attack x2), Tough Claws (contact-move power x1.3),
+Aerilate/Pixilate/Refrigerate (Normal-move conversion + power x1.2), Sand Force (Ground/Rock/Steel power
+x1.3 in Sandstorm), and now Guts. Commonly-run damage-relevant abilities confirmed still unmodeled
+(`effects: []`): Technician, Adaptability, Skill Link, Iron Fist, Strong Jaw, Mega Launcher, Sheer Force,
+Analytic, Transistor, Dragon's Maw, Punk Rock, Download, Moxie, and Intimidate (the last several needing a
+stat-stage-change mechanic this project doesn't have at all, not just an ability-effect kind) - add one only
+once a concrete need arises, same policy as everything else in this file.
 
 **Dynamic top-ladder default Defender** (`apps/mobile/src/state/metaPresets.ts`, new): extracted the existing
 `useMetaPresets` hook (ladder+tournament usage → `ManualPokemonBuild`, previously only in `app/calculator.tsx`)
