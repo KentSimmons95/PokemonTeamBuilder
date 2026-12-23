@@ -6030,3 +6030,122 @@ ability, Assault Vest item, Adamant nature, the 66-point HP/Attack/Sp.Def/Speed 
 real ladder snapshot's top-usage shares for each category. The new "Attacker status" ChipRow was confirmed
 rendering all 7 options plus its explanatory note, with selection/highlight working correctly when clicked.
 
+## 92. Calculator ability modeling: integrated Smogon's vendored Champions engine (implemented)
+
+§91 left an honest gap: of 228 seeded abilities, only 29 had any modeled effect, and only 6 affected an
+attacker's own damage output - everything else (Multiscale, Sturdy, Mold Breaker, Unaware, Friend Guard,
+Toxic Boost, and the rest) was unmodeled, and the hand-rolled formula itself was a documented simplification
+("combines modifiers, floors once" rather than the real cartridge's per-stage flooring). Reimplementing 60+
+mechanics by hand would have taken a very long time and been easy to get subtly wrong. Smogon's own
+`damage-calc` repository turned out to already have a dedicated, actively-maintained Pokémon Champions
+engine (`calc/src/mechanics/champions.ts`) - this section covers integrating it rather than recreating it.
+
+**Integration shape**: `@smogon/calc` is **vendored into this repo**
+(`packages/rules-engine/src/vendor/smogon-calc/`, pinned at commit `1b27e837b0f31729443f79c04c6bebb47e990a8f`,
+2026-12-04 "Support Champions M-D", MIT-licensed, see that directory's own `VENDORED.md`), not an npm or git
+dependency. The published npm package (`0.12.0`, Sept 2026) turned out to be badly stale when actually
+*run* (not just read) - missing Choice Band, Choice Specs, Toxic Boost's Champions buff, and Flash Fire's
+persistence entirely - and a live git dependency would need its own build step at install time plus an
+install-time GitHub dependency this project doesn't otherwise have. Vendoring is fully offline/deterministic
+once committed and the exact running code is readable in this repo, at the cost of needing a deliberate,
+reviewed re-vendor (not an automatic bump) to pick up future upstream fixes - e.g. Champions v1.3.0's
+Stalwart-substitute-bypass and the Spicy Spray/Commander/Disguise/Sturdy gaps below are absent from *both*
+the published package and current upstream master, so a newer pin wouldn't have rescued them anyway.
+
+**New modules** (`packages/rules-engine/src`):
+- `championsEngine.ts` - the adapter. Builds the vendored engine's `Pokemon`/`Move`/`Field` from this
+  project's own verified data and calls its real `calculate(0, ...)`. `damageCalculator.ts`'s public API
+  (`calculateDamage`/`getDamageRolls`) is unchanged - it now delegates to this instead of its own formula.
+- `abilityCoverage.ts` - a registry with one entry per seeded ability: `native` (the vendored engine already
+  implements it correctly - verified by *reading the real code path*, not just confirming the name appears
+  somewhere), `custom` (a confirmed gap built in `customAbilityExtensions.ts`), `partial`, `unsupported` (a
+  real gap, not yet buildable), or `not-relevant` (no plausible effect on a single computed hit, given this
+  calculator's single-hit model). Final tally: **119 native, 102 not-relevant, 4 custom, 1 partial, 2
+  unsupported** - guarded by a test asserting exact 1:1 sync with the real 228-ability fixture.
+- `customAbilityExtensions.ts` - the 4 confirmed gaps: **Stalwart** (v1.3.0's substitute-bypass clause - a
+  pre-step deciding whether a hit reaches the real Pokémon at all, run *before* the real calculation, not a
+  post-hoc multiplier), **Sturdy** and **Disguise** (both are "referenced only in the engine's own
+  Mold-Breaker-ignore list, with no separate implementation of their own block-one-hit effect anywhere" -
+  confirmed by occurrence-counting every name in that list, not just checking presence; both respect Mold
+  Breaker for consistency with the engine's own treatment), and **Spicy Spray/Eelevate/Commander** advisory
+  notes (zero effect on the damage number, verified by test). Disguise's exact damage substitute is
+  deliberately left as "blocks the hit entirely" rather than guessing mainline's 1/8-max-HP chip figure -
+  this project's own Serebii-sourced description doesn't state an amount, and CLAUDE.md's data-verification
+  policy says not to fill one in.
+- `damageExplanation.ts` - combines a modifier breakdown (built from the engine's own typed `RawDesc`
+  fields, never from parsing its human-readable `fullDesc()` output), a blocked-reason explanation
+  (distinguishing an ability-caused type immunity from a chart-based one from a Substitute block from an
+  honest "this calculator can't individually name the cause, but the zero is accurate" fallback for
+  move-flag immunities like Bulletproof/Soundproof this project's own type-chart model has no equivalent
+  for), the advisory notes, and the unsupported-ability warnings.
+
+**Verified-identical stat formula**: the vendored engine's own `calcStatChampions` (`HP = base + sp + 75`,
+others `floor(nature × (base + sp + 20))`) is algebraically identical to this project's own `calculateStat`
+(`stats.ts`) at level 50/31 IV - strong independent confirmation the existing Stat Point model was already
+correct. The adapter exploits this: rather than threading real base stats/Stat Points/nature through the
+public `DamageCombatant` API, it algebraically inverts this project's own already-computed `ComputedStats`
+into `baseStats: 0` + `evs.X = ourStat - offset` (verified bit-exact, including through the engine's own
+internal `.clone()` - which, caught by actually *running* it rather than trusting the types, silently
+discards anything written directly to `.rawStats`/`.stats`/`.types` after construction, since `calculate()`
+clones every Pokémon/Move before computing and `.clone()` re-derives those fields from `species`/`evs`
+rather than copying them).
+
+**Bugs the integration work itself caught** (each confirmed by writing a failing test first, not assumed):
+1. `calculateChampionsDamage` hardcoded the defender's status to `"none"`, so **Marvel Scale** (native)
+   could never trigger through the adapter despite the registry correctly marking it `native`.
+2. `combatant.currentHp` was read by this project's own Sturdy/Disguise checks but never actually passed to
+   the vendored `Pokemon`'s `curHP` option, so **Multiscale** (native) always saw full HP.
+3. Any move *named* after a real multihit move (e.g. "Bullet Seed") or an attacker with **Parental Bond**
+   returns a nested `number[][]` from the engine's own `Result.damage` that the adapter's flattening logic
+   silently corrupted (sampling across hits instead of rolls) - fixed by forcing exactly one hit per call
+   (`overrides.multihit: 1`), consistent with this calculator's deliberate single-hit-per-call design.
+4. **Mold Breaker was completely non-functional** against every ability-granted type immunity in the
+   original 29-ability `AbilityEffectSchema` set (Levitate, Water Absorb, Flash Fire, Volt Absorb,
+   Lightning Rod, Motor Drive, Sap Sipper, Storm Drain, Earth Eater) - `typeEffectiveness.ts`'s legacy
+   pre-check (kept only for the display-only `typeEffectivenessMultiplier` field) short-circuited to zero
+   damage *before the real engine, which already handles Mold Breaker correctly, ever ran*. Fixed by
+   having `getEffectiveness` nullify the defender's entire ability when the attacker has Mold Breaker,
+   matching the real engine's own `defender.ability = ''` treatment.
+5. The ability-coverage *audit itself* had three extraction bugs during Phase 2 (a regex that silently
+   missed every name inside a multi-line array, one hidden by an escaped apostrophe, one undetectable by
+   any regex at all since it's built from a runtime template literal) - each caught by cross-checking
+   occurrence counts rather than trusting a single grep pass. See the git history of this integration's
+   commits for the full accounting; the final 119/102/4/1/2 split above already reflects the corrections.
+
+**UI** (`apps/mobile`): both Calculator screens gained Current-HP presets per combatant, an
+"`<ability name>` active?" toggle shown *only* for the 7 abilities that actually need one
+(Electromorphosis/Slow Start/Plus/Minus/Stakeout/Unburden/Intimidate - driven by `abilityCoverage.ts`'s
+`needsAbilityOn` flag, not a generic always-shown switch), a Disguise-specific toggle, and Defender
+status/Fire-Boost/Substitute/Friend-Guard field conditions, plus an expandable modifier breakdown and
+advisory/warning text under the damage result. **AI tools** (`apps/server`): `calculate_damage` and
+`deduce_stat_points` gained the same inputs for parity and `calculate_damage`'s response now includes the
+same structured explanation the UI renders.
+
+**Known gaps, left explicit rather than silently resolved**:
+- `championsEngine.ts` hardcodes `weightkg: 1` for every Pokémon (no species-weight field exists on
+  `DamageCombatant`), so weight-dependent moves (Low Kick, Grass Knot, Heavy Slam, Heat Crash) compute
+  against a wrong weight whenever the engine's own name-based dynamic-power switch fires for them.
+- Full multihit summation (Skill Link) and a "moves last regardless of Speed" input (Stall) are confirmed
+  real, reachable gaps (`abilityCoverage.ts`'s `unsupported` entries) - revisit once this project builds
+  actual multihit-move UI, not before.
+- Commander (merges attacker/defender identity with an ally mid-battle) is classified `not-relevant` -
+  architecturally incompatible with a single-hit calculator, not a scoping gap to eventually close.
+- Run Away's Champions v1.3.0 patch note ("now functions in battle") is unverified against any further
+  detail - flagged in its own registry entry rather than assumed to still be pure overworld flavor.
+- The `typeEffectivenessMultiplier` display field still uses a move's *static* listed type, so it can
+  disagree with the real engine's dynamically-resolved one for type-converting moves (Weather Ball, Terrain
+  Pulse, Mega Sol) - the damage NUMBER is always correct regardless (it comes from the real engine), and the
+  new breakdown's `moveType` line names the real type, but this one secondary display field itself wasn't
+  fixed to match.
+
+**Verified**: 352 tests across the monorepo (up from 292 at the start of this integration), including a
+dedicated `namedAcceptanceScenarios.test.ts` covering all ten of the task's named scenarios (full HP vs.
+damaged Multiscale, Guts vs. burn, Mold Breaker vs. Levitate, Unaware vs. stat boosts, Sheer Force vs. Life
+Orb, Sturdy vs. multihit, Mega Sol during rain, Flash Fire after Mega Evolution, Toxic Boost while poisoned,
+Friend Guard in doubles) plus Stalwart-vs-Substitute, a Special-Order-no-double-apply regression guard, and
+Intimidate, using real seeded ability/item/move data rather than synthetic stand-ins. UI verified live via
+`expo start --web` + Playwright against both Calculator screens: every new Field Conditions control renders
+and is clickable, Current-HP presets apply without crashing, the modifier breakdown correctly stays hidden
+when there's nothing to report and shows real engine-sourced content when a modifier fires, and zero
+console/page errors are attributable to any new component.
+

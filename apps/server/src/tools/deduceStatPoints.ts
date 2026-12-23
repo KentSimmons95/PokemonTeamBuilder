@@ -1,4 +1,4 @@
-import { deduceStatPoints, type PreStatCombatant } from "@pokemon-champions/rules-engine";
+import { calculateStats, deduceStatPoints, type PreStatCombatant } from "@pokemon-champions/rules-engine";
 import { z } from "zod";
 import { ABILITIES_BY_ID, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID, TYPE_CHART } from "../lookups.js";
 import { combatantSchema, damageOptionsSchema, type CombatantInput } from "./calculateDamage.js";
@@ -46,6 +46,20 @@ function resolvePreStatCombatant(input: CombatantInput, role: "attacker" | "defe
     if (!item) throw new Error(`Unknown ${role} itemId "${input.itemId}".`);
   }
 
+  let allyAbility;
+  if (input.allyAbilityId) {
+    allyAbility = ABILITIES_BY_ID[input.allyAbilityId];
+    if (!allyAbility) throw new Error(`Unknown ${role} allyAbilityId "${input.allyAbilityId}".`);
+  }
+
+  // HP is never the stat being solved for (solveFor only ever targets
+  // attack/defense/specialAttack/specialDefense), so it's safe to compute
+  // once here rather than per-candidate like toCombatant does for the
+  // solved stat itself.
+  const currentHp = input.currentHpPercent
+    ? Math.max(1, Math.round((calculateStats(form.baseStats, input.statAllocation, alignment).hp * input.currentHpPercent) / 100))
+    : undefined;
+
   return {
     types: form.types,
     ability,
@@ -55,6 +69,11 @@ function resolvePreStatCombatant(input: CombatantInput, role: "attacker" | "defe
     statAllocation: input.statAllocation,
     statAlignment: alignment,
     statStages: input.statStages,
+    currentHp,
+    hasSubstitute: input.hasSubstitute,
+    disguiseIntact: input.disguiseIntact,
+    abilityActive: input.abilityActive,
+    allyAbility,
   };
 }
 
@@ -83,6 +102,8 @@ export const deduceStatPointsTool = defineTool({
       isCriticalHit: input.isCriticalHit,
       isSpreadMove: input.isSpreadMove,
       attackerStatus: input.attackerStatus,
+      defenderStatus: input.defenderStatus,
+      attackerFireBoostActive: input.attackerFireBoostActive,
     };
 
     const result = deduceStatPoints(

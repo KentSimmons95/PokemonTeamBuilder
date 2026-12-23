@@ -1,4 +1,7 @@
 import type { Ability, Item, Move, PokemonType } from "@pokemon-champions/schemas";
+import { calculateChampionsDamage } from "./championsEngine.js";
+import { applyDisguiseSurvival, applySturdySurvival, isHitBlockedBySubstitute } from "./customAbilityExtensions.js";
+import { activeItem } from "./itemGating.js";
 import type { ComputedStats } from "./stats.js";
 import { getEffectiveness, type TypeChart } from "./typeEffectiveness.js";
 
@@ -39,6 +42,36 @@ export interface DamageCombatant {
   pokemonId?: string;
   stats: ComputedStats;
   statStages?: Partial<Record<DamageRelevantStatKey, number>>;
+  // This combatant's current HP, if different from full (stats.hp). Needed
+  // for Sturdy/Disguise's survival-override checks (customAbilityExtensions.ts)
+  // - Sturdy only protects from exactly full HP. Defaults to stats.hp (full)
+  // when omitted, matching this project's "manual per-hit toggle" philosophy
+  // (same spirit as attackerStatus) rather than tracking HP across turns.
+  currentHp?: number;
+  // Whether this combatant currently has a Substitute up - feeds Stalwart's
+  // v1.3.0 substitute-bypass clause (customAbilityExtensions.ts). Defaults
+  // to false. This project doesn't model Substitute's own separate HP pool
+  // or breaking it - only whether the current hit is blocked by it.
+  hasSubstitute?: boolean;
+  // Whether this combatant's Disguise hasn't been used yet this battle.
+  // Defaults to true (the natural start-of-battle state) since this project
+  // has no battle-long state to track "already triggered" automatically -
+  // same manual-toggle philosophy as currentHp/hasSubstitute above.
+  disguiseIntact?: boolean;
+  // Whether this combatant's own ability is currently "on" - the vendored
+  // engine's own manual-override field for conditionally-triggered
+  // abilities it otherwise has no way to know about from a single static
+  // snapshot (Intimidate, Slow Start, Stakeout, Unburden, etc. all gate on
+  // this). A Pokemon only ever has one active ability, so one boolean is
+  // unambiguous; which ability (if any) actually needs this control shown
+  // in the UI is a presentation concern driven by abilityCoverage.ts, not a
+  // data-shape one. Defaults to false.
+  abilityActive?: boolean;
+  // The ability of this combatant's doubles partner, if relevant - the
+  // only ability this project's roster has that cares (Friend Guard, see
+  // abilityCoverage.ts) reduces damage taken by its holder's ally, not a
+  // full doubles-partner model. Defaults to none.
+  allyAbility?: Ability;
 }
 
 export interface DamageCalculatorOptions {
@@ -65,6 +98,30 @@ export interface DamageCalculatorOptions {
   // (not just burn) can also trigger an ability's "status-stat-boost"
   // (Guts again: Attack x1.5). Defaults to "none".
   attackerStatus?: StatusCondition;
+  // The defender's current status condition, if any - symmetric with
+  // attackerStatus above. Needed for defender-side status-dependent
+  // abilities the vendored engine already models natively (e.g. Marvel
+  // Scale boosts Defense while its holder has any status). Defaults to
+  // "none".
+  defenderStatus?: StatusCondition;
+  // Whether the attacker's Flash Fire boost is currently active. Champions'
+  // v1.3.0 patch made this an explicit persistent "Fire Boost" status that
+  // survives Mega Evolution (confirmed native - see abilityCoverage.ts and
+  // ARCHITECTURE.md: the vendored engine keys this off a Field.Side flag,
+  // never off the current ability name, so it's naturally unaffected by a
+  // later species/ability change). A manual toggle, same spirit as
+  // attackerStatus, since this project has no turn simulation to detect
+  // "was this attacker hit by a Fire move earlier this battle" on its own.
+  // Defaults to false.
+  attackerFireBoostActive?: boolean;
+  // Which hit of a multi-hit attack sequence this is, 1-indexed. Defaults
+  // to 1. This project doesn't simulate a full multi-hit sequence (that's
+  // Skill Link/multihit-move territory, tracked as "unsupported" in
+  // abilityCoverage.ts) - this is a narrow, deliberately manual input, same
+  // spirit as isCriticalHit, that exists specifically so Sturdy's survival
+  // check can be asked "what would hit #2 against an already-full-HP-only
+  // Sturdy target do" without building full multihit support.
+  hitNumber?: number;
 }
 
 export interface DamageResult {
@@ -146,15 +203,6 @@ function abilityTypeOverride(
   if (moveType !== "normal") return null;
   const effect = ability?.effects.find((e) => e.kind === "normal-type-override");
   return effect?.kind === "normal-type-override" ? { type: effect.toType, multiplier: effect.multiplier } : null;
-}
-
-// Light Ball and similar: an item's effects only apply while the holder is
-// the one specific PokemonForm.pokemonId it names (null means
-// unrestricted). Combatants built without a pokemonId simply never
-// qualify for a species-gated item.
-function activeItem(item: Item | undefined, pokemonId: string | undefined): Item | undefined {
-  if (!item || item.requiresPokemonId === null) return item;
-  return item.requiresPokemonId === pokemonId ? item : undefined;
 }
 
 function weatherPowerMultiplier(weather: Weather, moveType: PokemonType): number {
@@ -386,6 +434,39 @@ function calculateRawDamage(
   return { rawBase, modifier, typeEffectivenessMultiplier, isImmune: false };
 }
 
+// Immunity and the display-only typeEffectivenessMultiplier still go
+// through this project's own ability-aware getEffectiveness (see
+// calculateRawDamage above) - the actual damage math below delegates to
+// @smogon/calc's real Champions engine (championsEngine.ts) rather than
+// this file's own formula, since that engine already implements the
+// correct per-stage-floored cartridge algorithm (see ARCHITECTURE.md for
+// why the two can differ from this file's old single-floor simplification
+// by up to ~1 HP, and why the engine's number is the one to trust now).
+function getDamageRollsOrNull(
+  move: Move,
+  attacker: DamageCombatant,
+  defender: DamageCombatant,
+  typeChart: TypeChart,
+  options: DamageCalculatorOptions,
+): { rolls: number[]; typeEffectivenessMultiplier: number } | null {
+  const raw = calculateRawDamage(move, attacker, defender, typeChart, options);
+  if (raw === null) return null;
+  if (raw.isImmune) return { rolls: new Array(16).fill(0), typeEffectivenessMultiplier: 0 };
+
+  // Stalwart/Substitute: a pre-step deciding whether the hit reaches the
+  // real Pokemon at all, run BEFORE the real calculation (not a correction
+  // applied to its result) - see customAbilityExtensions.ts.
+  if (isHitBlockedBySubstitute(attacker, defender)) {
+    return { rolls: new Array(16).fill(0), typeEffectivenessMultiplier: raw.typeEffectivenessMultiplier };
+  }
+
+  const { rolls } = calculateChampionsDamage(move, attacker, defender, options);
+  const hitNumber = options.hitNumber ?? 1;
+  const sturdyRolls = applySturdySurvival(rolls, attacker, defender, hitNumber);
+  const finalRolls = applyDisguiseSurvival(sturdyRolls, attacker, defender);
+  return { rolls: finalRolls, typeEffectivenessMultiplier: raw.typeEffectivenessMultiplier };
+}
+
 export function calculateDamage(
   move: Move,
   attacker: DamageCombatant,
@@ -393,15 +474,12 @@ export function calculateDamage(
   typeChart: TypeChart,
   options: DamageCalculatorOptions = {},
 ): DamageResult | null {
-  const raw = calculateRawDamage(move, attacker, defender, typeChart, options);
-  if (raw === null) return null;
-  if (raw.isImmune) {
-    return { minDamage: 0, maxDamage: 0, minPercent: 0, maxPercent: 0, typeEffectivenessMultiplier: 0 };
-  }
+  const result = getDamageRollsOrNull(move, attacker, defender, typeChart, options);
+  if (result === null) return null;
 
-  const { rawBase, modifier, typeEffectivenessMultiplier } = raw;
-  const minDamage = Math.max(1, Math.floor(rawBase * modifier * 0.85));
-  const maxDamage = Math.max(1, Math.floor(rawBase * modifier * 1.0));
+  const { rolls, typeEffectivenessMultiplier } = result;
+  const minDamage = rolls[0];
+  const maxDamage = rolls[rolls.length - 1];
 
   const maxHp = defender.stats.hp;
   const minPercent = Math.round((minDamage / maxHp) * 1000) / 10;
@@ -422,10 +500,6 @@ export function getDamageRolls(
   typeChart: TypeChart,
   options: DamageCalculatorOptions = {},
 ): number[] | null {
-  const raw = calculateRawDamage(move, attacker, defender, typeChart, options);
-  if (raw === null) return null;
-  if (raw.isImmune) return new Array(16).fill(0);
-
-  const { rawBase, modifier } = raw;
-  return Array.from({ length: 16 }, (_, i) => Math.max(1, Math.floor((rawBase * modifier * (85 + i)) / 100)));
+  const result = getDamageRollsOrNull(move, attacker, defender, typeChart, options);
+  return result === null ? null : result.rolls;
 }

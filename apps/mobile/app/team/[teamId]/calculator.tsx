@@ -22,8 +22,8 @@ import { elementalColors } from "../../../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../src/constants/moveTypeOrder";
 import { TYPE_COLORS } from "../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../src/constants/typeIcons";
-import { buildCombatant, getDamage, getRolls } from "../../../src/state/damageCalculator";
-import { FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
+import { applyHpPercent, buildCombatant, getDamage, getExplanation, getRolls } from "../../../src/state/damageCalculator";
+import { ABILITIES_BY_ID, FORMS_BY_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../../../src/state/lookups";
 import { useTopLadderPreset } from "../../../src/state/metaPresets";
 import { useTeams } from "../../../src/state/teamsContext";
 
@@ -101,6 +101,16 @@ export default function DamageCalculatorScreen() {
   const [isCriticalHit, setIsCriticalHit] = useState(false);
   const [isSpreadMove, setIsSpreadMove] = useState(false);
   const [attackerStatus, setAttackerStatus] = useState<StatusCondition>("none");
+  const [defenderStatus, setDefenderStatus] = useState<StatusCondition>("none");
+  const [attackerFireBoostActive, setAttackerFireBoostActive] = useState(false);
+  const [defenderHasSubstitute, setDefenderHasSubstitute] = useState(false);
+  const [defenderAllyHasFriendGuard, setDefenderAllyHasFriendGuard] = useState(false);
+  const [attackerHpPercent, setAttackerHpPercent] = useState(100);
+  const [defenderHpPercent, setDefenderHpPercent] = useState(100);
+  const [attackerAbilityActive, setAttackerAbilityActive] = useState(false);
+  const [defenderAbilityActive, setDefenderAbilityActive] = useState(false);
+  const [attackerDisguiseIntact, setAttackerDisguiseIntact] = useState(true);
+  const [defenderDisguiseIntact, setDefenderDisguiseIntact] = useState(true);
 
   const [attackerStages, setAttackerStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
   const [defenderStages, setDefenderStages] = useState<Partial<Record<DamageRelevantStatKey, number>>>({});
@@ -127,8 +137,16 @@ export default function DamageCalculatorScreen() {
   const manualForm = manualBuild.formId ? FORMS_BY_ID[manualBuild.formId] : undefined;
   const manualAttackerForm = manualAttackerBuild.formId ? FORMS_BY_ID[manualAttackerBuild.formId] : undefined;
 
+  const attackerBattleStateInput = { abilityActive: attackerAbilityActive, disguiseIntact: attackerDisguiseIntact };
+  const defenderBattleStateInput = {
+    abilityActive: defenderAbilityActive,
+    disguiseIntact: defenderDisguiseIntact,
+    hasSubstitute: defenderHasSubstitute,
+    allyAbility: defenderAllyHasFriendGuard ? ABILITIES_BY_ID["friend-guard"] : undefined,
+  };
+
   const attackerForm = attackerMode === "team" ? attackerEntry?.form : manualAttackerForm;
-  const attackerCombatant =
+  const attackerCombatantBase =
     attackerMode === "team"
       ? attackerEntry && attackerForm
         ? buildCombatant(
@@ -138,6 +156,7 @@ export default function DamageCalculatorScreen() {
             attackerEntry.member.statAlignmentId,
             attackerEntry.member.itemId,
             attackerStages,
+            attackerBattleStateInput,
           )
         : null
       : manualAttackerForm
@@ -148,14 +167,16 @@ export default function DamageCalculatorScreen() {
             manualAttackerBuild.alignmentId,
             manualAttackerBuild.itemId,
             attackerStages,
+            attackerBattleStateInput,
           )
         : null;
+  const attackerCombatant = attackerCombatantBase ? applyHpPercent(attackerCombatantBase, attackerHpPercent) : null;
 
   const manualAttackerLearnset = manualAttackerBuild.formId ? LEARNSETS_BY_FORM_ID[manualAttackerBuild.formId] : undefined;
   const manualAttackerMoves = manualAttackerLearnset ? MOVES.filter((m) => manualAttackerLearnset.moveIds.includes(m.id)) : [];
 
   const teamDefenderEntry = defendableMembers.find((entry) => entry.index === defenderIndex);
-  const defenderCombatant =
+  const defenderCombatantBase =
     defenderMode === "team"
       ? teamDefenderEntry?.form
         ? buildCombatant(
@@ -165,11 +186,21 @@ export default function DamageCalculatorScreen() {
             teamDefenderEntry.member.statAlignmentId,
             teamDefenderEntry.member.itemId,
             defenderStages,
+            defenderBattleStateInput,
           )
         : null
       : manualForm
-        ? buildCombatant(manualForm, manualBuild.abilityId, manualBuild.statAllocation, manualBuild.alignmentId, manualBuild.itemId, defenderStages)
+        ? buildCombatant(
+            manualForm,
+            manualBuild.abilityId,
+            manualBuild.statAllocation,
+            manualBuild.alignmentId,
+            manualBuild.itemId,
+            defenderStages,
+            defenderBattleStateInput,
+          )
         : null;
+  const defenderCombatant = defenderCombatantBase ? applyHpPercent(defenderCombatantBase, defenderHpPercent) : null;
 
   const move = attackerMoveId ? MOVES_BY_ID[attackerMoveId] : undefined;
   const isMetronomeHeld = attackerCombatant?.item?.id === "metronome";
@@ -181,6 +212,8 @@ export default function DamageCalculatorScreen() {
     metronomeBoostMultiplier,
     screens,
     isSpreadMove,
+    defenderStatus,
+    attackerFireBoostActive,
     attackerStatus,
   };
   const result =
@@ -191,6 +224,8 @@ export default function DamageCalculatorScreen() {
     rolls && defenderCombatant && result && result.typeEffectivenessMultiplier > 0
       ? calculateKOChances(rolls, defenderCombatant.stats.hp)
       : null;
+  const explanation =
+    move && attackerCombatant && defenderCombatant ? getExplanation(move, attackerCombatant, defenderCombatant, damageOptions) : null;
 
   const weatherSuggestion =
     attackerCombatant?.ability && getAutoWeather(attackerCombatant.ability)
@@ -302,11 +337,42 @@ export default function DamageCalculatorScreen() {
         attackerStatus={attackerStatus}
         onAttackerStatusChange={setAttackerStatus}
         weatherSuggestion={weatherSuggestion}
+        fieldBattleState={{
+          defenderStatus,
+          onDefenderStatusChange: setDefenderStatus,
+          attackerFireBoostActive,
+          onAttackerFireBoostActiveChange: setAttackerFireBoostActive,
+          defenderHasSubstitute,
+          onDefenderHasSubstituteChange: setDefenderHasSubstitute,
+          defenderAllyHasFriendGuard,
+          onDefenderAllyHasFriendGuardChange: setDefenderAllyHasFriendGuard,
+        }}
+        attackerBattleState={{
+          ability: attackerCombatant?.ability,
+          maxHp: attackerCombatant?.stats.hp,
+          hpPercent: attackerHpPercent,
+          onHpPercentChange: setAttackerHpPercent,
+          abilityActive: attackerAbilityActive,
+          onAbilityActiveChange: setAttackerAbilityActive,
+          disguiseIntact: attackerDisguiseIntact,
+          onDisguiseIntactChange: setAttackerDisguiseIntact,
+        }}
+        defenderBattleState={{
+          ability: defenderCombatant?.ability,
+          maxHp: defenderCombatant?.stats.hp,
+          hpPercent: defenderHpPercent,
+          onHpPercentChange: setDefenderHpPercent,
+          abilityActive: defenderAbilityActive,
+          onAbilityActiveChange: setDefenderAbilityActive,
+          disguiseIntact: defenderDisguiseIntact,
+          onDisguiseIntactChange: setDefenderDisguiseIntact,
+        }}
         move={move}
         defenderReady={!!defenderCombatant}
         result={result}
         maxHp={defenderCombatant?.stats.hp}
         koChance={koChance}
+        explanation={explanation}
       />
     </ResponsiveScreen>
   );

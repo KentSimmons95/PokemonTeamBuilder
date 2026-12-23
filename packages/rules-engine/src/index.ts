@@ -15,3 +15,6 @@ export * from "./leadSuggestions.js";
 export * from "./teamSynergy.js";
 export * from "./battleStrategyValidation.js";
 export * from "./enhancedTeamImport.js";
+export * from "./abilityCoverage.js";
+export * from "./customAbilityExtensions.js";
+export * from "./damageExplanation.js";

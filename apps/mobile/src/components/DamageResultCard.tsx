@@ -1,4 +1,4 @@
-import type { DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
+import type { DamageExplanation, DamageResult, KOChanceResult } from "@pokemon-champions/rules-engine";
 import type { Move } from "@pokemon-champions/schemas";
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
@@ -45,6 +45,12 @@ interface DamageResultCardProps {
   result: DamageResult | null;
   maxHp?: number;
   koChance?: KOChanceResult | null;
+  // Modifier breakdown + advisory/warning text (Phase 5) - built from the
+  // vendored engine's own structured RawDesc fields and this project's
+  // ability-coverage registry, never from parsing a human-readable string.
+  // Optional/nullable so existing non-Calculator callers of this card (if
+  // any) don't need to supply it.
+  explanation?: DamageExplanation | null;
   // Controlled by the caller so it can live outside this card's own layout
   // (CalculatorBody pins this as a persistent bottom bar, collapsed by
   // default - the brief's mockup shows "Damage result / View result ›", not
@@ -53,8 +59,9 @@ interface DamageResultCardProps {
   onToggleExpanded: () => void;
 }
 
-export function DamageResultCard({ move, defenderReady, result, maxHp, koChance, expanded, onToggleExpanded }: DamageResultCardProps) {
+export function DamageResultCard({ move, defenderReady, result, maxHp, koChance, explanation, expanded, onToggleExpanded }: DamageResultCardProps) {
   const [detailsExpanded, setDetailsExpanded] = useState(false);
+  const [breakdownExpanded, setBreakdownExpanded] = useState(false);
 
   const headline = result
     ? `${result.minDamage}–${result.maxDamage} dmg · ${result.minPercent}–${result.maxPercent}% HP${koChance ? ` · ${koChance.summary}` : ""}`
@@ -105,6 +112,7 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance,
               <Text style={[styles.resultEffectiveness, { color: effectivenessColor(result.typeEffectivenessMultiplier) }]}>
                 {capitalize(move?.type ?? "")}-type: {effectivenessLabel(result.typeEffectivenessMultiplier)}
               </Text>
+              {explanation?.blockedReason && <Text style={styles.blockedReason}>{explanation.blockedReason}</Text>}
               {koChance && (
                 <Pressable
                   onPress={() => setDetailsExpanded((prev) => !prev)}
@@ -125,6 +133,34 @@ export function DamageResultCard({ move, defenderReady, result, maxHp, koChance,
               <HpBar maxHp={maxHp} minDamage={result.minDamage} maxDamage={result.maxDamage} />
             </View>
           )}
+          {explanation?.unsupportedWarnings.map((warning) => (
+            <Text key={warning} style={styles.warningBanner}>
+              ⚠ {warning}
+            </Text>
+          ))}
+          {explanation?.advisoryNotes.map((note) => (
+            <Text key={note.abilityId} style={styles.advisoryNote}>
+              {note.text}
+            </Text>
+          ))}
+          {explanation && explanation.breakdown.length > 0 && (
+            <Pressable
+              style={styles.breakdownToggle}
+              onPress={() => setBreakdownExpanded((prev) => !prev)}
+              accessibilityRole="button"
+              aria-expanded={breakdownExpanded}
+              accessibilityLabel={breakdownExpanded ? "Hide modifier breakdown" : "Show modifier breakdown"}
+            >
+              <Text style={styles.breakdownToggleText}>{breakdownExpanded ? "Hide" : "Show"} modifier breakdown</Text>
+              <Feather name={breakdownExpanded ? "chevron-up" : "chevron-down"} size={14} color={elementalColors.primary} />
+            </Pressable>
+          )}
+          {breakdownExpanded &&
+            explanation?.breakdown.map((line) => (
+              <Text key={line} style={styles.breakdownLine}>
+                • {line}
+              </Text>
+            ))}
         </>
       )}
     </View>
@@ -155,4 +191,20 @@ const styles = StyleSheet.create({
   koToggle: { fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
   koDetail: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 4 },
   hpBarSection: { marginTop: 12 },
+  blockedReason: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 2 },
+  warningBanner: {
+    fontSize: 12,
+    fontFamily: fontFamily.regular,
+    color: elementalColors.danger,
+    marginTop: 10,
+  },
+  advisoryNote: {
+    fontSize: 12,
+    fontFamily: fontFamily.regular,
+    color: elementalColors.textMuted,
+    marginTop: 10,
+  },
+  breakdownToggle: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 12 },
+  breakdownToggleText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
+  breakdownLine: { fontSize: 12, fontFamily: fontFamily.regular, color: elementalColors.textMuted, marginTop: 4 },
 });

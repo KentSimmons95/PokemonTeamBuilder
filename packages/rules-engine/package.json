@@ -7,9 +7,11 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "build:vendor": "tsc -p src/vendor/smogon-calc/tsconfig.json && node -e \"require('fs').writeFileSync('src/vendor/smogon-calc/dist/package.json', JSON.stringify({ type: 'commonjs' }))\"",
+    "copy:vendor-dist": "node -e \"require('fs').cpSync('src/vendor/smogon-calc/dist', 'dist/vendor/smogon-calc/dist', { recursive: true })\"",
+    "build": "npm run build:vendor && tsc -p tsconfig.json && npm run copy:vendor-dist",
+    "typecheck": "npm run build:vendor && tsc -p tsconfig.json --noEmit",
+    "test": "npm run build:vendor && vitest run"
   },
   "dependencies": {
     "@pokemon-champions/schemas": "workspace:*"

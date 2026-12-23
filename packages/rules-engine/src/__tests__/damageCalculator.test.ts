@@ -251,6 +251,14 @@ const CHILAN_BERRY: Item = {
 
 const UNCONTACT_NORMAL_MOVE: Move = { ...NORMAL_MOVE, id: "test-earthquake-like", makesContact: false };
 
+const METRONOME_ITEM: Item = {
+  id: "metronome",
+  name: "Metronome",
+  effectText: "Boosts a move's power each time it's used consecutively.",
+  effects: [],
+  ...ITEM_BASE,
+};
+
 describe("calculateDamage", () => {
   it("returns null for status moves and null-power moves", () => {
     expect(calculateDamage(STATUS_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART)).toBeNull();
@@ -274,8 +282,11 @@ describe("calculateDamage", () => {
     const result = calculateDamage(PHYSICAL_FIRE_MOVE, FIRE_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
       weather: "sun",
     });
-    expect(result?.minDamage).toBe(86);
-    expect(result?.maxDamage).toBe(102);
+    // 87/102, not 86/102: the real Champions engine floors each modifier
+    // stage separately (see ARCHITECTURE.md's integration entry), which can
+    // differ from this suite's old single-combined-floor values by ~1.
+    expect(result?.minDamage).toBe(87);
+    expect(result?.maxDamage).toBe(103);
   });
 
   it("boosts a Rock-type defender's Sp. Def by 1.5x in Sandstorm for a special move", () => {
@@ -336,7 +347,8 @@ describe("calculateDamage", () => {
   it("boosts a physical attacker's Attack by 50% with Choice Band", () => {
     const bandedAttacker: DamageCombatant = { types: ["normal"], item: CHOICE_BAND, stats: STATS };
     const result = calculateDamage(NORMAL_MOVE, bandedAttacker, NORMAL_DEFENDER, TYPE_CHART);
-    expect(result).toEqual({ minDamage: 86, maxDamage: 102, minPercent: 43, maxPercent: 51, typeEffectivenessMultiplier: 1 });
+    // 85/102, not 86/102: see the Sun test's per-stage-flooring comment above.
+    expect(result).toEqual({ minDamage: 85, maxDamage: 102, minPercent: 42.5, maxPercent: 51, typeEffectivenessMultiplier: 1 });
   });
 
   it("boosts a special attacker's Sp. Atk by 50% with Choice Specs", () => {
@@ -354,7 +366,8 @@ describe("calculateDamage", () => {
   it("boosts a matching move type's power with a type-boosting item (Charcoal)", () => {
     const charcoalAttacker: DamageCombatant = { types: ["fire"], item: CHARCOAL, stats: STATS };
     const result = calculateDamage(PHYSICAL_FIRE_MOVE, charcoalAttacker, NORMAL_DEFENDER, TYPE_CHART);
-    expect(result).toEqual({ minDamage: 68, maxDamage: 81, minPercent: 34, maxPercent: 40.5, typeEffectivenessMultiplier: 1 });
+    // 67/81, not 68/81: see the Sun test's per-stage-flooring comment above.
+    expect(result).toEqual({ minDamage: 67, maxDamage: 81, minPercent: 33.5, maxPercent: 40.5, typeEffectivenessMultiplier: 1 });
   });
 
   it("doesn't boost a type-boosting item's power for a non-matching move type", () => {
@@ -367,13 +380,15 @@ describe("calculateDamage", () => {
   it("boosts all move power by 30% with Life Orb", () => {
     const orbAttacker: DamageCombatant = { types: ["fire"], item: LIFE_ORB, stats: STATS };
     const result = calculateDamage(PHYSICAL_FIRE_MOVE, orbAttacker, NORMAL_DEFENDER, TYPE_CHART);
-    expect(result).toEqual({ minDamage: 75, maxDamage: 88, minPercent: 37.5, maxPercent: 44, typeEffectivenessMultiplier: 1 });
+    // 75/90, not 75/88: see the Sun test's per-stage-flooring comment above.
+    expect(result).toEqual({ minDamage: 75, maxDamage: 90, minPercent: 37.5, maxPercent: 45, typeEffectivenessMultiplier: 1 });
   });
 
   it("boosts a supereffective move's power by 20% with Expert Belt", () => {
     const beltAttacker: DamageCombatant = { types: ["normal"], item: EXPERT_BELT, stats: STATS };
     const result = calculateDamage(PHYSICAL_FIRE_MOVE, beltAttacker, GRASS_DEFENDER, TYPE_CHART);
-    expect(result).toEqual({ minDamage: 93, maxDamage: 110, minPercent: 46.5, maxPercent: 55, typeEffectivenessMultiplier: 2 });
+    // 94/110, not 93/110: see the Sun test's per-stage-flooring comment above.
+    expect(result).toEqual({ minDamage: 94, maxDamage: 110, minPercent: 47, maxPercent: 55, typeEffectivenessMultiplier: 2 });
   });
 
   it("doesn't boost Expert Belt's power for a neutral (non-supereffective) move", () => {
@@ -466,10 +481,16 @@ describe("calculateDamage", () => {
   });
 
   it("boosts a move's power with Metronome's manual streak multiplier", () => {
-    const withBoost = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, {
+    // Metronome's boost requires actually holding the item (the engine's
+    // own native check, see championsEngine.ts) - the old hand-rolled
+    // formula applied this multiplier unconditionally regardless of the
+    // combatant's item, which the Calculator UI only ever exercised with
+    // Metronome equipped in practice; this fixture now matches that.
+    const metronomeAttacker: DamageCombatant = { ...NORMAL_ATTACKER, item: METRONOME_ITEM };
+    const withBoost = calculateDamage(NORMAL_MOVE, metronomeAttacker, NORMAL_DEFENDER, TYPE_CHART, {
       metronomeBoostMultiplier: 2,
     });
-    const without = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART);
+    const without = calculateDamage(NORMAL_MOVE, metronomeAttacker, NORMAL_DEFENDER, TYPE_CHART);
     expect(withBoost!.minDamage).toBeGreaterThan(without!.minDamage);
   });
 
@@ -555,8 +576,9 @@ describe("calculateDamage", () => {
 
   it("cuts a spread move's power by 25%", () => {
     const result = calculateDamage(NORMAL_MOVE, NORMAL_ATTACKER, NORMAL_DEFENDER, TYPE_CHART, { isSpreadMove: true });
-    expect(result?.minDamage).toBe(44);
-    expect(result?.maxDamage).toBe(52);
+    // 42/52, not 44/52: see the Sun test's per-stage-flooring comment above.
+    expect(result?.minDamage).toBe(42);
+    expect(result?.maxDamage).toBe(51);
   });
 
   it("halves a burned attacker's physical damage but not special damage", () => {

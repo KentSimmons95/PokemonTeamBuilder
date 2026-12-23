@@ -13,19 +13,46 @@
 // scrollable build-config area, visible regardless of which pane/tab is
 // open, instead of requiring a scroll past both builds + field conditions
 // to see it.
-import type { DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
-import type { Move } from "@pokemon-champions/schemas";
+import type { DamageExplanation, DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
+import type { Ability, Move } from "@pokemon-champions/schemas";
 import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 import { CalculatorCaveat } from "./CalculatorCaveat";
 import { ChipRow } from "./ChipRow";
+import { CombatantBattleStateControls } from "./CombatantBattleStateControls";
 import { DamageResultCard } from "./DamageResultCard";
 import { FieldConditionsCard } from "./FieldConditionsCard";
 import { SectionCard } from "./SectionCard";
 import { SegmentedControl } from "./SegmentedControl";
 import { ATTACKER_STAGE_FIELDS, DEFENDER_STAGE_FIELDS, StatStageControls } from "./StatStageControls";
 import { elementalColors, spacing } from "../constants/elementalTheme";
+
+// One combatant's worth of the new structured battle-state inputs (Phase
+// 4/5 of the Champions-engine integration) - grouped into one prop per
+// side rather than ~8 more flat props each, since CalculatorBody already
+// takes a large flat prop list for the pre-existing field conditions.
+export interface CombatantBattleStateProps {
+  ability: Ability | undefined;
+  maxHp: number | undefined;
+  hpPercent: number;
+  onHpPercentChange: (percent: number) => void;
+  abilityActive: boolean;
+  onAbilityActiveChange: (value: boolean) => void;
+  disguiseIntact: boolean;
+  onDisguiseIntactChange: (value: boolean) => void;
+}
+
+export interface FieldBattleStateProps {
+  defenderStatus: StatusCondition;
+  onDefenderStatusChange: (status: StatusCondition) => void;
+  attackerFireBoostActive: boolean;
+  onAttackerFireBoostActiveChange: (value: boolean) => void;
+  defenderHasSubstitute: boolean;
+  onDefenderHasSubstituteChange: (value: boolean) => void;
+  defenderAllyHasFriendGuard: boolean;
+  onDefenderAllyHasFriendGuardChange: (value: boolean) => void;
+}
 
 export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
   { id: 1, label: "1st (none)" },
@@ -75,12 +102,17 @@ export interface CalculatorBodyProps {
   attackerStatus: StatusCondition;
   onAttackerStatusChange: (status: StatusCondition) => void;
   weatherSuggestion?: { weather: Weather; label: string } | null;
+  fieldBattleState: FieldBattleStateProps;
+
+  attackerBattleState: CombatantBattleStateProps;
+  defenderBattleState: CombatantBattleStateProps;
 
   move: Move | undefined;
   defenderReady: boolean;
   result: DamageResult | null;
   maxHp?: number;
   koChance?: KOChanceResult | null;
+  explanation?: DamageExplanation | null;
 
   // Standalone-only "Mechanics reference" link; team calculator passes
   // nothing, matching each screen's existing, differing footer content.
@@ -115,11 +147,15 @@ export function CalculatorBody({
   attackerStatus,
   onAttackerStatusChange,
   weatherSuggestion,
+  fieldBattleState,
+  attackerBattleState,
+  defenderBattleState,
   move,
   defenderReady,
   result,
   maxHp,
   koChance,
+  explanation,
   footer,
   onScrollPastThreshold,
 }: CalculatorBodyProps) {
@@ -182,6 +218,7 @@ export function CalculatorBody({
                     onSelect={onMetronomeUsesSelect}
                   />
                 )}
+                <CombatantBattleStateControls {...attackerBattleState} />
               </SectionCard>
             </View>
           )}
@@ -196,6 +233,7 @@ export function CalculatorBody({
                   stages={defenderStages}
                   onChange={onDefenderStageChange}
                 />
+                <CombatantBattleStateControls {...defenderBattleState} />
               </SectionCard>
             </View>
           )}
@@ -216,6 +254,7 @@ export function CalculatorBody({
             attackerStatus={attackerStatus}
             onAttackerStatusChange={onAttackerStatusChange}
             weatherSuggestion={weatherSuggestion}
+            {...fieldBattleState}
           />
         )}
 
@@ -230,6 +269,7 @@ export function CalculatorBody({
           result={result}
           maxHp={maxHp}
           koChance={koChance}
+          explanation={explanation}
           expanded={resultExpanded}
           onToggleExpanded={() => setResultExpanded((prev) => !prev)}
         />

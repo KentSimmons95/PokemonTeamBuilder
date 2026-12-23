@@ -2,6 +2,7 @@ import {
   calculateDamage,
   calculateKOChances,
   calculateStats,
+  getDamageExplanation,
   getDamageRolls,
   type DamageCombatant,
   type DamageRelevantStatKey,
@@ -39,6 +40,26 @@ export const combatantSchema = z.object({
   statAllocation: StatAllocationSchema,
   statAlignmentId: z.string().min(1).describe("A StatAlignment (nature) id, e.g. \"adamant\"."),
   statStages: statStagesSchema.describe("Stat-stage changes (-6..6) already in effect this turn, if any."),
+  currentHpPercent: z
+    .number()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe("This combatant's current HP as a percent of its max, if not full - needed for full-HP-only abilities like Multiscale/Sturdy/Disguise. Defaults to 100 (full)."),
+  hasSubstitute: z.boolean().optional().describe("Whether this combatant currently has a Substitute up."),
+  disguiseIntact: z.boolean().optional().describe("Whether this combatant's Disguise hasn't been used yet this battle. Defaults to true."),
+  abilityActive: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether this combatant's own ability is currently \"on\" - only relevant for a handful of conditionally-triggered abilities (Intimidate, Slow Start, Stakeout, Unburden, Electromorphosis, Plus, Minus). Defaults to false.",
+    ),
+  allyAbilityId: z
+    .string()
+    .min(1)
+    .nullable()
+    .optional()
+    .describe("The ability of this combatant's doubles partner, if relevant (only Friend Guard currently has an effect)."),
 });
 
 export const damageOptionsSchema = z.object({
@@ -54,6 +75,16 @@ export const damageOptionsSchema = z.object({
     .enum(["none", "burn", "paralysis", "poison", "badly-poisoned", "sleep", "frozen"])
     .optional()
     .describe("The attacker's current status condition, if any - affects burn's physical-damage halving and any status-dependent ability (e.g. Guts)."),
+  defenderStatus: z
+    .enum(["none", "burn", "paralysis", "poison", "badly-poisoned", "sleep", "frozen"])
+    .optional()
+    .describe("The defender's current status condition, if any - affects status-dependent defensive abilities (e.g. Marvel Scale)."),
+  attackerFireBoostActive: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether the attacker's Flash Fire boost is currently active. Champions' v1.3.0 patch made this a persistent status that survives Mega Evolution, so it's independent of whether the attacker's CURRENT ability is actually Flash Fire.",
+    ),
 });
 
 const inputSchema = z
@@ -85,13 +116,26 @@ function resolveCombatant(input: CombatantInput, role: "attacker" | "defender"):
     if (!item) throw new Error(`Unknown ${role} itemId "${input.itemId}".`);
   }
 
+  let allyAbility;
+  if (input.allyAbilityId) {
+    allyAbility = ABILITIES_BY_ID[input.allyAbilityId];
+    if (!allyAbility) throw new Error(`Unknown ${role} allyAbilityId "${input.allyAbilityId}".`);
+  }
+
+  const stats = calculateStats(form.baseStats, input.statAllocation, alignment);
+
   return {
     types: form.types,
     ability,
     item,
     pokemonId: form.pokemonId,
-    stats: calculateStats(form.baseStats, input.statAllocation, alignment),
+    stats,
     statStages: input.statStages as Partial<Record<DamageRelevantStatKey, number>> | undefined,
+    currentHp: input.currentHpPercent ? Math.max(1, Math.round((stats.hp * input.currentHpPercent) / 100)) : undefined,
+    hasSubstitute: input.hasSubstitute,
+    disguiseIntact: input.disguiseIntact,
+    abilityActive: input.abilityActive,
+    allyAbility,
   };
 }
 
@@ -114,6 +158,8 @@ export const calculateDamageTool = defineTool({
       isCriticalHit: input.isCriticalHit,
       isSpreadMove: input.isSpreadMove,
       attackerStatus: input.attackerStatus,
+      defenderStatus: input.defenderStatus,
+      attackerFireBoostActive: input.attackerFireBoostActive,
     };
 
     const damage = calculateDamage(move, attacker, defender, TYPE_CHART, options);
@@ -123,12 +169,18 @@ export const calculateDamageTool = defineTool({
 
     const rolls = getDamageRolls(move, attacker, defender, TYPE_CHART, options) ?? [];
     const koChances = calculateKOChances(rolls, defender.stats.hp);
+    const explanation = getDamageExplanation(move, attacker, defender, TYPE_CHART, options);
 
     return {
       move: { moveId: move.id, name: move.name, type: move.type, category: move.category, power: move.power },
       defenderMaxHp: defender.stats.hp,
       damage,
       koChances,
+      // Structured modifier breakdown + any advisory/unsupported-ability
+      // notes (see getDamageExplanation) - lets the assistant explain its
+      // number the same way the manual Calculator's expandable breakdown
+      // does, rather than just stating a range.
+      explanation,
     };
   },
 });

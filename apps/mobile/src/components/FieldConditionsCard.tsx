@@ -57,6 +57,14 @@ interface FieldConditionsCardProps {
   onSpreadMoveChange: (isSpreadMove: boolean) => void;
   attackerStatus: StatusCondition;
   onAttackerStatusChange: (status: StatusCondition) => void;
+  defenderStatus: StatusCondition;
+  onDefenderStatusChange: (status: StatusCondition) => void;
+  attackerFireBoostActive: boolean;
+  onAttackerFireBoostActiveChange: (value: boolean) => void;
+  defenderHasSubstitute: boolean;
+  onDefenderHasSubstituteChange: (value: boolean) => void;
+  defenderAllyHasFriendGuard: boolean;
+  onDefenderAllyHasFriendGuardChange: (value: boolean) => void;
   weatherSuggestion?: WeatherSuggestion | null;
 }
 
@@ -73,6 +81,14 @@ export function FieldConditionsCard({
   onSpreadMoveChange,
   attackerStatus,
   onAttackerStatusChange,
+  defenderStatus,
+  onDefenderStatusChange,
+  attackerFireBoostActive,
+  onAttackerFireBoostActiveChange,
+  defenderHasSubstitute,
+  onDefenderHasSubstituteChange,
+  defenderAllyHasFriendGuard,
+  onDefenderAllyHasFriendGuardChange,
   weatherSuggestion,
 }: FieldConditionsCardProps) {
   return (
@@ -127,6 +143,55 @@ export function FieldConditionsCard({
         wrap
         note="Burn halves physical damage; any status boosts Guts-style abilities - unless the attacker's own ability negates it."
       />
+      <ChipRow
+        label="Defender status"
+        options={ATTACKER_STATUS_OPTIONS}
+        selectedId={defenderStatus}
+        getId={(o) => o.id}
+        getLabel={(o) => o.label}
+        onSelect={(id) => onDefenderStatusChange((id as StatusCondition) ?? "none")}
+        wrap
+        note="Status-dependent defensive abilities (e.g. Marvel Scale) key off this."
+      />
+      <View style={styles.toggleRow}>
+        <Pressable
+          style={[styles.toggle, attackerFireBoostActive && styles.toggleActive]}
+          onPress={() => onAttackerFireBoostActiveChange(!attackerFireBoostActive)}
+          accessibilityRole="switch"
+          accessibilityLabel="Attacker's Flash Fire boost active"
+          aria-checked={attackerFireBoostActive}
+        >
+          <Text style={[styles.toggleText, attackerFireBoostActive && styles.toggleTextActive]}>
+            Attacker's Fire Boost active
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.toggle, defenderHasSubstitute && styles.toggleActive]}
+          onPress={() => onDefenderHasSubstituteChange(!defenderHasSubstitute)}
+          accessibilityRole="switch"
+          accessibilityLabel="Defender has a Substitute up"
+          aria-checked={defenderHasSubstitute}
+        >
+          <Text style={[styles.toggleText, defenderHasSubstitute && styles.toggleTextActive]}>
+            Defender has Substitute
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.toggle, defenderAllyHasFriendGuard && styles.toggleActive]}
+          onPress={() => onDefenderAllyHasFriendGuardChange(!defenderAllyHasFriendGuard)}
+          accessibilityRole="switch"
+          accessibilityLabel="Defender's doubles partner has Friend Guard"
+          aria-checked={defenderAllyHasFriendGuard}
+        >
+          <Text style={[styles.toggleText, defenderAllyHasFriendGuard && styles.toggleTextActive]}>
+            Defender's ally has Friend Guard
+          </Text>
+        </Pressable>
+      </View>
+      <Text style={styles.note}>
+        Flash Fire's boost persists even after Mega Evolution changes the ability - toggle it directly rather than
+        picking Flash Fire as the current ability.
+      </Text>
       <View style={styles.toggleRow}>
         <Pressable
           style={[styles.toggle, isCriticalHit && styles.toggleActive]}
@@ -177,4 +242,5 @@ const styles = StyleSheet.create({
   toggleTextActive: { color: elementalColors.onPrimary },
   suggestion: { paddingVertical: 6, marginBottom: 8 },
   suggestionText: { fontSize: 12, color: elementalColors.primary, fontWeight: "600", fontFamily: fontFamily.semiBold },
+  note: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, marginBottom: 8 },
 });

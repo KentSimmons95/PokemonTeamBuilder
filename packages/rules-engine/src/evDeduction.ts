@@ -20,6 +20,16 @@ export interface PreStatCombatant {
   statAllocation: StatAllocation;
   statAlignment: StatAlignment;
   statStages?: Partial<Record<DamageRelevantStatKey, number>>;
+  // Same structured battle-state fields as DamageCombatant
+  // (damageCalculator.ts) - currentHp is intentionally an absolute value
+  // here too (not a percent), computed by the caller against whichever
+  // stat this candidate run produces, same as DamageCombatant's own
+  // contract.
+  currentHp?: number;
+  hasSubstitute?: boolean;
+  disguiseIntact?: boolean;
+  abilityActive?: boolean;
+  allyAbility?: DamageCombatant["allyAbility"];
 }
 
 export interface StatPointCandidate {
@@ -56,6 +66,11 @@ function toCombatant(pre: PreStatCombatant, overrideStatKey?: DamageRelevantStat
     pokemonId: pre.pokemonId,
     stats: calculateStats(pre.baseStats, allocation, pre.statAlignment),
     statStages: pre.statStages,
+    currentHp: pre.currentHp,
+    hasSubstitute: pre.hasSubstitute,
+    disguiseIntact: pre.disguiseIntact,
+    abilityActive: pre.abilityActive,
+    allyAbility: pre.allyAbility,
   };
 }
 
