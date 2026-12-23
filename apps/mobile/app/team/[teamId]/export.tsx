@@ -7,6 +7,7 @@ import { Chip } from "../../../src/components/Chip";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { useBattleStrategies } from "../../../src/state/battleStrategyContext";
 import { elementalColors, radius, spacing } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { ABILITIES_BY_ID, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../../../src/state/lookups";
 import { showAlert } from "../../../src/state/confirm";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -17,6 +18,7 @@ export default function ExportTeamScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { getTeam } = useTeams();
   const { getStrategy } = useBattleStrategies();
+  const bottomSafePadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const strategy = team ? getStrategy(team.id) : undefined;
   const [format, setFormat] = useState<Format>("text");
@@ -57,7 +59,7 @@ export default function ExportTeamScreen() {
 
   return (
     <ResponsiveScreen maxWidth={720}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
         <View style={styles.formatRow}>
           <Chip label="Showdown Text" selected={format === "text"} onPress={() => setFormat("text")} />
           <Chip label="JSON" selected={format === "json"} onPress={() => setFormat("json")} />

@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SpeedTierChart } from "../../../src/components/SpeedTierChart";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import {
   TYPE_ABBREVIATION,
   cellBackgroundColor,
@@ -22,6 +23,7 @@ export default function AnalysisScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
   const { getTeam } = useTeams();
+  const bottomSafePadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const [trickRoom, setTrickRoom] = useState(false);
   const [tailwind, setTailwind] = useState(false);
@@ -46,7 +48,7 @@ export default function AnalysisScreen() {
 
   return (
     <ResponsiveScreen maxWidth={880}>
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
       <Text style={styles.sectionTitle}>Defensive type matrix</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View>

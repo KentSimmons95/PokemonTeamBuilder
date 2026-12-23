@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { DEFAULT_REGULATION } from "../../../src/state/lookups";
 import { deleteBattleRecord, loadBattleRecords, loadTeamVersions, saveBattleRecord } from "../../../src/state/storage";
@@ -32,6 +33,7 @@ function newBattleId(): string {
 export default function TeamBattlesScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { getTeam } = useTeams();
+  const listBottomPadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const [records, setRecords] = useState<BattleRecord[]>([]);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
@@ -128,7 +130,7 @@ export default function TeamBattlesScreen() {
         <FlatList
           data={historyDescending}
           keyExtractor={(record) => record.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           ListHeaderComponent={
             <View style={styles.summaryCard}>
               <Text style={styles.summaryTitle}>

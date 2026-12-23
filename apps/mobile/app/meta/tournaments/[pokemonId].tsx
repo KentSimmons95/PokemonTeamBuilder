@@ -7,6 +7,7 @@ import { SectionCard } from "../../../src/components/SectionCard";
 import { TypeBadgeRow } from "../../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../../src/constants/sprites";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
 import { ABILITIES_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
 
@@ -44,6 +45,7 @@ function UsageSection({
 export default function TournamentMetaDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
   const { snapshot, lastUpdatedAt } = useTournamentUsage();
+  const bottomSafePadding = useBottomSafePadding();
   const entry = snapshot.entries.find((e) => e.pokemonId === pokemonId);
   const display = pokemonId ? resolvePokemonOrFormDisplay(pokemonId) : null;
   const { width } = useWindowDimensions();
@@ -63,7 +65,7 @@ export default function TournamentMetaDetailScreen() {
 
   return (
     <ResponsiveScreen maxWidth={820}>
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
         <Text style={styles.name}>{display.name}</Text>

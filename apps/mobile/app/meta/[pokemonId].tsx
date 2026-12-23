@@ -6,6 +6,7 @@ import { SectionCard } from "../../src/components/SectionCard";
 import { TypeBadgeRow } from "../../src/components/TypeBadge";
 import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
+import { useBottomSafePadding } from "../../src/hooks/useBottomSafePadding";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import {
   ABILITIES_BY_ID,
@@ -52,6 +53,7 @@ const STAT_ABBREVIATIONS = ["HP", "Atk", "Def", "SpA", "SpD", "Spe"] as const;
 export default function LadderMetaDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
   const { snapshot, lastUpdatedAt } = useLadderUsage();
+  const bottomSafePadding = useBottomSafePadding();
   const entry = snapshot.entries.find((e) => e.pokemonId === pokemonId);
   const pokemon = POKEMON_BY_ID[pokemonId ?? ""];
   const form = FORMS_BY_POKEMON_ID[pokemonId ?? ""]?.[0];
@@ -72,7 +74,7 @@ export default function LadderMetaDetailScreen() {
 
   return (
     <ResponsiveScreen maxWidth={820}>
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
       <View style={styles.header}>
         {artwork && <Image source={artwork} style={styles.artwork} resizeMode="contain" />}
         <Text style={styles.name}>{pokemon.name}</Text>

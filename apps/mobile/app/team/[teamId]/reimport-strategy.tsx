@@ -8,6 +8,7 @@ import { Chip } from "../../../src/components/Chip";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { useBattleStrategies } from "../../../src/state/battleStrategyContext";
 import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { useTeams } from "../../../src/state/teamsContext";
 
 type SectionKey = "overview" | "leadCombinations" | "matchups" | "threats" | "variations";
@@ -26,6 +27,7 @@ export default function ReimportStrategyScreen() {
   const router = useRouter();
   const { getTeam } = useTeams();
   const { getStrategy, saveStrategy } = useBattleStrategies();
+  const bottomSafePadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const existing = team ? getStrategy(team.id) : undefined;
 
@@ -132,7 +134,7 @@ export default function ReimportStrategyScreen() {
 
   return (
     <ResponsiveScreen maxWidth={720}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
         <Text style={styles.helper}>
           Paste an updated Enhanced Team Import for this team. Nothing is overwritten until you confirm - every
           section below defaults to keeping what's already saved.

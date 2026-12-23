@@ -3,10 +3,10 @@ import type { BattleStrategyDocument, StatAllocation, StrategyContent, Team, Tea
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../src/components/Button";
 import { ResponsiveScreen } from "../src/components/ResponsiveScreen";
 import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../src/hooks/useBottomSafePadding";
 import { getStrategyValidation } from "../src/state/analysis";
 import { confirmDestructiveAction } from "../src/state/confirm";
 import { DEFAULT_REGULATION, FORMS_BY_ID, TEAM_TEXT_FIXTURES } from "../src/state/lookups";
@@ -55,7 +55,7 @@ function buildDraftTeam(name: string, regulationId: string, members: TeamMember[
 export default function ImportTeamScreen() {
   const router = useRouter();
   const { height: windowHeight } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const bottomSafePadding = useBottomSafePadding();
   const { importTeam, importTeamWithStrategy } = useTeams();
   const [text, setText] = useState("");
   const [members, setMembers] = useState<TeamMember[] | null>(null);
@@ -204,7 +204,7 @@ export default function ImportTeamScreen() {
     <ResponsiveScreen maxWidth={720}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}
       >
         <Text style={styles.helper}>
           Paste a Pokémon Showdown-format team export, JSON previously exported from this app, or an Enhanced Team

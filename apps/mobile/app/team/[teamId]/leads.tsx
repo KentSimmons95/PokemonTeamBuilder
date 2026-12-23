@@ -16,12 +16,12 @@ import type { ZodError } from "zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../../src/components/Button";
 import { ExpandableCard } from "../../../src/components/ExpandableCard";
 import { PokemonPortrait } from "../../../src/components/PokemonPortrait";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { EntryJsonEditor } from "../../../src/components/battleStrategy/EntryJsonEditor";
 import { EntryToolbar } from "../../../src/components/battleStrategy/EntryToolbar";
 import { LeadCombinationCard } from "../../../src/components/battleStrategy/LeadCombinationCard";
@@ -81,7 +81,7 @@ function findArchetype(name: string): ArchetypeDefinition | null {
 export default function LeadsScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottomSafePadding = useBottomSafePadding();
   const { getTeam, importTeam, updateMember } = useTeams();
   const { getStrategy, saveStrategy } = useBattleStrategies();
   const team = getTeam(teamId);
@@ -259,7 +259,7 @@ export default function LeadsScreen() {
       <View style={styles.root}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}
       >
         <View style={styles.headerRow}>
           <Text style={styles.pageSubtitle}>Imported battle strategy for this team</Text>
@@ -535,7 +535,7 @@ export default function LeadsScreen() {
       {/* Moved from above the scroll content to a fixed bottom bar - the
           main app nav lives at the bottom (AppShell.tsx), and the top
           placement made this hard to reach/tap on a tall phone. */}
-      <View style={[styles.bottomTabBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+      <View style={[styles.bottomTabBar, { paddingBottom: bottomSafePadding }]}>
         <SegmentedControl
           options={[
             { id: "best-leads", label: "Best Leads" },

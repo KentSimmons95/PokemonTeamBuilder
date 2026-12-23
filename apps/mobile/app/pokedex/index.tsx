@@ -15,6 +15,7 @@ import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITE
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
 import { elementalColors, fontFamily } from "../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../src/hooks/useBottomSafePadding";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, POKEMON } from "../../src/state/lookups";
 
@@ -59,6 +60,7 @@ export default function PokedexListScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { snapshot: ladderSnapshot } = useLadderUsage();
+  const listBottomPadding = useBottomSafePadding();
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<PokemonType | null>(null);
   const [megaOnly, setMegaOnly] = useState(false);
@@ -166,7 +168,7 @@ export default function PokedexListScreen() {
           keyExtractor={(pokemon) => pokemon.id}
           numColumns={numColumns}
           columnWrapperStyle={numColumns > 1 ? styles.gridRow : undefined}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           renderItem={({ item: pokemon }) => {
             const form = FORMS_BY_POKEMON_ID[pokemon.id]?.[0];
             const forms = FORMS_BY_POKEMON_ID[pokemon.id] ?? [];

@@ -7,6 +7,7 @@ import { Button } from "../../../src/components/Button";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
 import { cellBackgroundColor, cellTextColor, offenseCellBackgroundColor, offenseCellTextColor } from "../../../src/constants/effectivenessDisplay";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { getTeamMatchup } from "../../../src/state/analysis";
 import { ABILITIES, FORMS, FORMS_BY_ID, ITEMS, MOVES, MOVES_BY_ID, STAT_ALIGNMENTS } from "../../../src/state/lookups";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -76,6 +77,7 @@ function MatchupCard({
 export default function ScoutScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const { getTeam } = useTeams();
+  const bottomSafePadding = useBottomSafePadding();
   const team = getTeam(teamId);
 
   const [text, setText] = useState("");
@@ -115,7 +117,7 @@ export default function ScoutScreen() {
 
   return (
     <ResponsiveScreen maxWidth={880}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
         <Text style={styles.helper}>
           Paste a Pokémon Showdown-format team for the opponent you're scouting (a full export, or just whatever
           Pokémon/moves you've actually seen so far). This isn't saved - it's analyzed once against {team.name}, right

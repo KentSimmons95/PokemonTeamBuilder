@@ -8,6 +8,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "
 import type { BattleRecord, TeamVersion } from "@pokemon-champions/schemas";
 import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { loadBattleRecords, loadTeamVersions } from "../../../src/state/storage";
 import { useTeams } from "../../../src/state/teamsContext";
@@ -16,6 +17,7 @@ export default function TeamVersionsScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
   const { getTeam, restoreTeamFromSnapshot } = useTeams();
+  const listBottomPadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const [versions, setVersions] = useState<TeamVersion[]>([]);
   const [battleRecords, setBattleRecords] = useState<BattleRecord[]>([]);
@@ -71,7 +73,7 @@ export default function TeamVersionsScreen() {
         <FlatList
           data={versions}
           keyExtractor={(version) => version.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           ListEmptyComponent={
             <Text style={styles.empty}>
               No AI-accepted edits yet. Accepting a change the assistant proposes creates an entry here.

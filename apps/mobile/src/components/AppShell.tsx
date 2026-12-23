@@ -25,6 +25,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { elementalColors, fontFamily } from "../constants/elementalTheme";
 import { radius, spacing } from "../constants/theme";
+import { useBottomSafePadding } from "../hooks/useBottomSafePadding";
 import { NavIcon } from "./NavIcon";
 
 // Exported for reuse by ResponsiveScreen.tsx, which applies the same
@@ -65,6 +66,7 @@ export function AppShell({ active, children, header }: AppShellProps) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const tabBarBottomPadding = useBottomSafePadding();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   const navigate = (destination: Destination) => {
@@ -120,7 +122,7 @@ export function AppShell({ active, children, header }: AppShellProps) {
         )}
         {children}
       </View>
-      <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+      <View style={[styles.tabBar, { paddingBottom: tabBarBottomPadding }]}>
         {DESTINATIONS.map((destination) => {
           const isActive = destination.key === active;
           const iconColor = isActive ? elementalColors.primary : elementalColors.textMuted;

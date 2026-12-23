@@ -6,6 +6,7 @@ import { Chip } from "../src/components/Chip";
 import { ResponsiveScreen } from "../src/components/ResponsiveScreen";
 import { ENHANCED_IMPORT_EXAMPLE } from "../src/constants/enhancedImportExample";
 import { elementalColors, fontFamily, radius, spacing } from "../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../src/hooks/useBottomSafePadding";
 import { showAlert } from "../src/state/confirm";
 import { ABILITIES_BY_ID, DEFAULT_REGULATION, FORMS_BY_ID, ITEMS_BY_ID, MOVES_BY_ID, STAT_ALIGNMENTS_BY_ID } from "../src/state/lookups";
 import { useTeams } from "../src/state/teamsContext";
@@ -72,6 +73,7 @@ ${ENHANCED_IMPORT_EXAMPLE}
 
 export default function GeneratePromptScreen() {
   const { teams } = useTeams();
+  const bottomSafePadding = useBottomSafePadding();
   const [buildAround, setBuildAround] = useState("");
   const [preferredStrategy, setPreferredStrategy] = useState("");
   const [requiredPokemon, setRequiredPokemon] = useState("");
@@ -118,7 +120,7 @@ export default function GeneratePromptScreen() {
 
   return (
     <ResponsiveScreen maxWidth={720}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
         <Text style={styles.helper}>
           Fill in as much or as little as you like, then generate a prompt to paste into an external AI (ChatGPT,
           Claude, etc.). It returns a complete team and battle strategy you can paste into Import Team.

@@ -22,7 +22,6 @@ import { resolveTeamMemberEntry, TeamMemberSourcePicker } from "../src/component
 import { elementalColors, fontFamily } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
-import { TYPE_COLORS } from "../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../src/constants/typeIcons";
 import { applyHpPercent, buildCombatant, getDamage, getExplanation, getRolls } from "../src/state/damageCalculator";
 import { ABILITIES_BY_ID, FORMS_BY_ID, FORMS_BY_POKEMON_ID, LEARNSETS_BY_FORM_ID, MOVES, MOVES_BY_ID } from "../src/state/lookups";
@@ -319,7 +318,6 @@ export default function StandaloneCalculatorScreen() {
               selectedId={attackerMoveId}
               getId={(m) => m.id}
               getLabel={(m) => m.name}
-              getAccentColor={(m) => TYPE_COLORS[m.type]}
               getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
               groupBy={(m) => capitalize(m.type)}
               groupOrder={MOVE_TYPE_GROUP_ORDER}

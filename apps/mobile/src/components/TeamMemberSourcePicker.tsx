@@ -139,7 +139,6 @@ export function TeamMemberSourcePicker({
           selectedId={moveId ?? null}
           getId={(m) => m.id}
           getLabel={(m) => m.name}
-          getAccentColor={(m) => TYPE_COLORS[m.type]}
           getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
           renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
           searchable={false}

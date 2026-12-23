@@ -9,6 +9,7 @@ import { ScreenHeader } from "../../../src/components/ScreenHeader";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { elementalColors, fontFamily, radius } from "../../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../src/constants/sprites";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { useTournamentUsage } from "../../../src/state/tournamentUsageContext";
 import { ITEMS_BY_ID, resolvePokemonOrFormDisplay } from "../../../src/state/lookups";
 
@@ -28,6 +29,7 @@ export default function TournamentMetaListScreen() {
   const router = useRouter();
   const { snapshot, lastUpdatedAt, isRefreshing } = useTournamentUsage();
   const [viewMode, setViewMode] = useState<ViewMode>("usage");
+  const listBottomPadding = useBottomSafePadding();
 
   const ranked = useMemo(() => [...snapshot.entries].sort((a, b) => a.usageRank - b.usageRank), [snapshot]);
 
@@ -79,7 +81,7 @@ export default function TournamentMetaListScreen() {
         <FlatList
           data={ranked}
           keyExtractor={(entry) => entry.pokemonId}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           renderItem={({ item: entry }) => {
             const display = resolvePokemonOrFormDisplay(entry.pokemonId);
             if (!display) return null;
@@ -103,7 +105,7 @@ export default function TournamentMetaListScreen() {
         <FlatList
           data={snapshot.publishedTeams}
           keyExtractor={(team, i) => `${team.player}-${i}`}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           renderItem={({ item: team }) => (
             <View style={styles.teamCard}>
               <View style={styles.teamHeaderRow}>

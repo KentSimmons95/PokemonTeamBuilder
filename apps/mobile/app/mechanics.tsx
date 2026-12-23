@@ -9,6 +9,7 @@ import { StatusBadge, type StatusTone } from "../src/components/StatusBadge";
 import { TypeBadgeRow } from "../src/components/TypeBadge";
 import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
+import { useBottomSafePadding } from "../src/hooks/useBottomSafePadding";
 import {
   MECHANICS_CATEGORY_LABELS,
   MECHANICS_FACTS,
@@ -41,6 +42,7 @@ const header = (
 export default function MechanicsReferenceScreen() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<MechanicsCategory | null>(null);
+  const listBottomPadding = useBottomSafePadding();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,7 +73,7 @@ export default function MechanicsReferenceScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(fact) => fact.id}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
         renderItem={({ item: fact }) => (
           <ExpandableCard
             header={

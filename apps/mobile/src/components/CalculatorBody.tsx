@@ -18,6 +18,7 @@ import type { Ability, Move } from "@pokemon-champions/schemas";
 import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
+import { useBottomSafePadding } from "../hooks/useBottomSafePadding";
 import { CalculatorCaveat } from "./CalculatorCaveat";
 import { ChipRow } from "./ChipRow";
 import { CombatantBattleStateControls } from "./CombatantBattleStateControls";
@@ -163,6 +164,7 @@ export function CalculatorBody({
   const [resultExpanded, setResultExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
+  const stickyResultBottomPadding = useBottomSafePadding();
 
   const isPastThresholdRef = useRef(false);
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -262,7 +264,7 @@ export function CalculatorBody({
         <CalculatorCaveat />
       </ScrollView>
 
-      <View style={styles.stickyResult}>
+      <View style={[styles.stickyResult, { paddingBottom: stickyResultBottomPadding }]}>
         <DamageResultCard
           move={move}
           defenderReady={defenderReady}

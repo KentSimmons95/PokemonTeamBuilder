@@ -13,6 +13,7 @@ import { SectionCard } from "../../../../src/components/SectionCard";
 import { StatAlignmentCard } from "../../../../src/components/StatAlignmentCard";
 import { StatAllocationGroup } from "../../../../src/components/StatAllocationGroup";
 import { elementalColors, fontFamily, radius } from "../../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../../src/hooks/useBottomSafePadding";
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
@@ -47,6 +48,7 @@ export default function PokemonEditorScreen() {
   const { teamId, memberIndex } = useLocalSearchParams<{ teamId: string; memberIndex: string }>();
   const router = useRouter();
   const { getTeam, updateMember } = useTeams();
+  const bottomSafePadding = useBottomSafePadding();
   const team = getTeam(teamId);
   const index = Number(memberIndex);
   const member = team?.members[index];
@@ -83,7 +85,7 @@ export default function PokemonEditorScreen() {
   if (!member.formId) {
     return (
       <ResponsiveScreen maxWidth={900}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}>
         {memberIssues.length > 0 && (
           <View style={styles.issuesBox}>
             {memberIssues.map((issue, i) => (
@@ -309,7 +311,6 @@ export default function PokemonEditorScreen() {
             getLabel={(m) => m.name}
             groupBy={(m) => capitalize(m.type)}
             groupOrder={MOVE_TYPE_GROUP_ORDER}
-            getAccentColor={(m) => TYPE_COLORS[m.type]}
             getIcon={(m) => TYPE_ICON_SPRITES[m.type]}
             renderBadge={(m) => <CategoryBadge category={m.category} size="sm" />}
             allowNone

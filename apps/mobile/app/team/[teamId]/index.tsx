@@ -9,6 +9,7 @@ import { ResponsiveScreen } from "../../../src/components/ResponsiveScreen";
 import { TeamRosterCard } from "../../../src/components/TeamRosterCard";
 import { ValidityBadge } from "../../../src/components/ValidityBadge";
 import { elementalColors, fontFamily, radius, spacing } from "../../../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../../../src/hooks/useBottomSafePadding";
 import { confirmDestructiveAction } from "../../../src/state/confirm";
 import { DEFAULT_REGULATION, FORMS_BY_ID } from "../../../src/state/lookups";
 import { createBlankMember } from "../../../src/state/seedData";
@@ -46,6 +47,7 @@ export default function TeamDetailScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const listBottomPadding = useBottomSafePadding();
   const { getTeam, renameTeam, deleteTeam, duplicateTeam, updateMember } = useTeams();
   const team = getTeam(teamId);
   const [nameDraft, setNameDraft] = useState(team?.name ?? "");
@@ -163,7 +165,7 @@ export default function TeamDetailScreen() {
       <FlatList
         data={team.members}
         keyExtractor={(_, index) => String(index)}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
         renderItem={({ item: member, index }) => (
           <TeamRosterCard
             member={member}

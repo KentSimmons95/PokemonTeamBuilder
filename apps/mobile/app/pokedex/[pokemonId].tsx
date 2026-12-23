@@ -3,7 +3,6 @@ import { getEffectiveness } from "@pokemon-champions/rules-engine";
 import { ALL_POKEMON_TYPES, type MoveCategory, type PokemonType, type StatKey } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AbilityInfoButton } from "../../src/components/AbilityInfoButton";
 import { ChipRow } from "../../src/components/ChipRow";
 import { CommonBuildsCard } from "../../src/components/CommonBuildsCard";
@@ -22,6 +21,7 @@ import { MOVE_TYPE_GROUP_ORDER } from "../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES } from "../../src/constants/sprites";
 import { TYPE_COLORS } from "../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../src/constants/typeIcons";
+import { useBottomSafePadding } from "../../src/hooks/useBottomSafePadding";
 import { showAlert } from "../../src/state/confirm";
 import {
   ABILITIES_BY_ID,
@@ -121,7 +121,7 @@ const EFFECTIVENESS_TIERS: Array<{ label: string; matches: (multiplier: number) 
 export default function PokedexDetailScreen() {
   const { pokemonId } = useLocalSearchParams<{ pokemonId: string }>();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottomSafePadding = useBottomSafePadding();
   const { teams, updateMember } = useTeams();
   const pokemon = POKEMON_BY_ID[pokemonId];
   const forms = FORMS_BY_POKEMON_ID[pokemonId] ?? [];
@@ -228,7 +228,7 @@ export default function PokedexDetailScreen() {
     <ResponsiveScreen maxWidth={740}>
     <View style={styles.container}>
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: Math.max(40, insets.bottom + 24) }]}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomSafePadding }]}
       onScroll={handleScroll}
       scrollEventThrottle={32}
     >

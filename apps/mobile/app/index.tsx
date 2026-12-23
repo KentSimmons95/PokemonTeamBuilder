@@ -8,6 +8,7 @@ import { EmptyState } from "../src/components/EmptyState";
 import { ScreenHeader } from "../src/components/ScreenHeader";
 import { TeamCard } from "../src/components/TeamCard";
 import { elementalColors, fontFamily, spacing } from "../src/constants/elementalTheme";
+import { useBottomSafePadding } from "../src/hooks/useBottomSafePadding";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { confirmDestructiveAction } from "../src/state/confirm";
 import { useTeams } from "../src/state/teamsContext";
@@ -19,6 +20,7 @@ const header = (
 export default function TeamListScreen() {
   const router = useRouter();
   const { teams, isLoading, loadError, retryLoad, addTeam, deleteTeam } = useTeams();
+  const listBottomPadding = useBottomSafePadding();
 
   if (loadError) {
     return (
@@ -60,7 +62,7 @@ export default function TeamListScreen() {
         <FlatList
           data={teams}
           keyExtractor={(team) => team.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
           renderItem={({ item }) => (
             <TeamCard
               team={item}

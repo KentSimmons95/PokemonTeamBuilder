@@ -8,6 +8,7 @@ import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
 import { elementalColors, fontFamily, radius } from "../../src/constants/elementalTheme";
 import { POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../src/constants/sprites";
+import { useBottomSafePadding } from "../../src/hooks/useBottomSafePadding";
 import { useLadderUsage } from "../../src/state/ladderUsageContext";
 import { FORMS_BY_POKEMON_ID, ITEMS_BY_ID, POKEMON_BY_ID } from "../../src/state/lookups";
 
@@ -26,6 +27,7 @@ const PAGE_SIZE = 50;
 export default function LadderMetaListScreen() {
   const router = useRouter();
   const { snapshot, lastUpdatedAt, isRefreshing } = useLadderUsage();
+  const listBottomPadding = useBottomSafePadding();
   const [page, setPage] = useState(0);
 
   const ranked = useMemo(() => [...snapshot.entries].sort((a, b) => a.usageRank - b.usageRank), [snapshot]);
@@ -91,7 +93,7 @@ export default function LadderMetaListScreen() {
       <FlatList
         data={pageItems}
         keyExtractor={(entry) => entry.pokemonId}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
         renderItem={({ item: entry }) => {
           const pokemon = POKEMON_BY_ID[entry.pokemonId];
           const form = FORMS_BY_POKEMON_ID[entry.pokemonId]?.[0];
