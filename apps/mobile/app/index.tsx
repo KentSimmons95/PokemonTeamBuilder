@@ -75,17 +75,15 @@ export default function TeamListScreen() {
             <EmptyState title="No teams yet" message="Create one to get started." />
           }
         />
-        <View style={styles.newTeamButton}>
-          <View style={styles.newTeamButtonItem}>
-            <Button label="Generate AI Prompt" onPress={() => router.push("/generate-prompt")} variant="secondary" />
-          </View>
-        </View>
-        <View style={styles.newTeamButton}>
-          <View style={styles.newTeamButtonItem}>
-            <Button label="Import Team" onPress={() => router.push("/import-team")} variant="secondary" />
-          </View>
-          <View style={styles.newTeamButtonItem}>
-            <Button label="+ New Team" onPress={handleNewTeam} />
+        <View style={styles.actionsContainer}>
+          <Button label="Generate AI Prompt" onPress={() => router.push("/generate-prompt")} variant="secondary" />
+          <View style={styles.newTeamRow}>
+            <View style={styles.newTeamButtonItem}>
+              <Button label="Import Team" onPress={() => router.push("/import-team")} variant="secondary" />
+            </View>
+            <View style={styles.newTeamButtonItem}>
+              <Button label="+ New Team" onPress={handleNewTeam} />
+            </View>
           </View>
         </View>
       </View>
@@ -106,6 +104,11 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 16, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.danger },
   errorDetail: { fontSize: 13, color: elementalColors.textMuted, textAlign: "center" },
   listContent: { padding: spacing.lg, gap: spacing.md },
-  newTeamButton: { flexDirection: "row", margin: spacing.lg, gap: spacing.sm },
+  // One shared margin around the whole action group (instead of each row
+  // margining itself) so the gap between "Generate AI Prompt" and the
+  // Import/New Team row matches the gap below that row to the nav bar,
+  // rather than doubling up.
+  actionsContainer: { margin: spacing.lg, gap: spacing.lg },
+  newTeamRow: { flexDirection: "row", gap: spacing.sm },
   newTeamButtonItem: { flex: 1 },
 });

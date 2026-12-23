@@ -43,11 +43,16 @@ interface Destination {
 // Short labels per the Elemental Night brief (ARCHITECTURE.md §65) - the
 // nav bar's labels only; each screen's own illustrated ScreenHeader title
 // ("My Teams", "AI Assistant", ...) is unrelated and unchanged.
+//
+// "assistant" is deliberately left out of this list - the AI Assistant
+// screen/route still exists (calls our own server's LLM-backed endpoint),
+// it's just hidden from nav while unused, to avoid implying it's free to
+// use. AppDestinationKey keeps "assistant" as a valid value so the screen's
+// own `<AppShell active="assistant">` call still type-checks.
 const DESTINATIONS: Destination[] = [
   { key: "teams", label: "Teams", path: "/" },
   { key: "pokedex", label: "Dex", path: "/pokedex" },
   { key: "calculator", label: "Calc", path: "/calculator" },
-  { key: "assistant", label: "AI", path: "/assistant" },
   { key: "meta", label: "Meta", path: "/meta" },
   { key: "mechanics", label: "Rules", path: "/mechanics" },
 ];
