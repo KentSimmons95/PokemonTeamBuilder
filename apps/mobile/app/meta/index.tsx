@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppShell } from "../../src/components/AppShell";
-import { InfoDisclosure } from "../../src/components/InfoDisclosure";
 import { RankingCard } from "../../src/components/RankingCard";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { SegmentedControl } from "../../src/components/SegmentedControl";
@@ -57,14 +56,6 @@ export default function LadderMetaListScreen() {
             <ActivityIndicator size="small" color={elementalColors.primary} style={styles.updatingSpinner} />
           )}
         </View>
-        <InfoDisclosure
-          summary="Ranked by the source's own ladder ordering; item/ability/move/nature %s are conditional on usage, not overall inclusion."
-          detail={
-            'Each item/ability/move/nature percentage is conditional on that Pokémon already being on the team ' +
-            '(e.g. "of teams running it, X% gave it this item") - not an overall team-inclusion rate, which this ' +
-            "source doesn't publish."
-          }
-        />
       </View>
       <View style={styles.pagerRow}>
         <Pressable

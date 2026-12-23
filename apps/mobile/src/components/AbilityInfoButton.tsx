@@ -49,10 +49,10 @@ function describeEffect(effect: AbilityEffect): string {
 
 // A small (i) button next to an ability selector. The popup shows the
 // ability's real game text (ability.description, scraped from Serebii's
-// AbilityDex), then what this app actually models for it mechanically
-// (type-chart/calc-relevant effects) - most seeded abilities have no
-// modeled effect yet (see AbilitySchema's own doc comment); the popup says
-// so honestly rather than fabricating one.
+// AbilityDex), plus a bullet per modeled mechanical effect (type-chart/
+// calc-relevant) when this ability has any - most seeded abilities don't
+// yet (see AbilitySchema's own doc comment), in which case only the
+// description shows.
 export function AbilityInfoButton({ ability }: { ability: Ability | undefined }) {
   const [open, setOpen] = useState(false);
   if (!ability) return null;
@@ -77,17 +77,11 @@ export function AbilityInfoButton({ ability }: { ability: Ability | undefined })
             </View>
             <View style={styles.cardBody}>
               <Text style={styles.effectLine}>{ability.description}</Text>
-              {lines.length > 0 ? (
-                lines.map((line, index) => (
-                  <Text key={index} style={styles.effectLine}>
-                    • {line}
-                  </Text>
-                ))
-              ) : (
-                <Text style={styles.effectLine}>
-                  No modeled effect in this app yet - it doesn't currently influence Calculator or Analysis results.
+              {lines.map((line, index) => (
+                <Text key={index} style={styles.effectLine}>
+                  • {line}
                 </Text>
-              )}
+              ))}
             </View>
             <Pressable style={styles.closeButton} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.closeButtonText}>Close</Text>

@@ -440,6 +440,7 @@ export default function StandaloneCalculatorScreen() {
     <AppShell active="calculator" header={header}>
       <CalculatorBody
         onSwap={handleSwapAttackerDefender}
+        reserveBottomSafeArea={false}
         attackerSource={attackerSource}
         attackerStages={attackerStages}
         onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}

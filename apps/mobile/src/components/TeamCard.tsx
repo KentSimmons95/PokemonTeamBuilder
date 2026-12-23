@@ -3,9 +3,7 @@
 // primary type, blended into the dark theme's navy rather than an opaque
 // bright fill), regulation/format line, optional tags (reusing TeamSchema's
 // existing `tags` field as a stand-in for "archetype" - no new schema
-// field needed), a Mega-availability note reused directly from
-// validateTeam's own "mega-availability" info issue (not recomputed here),
-// the existing ValidityBadge, and a labelled overflow menu for the
+// field needed), the existing ValidityBadge, and a labelled overflow menu for the
 // destructive delete action (confirmation still lives in the My Teams
 // screen's handleDelete, same as before). "Short description" from the
 // spec is deliberately not shown yet - that's the AI-generated team
@@ -28,7 +26,6 @@ export interface TeamCardProps {
 
 export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
   const result = validate(team);
-  const megaIssue = result.issues.find((issue) => issue.code === "mega-availability");
 
   // No accessibilityRole="button" here - it wraps OverflowMenu's own button,
   // and react-native-web renders role="button" as a literal <button> element,
@@ -61,8 +58,6 @@ export function TeamCard({ team, onPress, onDelete, onExport }: TeamCardProps) {
           ))}
         </View>
       )}
-
-      {megaIssue && <Text style={styles.megaNote}>{megaIssue.message}</Text>}
     </Pressable>
   );
 }
@@ -86,5 +81,4 @@ const styles = StyleSheet.create({
     backgroundColor: elementalColors.raisedSurface,
   },
   tagText: { fontSize: 11, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.textMuted },
-  megaNote: { fontSize: 11, fontFamily: fontFamily.regular, color: elementalColors.textFaint, lineHeight: 15 },
 });

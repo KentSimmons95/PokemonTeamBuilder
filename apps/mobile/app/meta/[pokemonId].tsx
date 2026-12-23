@@ -131,7 +131,6 @@ export default function LadderMetaDetailScreen() {
               </Text>
             ))}
           </View>
-          <Text style={styles.note}>Ranked by the source; no usage percentage is published for teammates.</Text>
         </SectionCard>
       )}
 

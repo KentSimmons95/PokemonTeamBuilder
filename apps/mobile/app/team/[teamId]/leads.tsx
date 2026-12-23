@@ -524,12 +524,6 @@ export default function LeadsScreen() {
             </View>
           </View>
         )}
-
-        <Text style={styles.caveat}>
-          Imported strategic advice has not been independently verified - mechanical build legality is checked
-          against this app's real data (see any flagged references above), but tactical reasoning is the external
-          AI's own, not a simulated battle.
-        </Text>
       </ScrollView>
 
       {/* Moved from above the scroll content to a fixed bottom bar - the
@@ -639,5 +633,4 @@ const styles = StyleSheet.create({
   memberChipName: { marginTop: 2, fontSize: 11, fontFamily: fontFamily.medium, color: elementalColors.text },
   partialChangeRow: { gap: 4, marginTop: 4 },
   warningText: { fontSize: 11, color: elementalColors.warning },
-  caveat: { fontSize: 11, color: elementalColors.textFaint, marginTop: spacing.sm, marginBottom: 20 },
 });

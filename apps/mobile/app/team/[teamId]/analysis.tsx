@@ -178,13 +178,6 @@ export default function AnalysisScreen() {
         </Pressable>
       </View>
       <SpeedTierChart entries={speedTiers} />
-
-      <Text style={styles.caveat}>
-        Defensive matrix applies the member's chosen ability's modeled type-immunity/resistance/weakness effects (16
-        abilities so far), but no held-item modifiers yet. Offensive coverage also applies each attacker's own
-        ability where modeled (e.g. Scrappy's Ghost-immunity bypass) and is evaluated per single defending type, not
-        every dual-type combination.
-      </Text>
     </ScrollView>
     </ResponsiveScreen>
   );
@@ -261,5 +254,4 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: elementalColors.primary },
   toggleText: { fontSize: 13, fontWeight: "600", fontFamily: fontFamily.semiBold, color: elementalColors.text },
   toggleTextActive: { color: elementalColors.onPrimary },
-  caveat: { fontSize: 11, color: elementalColors.textFaint, marginTop: 8, marginBottom: 20 },
 });

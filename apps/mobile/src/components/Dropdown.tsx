@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
   // detail rather than crowding the name - shared by the trigger and every
   // option row.
   labelStack: { flex: 1, gap: 2 },
-  triggerText: { fontSize: 14, fontFamily: fontFamily.semiBold, color: elementalColors.text, fontWeight: "600" },
-  icon: { width: 24, height: 24, marginRight: 6 },
+  triggerText: { fontSize: 15, fontFamily: fontFamily.semiBold, color: elementalColors.text, fontWeight: "600" },
+  icon: { width: 30, height: 30, marginRight: 8 },
   swatch: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
   placeholder: { color: elementalColors.textMuted, fontWeight: "400", fontFamily: fontFamily.regular },
   chevron: { fontSize: 12, color: elementalColors.textMuted },
@@ -267,9 +267,9 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 4,
   },
-  option: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm },
+  option: { flexDirection: "row", alignItems: "center", paddingVertical: 12, paddingHorizontal: 8, borderRadius: radius.sm },
   optionSelected: { backgroundColor: elementalColors.primarySoft },
-  optionText: { fontSize: 14, fontFamily: fontFamily.regular, color: elementalColors.text },
+  optionText: { fontSize: 15, fontFamily: fontFamily.regular, color: elementalColors.text },
   optionTextSelected: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
   empty: { textAlign: "center", fontFamily: fontFamily.regular, color: elementalColors.textMuted, paddingVertical: 20 },
   closeButton: { marginTop: 10, alignItems: "center", paddingVertical: 10 },

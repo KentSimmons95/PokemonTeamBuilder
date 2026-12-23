@@ -20,7 +20,6 @@ import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 import { useBottomSafePadding } from "../hooks/useBottomSafePadding";
-import { CalculatorCaveat } from "./CalculatorCaveat";
 import { ChipRow } from "./ChipRow";
 import { CombatantBattleStateControls } from "./CombatantBattleStateControls";
 import { DamageResultCard } from "./DamageResultCard";
@@ -104,10 +103,20 @@ export interface CalculatorBodyProps {
   maxHp?: number;
   koChance?: KOChanceResult | null;
   explanation?: DamageExplanation | null;
+
+  // False for the standalone Calculator (app/calculator.tsx), which renders
+  // this inside AppShell - AppShell's own bottom tab bar directly below
+  // already reserves real device safe-area space, so the sticky result bar
+  // here only needs a small fixed gap, not another device-inset lookup
+  // stacked on top of it. True (default) for the team-scoped Calculator
+  // (app/team/[teamId]/calculator.tsx), which has no tab bar below it and
+  // genuinely is the last thing before the physical screen edge.
+  reserveBottomSafeArea?: boolean;
 }
 
 export function CalculatorBody({
   onSwap,
+  reserveBottomSafeArea = true,
   attackerSource,
   attackerStages,
   onAttackerStageChange,
@@ -144,13 +153,13 @@ export function CalculatorBody({
   const [resultExpanded, setResultExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
-  // A much smaller floor/buffer than the shared default (40/+24, tuned for
-  // a screen's outermost edge) - this bar already sits right above
-  // AppShell's own bottom tab bar on the standalone Calculator, which
-  // reserves its own safe-area padding directly below, so the default
-  // would double up. Still respects a real inset (team-scoped Calculator
-  // has no tab bar below it) instead of stripping it outright.
-  const stickyResultBottomPadding = useBottomSafePadding({ minimum: spacing.md, buffer: spacing.xs });
+  // Only looked up for the team-scoped Calculator (reserveBottomSafeArea,
+  // see its own doc comment) - a much smaller floor/buffer than the shared
+  // default (40/+24, tuned for a screen's outermost edge) since this bar
+  // isn't the outermost thing on that screen either, just closer to it
+  // than the standalone Calculator's copy.
+  const safeAreaBottomPadding = useBottomSafePadding({ minimum: spacing.md, buffer: spacing.xs });
+  const stickyResultBottomPadding = reserveBottomSafeArea ? safeAreaBottomPadding : spacing.sm;
 
   return (
     <View style={styles.root}>
@@ -241,8 +250,6 @@ export function CalculatorBody({
             {...fieldBattleState}
           />
         )}
-
-        <CalculatorCaveat />
       </ScrollView>
 
       <View style={[styles.stickyResult, { paddingBottom: stickyResultBottomPadding }]}>

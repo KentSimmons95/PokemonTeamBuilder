@@ -64,6 +64,9 @@ export default function TeamDetailScreen() {
   }
 
   const result = validate(team);
+  // mega-availability is an informational note, not a problem to flag - the
+  // Mega-evolution limit is a known game rule, not a team issue.
+  const visibleIssues = result.issues.filter((issue) => issue.code !== "mega-availability");
   const filledCount = team.members.filter((member) => member.formId).length;
 
   const handleDelete = () => {
@@ -152,9 +155,9 @@ export default function TeamDetailScreen() {
         </View>
       </View>
 
-      {result.issues.length > 0 && (
+      {visibleIssues.length > 0 && (
         <View style={styles.issuesBox}>
-          {result.issues.map((issue, index) => (
+          {visibleIssues.map((issue, index) => (
             <Text key={index} style={[styles.issueText, { color: SEVERITY_COLOR[issue.severity] }]}>
               • {issue.message}
             </Text>
