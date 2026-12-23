@@ -15,8 +15,8 @@
 // to see it.
 import type { DamageExplanation, DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import type { Ability, Move } from "@pokemon-champions/schemas";
-import { useRef, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 import { useBottomSafePadding } from "../hooks/useBottomSafePadding";
 import { CalculatorCaveat } from "./CalculatorCaveat";
@@ -64,20 +64,6 @@ export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
   { id: 6, label: "6th+ (+100%)" },
 ];
 
-// How far the user has to scroll before the standalone Calculator's
-// illustrated header collapses to AppShell's plain title row (team-scoped
-// Calculator has no illustrated header and ignores this). Small on purpose -
-// just enough to distinguish "starting to scroll" from "at the very top",
-// same spirit as app/pokedex/[pokemonId].tsx's STICKY_IDENTITY_THRESHOLD.
-//
-// Two thresholds, not one: a single boundary flickers the header on/off
-// repeatedly whenever momentum/rubber-band scrolling settles near it (the
-// offset naturally wobbles by a few px across consecutive scroll events).
-// COLLAPSE_AT/EXPAND_AT create a dead zone between them so the header only
-// flips once per deliberate scroll direction, not on every small jitter.
-const HEADER_COLLAPSE_AT = 48;
-const HEADER_EXPAND_AT = 12;
-
 export interface CalculatorBodyProps {
   attackerSource: ReactNode;
   attackerStages: Partial<Record<DamageRelevantStatKey, number>>;
@@ -118,11 +104,6 @@ export interface CalculatorBodyProps {
   // Standalone-only "Mechanics reference" link; team calculator passes
   // nothing, matching each screen's existing, differing footer content.
   footer?: ReactNode;
-
-  // Standalone-only: lets the screen collapse its illustrated ScreenHeader
-  // once the user scrolls into the controls (see HEADER_COLLAPSE_THRESHOLD).
-  // Fires only on actual boolean transitions, not every scroll frame.
-  onScrollPastThreshold?: (past: boolean) => void;
 }
 
 export function CalculatorBody({
@@ -158,7 +139,6 @@ export function CalculatorBody({
   koChance,
   explanation,
   footer,
-  onScrollPastThreshold,
 }: CalculatorBodyProps) {
   const [activePane, setActivePane] = useState<"attacker" | "defender" | "field">("attacker");
   const [resultExpanded, setResultExpanded] = useState(false);
@@ -166,28 +146,10 @@ export function CalculatorBody({
   const isDesktop = width >= DESKTOP_BREAKPOINT;
   const stickyResultBottomPadding = useBottomSafePadding();
 
-  const isPastThresholdRef = useRef(false);
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!onScrollPastThreshold) return;
-    const y = event.nativeEvent.contentOffset.y;
-    if (!isPastThresholdRef.current && y > HEADER_COLLAPSE_AT) {
-      isPastThresholdRef.current = true;
-      onScrollPastThreshold(true);
-    } else if (isPastThresholdRef.current && y < HEADER_EXPAND_AT) {
-      isPastThresholdRef.current = false;
-      onScrollPastThreshold(false);
-    }
-  };
-
   return (
     <View style={styles.root}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        onScroll={onScrollPastThreshold ? handleScroll : undefined}
-        scrollEventThrottle={32}
-      >
-        {!isDesktop && (
+      {!isDesktop && (
+        <View style={styles.tabBar}>
           <SegmentedControl
             options={[
               { id: "attacker", label: "Attacker" },
@@ -197,8 +159,10 @@ export function CalculatorBody({
             selectedId={activePane}
             onSelect={setActivePane}
           />
-        )}
+        </View>
+      )}
 
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={isDesktop && styles.desktopRow}>
           {(isDesktop || activePane === "attacker") && (
             <View style={isDesktop && styles.desktopPane}>
@@ -288,6 +252,17 @@ const styles = StyleSheet.create({
   // this, the gap around the Attacker/Defender SegmentedControl (and any
   // other uncovered margin) showed the native screen's default white.
   root: { flex: 1, backgroundColor: elementalColors.background },
+  // Pinned above the scrollable area (a flex sibling, not a ScrollView
+  // child) so the Attacker/Defender/Field tabs stay reachable regardless of
+  // scroll position.
+  tabBar: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: elementalColors.border,
+    backgroundColor: elementalColors.background,
+  },
   scroll: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: spacing.lg },
   desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },

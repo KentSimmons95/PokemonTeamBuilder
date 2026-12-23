@@ -32,7 +32,7 @@ const header = (
   <ScreenHeader
     title="Calculator"
     backgroundImage={require("../assets/headers/calculator-lake.webp")}
-    pokemonOverlay={POKEMON_ARTWORK_SPRITES["azumarill"]}
+    pokemonOverlay={POKEMON_ARTWORK_SPRITES["blastoise"]}
   />
 );
 
@@ -118,7 +118,6 @@ export default function StandaloneCalculatorScreen() {
   const [metronomeUses, setMetronomeUses] = useState(1);
   const [attackerPresetId, setAttackerPresetId] = useState<string | null>(null);
   const [defenderPresetId, setDefenderPresetId] = useState<string | null>(() => topLadderPreset?.id ?? null);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
   const [attackerSourceMode, setAttackerSourceMode] = useState<"build" | "team">("build");
   const [attackerTeamId, setAttackerTeamId] = useState<string | null>(null);
@@ -374,9 +373,8 @@ export default function StandaloneCalculatorScreen() {
   );
 
   return (
-    <AppShell active="calculator" header={headerCollapsed ? undefined : header}>
+    <AppShell active="calculator" header={header}>
       <CalculatorBody
-        onScrollPastThreshold={setHeaderCollapsed}
         attackerSource={attackerSource}
         attackerStages={attackerStages}
         onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
