@@ -8,9 +8,8 @@ import {
   type Weather,
 } from "@pokemon-champions/rules-engine";
 import type { StatAllocation } from "@pokemon-champions/schemas";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
 import { AppShell } from "../src/components/AppShell";
 import { CalculatorBody } from "../src/components/CalculatorBody";
 import { CategoryBadge } from "../src/components/CategoryBadge";
@@ -19,7 +18,6 @@ import { Dropdown } from "../src/components/Dropdown";
 import { EMPTY_MANUAL_POKEMON_BUILD, ManualPokemonFields, type ManualPokemonBuild } from "../src/components/ManualPokemonFields";
 import { ScreenHeader } from "../src/components/ScreenHeader";
 import { resolveTeamMemberEntry, TeamMemberSourcePicker } from "../src/components/TeamMemberSourcePicker";
-import { elementalColors, fontFamily } from "../src/constants/elementalTheme";
 import { MOVE_TYPE_GROUP_ORDER } from "../src/constants/moveTypeOrder";
 import { POKEMON_ARTWORK_SPRITES } from "../src/constants/sprites";
 import { TYPE_ICON_SPRITES } from "../src/constants/typeIcons";
@@ -75,7 +73,6 @@ function buildFromPokemonId(pokemonId: string): ManualPokemonBuild | null {
 }
 
 export default function StandaloneCalculatorScreen() {
-  const router = useRouter();
   const { presetPokemonId } = useLocalSearchParams<{ presetPokemonId?: string }>();
   const [attackerBuild, setAttackerBuild] = useState<ManualPokemonBuild>(
     () => (presetPokemonId && buildFromPokemonId(presetPokemonId)) || DEV_DEFAULT_ATTACKER,
@@ -433,30 +430,7 @@ export default function StandaloneCalculatorScreen() {
         maxHp={defenderCombatant?.stats.hp}
         koChance={koChance}
         explanation={explanation}
-        footer={
-          <Pressable
-            style={styles.mechanicsLink}
-            onPress={() => router.push("/mechanics")}
-            accessibilityRole="link"
-            accessibilityLabel="Mechanics reference"
-          >
-            <Text style={styles.mechanicsLinkText}>Mechanics reference →</Text>
-          </Pressable>
-        }
       />
     </AppShell>
   );
 }
-
-// Fully converted to elementalColors (2026-12-12 UI feedback pass: "white
-// Calculator panel -> apply the same dark theme as every other screen").
-// ManualPokemonFields/StatStageControls/FieldConditionsCard/
-// DamageResultCard/HpBar/CalculatorCaveat were converted alongside this
-// screen - all of them are exclusively used by the two Calculator screens
-// (confirmed by grep), so there's no remaining light-theme consumer to
-// preserve, same precedent as NatureGrid/SpeedTierChart in ARCHITECTURE.md
-// §60.
-const styles = StyleSheet.create({
-  mechanicsLink: { alignSelf: "flex-start", marginBottom: 8 },
-  mechanicsLinkText: { fontSize: 13, fontWeight: "700", fontFamily: fontFamily.bold, color: elementalColors.primary },
-});

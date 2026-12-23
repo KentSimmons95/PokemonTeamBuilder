@@ -100,10 +100,6 @@ export interface CalculatorBodyProps {
   maxHp?: number;
   koChance?: KOChanceResult | null;
   explanation?: DamageExplanation | null;
-
-  // Standalone-only "Mechanics reference" link; team calculator passes
-  // nothing, matching each screen's existing, differing footer content.
-  footer?: ReactNode;
 }
 
 export function CalculatorBody({
@@ -138,7 +134,6 @@ export function CalculatorBody({
   maxHp,
   koChance,
   explanation,
-  footer,
 }: CalculatorBodyProps) {
   const [activePane, setActivePane] = useState<"attacker" | "defender" | "field">("attacker");
   const [resultExpanded, setResultExpanded] = useState(false);
@@ -224,7 +219,6 @@ export function CalculatorBody({
           />
         )}
 
-        {footer}
         <CalculatorCaveat />
       </ScrollView>
 
