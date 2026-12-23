@@ -9,7 +9,6 @@ import { SectionCard } from "./SectionCard";
 import { StatAllocationGroup } from "./StatAllocationGroup";
 import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { TYPE_COLORS } from "../constants/typeColors";
 import {
   ABILITIES_BY_ID,
   FORMS_BY_ID,
@@ -92,7 +91,6 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
           getId={(s) => s.id}
           getLabel={(s) => s.name}
           getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
-          getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
           allowNone
           noneLabel="Pick a Pokémon"
           onSelect={selectPokemon}
@@ -105,7 +103,6 @@ export function ManualPokemonFields({ value, onChange }: ManualPokemonFieldsProp
             getId={(f) => f.id}
             getLabel={(f) => f.name}
             getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
-            getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
             searchable={false}
             onSelect={selectForm}
           />

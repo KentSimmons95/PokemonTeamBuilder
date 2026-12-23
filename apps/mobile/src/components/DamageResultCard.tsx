@@ -174,7 +174,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: elementalColors.border,
     padding: 16,
-    marginBottom: 16,
   },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   headerText: { flex: 1 },

@@ -13,10 +13,11 @@
 // scrollable build-config area, visible regardless of which pane/tab is
 // open, instead of requiring a scroll past both builds + field conditions
 // to see it.
+import Feather from "@expo/vector-icons/Feather";
 import type { DamageExplanation, DamageRelevantStatKey, DamageResult, KOChanceResult, Screens, StatusCondition, Terrain, Weather } from "@pokemon-champions/rules-engine";
 import type { Ability, Move } from "@pokemon-champions/schemas";
 import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { DESKTOP_BREAKPOINT } from "./AppShell";
 import { useBottomSafePadding } from "../hooks/useBottomSafePadding";
 import { CalculatorCaveat } from "./CalculatorCaveat";
@@ -65,6 +66,9 @@ export const METRONOME_USE_OPTIONS: Array<{ id: number; label: string }> = [
 ];
 
 export interface CalculatorBodyProps {
+  // Inverts attacker/defender (stateless - caller owns swapping its own
+  // state and re-deriving a move for the incoming attacker).
+  onSwap: () => void;
   attackerSource: ReactNode;
   attackerStages: Partial<Record<DamageRelevantStatKey, number>>;
   onAttackerStageChange: (key: DamageRelevantStatKey, value: number) => void;
@@ -103,6 +107,7 @@ export interface CalculatorBodyProps {
 }
 
 export function CalculatorBody({
+  onSwap,
   attackerSource,
   attackerStages,
   onAttackerStageChange,
@@ -139,23 +144,41 @@ export function CalculatorBody({
   const [resultExpanded, setResultExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
-  const stickyResultBottomPadding = useBottomSafePadding();
+  // A much smaller floor/buffer than the shared default (40/+24, tuned for
+  // a screen's outermost edge) - this bar already sits right above
+  // AppShell's own bottom tab bar on the standalone Calculator, which
+  // reserves its own safe-area padding directly below, so the default
+  // would double up. Still respects a real inset (team-scoped Calculator
+  // has no tab bar below it) instead of stripping it outright.
+  const stickyResultBottomPadding = useBottomSafePadding({ minimum: spacing.md, buffer: spacing.xs });
 
   return (
     <View style={styles.root}>
-      {!isDesktop && (
-        <View style={styles.tabBar}>
-          <SegmentedControl
-            options={[
-              { id: "attacker", label: "Attacker" },
-              { id: "defender", label: "Defender" },
-              { id: "field", label: "Field" },
-            ]}
-            selectedId={activePane}
-            onSelect={setActivePane}
-          />
+      <View style={styles.tabBar}>
+        <View style={styles.tabBarRow}>
+          {!isDesktop && (
+            <View style={styles.tabBarSegmented}>
+              <SegmentedControl
+                options={[
+                  { id: "attacker", label: "Attacker" },
+                  { id: "defender", label: "Defender" },
+                  { id: "field", label: "Field" },
+                ]}
+                selectedId={activePane}
+                onSelect={setActivePane}
+              />
+            </View>
+          )}
+          <Pressable
+            style={styles.swapButton}
+            onPress={onSwap}
+            accessibilityRole="button"
+            accessibilityLabel="Swap attacker and defender"
+          >
+            <Feather name="repeat" size={18} color={elementalColors.primary} />
+          </Pressable>
         </View>
-      )}
+      </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={isDesktop && styles.desktopRow}>
@@ -257,17 +280,28 @@ const styles = StyleSheet.create({
     borderBottomColor: elementalColors.border,
     backgroundColor: elementalColors.background,
   },
+  tabBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
+  tabBarSegmented: { flex: 1 },
+  swapButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: elementalColors.raisedSurface,
+    borderWidth: 1,
+    borderColor: elementalColors.border,
+  },
   scroll: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: spacing.lg },
   desktopRow: { flexDirection: "row", gap: spacing.lg, alignItems: "flex-start" },
   desktopPane: { flex: 1 },
   // Pinned below the scrollable build/field content instead of inside it -
   // the brief's "persistent damage summary... immediately accessible"
-  // without scrolling past the full build configuration. DamageResultCard
-  // keeps its own margin-bottom from its normal in-flow usage, which reads
-  // fine as top spacing here too, so no extra padding is added.
+  // without scrolling past the full build configuration.
   stickyResult: {
     paddingHorizontal: 16,
+    paddingTop: spacing.sm,
     backgroundColor: elementalColors.background,
     borderTopWidth: 1,
     borderTopColor: elementalColors.border,

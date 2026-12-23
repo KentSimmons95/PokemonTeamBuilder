@@ -3,6 +3,7 @@ import type { Move, MoveCategory } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { elementalColors, fontFamily, radius, spacing } from "../constants/elementalTheme";
+import { MOVE_CATEGORY_LABELS } from "../constants/moveCategoryColors";
 
 // Icon per move category for the small indicator under a move's name -
 // deliberately not reusing CategoryBadge's colored pill here, since the
@@ -14,12 +15,6 @@ const CATEGORY_ICON: Record<MoveCategory, keyof typeof Feather.glyphMap> = {
   physical: "crosshair",
   special: "zap",
   status: "shield",
-};
-
-const CATEGORY_LABEL: Record<MoveCategory, string> = {
-  physical: "Physical",
-  special: "Special",
-  status: "Status",
 };
 
 // Fixed width for POW/ACC/PP columns - shared with MoveColumnHeader so the
@@ -62,7 +57,7 @@ export function MoveRow({ move, isLast }: { move: Move; isLast?: boolean }) {
       style={[styles.row, !isLast && styles.rowDivider]}
       onPress={() => setExpanded((prev) => !prev)}
       accessibilityRole="button"
-      accessibilityLabel={`${move.name}, ${CATEGORY_LABEL[move.category]} move`}
+      accessibilityLabel={`${move.name}, ${MOVE_CATEGORY_LABELS[move.category]} move`}
       aria-expanded={expanded}
     >
       <View style={styles.rowHeader}>
@@ -70,7 +65,7 @@ export function MoveRow({ move, isLast }: { move: Move; isLast?: boolean }) {
           <Text style={styles.name}>{move.name}</Text>
           <View style={styles.categoryRow}>
             <Feather name={CATEGORY_ICON[move.category]} size={11} color={elementalColors.textMuted} />
-            <Text style={styles.categoryLabel}>{CATEGORY_LABEL[move.category]}</Text>
+            <Text style={styles.categoryLabel}>{MOVE_CATEGORY_LABELS[move.category]}</Text>
           </View>
         </View>
         <StatCell value={move.power} emphasize />

@@ -10,8 +10,8 @@ export const MOVE_CATEGORY_COLORS: Record<MoveCategory, string> = {
   status: "#8C888C",
 };
 
-export const MOVE_CATEGORY_ABBREVIATIONS: Record<MoveCategory, string> = {
-  physical: "PHY",
-  special: "SPC",
-  status: "STA",
+export const MOVE_CATEGORY_LABELS: Record<MoveCategory, string> = {
+  physical: "Physical",
+  special: "Special",
+  status: "Status",
 };

@@ -102,15 +102,17 @@ export function Dropdown<T>({
             {selected && getAccentColor && (
               <View style={[styles.swatch, { backgroundColor: getAccentColor(selected) }]} />
             )}
-            <Text
-              style={[
-                styles.triggerText,
-                !selected && !(selectedId === null && allowNone) && styles.placeholder,
-              ]}
-            >
-              {triggerLabel}
-            </Text>
-            {selected && renderBadge && renderBadge(selected)}
+            <View style={styles.labelStack}>
+              <Text
+                style={[
+                  styles.triggerText,
+                  !selected && !(selectedId === null && allowNone) && styles.placeholder,
+                ]}
+              >
+                {triggerLabel}
+              </Text>
+              {selected && renderBadge && renderBadge(selected)}
+            </View>
           </View>
           <Text style={styles.chevron}>▾</Text>
         </Pressable>
@@ -177,10 +179,12 @@ export function Dropdown<T>({
                         {getAccentColor && (
                           <View style={[styles.swatch, { backgroundColor: getAccentColor(option) }]} />
                         )}
-                        <Text style={[styles.optionText, styles.optionTextFlex, isSelected && styles.optionTextSelected]}>
-                          {getLabel(option)}
-                        </Text>
-                        {renderBadge && renderBadge(option)}
+                        <View style={styles.labelStack}>
+                          <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
+                            {getLabel(option)}
+                          </Text>
+                          {renderBadge && renderBadge(option)}
+                        </View>
                       </Pressable>
                     );
                   })}
@@ -218,6 +222,11 @@ const styles = StyleSheet.create({
   triggerFlex: { flex: 1 },
   triggerCompact: { paddingVertical: 6 },
   triggerLabelRow: { flexDirection: "row", alignItems: "center", flex: 1 },
+  // Stacks the label and an optional renderBadge (move category) on
+  // separate lines, instead of inline, so the badge reads as a secondary
+  // detail rather than crowding the name - shared by the trigger and every
+  // option row.
+  labelStack: { flex: 1, gap: 2 },
   triggerText: { fontSize: 14, fontFamily: fontFamily.semiBold, color: elementalColors.text, fontWeight: "600" },
   icon: { width: 24, height: 24, marginRight: 6 },
   swatch: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
@@ -261,7 +270,6 @@ const styles = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm },
   optionSelected: { backgroundColor: elementalColors.primarySoft },
   optionText: { fontSize: 14, fontFamily: fontFamily.regular, color: elementalColors.text },
-  optionTextFlex: { flex: 1 },
   optionTextSelected: { color: elementalColors.primary, fontWeight: "700", fontFamily: fontFamily.bold },
   empty: { textAlign: "center", fontFamily: fontFamily.regular, color: elementalColors.textMuted, paddingVertical: 20 },
   closeButton: { marginTop: 10, alignItems: "center", paddingVertical: 10 },

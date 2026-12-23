@@ -31,7 +31,7 @@ function capitalize(value: string): string {
 }
 
 export default function DamageCalculatorScreen() {
-  const { teamId } = useLocalSearchParams<{ teamId: string }>();
+  const { teamId, attackerIndex: attackerIndexParam } = useLocalSearchParams<{ teamId: string; attackerIndex?: string }>();
   const { getTeam, isLoading } = useTeams();
   const team = getTeam(teamId);
 
@@ -86,13 +86,16 @@ export default function DamageCalculatorScreen() {
   useEffect(() => {
     if (didInitFromTeam.current || isLoading) return;
     didInitFromTeam.current = true;
-    const defaultAttacker = membersWithMoves[0];
+    const requestedIndex = attackerIndexParam !== undefined ? Number(attackerIndexParam) : null;
+    const defaultAttacker =
+      (requestedIndex !== null && membersWithMoves.find((entry) => entry.index === requestedIndex)) ||
+      membersWithMoves[0];
     if (defaultAttacker) {
       setAttackerMode("team");
       setAttackerIndex(defaultAttacker.index);
       setAttackerMoveId(defaultAttacker.member.moveIds[0] ?? null);
     }
-  }, [isLoading, membersWithMoves]);
+  }, [isLoading, membersWithMoves, attackerIndexParam]);
 
   const [weather, setWeather] = useState<Weather>("none");
   const [terrain, setTerrain] = useState<Terrain>("none");
@@ -122,6 +125,62 @@ export default function DamageCalculatorScreen() {
   const [defenderStatOverride, setDefenderStatOverride] = useState<StatAllocation | null>(null);
   useEffect(() => setAttackerStatOverride(null), [attackerIndex]);
   useEffect(() => setDefenderStatOverride(null), [defenderIndex]);
+
+  // Same "this session only" contract as the Stat Points override above,
+  // for Held Item - `undefined` means "no override, show the real item"
+  // (distinct from `null`, a legitimate "no item equipped" real value).
+  const [attackerItemOverride, setAttackerItemOverride] = useState<string | null | undefined>(undefined);
+  const [defenderItemOverride, setDefenderItemOverride] = useState<string | null | undefined>(undefined);
+  useEffect(() => setAttackerItemOverride(undefined), [attackerIndex]);
+  useEffect(() => setDefenderItemOverride(undefined), [defenderIndex]);
+
+  // Inverts attacker/defender - stateless, so the old attacker's moveId
+  // isn't carried over (it belongs to the old attacker's species); the new
+  // attacker gets the first move of its own moveset/learnset instead. Stat
+  // and item overrides reset rather than attempt to carry across the role
+  // swap (their keyed stat fields differ between attacker/defender anyway -
+  // see ATTACKER_STAGE_FIELDS/DEFENDER_STAGE_FIELDS).
+  const handleSwapAttackerDefender = () => {
+    const newAttackerMode = defenderMode;
+    const newAttackerIndex = defenderIndex;
+    const newManualAttackerBuild = manualBuild;
+
+    const newDefenderMode = attackerMode;
+    const newDefenderIndex = attackerIndex;
+    const newManualBuild = manualAttackerBuild;
+
+    const newAttackerMoveId =
+      newAttackerMode === "team"
+        ? (membersWithMoves.find((entry) => entry.index === newAttackerIndex)?.member.moveIds[0] ?? null)
+        : (() => {
+            const form = newManualAttackerBuild.formId ? FORMS_BY_ID[newManualAttackerBuild.formId] : undefined;
+            return (form ? LEARNSETS_BY_FORM_ID[form.id]?.moveIds[0] : undefined) ?? null;
+          })();
+
+    setAttackerMode(newAttackerMode);
+    setAttackerIndex(newAttackerIndex);
+    setManualAttackerBuild(newManualAttackerBuild);
+    setAttackerMoveId(newAttackerMoveId);
+
+    setDefenderMode(newDefenderMode);
+    setDefenderIndex(newDefenderIndex);
+    setManualBuild(newManualBuild);
+
+    setAttackerStages(defenderStages);
+    setDefenderStages(attackerStages);
+    setAttackerHpPercent(defenderHpPercent);
+    setDefenderHpPercent(attackerHpPercent);
+    setAttackerAbilityActive(defenderAbilityActive);
+    setDefenderAbilityActive(attackerAbilityActive);
+    setAttackerDisguiseIntact(defenderDisguiseIntact);
+    setDefenderDisguiseIntact(attackerDisguiseIntact);
+    setAttackerStatus(defenderStatus);
+    setDefenderStatus(attackerStatus);
+    setAttackerStatOverride(null);
+    setDefenderStatOverride(null);
+    setAttackerItemOverride(undefined);
+    setDefenderItemOverride(undefined);
+  };
 
   if (!team) {
     return (
@@ -153,7 +212,7 @@ export default function DamageCalculatorScreen() {
             attackerEntry.member.abilityId,
             attackerStatOverride ?? attackerEntry.member.statAllocation,
             attackerEntry.member.statAlignmentId,
-            attackerEntry.member.itemId,
+            attackerItemOverride !== undefined ? attackerItemOverride : attackerEntry.member.itemId,
             attackerStages,
             attackerBattleStateInput,
           )
@@ -183,7 +242,7 @@ export default function DamageCalculatorScreen() {
             teamDefenderEntry.member.abilityId,
             defenderStatOverride ?? teamDefenderEntry.member.statAllocation,
             teamDefenderEntry.member.statAlignmentId,
-            teamDefenderEntry.member.itemId,
+            defenderItemOverride !== undefined ? defenderItemOverride : teamDefenderEntry.member.itemId,
             defenderStages,
             defenderBattleStateInput,
           )
@@ -257,6 +316,8 @@ export default function DamageCalculatorScreen() {
           onMoveSelect={setAttackerMoveId}
           statOverride={attackerStatOverride}
           onStatOverrideChange={setAttackerStatOverride}
+          itemOverride={attackerItemOverride}
+          onItemOverrideChange={setAttackerItemOverride}
           computed={attackerCombatant?.stats ?? null}
         />
       ) : (
@@ -302,6 +363,8 @@ export default function DamageCalculatorScreen() {
           onSelectMember={setDefenderIndex}
           statOverride={defenderStatOverride}
           onStatOverrideChange={setDefenderStatOverride}
+          itemOverride={defenderItemOverride}
+          onItemOverrideChange={setDefenderItemOverride}
           computed={defenderCombatant?.stats ?? null}
         />
       ) : (
@@ -313,6 +376,7 @@ export default function DamageCalculatorScreen() {
   return (
     <ResponsiveScreen maxWidth={760}>
       <CalculatorBody
+        onSwap={handleSwapAttackerDefender}
         attackerSource={attackerSource}
         attackerStages={attackerStages}
         onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}

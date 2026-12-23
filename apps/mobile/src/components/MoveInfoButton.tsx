@@ -1,8 +1,8 @@
 import type { Move } from "@pokemon-champions/schemas";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { CategoryBadge } from "./CategoryBadge";
 import { elementalColors, fontFamily } from "../constants/elementalTheme";
+import { MOVE_CATEGORY_LABELS } from "../constants/moveCategoryColors";
 import { TYPE_COLORS } from "../constants/typeColors";
 
 function capitalize(value: string): string {
@@ -32,11 +32,10 @@ export function MoveInfoButton({ move }: { move: Move | undefined }) {
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable style={styles.card} onPress={() => {}}>
             <View style={[styles.cardHeader, { backgroundColor: color }]}>
-              <View style={styles.cardTitleRow}>
-                <Text style={styles.cardTitle}>{move.name}</Text>
-                <CategoryBadge category={move.category} />
-              </View>
-              <Text style={styles.cardSubtitle}>{capitalize(move.type)}</Text>
+              <Text style={styles.cardTitle}>{move.name}</Text>
+              <Text style={styles.cardSubtitle}>
+                {capitalize(move.type)} · {MOVE_CATEGORY_LABELS[move.category]}
+              </Text>
             </View>
             <View style={styles.cardBody}>
               <DetailRow label="Power" value={move.power === null ? "—" : String(move.power)} />
@@ -88,7 +87,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   cardHeader: { paddingHorizontal: 16, paddingVertical: 14 },
-  cardTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   // elementalColors.text (near-white), not onPrimary - the header fill here
   // is a saturated move-type color (TYPE_COLORS), not the lavender primary
   // onPrimary is tuned for.

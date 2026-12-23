@@ -16,11 +16,11 @@ import { PokemonHeroCard } from "./PokemonHeroCard";
 import { SectionCard } from "./SectionCard";
 import { StatAllocationGroup } from "./StatAllocationGroup";
 import { elementalColors, fontFamily } from "../constants/elementalTheme";
+import { ITEM_ICON_SPRITES } from "../constants/itemSprites";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../constants/sprites";
-import { TYPE_COLORS } from "../constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../constants/typeIcons";
 import { useTeams } from "../state/teamsContext";
-import { FORMS_BY_ID, MOVES_BY_ID, POKEMON_BY_ID } from "../state/lookups";
+import { FORMS_BY_ID, ITEMS, MOVES_BY_ID, POKEMON_BY_ID } from "../state/lookups";
 
 function membersWithForms(team: Team | undefined, requireMoves: boolean) {
   return (team?.members ?? [])
@@ -62,6 +62,11 @@ export interface TeamMemberSourcePickerProps {
   statOverride?: StatAllocation | null;
   onStatOverrideChange?: (allocation: StatAllocation) => void;
   computed?: ComputedStats | null;
+  // Quick-experiment Held Item override, same contract as statOverride -
+  // except `undefined` (not `null`) means "no override yet," since `null`
+  // is itself a legitimate real value (no item equipped).
+  itemOverride?: string | null;
+  onItemOverrideChange?: (itemId: string | null) => void;
 }
 
 export function TeamMemberSourcePicker({
@@ -75,6 +80,8 @@ export function TeamMemberSourcePicker({
   statOverride,
   onStatOverrideChange,
   computed,
+  itemOverride,
+  onItemOverrideChange,
 }: TeamMemberSourcePickerProps) {
   const { teams } = useTeams();
   const selectedTeam = teams.find((t) => t.id === teamId);
@@ -120,7 +127,6 @@ export function TeamMemberSourcePicker({
           getId={(entry) => String(entry.index)}
           getLabel={(entry) => entry.form.name}
           getIcon={(entry) => POKEMON_ICON_SPRITES[entry.form.pokemonId]}
-          getAccentColor={(entry) => TYPE_COLORS[entry.form.types[0]]}
           searchable={false}
           allowNone
           noneLabel="Pick a team member"
@@ -144,6 +150,33 @@ export function TeamMemberSourcePicker({
           searchable={false}
           onSelect={onMoveSelect}
         />
+      )}
+      {selectedEntry && onItemOverrideChange && (
+        <>
+          <Dropdown
+            label="Held Item"
+            options={ITEMS}
+            selectedId={itemOverride !== undefined ? itemOverride : selectedEntry.member.itemId}
+            getId={(i) => i.id}
+            getLabel={(i) => i.name}
+            getIcon={(i) => ITEM_ICON_SPRITES[i.id]}
+            groupBy={(i) => (i.isMegaStone ? "Mega Stone" : i.isBerry ? "Berry" : "Hold Item")}
+            groupOrder={["Hold Item", "Mega Stone", "Berry"]}
+            allowNone
+            searchable={false}
+            onSelect={onItemOverrideChange}
+            note="This session only - won't change the saved team."
+          />
+          {itemOverride !== undefined && (
+            <Pressable
+              onPress={() => onItemOverrideChange(selectedEntry.member.itemId)}
+              accessibilityRole="button"
+              accessibilityLabel="Reset to saved item"
+            >
+              <Text style={styles.resetToSavedLink}>Reset to saved item</Text>
+            </Pressable>
+          )}
+        </>
       )}
     </PokemonHeroCard>
     {selectedEntry && onStatOverrideChange && statPoints && (

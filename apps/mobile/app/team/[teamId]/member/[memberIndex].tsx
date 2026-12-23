@@ -17,7 +17,6 @@ import { useBottomSafePadding } from "../../../../src/hooks/useBottomSafePadding
 import { ITEM_ICON_SPRITES } from "../../../../src/constants/itemSprites";
 import { MOVE_TYPE_GROUP_ORDER } from "../../../../src/constants/moveTypeOrder";
 import { MEGA_FORM_ARTWORK_SPRITES, POKEMON_ARTWORK_SPRITES, POKEMON_ICON_SPRITES } from "../../../../src/constants/sprites";
-import { TYPE_COLORS } from "../../../../src/constants/typeColors";
 import { TYPE_ICON_SPRITES } from "../../../../src/constants/typeIcons";
 import {
   ABILITIES_BY_ID,
@@ -102,7 +101,6 @@ export default function PokemonEditorScreen() {
             selectedId={null}
             getId={(s) => s.id}
             getLabel={(s) => s.name}
-            getAccentColor={(s) => TYPE_COLORS[FORMS_BY_POKEMON_ID[s.id]?.[0]?.types[0] ?? "normal"]}
             getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
             allowNone
             noneLabel="Empty slot"
@@ -165,7 +163,7 @@ export default function PokemonEditorScreen() {
         dexNumber={POKEMON_BY_ID[form.pokemonId]?.dexNumber}
         types={form.types}
         artwork={MEGA_FORM_ARTWORK_SPRITES[form.id] ?? POKEMON_ARTWORK_SPRITES[form.pokemonId]}
-        onOpenCalculator={() => router.push(`/team/${team.id}/calculator`)}
+        onOpenCalculator={() => router.push(`/team/${team.id}/calculator?attackerIndex=${index}`)}
       >
         <Dropdown
           label="Pokémon"
@@ -173,7 +171,6 @@ export default function PokemonEditorScreen() {
           selectedId={form.pokemonId}
           getId={(s) => s.id}
           getLabel={(s) => s.name}
-          getAccentColor={(s) => TYPE_COLORS[(FORMS_BY_POKEMON_ID[s.id]?.[0] ?? form).types[0]]}
           getIcon={(s) => POKEMON_ICON_SPRITES[s.id]}
           onSelect={selectPokemon}
           note="Changing Pokémon resets ability and moves to the new Pokémon's defaults."
@@ -186,7 +183,6 @@ export default function PokemonEditorScreen() {
             selectedId={member.formId}
             getId={(f) => f.id}
             getLabel={(f) => f.name}
-            getAccentColor={(f) => TYPE_COLORS[f.types[0]]}
             getIcon={(f) => POKEMON_ICON_SPRITES[f.pokemonId]}
             searchable={false}
             onSelect={(formId) => {

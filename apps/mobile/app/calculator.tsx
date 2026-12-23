@@ -133,6 +133,14 @@ export default function StandaloneCalculatorScreen() {
   useEffect(() => setAttackerStatOverride(null), [attackerTeamId, attackerTeamMemberIndex]);
   useEffect(() => setDefenderStatOverride(null), [defenderTeamId, defenderTeamMemberIndex]);
 
+  // Same "this session only" contract as the Stat Points override above,
+  // for Held Item - `undefined` means "no override, show the real item"
+  // (distinct from `null`, a legitimate "no item equipped" real value).
+  const [attackerItemOverride, setAttackerItemOverride] = useState<string | null | undefined>(undefined);
+  const [defenderItemOverride, setDefenderItemOverride] = useState<string | null | undefined>(undefined);
+  useEffect(() => setAttackerItemOverride(undefined), [attackerTeamId, attackerTeamMemberIndex]);
+  useEffect(() => setDefenderItemOverride(undefined), [defenderTeamId, defenderTeamMemberIndex]);
+
   const { teams } = useTeams();
   const metaPresets = useMetaPresets();
 
@@ -158,6 +166,61 @@ export default function StandaloneCalculatorScreen() {
     setDefenderPresetId(presetId);
     const preset = metaPresets.find((p) => p.id === presetId);
     if (preset) setDefenderBuild(preset.build);
+  };
+
+  // Inverts attacker/defender - stateless, so the old attacker's moveId
+  // isn't carried over (it belongs to the old attacker's species); the new
+  // attacker gets the first move of its own moveset/learnset instead. Stat
+  // and item overrides reset rather than attempt to carry across the role
+  // swap.
+  const handleSwapAttackerDefender = () => {
+    const newAttackerSourceMode = defenderSourceMode;
+    const newAttackerBuild = defenderBuild;
+    const newAttackerTeamId = defenderTeamId;
+    const newAttackerTeamMemberIndex = defenderTeamMemberIndex;
+    const newAttackerPresetId = defenderPresetId;
+
+    const newDefenderSourceMode = attackerSourceMode;
+    const newDefenderBuild = attackerBuild;
+    const newDefenderTeamId = attackerTeamId;
+    const newDefenderTeamMemberIndex = attackerTeamMemberIndex;
+    const newDefenderPresetId = attackerPresetId;
+
+    const newAttackerMoveId =
+      newAttackerSourceMode === "team"
+        ? (resolveTeamMemberEntry(teams, newAttackerTeamId, newAttackerTeamMemberIndex, true)?.member.moveIds[0] ?? null)
+        : (() => {
+            const form = newAttackerBuild.formId ? FORMS_BY_ID[newAttackerBuild.formId] : undefined;
+            return (form ? LEARNSETS_BY_FORM_ID[form.id]?.moveIds[0] : undefined) ?? null;
+          })();
+
+    setAttackerSourceMode(newAttackerSourceMode);
+    setAttackerBuild(newAttackerBuild);
+    setAttackerTeamId(newAttackerTeamId);
+    setAttackerTeamMemberIndex(newAttackerTeamMemberIndex);
+    setAttackerPresetId(newAttackerPresetId);
+    setAttackerMoveId(newAttackerMoveId);
+
+    setDefenderSourceMode(newDefenderSourceMode);
+    setDefenderBuild(newDefenderBuild);
+    setDefenderTeamId(newDefenderTeamId);
+    setDefenderTeamMemberIndex(newDefenderTeamMemberIndex);
+    setDefenderPresetId(newDefenderPresetId);
+
+    setAttackerStages(defenderStages);
+    setDefenderStages(attackerStages);
+    setAttackerHpPercent(defenderHpPercent);
+    setDefenderHpPercent(attackerHpPercent);
+    setAttackerAbilityActive(defenderAbilityActive);
+    setDefenderAbilityActive(attackerAbilityActive);
+    setAttackerDisguiseIntact(defenderDisguiseIntact);
+    setDefenderDisguiseIntact(attackerDisguiseIntact);
+    setAttackerStatus(defenderStatus);
+    setDefenderStatus(attackerStatus);
+    setAttackerStatOverride(null);
+    setDefenderStatOverride(null);
+    setAttackerItemOverride(undefined);
+    setDefenderItemOverride(undefined);
   };
 
   const attackerTeamEntry =
@@ -190,7 +253,7 @@ export default function StandaloneCalculatorScreen() {
             attackerTeamEntry.member.abilityId,
             attackerStatOverride ?? attackerTeamEntry.member.statAllocation,
             attackerTeamEntry.member.statAlignmentId,
-            attackerTeamEntry.member.itemId,
+            attackerItemOverride !== undefined ? attackerItemOverride : attackerTeamEntry.member.itemId,
             attackerStages,
             attackerBattleStateInput,
           )
@@ -216,7 +279,7 @@ export default function StandaloneCalculatorScreen() {
             defenderTeamEntry.member.abilityId,
             defenderStatOverride ?? defenderTeamEntry.member.statAllocation,
             defenderTeamEntry.member.statAlignmentId,
-            defenderTeamEntry.member.itemId,
+            defenderItemOverride !== undefined ? defenderItemOverride : defenderTeamEntry.member.itemId,
             defenderStages,
             defenderBattleStateInput,
           )
@@ -290,6 +353,8 @@ export default function StandaloneCalculatorScreen() {
           onMoveSelect={setAttackerMoveId}
           statOverride={attackerStatOverride}
           onStatOverrideChange={setAttackerStatOverride}
+          itemOverride={attackerItemOverride}
+          onItemOverrideChange={setAttackerItemOverride}
           computed={attackerCombatant?.stats ?? null}
         />
       ) : (
@@ -347,6 +412,8 @@ export default function StandaloneCalculatorScreen() {
           onSelectMember={setDefenderTeamMemberIndex}
           statOverride={defenderStatOverride}
           onStatOverrideChange={setDefenderStatOverride}
+          itemOverride={defenderItemOverride}
+          onItemOverrideChange={setDefenderItemOverride}
           computed={defenderCombatant?.stats ?? null}
         />
       ) : (
@@ -372,6 +439,7 @@ export default function StandaloneCalculatorScreen() {
   return (
     <AppShell active="calculator" header={header}>
       <CalculatorBody
+        onSwap={handleSwapAttackerDefender}
         attackerSource={attackerSource}
         attackerStages={attackerStages}
         onAttackerStageChange={(key, value) => setAttackerStages((prev) => ({ ...prev, [key]: value }))}
