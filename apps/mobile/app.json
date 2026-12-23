@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "Champions VGC Builder",
     "slug": "mobile",
     "version": "1.0.0",
     "scheme": "pokemonteambuilder",
@@ -13,7 +13,7 @@
     "android": {
       "package": "com.kentsimmons95.pokemonteambuilder",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#0B101A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
